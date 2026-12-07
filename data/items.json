@@ -154,7 +154,6 @@
     "summary": "A memory made solid, given away willingly, trapped forever in the gem."
   },
   {
-<<<<<<< Updated upstream
     "id": "charm-of-shadows",
     "name": "Charm of Shadows",
     "type": "Wondrous item (charm)",
@@ -170,7 +169,8 @@
     "cost": "7 gp",
     "summary": "A polished, well-crafted 8 sided amethyst die.",
     "body": "Just that, really. Looks like a very pretty and expensive die. "
-=======
+  },
+  {
     "id": "void-dragon-blood",
     "name": "Void Dragon Blood",
     "aliases": [
@@ -185,6 +185,5 @@
     "rarity": "Unknown",
     "cost": "?",
     "weight": "as heavy as a book"
->>>>>>> Stashed changes
   }
 ]

@@ -434,12 +434,8 @@
       "day": 7
     },
     "region": "Brightend, Eperina",
-<<<<<<< Updated upstream
-    "arc": "Remnants of the Past",
-    "summary": "Joined by Wyck, the party investigates criminal activity and uncovers corruptive nihilium bonecharms—including a secret one hidden on Gust. The party then infiltrates a secret sewer hideout beneath a derelict temple in disguise, culminating in a confrontation with the head of the Talons.",
-=======
     "arc": "A Tome twice missing",
->>>>>>> Stashed changes
+    "summary": "Joined by Wyck, the party investigates criminal activity and uncovers corruptive nihilium bonecharms—including a secret one hidden on Gust. The party then infiltrates a secret sewer hideout beneath a derelict temple in disguise, culminating in a confrontation with the head of the Talons.",
     "places": [
       "roost",
       "warden-fort",
@@ -467,7 +463,6 @@
       "charm-of-shadows",
       "amethyst-die"
     ],
-<<<<<<< Updated upstream
     "accomplished": [
       "Found the Roost",
       "Discovered the mysterious figure behind the Talons"
@@ -487,8 +482,8 @@
       {
         "text": "What does the Shadow take?",
         "name": "A Talon scout, posing as a beggar"
-=======
-    "body": "Scared and confused by the magic at play, the party realizes that not even Sephet knows its origin. He reveals that he came back from his trip with his apprentice, (Wyck)[], who, as a trained wizard, will accompany the party until the truth is found about the Talons and the person at their head. \n\n"
+      }
+    ]
   },
   {
     "id": "moonrise",
@@ -545,7 +540,6 @@
       {
         "text": "We are past the point of persuading people. I cast blood bath on the dragon.",
         "by": "pc-wyck"
->>>>>>> Stashed changes
       }
     ]
   }

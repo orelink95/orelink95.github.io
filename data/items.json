@@ -30,7 +30,11 @@
   },
   {
     "id": "queen-thalen-compendium-borrowed",
-    "name": "Queen Thalen Compendium (borrowed)"
+    "name": "Queen Thalen Compendium",
+    "image": "images/queen thalen compendium.jpg",
+    "type": "(borrowed)",
+    "rarity": "Very rare",
+    "body": "During their investigation, the party stumbled upon the collection of various Queen Thalen myths and tales. From this book, they might get a glimpse who the Mythic Queen of the Vale was and what significance her diadem has."
   },
   {
     "id": "strange-token",
@@ -150,6 +154,7 @@
     "summary": "A memory made solid, given away willingly, trapped forever in the gem."
   },
   {
+<<<<<<< Updated upstream
     "id": "charm-of-shadows",
     "name": "Charm of Shadows",
     "type": "Wondrous item (charm)",
@@ -165,5 +170,21 @@
     "cost": "7 gp",
     "summary": "A polished, well-crafted 8 sided amethyst die.",
     "body": "Just that, really. Looks like a very pretty and expensive die. "
+=======
+    "id": "void-dragon-blood",
+    "name": "Void Dragon Blood",
+    "aliases": [
+      "Starwhite Ichor"
+    ],
+    "rarity": "Legendary",
+    "cost": "800 gp"
+  },
+  {
+    "id": "book-of-ravens",
+    "name": "The Book of Ravens",
+    "rarity": "Unknown",
+    "cost": "?",
+    "weight": "as heavy as a book"
+>>>>>>> Stashed changes
   }
 ]

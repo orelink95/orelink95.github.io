@@ -17,6 +17,11 @@
         "title": "A String of Thefts",
         "description": "Brightened has been plagued by a string of mysterious thefts, according to The Wardens.\nAll seem to be connect to a mysterious group - the Talons, operating from their secret Roost.",
         "status": "Secondary"
+      },
+      {
+        "title": "Find the Commentary",
+        "description": "The Ninefold commentary was stolen from Maera Voss's study. It needs to be found, quickly... and then, dealt with accordingly. Who shall inherit the coveted tome ?",
+        "status": "Primary"
       }
     ],
     "partyName": "Tulcuvaina",
@@ -99,7 +104,7 @@
     ],
     "chapters": [
       {
-        "arc": "Remnants of the Past",
+        "arc": "A Tome twice missing",
         "passages": [
           {
             "text": "Summoned to the Alabaster Palace by Lord White, a ragged band of mercenaries took on what seemed to be a simple retrieval job: find a missing Runebridge scholar named Maera Voss, and secure the ancient text she was hired to translate.",
@@ -155,6 +160,9 @@
             ]
           }
         ]
+      },
+      {
+        "arc": "Of Myths and Legends"
       }
     ]
   },

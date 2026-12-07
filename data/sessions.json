@@ -10,7 +10,7 @@
       "day": 7
     },
     "region": "Brightend, Eperina",
-    "arc": "Remnants of the Past",
+    "arc": "A Tome twice missing",
     "summary": "The party investigated a string of thefts, captured a shadow-infused thief, and discovered a terrifying alchemical conspiracy tied to other planes of existence.",
     "places": [
       "hammers-candy",
@@ -78,7 +78,7 @@
       "day": 6
     },
     "region": "Brightend, Eperina",
-    "arc": "Remnants of the Past",
+    "arc": "A Tome twice missing",
     "summary": "The party was led Grand Warden Foll who give them partial jurisdiction to investigate a series of crimes. They started by focusing on a string of strange murders.",
     "places": [
       "cloud_district",
@@ -128,7 +128,7 @@
       "day": 6
     },
     "region": "Brightend, Eperina",
-    "arc": "Remnants of the Past",
+    "arc": "A Tome twice missing",
     "summary": "After rescuing Maera Voss and escaping the Vale House, the party discovered a highly coordinated thieve's guild had stolen their prize.",
     "places": [
       "cloud_district",
@@ -187,7 +187,7 @@
     "campaign": "echoes-from-the-void",
     "number": 2,
     "region": "The Vale House",
-    "arc": "Remnants of the Past",
+    "arc": "A Tome twice missing",
     "summary": "The party explored the impossible mansion, battling animated furniture and uncovering the disturbing, time-displaced experiments of its ancient masters.",
     "places": [
       "vale-house-demiplane",
@@ -235,7 +235,7 @@
   },
   {
     "id": "echoes-session-1",
-    "name": "A Tome Twice Missing",
+    "name": "The Missing Scholar",
     "campaign": "echoes-from-the-void",
     "number": 1,
     "date": {
@@ -244,7 +244,7 @@
       "day": 3
     },
     "region": "Brightend, Eperina",
-    "arc": "Remnants of the Past",
+    "arc": "A Tome twice missing",
     "summary": "Hired by Lord White and two anxious scholars, the party tracked a missing academic through a disappearing door into an impossible pocket dimension.",
     "places": [
       "alabaster-palace",
@@ -412,7 +412,7 @@
       "day": 6
     },
     "region": "Eperina",
-    "arc": "Remnants of the Past",
+    "arc": "A Tome twice missing",
     "places": [
       "gilded-goldfinch"
     ],
@@ -434,8 +434,12 @@
       "day": 7
     },
     "region": "Brightend, Eperina",
+<<<<<<< Updated upstream
     "arc": "Remnants of the Past",
     "summary": "Joined by Wyck, the party investigates criminal activity and uncovers corruptive nihilium bonecharms—including a secret one hidden on Gust. The party then infiltrates a secret sewer hideout beneath a derelict temple in disguise, culminating in a confrontation with the head of the Talons.",
+=======
+    "arc": "A Tome twice missing",
+>>>>>>> Stashed changes
     "places": [
       "roost",
       "warden-fort",
@@ -463,6 +467,7 @@
       "charm-of-shadows",
       "amethyst-die"
     ],
+<<<<<<< Updated upstream
     "accomplished": [
       "Found the Roost",
       "Discovered the mysterious figure behind the Talons"
@@ -482,6 +487,65 @@
       {
         "text": "What does the Shadow take?",
         "name": "A Talon scout, posing as a beggar"
+=======
+    "body": "Scared and confused by the magic at play, the party realizes that not even Sephet knows its origin. He reveals that he came back from his trip with his apprentice, (Wyck)[], who, as a trained wizard, will accompany the party until the truth is found about the Talons and the person at their head. \n\n"
+  },
+  {
+    "id": "moonrise",
+    "name": "Moonrise",
+    "campaign": "echoes-from-the-void",
+    "number": 8,
+    "date": {
+      "year": 1693,
+      "month": "Pholawal",
+      "day": 7
+    },
+    "region": "Ash District, Brightend, Eperina",
+    "arc": "A Tome twice missing",
+    "summary": "When the fight began, Iskavor Velsh, the Shade Hand, blinded Davnis and Helix with *Darkness*, but Wyck's *Faerie Fire* cancelled it out. The Hexblood then summoned a Void Dragon Wyrmling that was very hard to hit. Partway through, Nimo's alarm in the sewers went off, and she ran after the fugitive with Eli and Wyck, which split the party. Davnis, Gust, Helix and M3MU stayed behind to fight. Davnis was nearly killed twice, but they finally knocked the Shade Hand out and stabilized him. Meanwhile, the three spellcasters made their way through the sewers to the outflow, where they fought four Talons. The Talons' leader teleported onto a boat and handed a wrapped package to a mysterious figure in red. Wyck's *Void Lance* sank the boat. Even so, the figure took the package, drained the courier's life force and vanished in a red mist. Eli was then overcome with grief as a familiar constellation shone brighter in the sky. The three returned to the Roost empty-handed and rejoined the others, ready to question the Shade Hand.",
+    "places": [
+      "roost"
+    ],
+    "otherPlaces": [
+      "Brightend's Sewers"
+    ],
+    "npcs": [
+      {
+        "npc": "shade-hand",
+        "sentiment": "dislike"
+      }
+    ],
+    "loot": [
+      "void-dragon-blood",
+      "book-of-ravens"
+    ],
+    "accomplished": [
+      "Defeated the head of the Talons"
+    ],
+    "leadsPursued": [
+      "Chased after a mysterious package"
+    ],
+    "futureLeads": [
+      "Who was the figure in red ?",
+      "Discover how the different thefts are linked",
+      "Find the Commentary before it leaves the Roost"
+    ],
+    "keywords": [
+      "Figure in Red",
+      "Shade Hand",
+      "The Roost"
+    ],
+    "body": "The moment the blow landed, Iskavor Velsh (known among his fellow Talons as the Shade Hand) cast Darkness. A great sphere of black swallowed Davnis and Helix and left them blind. Wyck answered quickly: he cast Faerie Fire on an object inside the darkness and overpowered Velsh's spell. With their sight back, Tulcuvaina could at last cross blades with the Hexblood, whose strength was far greater than anyone had expected. In a whisper, Velsh called forth a Void Dragon Wyrmling. The ferocious, reality-bending creature was maddeningly hard to hit. Only Wyck's savage spell landed, and it left the beast badly mauled.\n\nThen, without warning, Nimo's attention snapped away from the fight. The alarm she had set in the sewers had been triggered: someone was fleeing the Roost. Without a second thought, she disengaged and ran. Eli and Wyck followed her, both alarmed (pun intended) by how suddenly she had left. The party was now split. In the Shade Hand's quarters, Davnis, Gust, M3MU and Helix were left facing the two most formidable foes they had met so far. Meanwhile, Wyck, Eli and Nimo raced toward the sewers.\n\nLocked in the room with Velsh, Davnis and Gust struggled to defeat him without taking his life. Even bound, the Hexblood was remarkably tough and brought Davnis to the brink of death. The Void Dragon Wyrmling wanted to rid its master of the now-divided party and unleashed a devastating breath that struck even the Shade Hand. When the fighter finally gained the upper hand, the Hexblood made one last, desperate attempt to be rid of the adventurers. He cast a maddening spell that nearly killed Davnis a second time. At last, and only with great difficulty, Gust and Davnis knocked the Shade Hand out and stabilized him, with help from Helix and M3MU.\n\nOn their way down, the three spellcasters made short work of the remaining Talons on the floor and hurried into the tunnels beneath the tower. Eli's maps guided them through the sewer's intersections, past an otyugh and three swarms of rats, until they reached the outflow. Four Talons were waiting for them there. Out on the river, a mysterious figure in red was slowly drawing closer by boat. After a fight against foes the heroes had badly underestimated, the apparent leader of the Talons teleported onto the boat and handed his package to the figure in red. Wyck wanted to slow them down and get the wrapped item back, so he hurled a Void Lance. It tore straight through the hull, and the boat slowly began to sink. The heroes were still hard-pressed by the Talons in the sewers and barely saw what happened next. In the distance, the red figure secured the package and sacrificed the Talon courier, apparently draining his life force. Then, to escape, the figure called forth a crimson mist and teleported away.\n\nAt the edge of the outflow, Eli's heart sank. The Warlock was overcome with grief and with a longing for something, or someone, he had never met. Above him, a familiar constellation shone brighter than usual in the night sky, and Eli's distress was overwhelming. Fortunately, the two members of Tulcuvaina and Sephet's protégé cut down the last of their enemies. They returned to the Roost empty-handed and rejoined the rest of the party, all of them still shaken by events they did not yet understand. Now they were ready to question the Shade Hand: more than ever, they needed answers.",
+    "recap": "Deep in the Roost, Tulcuvaina cornered Iskavor Velsh, the Shade Hand. Darkness fell, and a Void Dragon Wyrmling answered his whisper. Then an alarm rang out in the sewers below: someone was fleeing the tower.\n\nThe party split. In the Shade Hand's quarters, Davnis, Gust, Helix and M3MU fought the Hexblood and his wyrmling. Davnis came within a breath of death, twice, before Velsh finally fell, alive.\n\nBeneath the tower, Nimo, Eli and Wyck raced through the sewers to the outflow. There, a Talon courier handed a wrapped package to a figure in red waiting on the river. Wyck's Void Lance sank the boat. Even so, the figure kept the package, drained the courier's life and vanished in a crimson mist.\n\nAs a familiar constellation burned brighter in the night sky, Eli was overcome with grief for someone he had never met…\n\nThe heroes are back in the Roost, empty-handed. The Shade Hand lies bound before them, and it is time for answers.",
+    "quotes": [
+      {
+        "text": "\"Good ol' Dave\"",
+        "by": "pc-wyck"
+      },
+      {
+        "text": "We are past the point of persuading people. I cast blood bath on the dragon.",
+        "by": "pc-wyck"
+>>>>>>> Stashed changes
       }
     ]
   }

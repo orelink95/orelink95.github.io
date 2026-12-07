@@ -69,6 +69,7 @@
     "id": "crawling-grave",
     "name": "Crawling Grave",
     "arcana": "II · THE OSSUARY",
+    "specimenNo": "068",
     "location": "Balageal",
     "image": "https://raw.githubusercontent.com/TheGiddyLimit/homebrew/master/_img/GHMG/CrawlingGrave.webp",
     "imageFocus": "31% 30%",
@@ -186,7 +187,7 @@
     "id": "corrupted-stag",
     "name": "Tainted Velociraptor",
     "arcana": "IV · PESTILENCE",
-    "specimenNo": "34",
+    "specimenNo": "034",
     "location": "Balageal",
     "image": "images/Tainted Velociraptor.png",
     "imageFocus": "6% 30%",
@@ -244,7 +245,7 @@
   {
     "id": "flesh-hound",
     "name": "Flesh Hound",
-    "arcana": "V · Nightmare",
+    "arcana": "V · NIGHTMARE",
     "specimenNo": "013",
     "location": "Dreamlands",
     "image": "images/Flesh-hound.png",
@@ -295,6 +296,77 @@
       "theme": "abyssal",
       "titleFont": "MedievalSharp",
       "frame": "filigree"
+    }
+  },
+  {
+    "id": "void-dragon-wyrmling",
+    "name": "Void Dragon Wyrmling",
+    "arcana": "VI · THE STARS",
+    "specimenNo": "008",
+    "location": "Brightend, Ash District",
+    "image": "images/void dragon wyrmling.jpg",
+    "imageFocus": "58% 30%",
+    "imageZoom": 113,
+    "threat": "High",
+    "realm": "Material Plane",
+    "phylogeny": "Dragon",
+    "shortDesc": "A dragon wyrmling no bigger than a dwarf, its hide dark as the night sky and scattered with faint, cold stars. Young as it is, it already commands the Void: its breath either crushes like a falling world or burns with starfire.",
+    "stats": [
+      {
+        "label": "Dragon Breath",
+        "value": 65
+      },
+      {
+        "label": "Reality-bending protection",
+        "value": 91
+      },
+      {
+        "label": "Flight",
+        "value": 100
+      }
+    ],
+    "tags": [
+      "DRAGON",
+      "Predator"
+    ],
+    "habitats": [
+      "The Void"
+    ],
+    "loreTitle": "Born of the Void and the Sky",
+    "body": "Void dragons are not born under any mountain or sea. They hatch in the freezing, airless gulf beyond the firmament, among drifting rocks and burnt-out stars, and they glide between worlds on the solar winds. Their scales look like the sky they come from: deep blue and black, pricked with points of light that grow brighter as they age. Their eyes burn white like newborn stars. The eldest keep company only with beings older than any mortal kingdom, and they pay lesser creatures about as much attention as a scholar pays to dust.\n\nLike all their kind they hoard, though in their own way. Gems that glitter like stars please them, but above all they covet knowledge: forbidden treatises, lost formulas, scraps of lore the world has worked hard to forget. A wyrmling's hoard may be nothing more than a handful of stones and a torn page, and it will guard them with absurd ferocity.\n\nTheir power comes at a price. Every void dragon carries a sliver of the nothing it was born in, and that nothing slowly eats it away. The oldest are mad, and their madness spills onto everyone near them. A wyrmling has not yet been hollowed out, but its gaze already has an empty gleam. Those who stand too close feel the world tilt as gravity and space start to answer to it.",
+    "behaviors": [
+      "Hovers above the ground and fights from the air whenever it can.",
+      "Breathes either a crushing field of gravity that pins its prey in place or a cone of starfire.",
+      "Senses everything close to it without needing sight, so darkness gives no cover near it.",
+      "Its bite carries a cold that cuts through any resistance, and it does not feel cold itself.",
+      "Its breath spares no one, not even whoever summoned it."
+    ],
+    "weaknesses": [
+      "Weak will",
+      "Not yet immune to charm or fear",
+      "Easily distracted by gems and lore"
+    ],
+    "drops": [
+      {
+        "name": "Starflecked Scale",
+        "type": "Trophy & Crafting",
+        "icon": "star"
+      },
+      {
+        "name": "Gravitic Gland",
+        "type": "Alchemy Ingredient",
+        "icon": "orbit"
+      },
+      {
+        "name": "Starwhite Ichor",
+        "type": "Alchemical Compound",
+        "icon": "water_drop"
+      }
+    ],
+    "scholarQuote": "These dragons from beyond the stars are born on the edge of reality. They do not come when called. If one answered, ask yourself what was promised in return.",
+    "scholarName": "Amish Dorum",
+    "look": {
+      "theme": "void"
     }
   }
 ]

@@ -4,8 +4,8 @@
     "name": "Echoes from the Void",
     "quests": [
       {
-        "title": "The Tome Twice Missing",
-        "description": "The Ninefold Commentary was stolen from Maera's Study and needs to be recovered... fast !",
+        "title": "Find the Commentary",
+        "description": "The Ninefold commentary was stolen from Maera Voss's study. It needs to be found, quickly... and then, dealt with accordingly. Who shall inherit the coveted tome ?",
         "status": "Primary"
       },
       {
@@ -15,13 +15,8 @@
       },
       {
         "title": "A String of Thefts",
-        "description": "Brightened has been plagued by a string of mysterious thefts, according to The Wardens.\nAll seem to be connect to a mysterious group - the Talons, operating from their secret Roost.",
+        "description": "Brightened has been plagued by a string of mysterious thefts, according to The Wardens.\nAll seem to be connect to a mysterious group - the Talons, operating from their secret Roost.\nWhat connects all the thefts ?",
         "status": "Secondary"
-      },
-      {
-        "title": "Find the Commentary",
-        "description": "The Ninefold commentary was stolen from Maera Voss's study. It needs to be found, quickly... and then, dealt with accordingly. Who shall inherit the coveted tome ?",
-        "status": "Primary"
       }
     ],
     "partyName": "Tulcuvaina",
@@ -154,9 +149,39 @@
             ]
           },
           {
-            "text": "Now, deep within the Roost, the party stands before the Shade Hand himself—a tall, unnaturally still figure with scarred symbols on his face, who draws the shadows to him and saw through their ruse at a glance. Blades are drawn, and the hand behind the Talons is finally within reach.",
+            "text": "Deep within the Roost, the party finally stood before the Shade Hand himself—a tall, unnaturally still figure with scarred symbols on his face, who drew the shadows to him and saw through their ruse at a glance. Davnis struck first, and blades were drawn.",
             "sessions": [
               "finding-the-roost"
+            ]
+          },
+          {
+            "text": "The Shade Hand—**Iskavor Velsh**, a Hexblood far stronger than anyone had expected—answered with *Darkness*, swallowing Davnis and Helix in a sphere of black until Wyck's *Faerie Fire* burned through it. Then, at a whisper, Velsh called forth a **Void Dragon Wyrmling**, a ferocious, reality-bending beast that blades could barely touch.",
+            "sessions": [
+              "moonrise"
+            ]
+          },
+          {
+            "text": "In the midst of the fight, Nimo's alarm rang out in the sewers below: someone was fleeing the Roost. She ran without a second thought, and Eli and Wyck followed, leaving Davnis, Gust, Helix and M3MU to face the Hexblood and his wyrmling alone. The beast's breath spared not even its own master, and twice Davnis came within a breath of death. At last, Gust and Davnis brought the Shade Hand down—alive—and kept him that way.",
+            "sessions": [
+              "moonrise"
+            ]
+          },
+          {
+            "text": "Beneath the tower, the three spellcasters followed Eli's maps through the sewers, past an otyugh and swarms of rats, to the outflow, where four Talons stood waiting. Out on the river, a **figure in red** was drawing near by boat. The Talons' leader vanished onto it and handed over a wrapped package. Wyck's *Void Lance* tore through the hull, but it was not enough: the figure claimed the package, drained the courier's life, and was gone in a crimson mist.",
+            "sessions": [
+              "moonrise"
+            ]
+          },
+          {
+            "text": "As the last of the Talons fell, Eli was overcome with grief—a longing for something, or someone, never met. Above the outflow, a familiar constellation burned brighter than it should have.",
+            "sessions": [
+              "moonrise"
+            ]
+          },
+          {
+            "text": "Now, back in the Roost and empty-handed, the party gathers around the bound Shade Hand. Whatever left on that river is gone, and more than ever, the answers they need lie with him.",
+            "sessions": [
+              "moonrise"
             ]
           }
         ]

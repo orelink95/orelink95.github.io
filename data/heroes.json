@@ -3,23 +3,11 @@
     "id": "nimo",
     "name": "Nimo",
     "raceClass": "Mousefolk Rogue/Warlock",
-    "level": 6,
     "background": "Sailor",
     "avatar": "images/characters/Nimo.png",
     "quote": "I can pick that lock. Probably. Definitely.",
     "backstory": "A quick-fingered resident of Brightend who negotiated the 2,000gp contract with Lord White.",
     "personalGoal": "Find what happened to their long lost brother.",
-    "stats": {
-      "ac": 15,
-      "hp": 32,
-      "speed": 30,
-      "str": 10,
-      "dex": 16,
-      "con": 14,
-      "int": 12,
-      "wis": 10,
-      "cha": 14
-    },
     "factions": [
       "alabaster-wardens"
     ],
@@ -33,24 +21,12 @@
   {
     "id": "gust",
     "name": "Gust",
-    "raceClass": "Shifter Monk",
-    "level": 6,
+    "raceClass": "Shifter Barbarian / Monk",
     "background": "Mercenary",
     "avatar": "images/characters/Gust.jpg",
     "quote": "Let's just poke the ornate suit of armor and see what happens.",
     "backstory": "A brave combatant who isn't afraid to trigger a trap or get into a fight.",
     "personalGoal": "Avenge his family.",
-    "stats": {
-      "ac": 15,
-      "hp": 32,
-      "speed": 30,
-      "str": 10,
-      "dex": 16,
-      "con": 14,
-      "int": 12,
-      "wis": 10,
-      "cha": 14
-    },
     "factions": [
       "alabaster-wardens"
     ],
@@ -65,23 +41,11 @@
     "id": "eli",
     "name": "Eli",
     "raceClass": "Elf Warlock",
-    "level": 6,
     "background": "Umbra Sage of the Athenaeum",
     "avatar": "images/characters/Eli.jpeg",
     "quote": "It's like Zombies were done to the cupboard.",
     "backstory": "A perceptive researcher with a keen eye for detecting the unseen and unraveling magical mysteries.",
     "personalGoal": "Know more, discover all. Understand the world, and the Void beyond it.",
-    "stats": {
-      "ac": 10,
-      "hp": 56,
-      "speed": 30,
-      "str": 8,
-      "dex": 9,
-      "con": 14,
-      "int": 16,
-      "wis": 14,
-      "cha": 16
-    },
     "factions": [
       "alabaster-wardens",
       "caeraotrom-faction"
@@ -97,23 +61,11 @@
     "id": "davnis",
     "name": "Davnis",
     "raceClass": "Human Fighter",
-    "level": 6,
     "background": "Shepherd",
     "avatar": "images/avatars/davnis.jpg",
     "quote": "Look over there! Disappearing buildings!",
     "backstory": "A master of distraction and holder of the Alchemist's jug. Always ready to jump into a magical book first, but mostly tired.",
     "personalGoal": "Keep the whisky flowing.",
-    "stats": {
-      "ac": 15,
-      "hp": 32,
-      "speed": 30,
-      "str": 10,
-      "dex": 16,
-      "con": 14,
-      "int": 12,
-      "wis": 10,
-      "cha": 14
-    },
     "factions": [
       "alabaster-wardens"
     ],
@@ -127,14 +79,12 @@
   {
     "id": "maevik",
     "name": "Maevik",
-    "level": 5,
     "avatar": "https://ui-avatars.com/api/?background=121412&color=e9c176&name=Maevik"
   },
   {
     "id": "m3mu",
     "name": "M3MU",
     "raceClass": "Myconid Automaton Cleric Acolyte",
-    "level": 6,
     "background": "Cleric",
     "avatar": "images/characters/M3MU.png",
     "backstory": "A Myconid Automaton created by the Athenaeum and given to Eli for protection during field work."
@@ -143,20 +93,8 @@
     "id": "pc-wyck",
     "name": "Wyck",
     "raceClass": "Half-Drow Entropy Wizard",
-    "level": 6,
     "background": "Acolyte",
     "avatar": "images/characters/wyck.png",
-    "backstory": "A promising wizard acolyte, learning under the great Sephet Halfborn.",
-    "stats": {
-      "ac": 11,
-      "hp": 47,
-      "speed": 30,
-      "str": 10,
-      "dex": 12,
-      "con": 15,
-      "int": 19,
-      "wis": 12,
-      "cha": 8
-    }
+    "backstory": "A promising wizard acolyte, learning under the great Sephet Halfborn."
   }
 ]

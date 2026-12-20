@@ -47,9 +47,323 @@
         "status": "Hostile"
       }
     ],
-    "spellbooks": [
+    "sheets": [
+      {
+        "hero": "nimo",
+        "level": 6,
+        "classLine": "Mousefolk Rogue 5 / Warlock 1",
+        "spellAbility": "cha",
+        "stats": {
+          "ac": 17,
+          "hp": 45,
+          "speed": 25,
+          "initiative": 6,
+          "str": 8,
+          "dex": 14,
+          "con": 14,
+          "int": 10,
+          "wis": 14,
+          "cha": 18
+        },
+        "attacks": [
+          {
+            "name": "Spicy Rapier",
+            "hit": "+7",
+            "damage": "1d8 + 4 piercing",
+            "range": "5 ft",
+            "notes": "Finesse · Mastery: Vex"
+          },
+          {
+            "name": "Light Crossbow",
+            "hit": "+5",
+            "damage": "1d8 + 2 piercing",
+            "range": "80/320 ft",
+            "notes": "Ammunition, loading, two-handed · Mastery: Slow"
+          },
+          {
+            "name": "Unarmed Strike",
+            "hit": "+2",
+            "damage": "1d4 − 1 bludgeoning",
+            "range": "5 ft",
+            "notes": "Reroll 1s · Push 5 ft"
+          }
+        ],
+        "spells": [
+          "spl-green-flame-blade",
+          "spl-booming-blade",
+          "spl-guidance",
+          "spl-spare-the-dyng",
+          "spl-vicious-mockery",
+          "spl-alarm",
+          "spl-insightful-maneuver",
+          "spl-speak-with-animals",
+          "spl-unlock-on-that"
+        ],
+        "features": [
+          {
+            "feature": "sneak-attack",
+            "uses": "3d6 · 1 / turn"
+          },
+          {
+            "feature": "expertise"
+          },
+          {
+            "feature": "weapon-mastery"
+          },
+          {
+            "feature": "cunning-action"
+          },
+          {
+            "feature": "steady-aim"
+          },
+          {
+            "feature": "fancy-footwork"
+          },
+          {
+            "feature": "rakish-audacity"
+          },
+          {
+            "feature": "cunning-strike"
+          },
+          {
+            "feature": "uncanny-dodge"
+          },
+          {
+            "feature": "pact-magic",
+            "uses": "1 slot · 1st level"
+          },
+          {
+            "feature": "eldritch-invocations"
+          },
+          {
+            "feature": "hexblades-curse"
+          },
+          {
+            "feature": "hex-warrior"
+          },
+          {
+            "feature": "scurry"
+          },
+          {
+            "feature": "squeeze"
+          },
+          {
+            "feature": "brave"
+          },
+          {
+            "feature": "tavern-brawler"
+          }
+        ],
+        "inventory": [
+          {
+            "item": "charm-of-shadows"
+          },
+          {
+            "text": "Scroll of Arcane Lance"
+          },
+          {
+            "text": "Spicy Rapier"
+          },
+          {
+            "text": "Light Crossbow"
+          },
+          {
+            "text": "Chain shirt"
+          },
+          {
+            "text": "Shield"
+          },
+          {
+            "text": "Bandoleer / quiver"
+          },
+          {
+            "text": "Backpack"
+          },
+          {
+            "text": "Rations",
+            "qty": "×10"
+          },
+          {
+            "text": "Belt pouch"
+          },
+          {
+            "text": "Saddlebags"
+          },
+          {
+            "text": "Clothes"
+          },
+          {
+            "text": "Coins",
+            "qty": "7 gp · 7 sp · 1 cp"
+          }
+        ]
+      },
+      {
+        "hero": "gust",
+        "level": 6,
+        "classLine": "Shifter Barbarian 5 / Monk 1",
+        "stats": {
+          "ac": 13,
+          "hp": 84,
+          "speed": 50,
+          "str": 18,
+          "dex": 13,
+          "con": 14,
+          "int": 9,
+          "wis": 13,
+          "cha": 12
+        },
+        "attacks": [
+          {
+            "name": "Spear",
+            "hit": "+7",
+            "damage": "1d6 + 4 piercing (1d8 two-handed), +2 raging",
+            "range": "Thrown 20/60 ft",
+            "notes": "Versatile · Mastery: Sap"
+          },
+          {
+            "name": "Glaive",
+            "hit": "+7",
+            "damage": "1d12 + 4 slashing, +2 raging",
+            "range": "Reach",
+            "notes": "Heavy, two-handed · Mastery: Graze"
+          }
+        ],
+        "spells": [
+          "spl-speak-with-animals"
+        ],
+        "features": [
+          {
+            "feature": "rage"
+          },
+          {
+            "feature": "unarmored-defense-barbarian"
+          },
+          {
+            "feature": "weapon-mastery"
+          },
+          {
+            "feature": "danger-sense"
+          },
+          {
+            "feature": "reckless-attack"
+          },
+          {
+            "feature": "primal-knowledge"
+          },
+          {
+            "feature": "animal-speaker"
+          },
+          {
+            "feature": "rage-of-the-wilds"
+          },
+          {
+            "feature": "extra-attack"
+          },
+          {
+            "feature": "fast-movement"
+          },
+          {
+            "feature": "martial-arts"
+          },
+          {
+            "feature": "darkvision"
+          },
+          {
+            "feature": "bestial-instincts"
+          },
+          {
+            "feature": "shifting"
+          },
+          {
+            "feature": "swiftstride"
+          },
+          {
+            "feature": "savage-attacker"
+          },
+          {
+            "feature": "speedy"
+          }
+        ],
+        "inventory": [
+          {
+            "text": "Spear"
+          },
+          {
+            "text": "Glaive"
+          },
+          {
+            "item": "meditations-on-the-way-of-the-lizard-book"
+          },
+          {
+            "text": "Sending stone"
+          },
+          {
+            "text": "Bone charm token"
+          },
+          {
+            "text": "Healer's kit"
+          },
+          {
+            "text": "Hempen rope",
+            "qty": "50 ft"
+          },
+          {
+            "text": "Torches",
+            "qty": "×10"
+          },
+          {
+            "text": "Rations",
+            "qty": "×10"
+          },
+          {
+            "text": "Backpack"
+          },
+          {
+            "text": "Bedroll"
+          },
+          {
+            "text": "Mess kit"
+          },
+          {
+            "text": "Tinderbox"
+          },
+          {
+            "text": "Waterskin"
+          },
+          {
+            "text": "Quiver"
+          },
+          {
+            "text": "Belt pouch"
+          },
+          {
+            "text": "Saddlebags"
+          },
+          {
+            "text": "Common clothes"
+          },
+          {
+            "text": "Gold",
+            "qty": "32 gp"
+          }
+        ]
+      },
       {
         "hero": "eli",
+        "level": 6,
+        "spellAbility": "cha",
+        "stats": {
+          "ac": 10,
+          "hp": 56,
+          "speed": 30,
+          "str": 8,
+          "dex": 9,
+          "con": 14,
+          "int": 16,
+          "wis": 14,
+          "cha": 16
+        },
         "spells": [
           "spl-eldritch-blast",
           "spl-chill-touch",
@@ -65,10 +379,65 @@
           "spl-prestidigitation",
           "spl-blade-ward",
           "spl-mind-sliver"
+        ],
+        "features": [
+          {
+            "feature": "pact-magic",
+            "uses": "2 slots · 3rd level"
+          },
+          {
+            "feature": "eldritch-invocations"
+          },
+          {
+            "feature": "magical-cunning"
+          },
+          {
+            "feature": "darkvision"
+          },
+          {
+            "feature": "fey-ancestry"
+          },
+          {
+            "feature": "keen-senses"
+          },
+          {
+            "feature": "trance"
+          }
         ]
       },
       {
+        "hero": "davnis",
+        "level": 6,
+        "stats": {
+          "ac": 15,
+          "hp": 32,
+          "speed": 30,
+          "str": 10,
+          "dex": 16,
+          "con": 14,
+          "int": 12,
+          "wis": 10,
+          "cha": 14
+        }
+      },
+      {
+        "hero": "m3mu",
+        "level": 6
+      },
+      {
         "hero": "pc-wyck",
+        "level": 6,
+        "stats": {
+          "ac": 11,
+          "hp": 47,
+          "speed": 30,
+          "str": 10,
+          "dex": 12,
+          "con": 15,
+          "int": 19,
+          "wis": 12,
+          "cha": 8
+        },
         "spells": [
           "spl-chill-touch",
           "spl-roaming-pain",
@@ -80,20 +449,6 @@
           "spl-encrypt-decrypt",
           "spl-befuddle",
           "spl-toll-the-dead"
-        ]
-      },
-      {
-        "hero": "nimo",
-        "spells": [
-          "spl-green-flame-blade",
-          "spl-booming-blade",
-          "spl-guidance",
-          "spl-spare-the-dyng",
-          "spl-vicious-mockery",
-          "spl-alarm",
-          "spl-insightful-maneuver",
-          "spl-speak-with-animals",
-          "spl-unlock-on-that"
         ]
       }
     ],
@@ -227,13 +582,33 @@
         "status": "Allied"
       }
     ],
-    "spellbooks": [
+    "sheets": [
       {
         "hero": "eli",
+        "level": 6,
+        "stats": {
+          "ac": 10,
+          "hp": 56,
+          "speed": 30,
+          "str": 8,
+          "dex": 9,
+          "con": 14,
+          "int": 16,
+          "wis": 14,
+          "cha": 16
+        },
         "spells": [
           "spl-eldritch-blast",
           "spl-chill-touch"
         ]
+      },
+      {
+        "hero": "maevik",
+        "level": 5
+      },
+      {
+        "hero": "m3mu",
+        "level": 6
       }
     ],
     "chapters": [

@@ -1,7 +1,7 @@
 // scripts/spellbook-scripts.js — the Tome of Shadows (spellbook.html)
 //
 // Pick a campaign, then a hero: their spell cards appear, grouped by level.
-// What a hero knows is in campaign.spellbooks, so a hero who is in two
+// What a hero knows is in the campaign's Hero sheets (campaign.sheets), so a hero who is in two
 // campaigns (Eli, M3MU) can know different spells in each.
 // Cards and pop-ups: scripts/spell-card.js.
 //
@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const cards = document.getElementById('spellbook-cards');
 
     // --- campaigns where at least one hero knows a spell
-    const heroesOf = campaign => (campaign.spellbooks || [])
-        .filter(b => b.hero && (b.spells || []).length)
+    const heroesOf = campaign => (campaign.sheets || [])
+        .filter(b => b && b.hero && (b.spells || []).length)
         .map(b => store.get(b.hero))
         .filter(Boolean);
     const campaigns = store.all('campaign').filter(c => heroesOf(c).length);

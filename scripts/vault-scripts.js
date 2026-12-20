@@ -1,7 +1,8 @@
 // scripts/vault-scripts.js — the Artifact Vault: loot cards (data/items.json)
 //
 // A campaign's vault holds the items found in its sessions (session.loot, newest
-// session first) and the party's own (campaign.inventory). Items from the newest
+// session first), the party's own (campaign.inventory) and what its heroes carry
+// (campaign.sheets[].inventory). Items from the newest
 // session lie face down until a player turns them over; this browser remembers
 // which ones it has turned.
 
@@ -24,7 +25,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     function vaultOf(campaign) {
         const sessions = sessionsOf(campaign.id);
         const newest = new Set((sessions[0] && sessions[0].loot) || []);
-        const ids = [...new Set([...sessions.flatMap(s => s.loot || []), ...(campaign.inventory || [])])];
+        const carried = (campaign.sheets || []).flatMap(s => ((s && s.inventory) || []).map(l => l && l.item)).filter(Boolean);
+        const ids = [...new Set([...sessions.flatMap(s => s.loot || []), ...(campaign.inventory || []), ...carried])];
         return ids.map(id => store.get(id)).filter(Boolean).map(item => ({ item, isNew: newest.has(item.id) }));
     }
     const campaigns = store.all('campaign').filter(c => vaultOf(c).length);

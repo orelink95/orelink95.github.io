@@ -713,11 +713,26 @@
             }
             for (const c of byType.campaign || []) {
                 const heroesSeen = new Set();
-                (c.spellbooks || []).forEach((b, i) => {
-                    if (!b.hero) return;
-                    if (!(c.party || []).includes(b.hero)) warnings.push(`[campaign] ${c.id}.spellbooks[${i}]: "${b.hero}" is not in this campaign's party`);
-                    if (heroesSeen.has(b.hero)) warnings.push(`[campaign] ${c.id}.spellbooks[${i}]: "${b.hero}" has two spellbooks here (only the first is shown)`);
+                (c.sheets || []).forEach((b, i) => {
+                    if (!b || !b.hero) return;
+                    const where = `[campaign] ${c.id}.sheets[${i}]`;
+                    if (!(c.party || []).includes(b.hero)) warnings.push(`${where}: "${b.hero}" is not in this campaign's party (the sheet is not shown)`);
+                    if (heroesSeen.has(b.hero)) warnings.push(`${where}: "${b.hero}" has two sheets here (only the first is shown)`);
                     heroesSeen.add(b.hero);
+                    const seenFeatures = new Set();
+                    (b.features || []).forEach((f, j) => {
+                        if (!f || !f.feature) return;
+                        if (seenFeatures.has(f.feature)) warnings.push(`${where}.features[${j}]: "${f.feature}" is listed twice`);
+                        seenFeatures.add(f.feature);
+                    });
+                    (b.inventory || []).forEach((line, j) => {
+                        const text = line && typeof line.text === 'string' ? line.text.trim() : '';
+                        if (!line || (!line.item && !text)) warnings.push(`${where}.inventory[${j}]: empty line (no item card, no text)`);
+                        else if (line.item && text) warnings.push(`${where}.inventory[${j}]: both an item card and a text; the text is ignored`);
+                    });
+                });
+                (c.party || []).forEach(h => {
+                    if (!heroesSeen.has(h)) warnings.push(`[campaign] ${c.id}.sheets: "${h}" is in the party but has no sheet (only the name and picture are shown)`);
                 });
             }
             for (const n of byType.npc || []) {

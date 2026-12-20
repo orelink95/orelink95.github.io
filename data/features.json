@@ -1,0 +1,338 @@
+[
+  {
+    "id": "pact-magic",
+    "name": "Pact Magic",
+    "kind": "class",
+    "source": "Warlock 1",
+    "activation": "passive",
+    "summary": "Warlock spell slots, all of the same level, regained on a Short or Long Rest.",
+    "body": "You cast warlock spells with **Pact Magic** slots. All of them are of the same level, shown in the Warlock table, and you regain every expended slot when you finish a Short or Long Rest.\n\nCharisma is your spellcasting ability for warlock spells."
+  },
+  {
+    "id": "eldritch-invocations",
+    "name": "Eldritch Invocations",
+    "kind": "class",
+    "source": "Warlock 1",
+    "activation": "passive",
+    "summary": "Occult gifts chosen from the invocation list; more as you gain levels.",
+    "body": "You know a number of Eldritch Invocations, chosen from the invocation list. Whenever you gain a warlock level, you can replace one of them with another you qualify for.\n\nEach invocation can be a feature of its own in the library, so its full text shows on the sheet."
+  },
+  {
+    "id": "magical-cunning",
+    "name": "Magical Cunning",
+    "kind": "class",
+    "source": "Warlock 2",
+    "activation": "longer",
+    "uses": "1 / Long Rest",
+    "summary": "A 1-minute rite that brings back half your Pact Magic slots (round up).",
+    "body": "You can perform an esoteric rite for 1 minute. At its end, you regain expended Pact Magic spell slots, but no more than half your maximum number of slots (round up).\n\nOnce you use this feature, you can't use it again until you finish a Long Rest."
+  },
+  {
+    "id": "darkvision",
+    "name": "Darkvision",
+    "kind": "species",
+    "activation": "passive",
+    "summary": "Sees in dim light within 60 ft as if it were bright, and in darkness as if it were dim.",
+    "body": "Within 60 feet, you see in dim light as if it were bright light, and in darkness as if it were dim light. In darkness you discern colours only as shades of grey."
+  },
+  {
+    "id": "fey-ancestry",
+    "name": "Fey Ancestry",
+    "kind": "species",
+    "source": "Elf",
+    "activation": "passive",
+    "summary": "Advantage on saves to avoid or end the Charmed condition.",
+    "body": "You have Advantage on saving throws you make to avoid or end the **Charmed** condition."
+  },
+  {
+    "id": "keen-senses",
+    "name": "Keen Senses",
+    "kind": "species",
+    "source": "Elf",
+    "activation": "passive",
+    "summary": "Proficiency in Insight, Perception or Survival.",
+    "body": "You have proficiency in the Insight, Perception or Survival skill (chosen when the hero was made)."
+  },
+  {
+    "id": "trance",
+    "name": "Trance",
+    "kind": "species",
+    "source": "Elf",
+    "activation": "passive",
+    "summary": "No sleep needed; a Long Rest takes 4 hours of meditation.",
+    "body": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you remain conscious."
+  },
+  {
+    "id": "rage",
+    "name": "Rage",
+    "kind": "class",
+    "source": "Barbarian 1",
+    "activation": "bonus",
+    "uses": "3 / Long Rest · 1 back on a Short Rest",
+    "summary": "Resistance to bludgeoning, piercing and slashing; +2 to Strength damage; Advantage on Strength checks and saves.",
+    "body": "You can imbue yourself with a primal power called your Rage. You enter it as a Bonus Action, provided you aren't wearing Heavy Armor. You regain one expended use when you finish a Short Rest, and all of them when you finish a Long Rest.\n\nWhile active, your Rage has these effects:\n\n- **Damage Resistance.** You have Resistance to Bludgeoning, Piercing and Slashing damage.\n- **Rage Damage.** When you make an attack using Strength (a weapon or an Unarmed Strike) and deal damage, you gain a bonus to the damage (+2 at Barbarian 5).\n- **Strength Advantage.** You have Advantage on Strength checks and Strength saving throws.\n- **No Concentration or Spells.** You can't maintain Concentration, and you can't cast spells.\n- **Duration.** The Rage lasts until the end of your next turn, and ends early if you don Heavy Armor or have the Incapacitated condition. If it is still active on your next turn, you extend it for another round by making an attack roll against an enemy, forcing an enemy to make a saving throw, or taking a Bonus Action to extend it. It lasts up to 10 minutes."
+  },
+  {
+    "id": "unarmored-defense-barbarian",
+    "name": "Unarmored Defense",
+    "kind": "class",
+    "source": "Barbarian 1",
+    "activation": "passive",
+    "summary": "Without armor, AC = 10 + Dexterity + Constitution modifiers (a Shield still works).",
+    "body": "While you aren't wearing any armor, your base Armor Class equals 10 plus your Dexterity and Constitution modifiers. You can use a Shield and still gain this benefit."
+  },
+  {
+    "id": "weapon-mastery",
+    "name": "Weapon Mastery",
+    "kind": "class",
+    "activation": "passive",
+    "summary": "Uses the Mastery property of two kinds of weapons; one can be changed after a Long Rest.",
+    "body": "Your training with weapons allows you to use the Mastery property of two kinds of weapons of your choice with which you have proficiency. Whenever you finish a Long Rest, you can practice weapon drills and change one of those weapon choices. Some classes can use the Mastery properties of more kinds of weapons at higher levels."
+  },
+  {
+    "id": "danger-sense",
+    "name": "Danger Sense",
+    "kind": "class",
+    "source": "Barbarian 2",
+    "activation": "passive",
+    "summary": "Advantage on Dexterity saving throws, unless Incapacitated.",
+    "body": "You gain an uncanny sense of when things aren't as they should be, giving you an edge when you dodge perils. You have Advantage on Dexterity saving throws, provided you don't have the Incapacitated condition."
+  },
+  {
+    "id": "reckless-attack",
+    "name": "Reckless Attack",
+    "kind": "class",
+    "source": "Barbarian 2",
+    "activation": "action",
+    "summary": "On your first attack of the turn: Advantage on Strength attacks, but attacks against you have Advantage too, until your next turn.",
+    "body": "You can throw aside all concern for defense to attack with fierce ferocity. When you make your first attack roll on your turn, you can decide to attack recklessly. Doing so gives you Advantage on attack rolls using Strength until the start of your next turn, but attack rolls against you have Advantage during that time."
+  },
+  {
+    "id": "primal-knowledge",
+    "name": "Primal Knowledge",
+    "kind": "class",
+    "source": "Barbarian 3",
+    "activation": "passive",
+    "summary": "One more Barbarian skill; while raging, Acrobatics, Intimidation, Perception, Stealth and Survival checks can use Strength.",
+    "body": "You gain proficiency in another skill of your choice from the list of skills available to Barbarians at level 1.\n\nIn addition, while your Rage is active, you can channel primal power when you attempt certain tasks: whenever you make an ability check using Acrobatics, Intimidation, Perception, Stealth or Survival, you can make it as a Strength check even if it normally uses a different ability. When you do so, your Strength represents primal power coursing through you, honing your agility, bearing and senses."
+  },
+  {
+    "id": "animal-speaker",
+    "name": "Animal Speaker",
+    "kind": "class",
+    "source": "Path of the Wild Heart 3",
+    "activation": "longer",
+    "summary": "Beast Sense and Speak with Animals, as Rituals only (Wisdom).",
+    "body": "You can cast the *Beast Sense* and *Speak with Animals* spells, but only as Rituals. Wisdom is your spellcasting ability for them."
+  },
+  {
+    "id": "rage-of-the-wilds",
+    "name": "Rage of the Wilds",
+    "kind": "class",
+    "source": "Path of the Wild Heart 3",
+    "activation": "bonus",
+    "summary": "When you enter your Rage, choose Bear, Eagle or Wolf.",
+    "body": "Your Rage taps into the primal power of animals. Whenever you activate your Rage, you gain one of the following options of your choice:\n\n- **Bear.** While your Rage is active, you have Resistance to every damage type except Force, Necrotic, Psychic and Radiant.\n- **Eagle.** When you activate your Rage, you can take the Disengage and Dash actions as part of that Bonus Action. While your Rage is active, you can take a Bonus Action to take both of those actions.\n- **Wolf.** While your Rage is active, your allies have Advantage on attack rolls against any enemy of yours within 5 feet of you."
+  },
+  {
+    "id": "extra-attack",
+    "name": "Extra Attack",
+    "kind": "class",
+    "source": "Barbarian 5",
+    "activation": "action",
+    "summary": "Two attacks whenever you take the Attack action.",
+    "body": "You can attack twice, instead of once, whenever you take the Attack action on your turn."
+  },
+  {
+    "id": "fast-movement",
+    "name": "Fast Movement",
+    "kind": "class",
+    "source": "Barbarian 5",
+    "activation": "passive",
+    "summary": "+10 ft speed without Heavy Armor.",
+    "body": "Your speed increases by 10 feet while you aren't wearing Heavy Armor."
+  },
+  {
+    "id": "martial-arts",
+    "name": "Martial Arts",
+    "kind": "class",
+    "source": "Monk 1",
+    "activation": "bonus",
+    "summary": "Unarmed Strike as a Bonus Action; 1d6 Martial Arts die; Dexterity for Unarmed Strikes and Monk weapons.",
+    "body": "Your practice of martial arts gives you mastery of combat styles that use your Unarmed Strike and Monk weapons: Simple melee weapons, and Martial melee weapons that have the Light property.\n\nYou gain these benefits while you are unarmed or wielding only Monk weapons, and you aren't wearing armor or wielding a Shield:\n\n- **Bonus Unarmed Strike.** You can make one Unarmed Strike as a Bonus Action.\n- **Martial Arts Die.** You can roll 1d6 in place of the normal damage of your Unarmed Strike or Monk weapons. This die grows with your Monk levels.\n- **Dexterous Attacks.** You can use your Dexterity modifier instead of your Strength modifier for the attack and damage rolls of your Unarmed Strikes and Monk weapons. When you choose the Grapple or Shove option of your Unarmed Strike, you can also use your Dexterity modifier to determine the save DC."
+  },
+  {
+    "id": "bestial-instincts",
+    "name": "Bestial Instincts",
+    "kind": "species",
+    "source": "Shifter",
+    "activation": "passive",
+    "summary": "Proficiency in Acrobatics, Athletics, Intimidation or Survival.",
+    "body": "Channeling the beast within, you have proficiency in one of the following skills of your choice: Acrobatics, Athletics, Intimidation or Survival."
+  },
+  {
+    "id": "shifting",
+    "name": "Shifting",
+    "kind": "species",
+    "source": "Shifter",
+    "activation": "bonus",
+    "uses": "3 / Long Rest",
+    "summary": "For 1 minute: a more bestial look and 6 temporary hit points (2 × proficiency bonus).",
+    "body": "As a Bonus Action, you can assume a more bestial appearance. This transformation lasts for 1 minute, until you die, or until you revert to your normal appearance as a Bonus Action. When you shift, you gain temporary hit points equal to 2 × your proficiency bonus. You can shift a number of times equal to your proficiency bonus, and you regain all expended uses when you finish a Long Rest.\n\nWhenever you shift, you also gain the benefit of **Swiftstride**."
+  },
+  {
+    "id": "swiftstride",
+    "name": "Swiftstride",
+    "kind": "species",
+    "source": "Shifter (while shifted)",
+    "activation": "reaction",
+    "summary": "While shifted: +10 ft speed, and move 10 ft when a creature ends its turn within 5 ft of you.",
+    "body": "While shifted, your walking speed increases by 10 feet. Additionally, you can move up to 10 feet as a Reaction when a creature ends its turn within 5 feet of you. This reactive movement doesn't provoke Opportunity Attacks."
+  },
+  {
+    "id": "savage-attacker",
+    "name": "Savage Attacker",
+    "kind": "feat",
+    "source": "Origin feat (Soldier)",
+    "activation": "passive",
+    "summary": "Once per turn, roll a weapon’s damage dice twice and use either roll.",
+    "body": "You have trained to deal particularly damaging strikes. When you take the Attack action and hit a target with a weapon as part of that action, you can roll the weapon's damage dice twice and use either roll against the target. You can use this benefit only once per turn."
+  },
+  {
+    "id": "speedy",
+    "name": "Speedy",
+    "kind": "feat",
+    "source": "Feat (Barbarian 4)",
+    "activation": "passive",
+    "summary": "Dashing ignores Difficult Terrain for the turn; Opportunity Attacks against you have Disadvantage.",
+    "body": "When you take the Dash action on your turn, Difficult Terrain doesn't cost you extra movement for the rest of that turn. Opportunity Attacks have Disadvantage against you."
+  },
+  {
+    "id": "sneak-attack",
+    "name": "Sneak Attack",
+    "kind": "class",
+    "source": "Rogue 1",
+    "activation": "action",
+    "uses": "1 / turn",
+    "summary": "Once per turn, extra damage with a Finesse or ranged weapon when you have Advantage, or an ally is within 5 ft of the target.",
+    "body": "Once per turn, you can deal extra damage to one creature you hit with an attack roll if you have Advantage on the roll and the attack uses a Finesse or a Ranged weapon. The extra damage grows with your Rogue level (3d6 at Rogue 5).\n\nYou don't need Advantage if at least one of your allies is within 5 feet of the target, that ally doesn't have the Incapacitated condition, and you don't have Disadvantage on the attack roll."
+  },
+  {
+    "id": "expertise",
+    "name": "Expertise",
+    "kind": "class",
+    "source": "Rogue 1",
+    "activation": "passive",
+    "summary": "Double proficiency bonus in two skills (two more at Rogue 6).",
+    "body": "You gain Expertise in two of your skill proficiencies: your proficiency bonus is doubled for any ability check you make with them. At Rogue 6, you gain Expertise in two more of your skill proficiencies."
+  },
+  {
+    "id": "cunning-action",
+    "name": "Cunning Action",
+    "kind": "class",
+    "source": "Rogue 2",
+    "activation": "bonus",
+    "summary": "Dash, Disengage or Hide as a Bonus Action.",
+    "body": "Your quick thinking and agility allow you to move and act quickly. On your turn, you can take one of the following actions as a Bonus Action: Dash, Disengage or Hide."
+  },
+  {
+    "id": "steady-aim",
+    "name": "Steady Aim",
+    "kind": "class",
+    "source": "Rogue 3",
+    "activation": "bonus",
+    "summary": "If you haven’t moved this turn: Advantage on your next attack this turn; your Speed becomes 0.",
+    "body": "As a Bonus Action, you give yourself Advantage on your next attack roll on the current turn. You can use this feature only if you haven't moved during this turn, and after you use it, your Speed is 0 until the end of the current turn."
+  },
+  {
+    "id": "fancy-footwork",
+    "name": "Fancy Footwork",
+    "kind": "class",
+    "source": "Swashbuckler 3",
+    "activation": "passive",
+    "summary": "A creature you make a melee attack against can’t make Opportunity Attacks against you for the rest of your turn.",
+    "body": "During your turn, if you make a melee attack against a creature, that creature can't make Opportunity Attacks against you for the rest of your turn."
+  },
+  {
+    "id": "rakish-audacity",
+    "name": "Rakish Audacity",
+    "kind": "class",
+    "source": "Swashbuckler 3",
+    "activation": "passive",
+    "summary": "Charisma added to Initiative; Sneak Attack without Advantage when alone in melee with the target.",
+    "body": "You add your Charisma modifier to your Initiative rolls.\n\nYou also don't need Advantage on the attack roll to use Sneak Attack against a creature if you are within 5 feet of it, no other creatures are within 5 feet of you, and you don't have Disadvantage on the attack roll."
+  },
+  {
+    "id": "cunning-strike",
+    "name": "Cunning Strike",
+    "kind": "class",
+    "source": "Rogue 5",
+    "activation": "action",
+    "summary": "Trade Sneak Attack dice for Poison, Trip or Withdraw (save DC 8 + proficiency + Dexterity).",
+    "body": "When you deal Sneak Attack damage, you can add one of the following effects. Each costs some of the Sneak Attack damage dice, removed before rolling. The save DC is 8 + your proficiency bonus + your Dexterity modifier.\n\n- **Poison (1d6).** The target makes a Constitution saving throw. On a failure, it has the Poisoned condition for 1 minute, repeating the save at the end of each of its turns. You need a Poisoner's Kit on you.\n- **Trip (1d6).** If the target is Large or smaller, it makes a Dexterity saving throw. On a failure, it has the Prone condition.\n- **Withdraw (1d6).** Right after the attack, you move up to half your Speed without provoking Opportunity Attacks."
+  },
+  {
+    "id": "uncanny-dodge",
+    "name": "Uncanny Dodge",
+    "kind": "class",
+    "source": "Rogue 5",
+    "activation": "reaction",
+    "summary": "Halve the damage of an attack that hits you, from an attacker you can see.",
+    "body": "When an attacker that you can see hits you with an attack roll, you can take a Reaction to halve the attack's damage against you (round down)."
+  },
+  {
+    "id": "hexblades-curse",
+    "name": "Hexblade's Curse",
+    "kind": "class",
+    "source": "Hexblade 1",
+    "activation": "bonus",
+    "uses": "1 / Short Rest",
+    "summary": "Curse a creature within 30 ft for 1 minute: +proficiency bonus to damage, critical hit on 19–20, heal when it dies.",
+    "body": "As a Bonus Action, choose one creature you can see within 30 feet of you. The target is cursed for 1 minute, until it dies, until you die, or until you have the Incapacitated condition. Until the curse ends:\n\n- You gain a bonus to damage rolls against the cursed target equal to your proficiency bonus.\n- Any attack roll you make against the cursed target is a critical hit on a roll of 19 or 20.\n- If the cursed target dies, you regain hit points equal to your Warlock level + your Charisma modifier (minimum 1)."
+  },
+  {
+    "id": "hex-warrior",
+    "name": "Hex Warrior",
+    "kind": "class",
+    "source": "Hexblade 1",
+    "activation": "passive",
+    "summary": "One weapon you are proficient with (not two-handed) uses Charisma for its attack and damage rolls.",
+    "body": "Whenever you finish a Long Rest, you can touch one weapon that you are proficient with and that lacks the Two-Handed property. When you attack with that weapon, you can use your Charisma modifier, instead of Strength or Dexterity, for the attack and damage rolls. This benefit lasts until you finish a Long Rest."
+  },
+  {
+    "id": "scurry",
+    "name": "Scurry",
+    "kind": "species",
+    "source": "Mousefolk",
+    "activation": "passive",
+    "summary": "Moves through a hostile creature’s space as if it were Difficult Terrain.",
+    "body": "You can move through the space of a hostile creature as if it were Difficult Terrain."
+  },
+  {
+    "id": "squeeze",
+    "name": "Squeeze",
+    "kind": "species",
+    "source": "Mousefolk",
+    "activation": "passive",
+    "summary": "Fits through spaces meant for Tiny creatures.",
+    "body": "You can move through spaces meant for Tiny creatures."
+  },
+  {
+    "id": "brave",
+    "name": "Brave",
+    "kind": "species",
+    "source": "Mousefolk",
+    "activation": "passive",
+    "summary": "Advantage on saving throws against being Frightened.",
+    "body": "You have Advantage on saving throws you make to avoid or end the Frightened condition."
+  },
+  {
+    "id": "tavern-brawler",
+    "name": "Tavern Brawler",
+    "kind": "feat",
+    "source": "Origin feat (Sailor)",
+    "activation": "passive",
+    "summary": "Unarmed Strike 1d4 + Strength; reroll 1s on its damage; push the target 5 ft on a hit.",
+    "body": "**Enhanced Unarmed Strike.** When you hit with your Unarmed Strike and deal damage, you can deal Bludgeoning damage equal to 1d4 plus your Strength modifier instead of the normal damage.\n\n**Damage Rerolls.** When you roll a damage die for an Unarmed Strike, you can reroll it if it rolls a 1, and you must use the new roll.\n\n**Push.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can deal damage to the target and also push it 5 feet away from you. You can use this benefit only once per turn."
+  }
+]

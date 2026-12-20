@@ -1,11 +1,11 @@
 /* =====================================================================
    SPELL CARD  —  the markup of a spell card (styles: styles/spell-card.css)
    and the pop-ups that show them. Used by the Spellbook (spellbook.html)
-   and the heroes' cards (heroes.html).
+   and the heroes' sheets (hero.html).
 
    Athenaeum.spellCard.known(store, campaign, hero)
         -> the spells a hero knows in a campaign (records, by level then name)
-           campaign and hero: a record or an id. Read from campaign.spellbooks.
+           campaign and hero: a record or an id. Read from campaign.sheets[].spells.
    Athenaeum.spellCard.card(spell, store, options) -> the card's HTML
         options.open      true = the opened card: only the name and the full
                           description, in a large box (not clickable)
@@ -29,7 +29,8 @@
         full description on a computer; on a phone, the whole card first, with a
         Card / Description switch
    Athenaeum.spellCard.openBook(store, campaign, hero, options)
-        -> opens a hero's spellbook in a pop-up (heroes.html)
+        -> opens a hero's spellbook in a pop-up (no page uses it since hero.html
+           shows the spells in its Spells tab)
            options.link  URL of a "see it in the Spellbook" link
 
    Any element with data-spell="<id>" inside a grid made here opens that
@@ -92,7 +93,7 @@
     function known(store, campaign, hero) {
         const c = typeof campaign === 'string' ? store.get(campaign) : campaign;
         const heroId = typeof hero === 'string' ? hero : hero && hero.id;
-        const book = ((c && c.spellbooks) || []).find(b => b.hero === heroId);
+        const book = ((c && c.sheets) || []).find(b => b && b.hero === heroId);
         return ((book && book.spells) || [])
             .map(id => store.get(id))
             .filter(s => s && store.typeOf(s) === 'spell')

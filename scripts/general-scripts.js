@@ -127,10 +127,10 @@ const SITE_NAV = [
     { id: 'scriptorium', name: 'Scriptorium', url: 'scriptorium.html', icon: 'history_edu', tone: 'gold', sub: [] },
     {
         id: 'personae', name: 'Dramatis Personae', url: 'npc.html', icon: 'groups', tone: 'blue',
-        // Same three entries as the tab bar of npc.html, heroes.html and factions.html
+        // Same three entries as the tab bar of npc.html, heroes.html (and hero.html) and factions.html
         sub: [
             { name: 'NPCs', url: 'npc.html', icon: 'group' },
-            { name: 'Heroes', url: 'heroes.html', icon: 'local_fire_department' },
+            { name: 'Heroes', url: 'heroes.html', icon: 'local_fire_department', alias: ['hero.html'] },
             { name: 'Factions', url: 'factions.html', icon: 'swords' }
         ]
     }

@@ -43,6 +43,7 @@ focus     text: a CSS position ("50% 30%") set with two sliders
 range     number: [min, max] adds a slider       choices  number: [[value, label], …] as a menu
 layers    map: offers the world map's layer (continents only)
 noPin     help shown instead of the pin when the parent has no map of its own
+create    ref: a “New” button beside it makes a record of that type, links it here and opens it
 
 ※ DASHBOARD ONLY, per type or one-object file ※
 workspace  where it sits in the dashboard: 'atlas' (places, one tree) · 'cast' · 'chronicle' · 'codex' ·
@@ -302,6 +303,10 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             tomeTone: ['secondary', 'primary', 'error', 'void', 'ethereal', 'cyan'],
             creatureThreat: ['Lethal', 'High', 'Moderate', 'Low', 'Harmless', 'Friendly'],
             /* Each school has its hue and symbols in styles/spell-card.css (.school--<name in lowercase>) */
+            /* Hero sheets (hero.html): what a feature is and when it is used */
+            featureKind: [{ id: 'class', label: 'Class feature' }, { id: 'species', label: 'Species trait' }, { id: 'feat', label: 'Feat' }, { id: 'background', label: 'Background' }, { id: 'other', label: 'Other' }],
+            featureActivation: [{ id: 'action', label: 'Action' }, { id: 'bonus', label: 'Bonus action' }, { id: 'reaction', label: 'Reaction' }, { id: 'longer', label: 'Longer (1 minute or more)' }, { id: 'passive', label: 'Passive (always on)' }],
+            spellAbility: [{ id: 'int', label: 'Intelligence' }, { id: 'wis', label: 'Wisdom' }, { id: 'cha', label: 'Charisma' }],
             spellSchool: ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation', 'Illusion', 'Necromancy', 'Transmutation', 'Blood', 'Chaos', 'Void'],
             questStatus: ['Primary', 'Secondary'],
             /* Festivals of the calendar (the Book of Days' Calendar tab) */
@@ -1220,8 +1225,8 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     look: lookField('creatureTheme', false),
                 },
             },
-            /* A spell, shown as a card in the Spellbook (spellbook.html) and from the
-               heroes' cards (heroes.html). Who knows it: campaign.spellbooks. */
+            /* A spell, shown as a card in the Spellbook (spellbook.html) and on the
+               heroes' sheets (hero.html). Who knows it: campaign.sheets[].spells. */
             spell: {
                 label: 'Spell', plural: 'Spellbook', icon: 'webhook', group: 'Library', workspace: 'codex',
                 file: 'data/spells.json',
@@ -1243,6 +1248,23 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     materials: { kind: 'text', label: 'Material components', long: true, help: 'Shown when hovering the M.', showIf: { key: 'material', set: true } },
                     summary: { kind: 'text', label: 'One-line summary', long: true, help: 'The card in the grid.' },
                     body: { kind: 'markdown', label: 'Full description', section: 'Description', help: 'The opened card.' },
+                },
+            },
+            /* A class feature, species trait or feat, written once and given to heroes
+               in a campaign's Hero sheets (campaign.sheets[].features). Shown on the
+               hero's sheet (hero.html): the Features tab, and “At the table” when it is
+               used as an action, a bonus action, a reaction or takes longer. */
+            feature: {
+                label: 'Feature', plural: 'Features & feats', icon: 'stars', group: 'Library', workspace: 'codex',
+                file: 'data/features.json',
+                sections: ['Feature', 'Description'],
+                fields: {
+                    kind: { kind: 'enum', enum: 'featureKind', label: 'Kind', width: 'third', help: 'Groups it on the sheet. Empty = Other.' },
+                    source: { kind: 'text', label: 'From', width: 'third', help: 'e.g. Warlock 2, Elf, Origin feat. Shown under the name.' },
+                    activation: { kind: 'enum', enum: 'featureActivation', label: 'Used as', width: 'third', help: 'Empty = Passive. Everything but Passive is listed under “At the table”.' },
+                    uses: { kind: 'text', label: 'Uses', help: 'e.g. 1 / Long Rest, 2 slots · 3rd level. Empty = unlimited. A hero’s sheet can say otherwise.' },
+                    summary: { kind: 'text', label: 'One-line summary', long: true, help: 'Under the name in “At the table”.' },
+                    body: { kind: 'markdown', label: 'Full text', section: 'Description', help: 'Shown when the feature is opened on the sheet.' },
                 },
             },
             /* Shown as a loot card in the Artifact Vault (vault.html). Players see the items found in their campaign's sessions (session.loot) and the party's own (campaign.inventory). */
@@ -1271,7 +1293,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 label: 'Campaign', plural: 'Campaigns', icon: 'auto_stories', group: 'Campaigns', workspace: 'chronicle',
                 file: 'data/campaigns.json',
                 page: 'scriptorium.html?campaign={id}',
-                sections: ['Story', 'Quests', 'Party', 'Allegiances', 'Spellbooks'],
+                sections: ['Story', 'Quests', 'Party', 'Allegiances', 'Hero sheets'],
                 fields: {
                     quests: {
                         kind: 'objects', label: 'Active quests', itemLabel: 'title', section: 'Quests', fields: {
@@ -1289,18 +1311,60 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                             copper: { kind: 'number', label: 'Copper' },
                         }
                     },
-                    inventory: { kind: 'refs', to: ['item'], label: 'Shared inventory', section: 'Party', help: 'Besides the loot of the sessions.' },
+                    inventory: { kind: 'refs', to: ['item'], label: 'Shared inventory', section: 'Party', help: 'Besides the loot of the sessions. What no hero carries (Hero sheets) is in the Party Stash.' },
                     standings: {
                         kind: 'objects', label: 'Factions of this campaign', section: 'Allegiances', help: 'A faction listed in no campaign is part of all of them. Shown on the Heroes page.', itemLabel: ['faction', 'status'], fields: {
                             faction: { kind: 'ref', to: ['faction', 'poi'], label: 'Faction (or place)' },
                             status: { kind: 'enum', enum: 'factionStatus', label: 'Standing' },
                         }
                     },
-                    /* What each hero knows in THIS campaign (a hero can be in two campaigns) */
-                    spellbooks: {
-                        kind: 'objects', label: 'Spellbooks', itemLabel: 'hero', section: 'Spellbooks', help: 'What each hero knows in this campaign.', fields: {
-                            hero: { kind: 'ref', to: ['hero'], label: 'Hero', help: 'One of the party.' },
+                    /* Each hero's sheet in THIS campaign (a hero can be in two campaigns, at
+                       different levels): shown on the Heroes page and the hero's own page
+                       (hero.html). Initiative, proficiency, spell save DC and attack are worked
+                       out from the level and the scores (scripts/hero-sheet.js). */
+                    sheets: {
+                        kind: 'objects', label: 'Hero sheets', itemLabel: 'hero', section: 'Hero sheets', help: 'One per hero of the party: what players look up at the table.', fields: {
+                            hero: { kind: 'ref', to: ['hero'], label: 'Hero', required: true, help: 'One of the party.' },
+                            level: { kind: 'number', label: 'Level', width: 'quarter' },
+                            classLine: { kind: 'text', label: 'Species and class', width: 'half', help: 'Empty = the hero’s own (Identity).' },
+                            spellAbility: { kind: 'enum', enum: 'spellAbility', label: 'Spellcasting ability', width: 'quarter', help: 'Gives the spell save DC and attack. Empty = none.' },
+                            stats: {
+                                kind: 'object', label: 'Statistics', fields: {
+                                    ac: { kind: 'number', label: 'Armour class', width: 'third' },
+                                    hp: { kind: 'number', label: 'Hit points (max)', width: 'third' },
+                                    speed: { kind: 'number', label: 'Speed (ft.)', width: 'third' },
+                                    initiative: { kind: 'number', label: 'Initiative bonus', width: 'third', help: 'Empty = the DEX modifier.' },
+                                    str: { kind: 'number', label: 'STR', width: 'third' },
+                                    dex: { kind: 'number', label: 'DEX', width: 'third' },
+                                    con: { kind: 'number', label: 'CON', width: 'third' },
+                                    int: { kind: 'number', label: 'INT', width: 'third' },
+                                    wis: { kind: 'number', label: 'WIS', width: 'third' },
+                                    cha: { kind: 'number', label: 'CHA', width: 'third' },
+                                }
+                            },
+                            attacks: {
+                                kind: 'objects', label: 'Attacks', help: 'Weapons and other attacks, listed first under Action in “At the table”.', fields: {
+                                    name: { kind: 'text', label: 'Attack', required: true },
+                                    hit: { kind: 'text', label: 'To hit', help: 'e.g. +7' },
+                                    damage: { kind: 'text', label: 'Damage', help: 'e.g. 1d12 + 4 slashing' },
+                                    range: { kind: 'text', label: 'Range' },
+                                    notes: { kind: 'text', label: 'Notes', help: 'Properties, mastery…' },
+                                }
+                            },
                             spells: { kind: 'refs', to: ['spell'], label: 'Spells known' },
+                            features: {
+                                kind: 'objects', label: 'Features & feats', help: 'Pick one from the library, or “New” to write it now.', fields: {
+                                    feature: { kind: 'ref', to: ['feature'], create: true, label: 'Feature', required: true },
+                                    uses: { kind: 'text', label: 'Uses (this hero)', help: 'Empty = the feature’s own.' },
+                                }
+                            },
+                            inventory: {
+                                kind: 'objects', label: 'Carries', help: 'Each line: an item card of the Vault, or plain text (“Hempen rope”).', fields: {
+                                    item: { kind: 'ref', to: ['item'], label: 'Item card' },
+                                    text: { kind: 'text', label: 'Or plain text' },
+                                    qty: { kind: 'text', label: 'Quantity', help: 'e.g. ×3, 30 ft' },
+                                }
+                            },
                         }
                     },
                     /* The full story, one chapter per arc (the scriptorium's “The Full Story” tab).
@@ -1408,29 +1472,17 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             hero: {
                 label: 'Hero', plural: 'Heroes', icon: 'local_fire_department', group: 'Campaigns', workspace: 'cast',
                 file: 'data/heroes.json',
-                page: 'heroes.html',
-                sections: ['Identity', 'Backstory', 'Statistics', 'Secret'],
+                page: 'hero.html?id={id}',
+                /* Level, statistics, spells, features and what the hero carries depend on
+                   the campaign: they are in the campaign's Hero sheets (campaign.sheets). */
+                sections: ['Identity', 'Backstory', 'Secret'],
                 fields: {
-                    raceClass: { kind: 'text', label: 'Race and class' },
-                    level: { kind: 'number', label: 'Level' },
+                    raceClass: { kind: 'text', label: 'Species and class', help: 'A campaign’s Hero sheet can say otherwise.' },
                     background: { kind: 'text', label: 'Background' },
                     avatar: { kind: 'image', label: 'Avatar' },
                     quote: { kind: 'text', label: 'Quote', width: 'full' },
                     backstory: { kind: 'text', label: 'Backstory', long: true, section: 'Backstory' },
                     personalGoal: { kind: 'text', label: 'Personal goal', section: 'Backstory', width: 'full' },
-                    stats: {
-                        kind: 'object', label: 'Statistics', section: 'Statistics', fields: {
-                            ac: { kind: 'number', label: 'Armour class' },
-                            hp: { kind: 'number', label: 'Hit points' },
-                            speed: { kind: 'number', label: 'Speed (ft.)' },
-                            str: { kind: 'number', label: 'STR' },
-                            dex: { kind: 'number', label: 'DEX' },
-                            con: { kind: 'number', label: 'CON' },
-                            int: { kind: 'number', label: 'INT' },
-                            wis: { kind: 'number', label: 'WIS' },
-                            cha: { kind: 'number', label: 'CHA' },
-                        }
-                    },
                     factions: { kind: 'refs', to: ['faction'], label: 'Factions' },
                     secret: { kind: 'markdown', label: 'Secret', private: true, section: 'Secret', help: 'Revealed on the Heroes page to whoever types the password.' },
                     password: { kind: 'text', label: 'Password', private: true, section: 'Secret', help: 'Capitals don’t matter.' },

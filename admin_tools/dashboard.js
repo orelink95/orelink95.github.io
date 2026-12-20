@@ -439,7 +439,8 @@
             case 'festival': return [r.on && r.on.month ? `${r.on.day || '?'} ${r.on.month}${Number(r.days) > 1 ? ` · ${r.days} days` : ''}` : 'No date', r.kind && r.kind !== 'festival' ? enumLabel('festivalKind', r.kind) : ''].filter(Boolean).join(' · ');
             case 'plane': return [r.sealed ? 'Sealed' : '', r.kind === 'circle' ? `circle ${r.circle || '?'}` : '', r.kind === 'demiplane' && r.anchor ? `in ${nameOf(r.anchor)}` : ''].filter(Boolean).join(' · ');
             case 'event': return [r.sealed ? 'Hidden' : '', eventWhen(r), r.kind && r.kind !== 'event' ? enumLabel('eventKind', r.kind).split(' (')[0] : ''].filter(Boolean).join(' · ');
-            case 'hero': return [r.raceClass, r.level != null ? `level ${r.level}` : ''].filter(Boolean).join(' · ');
+            case 'hero': return r.raceClass || '';
+            case 'feature': return [enumLabel('featureKind', r.kind), r.source].filter(Boolean).join(' · ');
             case 'menuItem': return `${r.basePrice ?? '?'} cp · ${enumLabel('tavernTier', r.minTier)}–${enumLabel('tavernTier', r.maxTier)}`;
             case 'service': return [`${r.basePrice ?? '?'} cp`, r.unit].filter(Boolean).join(' · ');
             case 'shopGood': return `${r.basePrice ?? '?'} cp${r.unit ? ' · ' + r.unit : ''}${r.tags && r.tags.includes('illicit') ? ' · illicit' : ''}`;
@@ -485,6 +486,7 @@
             case 'handout': return r.campaign ? { key: r.campaign, label: nameOf(r.campaign) } : { key: '~', label: 'No campaign', rank: 999 };
             case 'spell': return typeof r.level === 'number' ? { key: 'l' + r.level, label: r.level === 0 ? 'Cantrips' : `Level ${r.level}`, rank: r.level } : { key: '~', label: 'No level', rank: 99 };
             case 'item': return byEnum('itemRarity', r.rarity, 'No rarity');
+            case 'feature': return byEnum('featureKind', r.kind, 'No kind');
             case 'deity': return byEnum('deityTier', r.tier, 'No tier');
             case 'plane': { const g = byEnum('planeKind', r.kind, 'No kind'); return { ...g, label: g.label.split(' (')[0] }; }
             case 'menuItem': return byEnum('menuCategory', r.category, 'No category');
@@ -1090,7 +1092,8 @@
                 </select>`;
             case 'ref':
                 return `<div class="row">${refSelect(f.to, value, `${idA} data-path="${p}" data-kind="ref"`)}
-                    ${value && allIds().has(value) ? `<button class="btn icon" data-jump="${esc(value)}" title="Open ${esc(nameOf(value))}"><span class="material-symbols-outlined">arrow_forward</span></button>` : ''}</div>`;
+                    ${value && allIds().has(value) ? `<button class="btn icon" data-jump="${esc(value)}" title="Open ${esc(nameOf(value))}"><span class="material-symbols-outlined">arrow_forward</span></button>` : ''}
+                    ${f.create && !value ? `<button class="btn" data-action="ref-new" data-type="${esc(f.to[0])}" data-path="${p}" title="Write a new ${esc(lc(TYPES[f.to[0]].label))} and link it here"><span class="material-symbols-outlined">add</span>New</button>` : ''}</div>`;
         }
         return '';
     }
@@ -1560,7 +1563,7 @@
             if (kids.length) parts.push(`<div class="box"><h4>Contains <span>${kids.length}</span></h4>${chips(kids)}</div>`);
             const users = S.store.backrefs(rec.id);
             // (a spell's campaigns are shown in "Known by", with the hero)
-            if (users.length && S.view.key !== 'spell') parts.push(`<div class="box"><h4>Used by <span>${users.length}</span></h4>${chips(users.map(r => S.store.get(r.id)).filter(Boolean))}</div>`);
+            if (users.length && !['spell', 'feature', 'hero'].includes(S.view.key)) parts.push(`<div class="box"><h4>Used by <span>${users.length}</span></h4>${chips(users.map(r => S.store.get(r.id)).filter(Boolean))}</div>`);
             if (S.view.key === 'poi' && ATH.market) parts.push(...marketPreview(rec));
             if (S.view.key === 'settlement' && ATH.market) parts.push(...townPreview(rec));
             if (S.view.key === 'rumour' && ATH.market) parts.unshift(rumourPlaces(rec));
@@ -1568,6 +1571,8 @@
             if (S.view.key === 'item' && ATH.lootCard) parts.unshift(cardPreview(rec), potionPanel(rec), foundIn(rec));
             if (['solvent', 'principle', 'catalyst', 'vessel'].includes(S.view.key)) parts.unshift(reagentPanel(rec, S.view.key));
             if (S.view.key === 'spell' && ATH.spellCard) parts.unshift(spellPreview(rec), knownBy(rec));
+            if (S.view.key === 'feature') parts.unshift(givenTo(rec));
+            if (S.view.key === 'hero') parts.unshift(heroSheets(rec));
             if (S.view.key === 'deity' && ATH.deityCard) parts.unshift(deityPreview(rec), sealStatus(rec));
             if (S.view.key === 'plane') parts.unshift(planePreview(rec), planeSeal(rec));
             if (S.view.key === 'item' && ATH.deityCard) parts.unshift(artifactOf(rec));
@@ -2260,14 +2265,36 @@
             if (url) el.style.setProperty('--symbol', `url("${url}")`);
         });
     }
-    // Who knows a spell: one line per hero and campaign (campaign.spellbooks)
+    // Who knows a spell: one line per hero and campaign (campaign.sheets)
     function knownBy(rec) {
-        const lines = S.store.all('campaign').flatMap(c => (c.spellbooks || [])
-            .filter(b => b.hero && (b.spells || []).includes(rec.id))
+        const lines = S.store.all('campaign').flatMap(c => (c.sheets || [])
+            .filter(b => b && b.hero && (b.spells || []).includes(rec.id))
             .map(b => `<div><span class="chip" data-jump="${esc(b.hero)}">${esc(nameOf(b.hero))}</span> <small class="muted">in</small> <span class="chip" data-jump="${esc(c.id)}">${esc(c.name)}</span></div>`));
         return `<div class="box"><h4>Known by</h4>
             ${lines.length ? `<div class="stack">${lines.join('')}</div>` : '<p class="warn">No hero knows it yet: no player sees this card.</p>'}
-            <p class="hint">Add it to a hero in a campaign's Spellbooks.</p></div>`;
+            <p class="hint">Add it to a hero in a campaign's Hero sheets.</p></div>`;
+    }
+    // Who has a feature: one line per hero and campaign (campaign.sheets[].features)
+    function givenTo(rec) {
+        const lines = S.store.all('campaign').flatMap(c => (c.sheets || [])
+            .filter(b => b && b.hero && (b.features || []).some(f => f && f.feature === rec.id))
+            .map(b => `<div><span class="chip" data-jump="${esc(b.hero)}">${esc(nameOf(b.hero))}</span> <small class="muted">in</small> <span class="chip" data-jump="${esc(c.id)}">${esc(c.name)}</span></div>`));
+        return `<div class="box"><h4>Given to</h4>
+            ${lines.length ? `<div class="stack">${lines.join('')}</div>` : '<p class="warn">No hero has it yet: no player sees it.</p>'}
+            <p class="hint">Add it to a hero in a campaign's Hero sheets (Features &amp; feats).</p></div>`;
+    }
+    // A hero's sheets: one per campaign they play in (campaign.sheets), where level, statistics,
+    // spells, features and pack are written
+    function heroSheets(rec) {
+        const camps = S.store.all('campaign').filter(c => (c.party || []).includes(rec.id));
+        const lines = camps.map(c => {
+            const sh = (c.sheets || []).find(b => b && b.hero === rec.id);
+            const what = sh ? [sh.level ? `level ${sh.level}` : '', (sh.spells || []).length ? `${sh.spells.length} spells` : '', (sh.features || []).length ? `${sh.features.length} features` : '', (sh.inventory || []).length ? `${sh.inventory.length} carried` : ''].filter(Boolean).join(' · ') || 'empty' : 'no sheet yet';
+            return `<div><span class="chip" data-jump="${esc(c.id)}">${esc(c.name)}</span> <small class="muted">${esc(what)}</small></div>`;
+        });
+        return `<div class="box"><h4>Hero sheets</h4>
+            ${lines.length ? `<div class="stack">${lines.join('')}</div>` : '<p class="warn">In no party yet: add the hero to a campaign’s Party.</p>'}
+            <p class="hint">Level, statistics, spells, features and what the hero carries depend on the campaign: open it, then its Hero sheets card.</p></div>`;
     }
 
     /* ---------- printing cards: tick them in the list, print one sheet ----------
@@ -2504,7 +2531,8 @@
     function foundIn(rec) {
         const holders = [
             ...S.store.all('session').filter(s => (s.loot || []).includes(rec.id)),
-            ...S.store.all('campaign').filter(c => (c.inventory || []).includes(rec.id)),
+            ...S.store.all('campaign').filter(c => (c.inventory || []).includes(rec.id)
+                || (c.sheets || []).some(b => b && (b.inventory || []).some(l => l && l.item === rec.id))),
         ];
         const opts = foundOptions(rec.id);
         return `<div class="box"><h4>Found in</h4>
@@ -3473,7 +3501,20 @@
         return o;
     }
 
-    // The new-record dialog of a type (by default the open one)
+    // Fields asked for in the new-record dialog when it is opened from a ref field's
+    // “New” button (preset.assign): enough to use the record at once, the rest later
+    const QUICK_FIELDS = { feature: ['kind', 'activation', 'source', 'uses', 'summary'] };
+    function quickField(f, k) {
+        const id = `nr-q-${k}`;
+        const control = f.kind === 'enum'
+            ? `<select id="${id}"><option value="">—</option>${enumOpts(f).map(o => `<option value="${esc(o.id)}">${esc(o.label)}</option>`).join('')}</select>`
+            : f.long ? `<textarea id="${id}" rows="2" class="auto"></textarea>` : `<input id="${id}">`;
+        return `<div class="fld ${f.kind === 'enum' || f.width ? 'w-6' : 'w-12'}"><label for="${id}">${esc(f.label || k)}</label>${control}${f.help ? `<p class="help">${esc(f.help)}</p>` : ''}</div>`;
+    }
+
+    // The new-record dialog of a type (by default the open one).
+    // preset.assign = { rec, path }: made from a ref field's “New” button; the new record's id is
+    // written there and the open record stays open.
     function newRecord(preset = {}, type = S.view.key) {
         const def = TYPES[type];
         if (!def) return;
@@ -3488,7 +3529,8 @@
                 <div class="fld w-12"><label for="nr-id">Id</label><input id="nr-id"><p class="help">Used in links and addresses. Lowercase letters, digits, - and _; it can be changed later with Rename id.</p></div>
                 ${def.place && def.parent.length ? `<div class="fld w-12"><label for="nr-parent">Sits in</label>${refSelect(def.parent, guessParent, 'id="nr-parent"')}</div>` : ''}
                 ${def.fields.where ? `<div class="fld w-12"><label for="nr-where">${esc(def.fields.where.label)}</label>${refSelect(def.fields.where.to, preset.where || '', 'id="nr-where"')}</div>` : ''}
-                ${type === 'item' ? `<div class="fld w-12"><label for="nr-found">Found in</label><select id="nr-found"><option value="">Nowhere yet</option>${foundOptions('', newestSessionOption())}</select><p class="help">Who can see the card in the Vault.</p></div>` : ''}
+                ${preset.assign ? (QUICK_FIELDS[type] || []).filter(k => def.fields[k]).map(k => quickField(def.fields[k], k)).join('') : ''}
+                ${type === 'item' && !preset.assign ? `<div class="fld w-12"><label for="nr-found">Found in</label><select id="nr-found"><option value="">Nowhere yet</option>${foundOptions('', newestSessionOption())}</select><p class="help">Who can see the card in the Vault.</p></div>` : ''}
                 <label class="chk w-12" for="nr-hidden"><input id="nr-hidden" type="checkbox" ${preset.hidden ? 'checked' : ''}><span><b>Hidden from players</b><small>Prepare it out of sight: it stays off the site until you reveal it.</small></span></label>
                 <p id="nr-err" class="err w-12"></p>
             </div>
@@ -3525,6 +3567,19 @@
                 if (first) rec.practice = first;
             }
             if (type === 'session') Object.assign(rec, nextSession());
+            if (preset.assign) {
+                (QUICK_FIELDS[type] || []).forEach(k => {
+                    const el = $(`#nr-q-${k}`, dlg);
+                    const v = el ? el.value.trim() : '';
+                    if (v) rec[k] = v;
+                });
+                S.data[type].push(rec);
+                setAt(preset.assign.rec, preset.assign.path, id);
+                closeModal();
+                edited(true);
+                toast(`${def.label} “${rec.name}” written and linked. Its arrow opens it, for the full text.`);
+                return;
+            }
             S.data[type].push(rec);
             const found = $('#nr-found', dlg);
             if (found && found.value) addFoundIn(id, found.value);
@@ -3993,6 +4048,7 @@
             case 'new': if (curWs() === 'atlas') { const ad = atlasAdd(); newRecord({ parent: ad.parent }, ad.type); } else newRecord(); break;
             case 'new-place': newRecord({ parent: t.dataset.parent }, t.dataset.type); break;
             case 'quick-new': newRecord({}, t.dataset.type); break;
+            case 'ref-new': if (rec && path) newRecord({ assign: { rec, path } }, t.dataset.type); break;
             case 'tree-toggle': e.stopPropagation(); toggleTree(t.dataset.id); break;
             case 'camp': S.camp = t.dataset.camp; rememberUI(); renderNav(); renderList(); refreshChrome(); if (S.page === 'home') renderHome(); break;
             case 'show-issues': showIssues(false); break;

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Hero - The Athenaeum</title>
+    <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <link href="styles/tokens.css" rel="stylesheet" />
+    <link href="styles/base.css" rel="stylesheet" />
+    <link href="styles/components.css" rel="stylesheet" />
+    <link href="styles/spell-card.css" rel="stylesheet" />
+    <link href="styles/loot-card.css" rel="stylesheet" />
+    <link href="styles/personae.css" rel="stylesheet" />
+    <link href="styles/pages/heroes.css" rel="stylesheet" />
+    <link href="styles/main-style.css" rel="stylesheet" />
+
+    <script src="scripts/general-scripts.js"></script>
+    <script src="data/schema.js"></script>
+    <script src="scripts/core/markdown.js"></script>
+    <script src="scripts/core/store.js"></script>
+    <script src="scripts/core/seal.js"></script>
+    <script src="scripts/personae.js"></script>
+    <script src="scripts/spell-card.js"></script>
+    <script src="scripts/hero-sheet.js"></script>
+    <script src="scripts/hero-scripts.js"></script>
+</head>
+
+<!-- A hero's sheet in one campaign: hero.html?id=<hero>&campaign=<campaign>
+     (scripts/hero-scripts.js; the data: the campaign's Hero sheets, campaign.sheets) -->
+<body class="page archival-bg">
+    <div id="header-placeholder"></div>
+
+    <!-- Section tabs: same block in npc.html, heroes.html, hero.html and factions.html -->
+    <nav class="personae-tabs" aria-label="Dramatis Personae">
+        <a href="npc.html" class="personae-tab">
+            <span class="personae-tab__icon material-symbols-outlined">group</span>NPCs</a>
+        <a href="heroes.html" class="personae-tab is-active">
+            <span class="personae-tab__icon material-symbols-outlined">local_fire_department</span>Heroes</a>
+        <a href="factions.html" class="personae-tab">
+            <span class="personae-tab__icon material-symbols-outlined">swords</span>Factions</a>
+    </nav>
+
+    <main class="sheet-main" id="sheet">
+        <p class="sheet-empty">Opening the sheet…</p>
+    </main>
+
+    <div id="footer-placeholder"></div>
+
+    <div id="password-modal" class="secret-gate hidden">
+        <div class="secret-gate__card">
+            <button onclick="closeSecretModals()" class="secret-gate__close" aria-label="Close"><span
+                    class="panel-icon material-symbols-outlined">close</span></button>
+            <div class="secret-gate__head">
+                <span class="secret-gate__lock material-symbols-outlined">lock</span>
+                <h3 class="secret-gate__title" id="pwd-title">Unlock Secret</h3>
+                <p class="secret-gate__subtitle">Classified File</p>
+            </div>
+            <input type="password" id="secret-pwd-input" class="secret-gate__input" placeholder="Enter Passphrase..." aria-label="Passphrase">
+            <p id="pwd-error" class="secret-gate__error hidden">Incorrect Passphrase</p>
+            <button onclick="checkPassword()" class="secret-gate__submit">Decrypt</button>
+        </div>
+    </div>
+
+    <div id="secret-modal" class="secret-file hidden">
+        <div class="secret-file__card custom-scrollbar">
+            <button onclick="closeSecretModals()" class="secret-file__close" aria-label="Close"><span
+                    class="material-symbols-outlined">close</span></button>
+            <p class="secret-file__eyebrow"><span class="panel-icon material-symbols-outlined">warning</span> For Your Eyes Only</p>
+            <h2 class="secret-file__title" id="secret-hero-name">Hero's Secret</h2>
+            <div id="secret-content" class="secret-file__text"></div>
+        </div>
+    </div>
+</body>
+
+</html>

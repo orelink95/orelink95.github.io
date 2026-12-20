@@ -2236,6 +2236,164 @@
             color: var(--red);
         }
 
+        /* ---- help: in an ⓘ beside the label, or under every field ("Show help" in the top bar) ---- */
+        .help-i {
+            font-size: 15px;
+            vertical-align: -3px;
+            color: var(--ink-faint);
+            cursor: help;
+        }
+
+        .help-i:hover {
+            color: var(--gold);
+        }
+
+        #app:not(.show-help) .fld>.help,
+        #app:not(.show-help) .sub>.help,
+        #app:not(.show-help) .add-block>.help,
+        #app:not(.show-help) .chk small.help {
+            display: none;
+        }
+
+        #app.show-help .help-i {
+            display: none;
+        }
+
+        #help-btn.on {
+            color: var(--gold);
+            border-color: var(--gold);
+        }
+
+        /* compact lines of a list (an NPC met + how it went…): its other fields inline */
+        #editor .hs-ctl select,
+        #editor .hs-ctl input:not([type=checkbox]) {
+            width: 170px;
+            height: 30px;
+            font-size: 13px;
+        }
+
+        .hs-ctl .mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        /* Shift N: pick the kind of the new record */
+        .dlg.nk {
+            width: min(720px, 94vw);
+        }
+
+        .nk-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 60vh;
+            overflow-y: auto;
+            margin: 12px 0 6px;
+        }
+
+        .nk-group h4 {
+            margin: 0 0 6px;
+            font-size: 11px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--c);
+        }
+
+        .nk-group>div,
+        .nk-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nk-group h4 {
+            flex-basis: 100%;
+        }
+
+        .nk-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--line-2);
+            background: #ffffff06;
+            color: var(--ink);
+            font: inherit;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .nk-item:hover,
+        .nk-item:focus-visible {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .nk-item .material-symbols-outlined {
+            font-size: 17px;
+        }
+
+        /* the grid: the name stays in view when scrolling sideways; the new-row line */
+        .grid-t tr:not(.gr) td:nth-child(1),
+        .grid-t th:nth-child(1) {
+            position: sticky;
+            left: 0;
+            width: 46px;
+            min-width: 46px;
+            background: var(--bg, #0d0f0d);
+            z-index: 1;
+        }
+
+        .grid-t tr:not(.gr) td:nth-child(2),
+        .grid-t th:nth-child(2) {
+            position: sticky;
+            left: 46px;
+            background: var(--bg, #0d0f0d);
+            z-index: 1;
+            box-shadow: inset -1px 0 0 var(--line);
+        }
+
+        .grid-t th:nth-child(1),
+        .grid-t th:nth-child(2) {
+            z-index: 3;
+            background: var(--panel);
+        }
+
+        .grid-t tr.rw:hover td:nth-child(-n+2) {
+            background: #131513;
+        }
+
+        .grid-t tr.rw.on td:nth-child(-n+2) {
+            background: #1d1b14;
+        }
+
+        .grid-t tr.gr .gr-l {
+            position: sticky;
+            left: 14px;
+        }
+
+        .grid-t tr.rw-new td {
+            background: #e9c1760d;
+            border-bottom: 1px solid var(--gold);
+        }
+
+        .grid-t tr.rw-new td:first-child {
+            color: var(--gold);
+        }
+
+        .grid-t tr.rw-new input {
+            max-width: 420px;
+            border-color: var(--gold) !important;
+            background: var(--field) !important;
+        }
+
+        .grid-t tr.rw-new .err {
+            margin-left: 10px;
+        }
+
         /* ---- side panel: previews and links ---- */
         .side {
             position: sticky;
@@ -4961,6 +5119,9 @@
                     class="material-symbols-outlined">search</span>Find anything<kbd>Ctrl K</kbd></button>
             <button id="issues-pill" class="pill" hidden></button>
             <span id="save-pill" class="pill ok">All saved</span>
+            <button id="help-btn" class="btn icon" title="Show the help under every field (else: hover an ⓘ)"
+                aria-label="Show the help under every field" aria-pressed="false"><span
+                    class="material-symbols-outlined">help</span></button>
             <button id="reload-btn" class="btn icon" title="Reload from disk (drops unsaved changes)"
                 aria-label="Reload from disk"><span class="material-symbols-outlined">refresh</span></button>
             <button id="save-btn" class="btn primary" title="Ctrl S"><span

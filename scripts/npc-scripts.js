@@ -107,7 +107,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const rel = npc.relationToParty.toLowerCase().includes('unknown') ? 'unknown' : npc.group;
 
             return `
-            <button type="button" class="npc-card" data-id="${npc.id}">
+            <button type="button" class="npc-card npc-card--${rel}" data-id="${npc.id}">
                 <img class="npc-card__img" src="${npc.image}" alt="" loading="lazy" />
                 <img class="npc-card__avatar" src="${npc.avatar}" alt="" loading="lazy" />
                 <div class="npc-card__shade"></div>

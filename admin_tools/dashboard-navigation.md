@@ -32,3 +32,13 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`, `data/schema.js
 - **Denser forms.** Third- and quarter-width fields stay side by side down to a 560 px form (was 700), so they no longer fall to two per row beside the side panel. Small tables of objects (attacks…) no longer spill out of their card.
 - **Suggestions.** New schema key `suggest` (text): offers the values already used in the field. Set on a session's `arc` and `region`.
 - **Fixes.** Ctrl S / Ctrl K now work while the cursor is in a tag or link box; jumping to a record at a given card keeps that scroll.
+
+# Fast editing, second pass — 20 Dec 2026
+
+- **Create from a link box.** Typing a name that matches nothing in a link box (refs) offers “New <kind> “name””: the record is written with that name and linked (`quickCreate`; not for places, which need a parent). A new NPC gets the campaign picked at the top.
+- **Compact lists.** A list of objects led by a link with one or two short fields (session NPCs met, campaign standings, NPC campaigns, institution members, prophecy cards) is one line per entry, the link as a name, the rest inline, and a type-to-add box (Enter on a new name writes the record).
+- **Session write-up.** Its cards are Overview, People & places, Loot & leads, then the Transcript (last, being long). NPCs met, places and loot are added by typing.
+- **Help.** Each field's help is in an ⓘ beside its label; the ? button of the top bar shows it under every field again (remembered on this computer).
+- **Tables.** The open button and the Name column stay in view when scrolling sideways; Enter in a cell goes to the same cell of the next row (Shift Enter: up); **+ Row** opens a name line at the top: Enter writes the row and moves to its first cell.
+- **No empty screen.** A workspace or list opened with nothing picked opens its last record, else the first of the list; the Atlas opens a place of the current campaign's latest session, so the tree unfolds where the party is.
+- **Keys.** N: a new record of the list on screen (a new row in a grid). Shift N: pick any kind first.

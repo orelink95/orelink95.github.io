@@ -60,8 +60,8 @@
   {
     "id": "davnis",
     "name": "Davnis",
-    "raceClass": "Human Fighter",
-    "background": "Shepherd",
+    "raceClass": "Human Houndmaster Fighter",
+    "background": "Farmer",
     "avatar": "images/avatars/davnis.jpg",
     "quote": "Look over there! Disappearing buildings!",
     "backstory": "A master of distraction and holder of the Alchemist's jug. Always ready to jump into a magical book first, but mostly tired.",

@@ -407,22 +407,218 @@
       },
       {
         "hero": "davnis",
-        "level": 6,
+        "level": 7,
+        "classLine": "Human Houndmaster Fighter 7",
         "stats": {
-          "ac": 15,
-          "hp": 32,
+          "ac": 16,
+          "hp": 79,
           "speed": 30,
-          "str": 10,
-          "dex": 16,
-          "con": 14,
-          "int": 12,
-          "wis": 10,
-          "cha": 14
-        }
+          "str": 17,
+          "dex": 10,
+          "con": 16,
+          "int": 8,
+          "wis": 13,
+          "cha": 12
+        },
+        "attacks": [
+          {
+            "name": "Glaive",
+            "hit": "+6",
+            "damage": "1d10 + 3 slashing",
+            "range": "Reach 10 ft",
+            "notes": "Heavy, two-handed · Mastery: Graze (+3 damage on a miss)"
+          },
+          {
+            "name": "Halberd",
+            "hit": "+6",
+            "damage": "1d10 + 3 slashing",
+            "range": "Reach 10 ft",
+            "notes": "Heavy, two-handed · Mastery: Cleave (attack one more creature within 5 ft of the target)"
+          },
+          {
+            "name": "Quarterstaff",
+            "hit": "+6",
+            "damage": "1d8 + 3 bludgeoning",
+            "range": "5 ft",
+            "notes": "Versatile · Mastery: Topple (DC 12 CON save or Prone)"
+          },
+          {
+            "name": "Longbow",
+            "hit": "+3",
+            "damage": "1d8 piercing",
+            "range": "150/600 ft",
+            "notes": "Ammunition, heavy, two-handed · Mastery: Slow (−10 ft speed until your next turn)"
+          },
+          {
+            "name": "Sickle",
+            "hit": "+6",
+            "damage": "1d4 + 3 piercing",
+            "range": "5 ft",
+            "notes": "Light"
+          }
+        ],
+        "spells": [
+          "spl-forked-tongue",
+          "spl-misty-step"
+        ],
+        "features": [
+          {
+            "feature": "extra-attack"
+          },
+          {
+            "feature": "weapon-mastery"
+          },
+          {
+            "feature": "second-wind",
+            "uses": "3 / Long Rest"
+          },
+          {
+            "feature": "action-surge",
+            "uses": "1 / Short Rest"
+          },
+          {
+            "feature": "tactical-mind"
+          },
+          {
+            "feature": "tactical-shift"
+          },
+          {
+            "feature": "interception"
+          },
+          {
+            "feature": "sentinel"
+          },
+          {
+            "feature": "setup-strike"
+          },
+          {
+            "feature": "helix"
+          },
+          {
+            "feature": "resourceful"
+          },
+          {
+            "feature": "versatile"
+          },
+          {
+            "feature": "skilled"
+          },
+          {
+            "feature": "fey-touched"
+          },
+          {
+            "feature": "tough"
+          },
+          {
+            "feature": "void-tainted"
+          }
+        ],
+        "inventory": [
+          {
+            "text": "Chain mail"
+          },
+          {
+            "text": "Glaive"
+          },
+          {
+            "text": "Halberd"
+          },
+          {
+            "text": "Quarterstaff"
+          },
+          {
+            "text": "Longbow"
+          },
+          {
+            "text": "Sickle"
+          },
+          {
+            "text": "Bandana from Arva"
+          },
+          {
+            "text": "Carved wood dog from Wick"
+          },
+          {
+            "text": "Summoning ritual components"
+          },
+          {
+            "text": "Carpenter's tools"
+          },
+          {
+            "text": "Healer's kit"
+          },
+          {
+            "text": "Iron pot"
+          },
+          {
+            "text": "Shovel"
+          },
+          {
+            "text": "Ylferin's goblet"
+          },
+          {
+            "text": "Sketchy quill"
+          }
+        ]
       },
       {
         "hero": "m3mu",
-        "level": 6
+        "level": 7,
+        "classLine": "Myconid Automaton Sidekick (Cleric) 7",
+        "spellAbility": "wis",
+        "stats": {
+          "ac": 12,
+          "hp": 54,
+          "speed": 20,
+          "initiative": 0,
+          "str": 10,
+          "dex": 10,
+          "con": 12,
+          "int": 10,
+          "wis": 12,
+          "cha": 6
+        },
+        "attacks": [
+          {
+            "name": "Slam",
+            "hit": "+5",
+            "damage": "1d8 bludgeoning + 1d6 poison",
+            "range": "5 ft"
+          }
+        ],
+        "spells": [
+          "spl-guidance",
+          "spl-sacred-flame",
+          "spl-light",
+          "spl-cure-wounds",
+          "spl-healing-word",
+          "spl-angelic-guardian",
+          "spl-lesser-restoration",
+          "spl-warding-bond"
+        ],
+        "features": [
+          {
+            "feature": "sidekick-spellcasting"
+          },
+          {
+            "feature": "battle-medic"
+          },
+          {
+            "feature": "healing-rerolls"
+          },
+          {
+            "feature": "pacifying-spores"
+          },
+          {
+            "feature": "rapport-spores"
+          },
+          {
+            "feature": "superior-darkvision"
+          },
+          {
+            "feature": "telepathy"
+          }
+        ]
       },
       {
         "hero": "pc-wyck",

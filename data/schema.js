@@ -1390,7 +1390,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 page: 'scriptorium.html?session={id}',
                 /* Newest first everywhere (store.all('session')), whatever the order in the file: grouped by campaign, highest number first. */
                 order: { within: 'campaign', by: 'number', desc: true },
-                sections: ['Overview', 'Transcript', 'People & places', 'Loot & leads'],
+                sections: ['Overview', 'People & places', 'Loot & leads', 'Transcript'],   // the long transcript last: the rest is filled in first
                 fields: {
                     campaign: { kind: 'ref', to: ['campaign'], label: 'Campaign', required: true },
                     number: { kind: 'number', label: 'Session number', required: true, help: 'Sets the order (highest = latest); not shown.' },

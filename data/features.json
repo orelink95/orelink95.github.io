@@ -334,5 +334,199 @@
     "activation": "passive",
     "summary": "Unarmed Strike 1d4 + Strength; reroll 1s on its damage; push the target 5 ft on a hit.",
     "body": "**Enhanced Unarmed Strike.** When you hit with your Unarmed Strike and deal damage, you can deal Bludgeoning damage equal to 1d4 plus your Strength modifier instead of the normal damage.\n\n**Damage Rerolls.** When you roll a damage die for an Unarmed Strike, you can reroll it if it rolls a 1, and you must use the new roll.\n\n**Push.** When you hit a creature with an Unarmed Strike as part of the Attack action on your turn, you can deal damage to the target and also push it 5 feet away from you. You can use this benefit only once per turn."
+  },
+  {
+    "id": "second-wind",
+    "name": "Second Wind",
+    "kind": "class",
+    "source": "Fighter 1",
+    "activation": "bonus",
+    "uses": "3 / Long Rest",
+    "summary": "Regain 1d10 + Fighter level Hit Points.",
+    "body": "As a Bonus Action, you regain Hit Points equal to **1d10 + your Fighter level**. You regain one expended use when you finish a Short Rest, and all of them when you finish a Long Rest."
+  },
+  {
+    "id": "action-surge",
+    "name": "Action Surge",
+    "kind": "class",
+    "source": "Fighter 2",
+    "activation": "action",
+    "uses": "1 / Short Rest",
+    "summary": "Take one additional action (not Magic) on your turn.",
+    "body": "On your turn, you can take one additional action, except the Magic action. Once you use this feature, you can’t do so again until you finish a Short or Long Rest."
+  },
+  {
+    "id": "tactical-mind",
+    "name": "Tactical Mind",
+    "kind": "class",
+    "source": "Fighter 2",
+    "activation": "passive",
+    "summary": "On a failed ability check, spend a use of Second Wind to add 1d10; not spent if it still fails.",
+    "body": "When you fail an ability check, you can expend a use of **Second Wind** to add **1d10** to the roll, potentially turning it into a success. If the check still fails, the use of Second Wind is not expended."
+  },
+  {
+    "id": "tactical-shift",
+    "name": "Tactical Shift",
+    "kind": "class",
+    "source": "Fighter 5",
+    "activation": "passive",
+    "summary": "When you use Second Wind, move 5 ft without provoking Opportunity Attacks.",
+    "body": "Whenever you activate **Second Wind**, you can move up to 5 feet without provoking Opportunity Attacks."
+  },
+  {
+    "id": "interception",
+    "name": "Interception",
+    "kind": "class",
+    "source": "Fighting Style",
+    "activation": "reaction",
+    "summary": "Reduce the damage of a hit on a creature within 5 ft of you by 1d10 + proficiency bonus.",
+    "body": "When a creature you can see is hit by an attack while within 5 feet of you, you can take a Reaction to reduce the damage it takes by **1d10 + your Proficiency Bonus**. You must be holding a Shield or a Simple or Martial weapon to use this Reaction."
+  },
+  {
+    "id": "sentinel",
+    "name": "Sentinel",
+    "kind": "feat",
+    "source": "Feat",
+    "activation": "reaction",
+    "summary": "Opportunity Attack when a creature within 5 ft disengages or attacks someone else; a hit drops its speed to 0.",
+    "body": "**Guardian.** When a creature within 5 feet of you takes the Disengage action or hits a target other than you with an attack, you can make an Opportunity Attack against that creature.\n\n**Halt.** When you hit a creature with an Opportunity Attack, its Speed becomes 0 for the rest of the current turn."
+  },
+  {
+    "id": "setup-strike",
+    "name": "Setup Strike",
+    "kind": "class",
+    "source": "Houndmaster",
+    "activation": "passive",
+    "summary": "Deal 1d6 extra damage to prone creatures.",
+    "body": "You deal an extra **1d6** damage to creatures that are Prone."
+  },
+  {
+    "id": "helix",
+    "name": "Helix, the Hound",
+    "kind": "class",
+    "source": "Houndmaster companion",
+    "activation": "passive",
+    "summary": "Davnis’s German Shepherd companion: AC 15, 34 HP, speed 40 ft, Bite +7 (1d6 + 5 piercing, knocks Prone).",
+    "body": "**Helix** is a German Shepherd.\n\n**AC** 15 · **Speed** 40 ft · **Initiative** +2 · **HP** 34  \n**STR** +2 · **DEX** +2 · **CON** +1 · **INT** −4 · **WIS** +1 · **CHA** −2  \n**Skills** Perception +8, Stealth +7  \n**Senses** Darkvision 60 ft, Passive Perception 15\n\n**Pack Tactics.** Helix has Advantage on attack rolls against a creature if an ally is within 5 feet of the target.\n\n**Setup Strike.** Helix deals 1d6 extra damage to Prone creatures.\n\n**Bite.** *Melee attack:* +7 to hit. *Hit:* 1d6 + 5 piercing damage. If the target is Medium or smaller, it has the Prone condition."
+  },
+  {
+    "id": "resourceful",
+    "name": "Resourceful",
+    "kind": "species",
+    "source": "Human",
+    "activation": "passive",
+    "uses": "1 / Long Rest",
+    "summary": "Gain Heroic Inspiration whenever you finish a Long Rest.",
+    "body": "You gain **Heroic Inspiration** whenever you finish a Long Rest."
+  },
+  {
+    "id": "versatile",
+    "name": "Versatile",
+    "kind": "species",
+    "source": "Human",
+    "activation": "passive",
+    "summary": "You gain an Origin feat of your choice.",
+    "body": "You gain an Origin feat of your choice."
+  },
+  {
+    "id": "skilled",
+    "name": "Skilled",
+    "kind": "feat",
+    "source": "Origin feat",
+    "activation": "passive",
+    "summary": "Proficiency in any three skills or tools.",
+    "body": "You gain proficiency in any combination of three skills or tools of your choice."
+  },
+  {
+    "id": "fey-touched",
+    "name": "Fey Touched",
+    "kind": "feat",
+    "source": "Feat",
+    "activation": "passive",
+    "uses": "1 each / Long Rest",
+    "summary": "Cast Misty Step and Forked Tongue once each per Long Rest without a slot.",
+    "body": "You always have **Misty Step** and **Forked Tongue** prepared. You can cast each of them once without a spell slot, and you regain the ability to cast them that way when you finish a Long Rest."
+  },
+  {
+    "id": "tough",
+    "name": "Tough",
+    "kind": "feat",
+    "source": "Farmer",
+    "activation": "passive",
+    "summary": "Hit Point maximum +2 per level.",
+    "body": "Your Hit Point maximum increases by an amount equal to twice your character level when you gain this feat. Whenever you gain a character level thereafter, your Hit Point maximum increases by an additional 2 Hit Points."
+  },
+  {
+    "id": "void-tainted",
+    "name": "Void Tainted",
+    "kind": "other",
+    "source": "The Void",
+    "activation": "passive",
+    "summary": "Marked by the Void: Davnis carries Points of Corruption.",
+    "body": "Davnis came out of the alley ambush marked by the Void. He carries **Points of Corruption**, which Sephet and Wyck’s cleansing ritual could only limit."
+  },
+  {
+    "id": "battle-medic",
+    "name": "Battle Medic",
+    "kind": "class",
+    "source": "Sidekick (Cleric)",
+    "activation": "action",
+    "summary": "Use a Healer’s Kit on a creature within 5 ft: it regains one of its Hit Dice + 5.",
+    "body": "As an action, you can use a Healer’s Kit on a creature within 5 feet of you. It regains Hit Points equal to a roll of one of its Hit Dice **+ 5**."
+  },
+  {
+    "id": "healing-rerolls",
+    "name": "Healing Rerolls",
+    "kind": "class",
+    "source": "Sidekick (Cleric)",
+    "activation": "passive",
+    "summary": "When healing, reroll any 1s and use the new roll.",
+    "body": "When you roll dice to restore Hit Points, reroll any 1s and use the new roll."
+  },
+  {
+    "id": "sidekick-spellcasting",
+    "name": "Spellcasting (Sidekick)",
+    "kind": "class",
+    "source": "Sidekick (Cleric)",
+    "activation": "passive",
+    "uses": "4 × 1st level · 3 × 2nd level",
+    "summary": "Cleric spells with Wisdom; slots regained on a Long Rest.",
+    "body": "You cast cleric spells, using **Wisdom** as your spellcasting ability. You regain all expended spell slots when you finish a Long Rest."
+  },
+  {
+    "id": "superior-darkvision",
+    "name": "Superior Darkvision",
+    "kind": "species",
+    "source": "Myconid Automaton",
+    "activation": "passive",
+    "summary": "Sees in dim light within 120 ft as if it were bright, and in darkness as if it were dim.",
+    "body": "Within 120 feet, you see in dim light as if it were bright light, and in darkness as if it were dim light. In darkness you discern colours only as shades of grey."
+  },
+  {
+    "id": "telepathy",
+    "name": "Telepathy",
+    "kind": "species",
+    "source": "Myconid Automaton",
+    "activation": "passive",
+    "summary": "Communicates telepathically with a creature within 240 ft.",
+    "body": "You can communicate telepathically with any creature you can see within 240 feet of you."
+  },
+  {
+    "id": "rapport-spores",
+    "name": "Rapport Spores",
+    "kind": "species",
+    "source": "Myconid Automaton",
+    "activation": "action",
+    "summary": "Creatures within 20 ft can speak telepathically while within 30 ft of each other, for 1 hour.",
+    "body": "Creatures within 20 feet of you when you release these spores can communicate telepathically with each other for one hour, as long as they are within 30 feet of each other."
+  },
+  {
+    "id": "pacifying-spores",
+    "name": "Pacifying Spores",
+    "kind": "species",
+    "source": "Myconid Automaton",
+    "activation": "action",
+    "summary": "A creature within 10 ft makes a CON save or is Stunned for 1 minute (save at end of each turn).",
+    "body": "Target one creature within 10 feet of you. It must succeed on a **Constitution** saving throw against your spell save DC or have the Stunned condition for 1 minute. It repeats the save at the end of each of its turns, ending the effect on itself on a success."
   }
 ]

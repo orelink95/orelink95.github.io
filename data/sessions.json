@@ -542,5 +542,19 @@
         "by": "pc-wyck"
       }
     ]
+  },
+  {
+    "id": "where-time-flows--stone",
+    "name": "Where Time Flows through the Stone",
+    "hidden": true,
+    "campaign": "last-sigil",
+    "number": 10,
+    "date": {
+      "year": 1693,
+      "month": "Egirawal",
+      "day": 5
+    },
+    "arc": "Main",
+    "summary": "The sunken temple of Halvemere opens itself to the heroes..."
   }
 ]

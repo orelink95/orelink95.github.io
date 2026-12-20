@@ -342,6 +342,15 @@
     appearance: none;
     transition: border-color 150ms var(--ease);
 }
+/* base.css gives every <select> its own grey arrow and a blue focus ring:
+   these drop-downs have the gold chevron and a gold border instead */
+.filter-select__input {
+    background-image: none;
+}
+.filter-select__input:focus {
+    box-shadow: none;
+}
+
 .filter-select:hover .filter-select__input,
 .filter-select__input:focus {
     border-color: color-mix(in srgb, var(--color-secondary) 50%, transparent);
@@ -789,14 +798,12 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    opacity: 0.8;
-    filter: grayscale(100%);
+    opacity: 0.9;
     transition: all 700ms var(--ease);
 }
 .npc-card:hover .npc-card__img {
     transform: scale(1.05);
     opacity: 1;
-    filter: grayscale(0);
 }
 
 .npc-card__shade {
@@ -1200,5 +1207,107 @@ html.has-modal-open {
     }
     .npc-secrets__hint--touch {
         display: inline;
+    }
+}
+
+/* =====================================================================
+   PORTRAIT CARDS: FRAME, RELATION ACCENT, HOVER
+   npc-scripts.js gives each card .npc-card--<relation>.
+   From 640px only (below that the cards are a compact list).
+   ===================================================================== */
+@media (min-width: 640px) {
+    .npc-card {
+        --npc-tone: #9ca3af;
+        border-radius: 0.5rem;
+        border-color: rgb(255 255 255 / 0.08);
+        box-shadow: 0 12px 30px -8px rgb(0 0 0 / 0.6);
+        transition: transform 300ms var(--ease), box-shadow 300ms var(--ease),
+            border-color 300ms var(--ease), filter 300ms var(--ease);
+    }
+    .npc-card--ally { --npc-tone: var(--color-primary); }
+    .npc-card--neutral { --npc-tone: #60a5fa; }
+    .npc-card--hostile { --npc-tone: var(--color-error); }
+    .npc-card--killed { --npc-tone: #7f1d1d; }
+
+    /* Gilt inner frame, like a hung portrait */
+    .npc-card::after {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        z-index: 2;
+        border: 1px solid color-mix(in srgb, var(--color-secondary) 18%, transparent);
+        border-radius: 0.25rem;
+        pointer-events: none;
+        transition: inset 300ms var(--ease), border-color 300ms var(--ease);
+    }
+
+    /* Relation colour along the bottom edge */
+    .npc-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 2;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--npc-tone), transparent);
+        opacity: 0.7;
+        transition: opacity 300ms var(--ease), height 300ms var(--ease);
+    }
+
+    /* Warm the portrait a little at rest */
+    .npc-card__img {
+        opacity: 0.85;
+        filter: saturate(0.9);
+        transition: transform 700ms var(--ease), opacity 300ms var(--ease), filter 300ms var(--ease);
+    }
+
+    .npc-card--killed .npc-card__img {
+        filter: grayscale(85%) brightness(0.8);
+    }
+
+    .npc-card__name {
+        transition: color 300ms var(--ease);
+    }
+
+    /* Hover / keyboard focus: the card steps forward */
+    .npc-card:hover,
+    .npc-card:focus-visible {
+        z-index: 1;
+        transform: translateY(-6px);
+        border-color: color-mix(in srgb, var(--color-secondary) 70%, transparent);
+        box-shadow: 0 24px 50px -12px rgb(0 0 0 / 0.85),
+            0 0 40px color-mix(in srgb, var(--color-secondary) 25%, transparent);
+    }
+    .npc-card:hover::after,
+    .npc-card:focus-visible::after {
+        inset: 5px;
+        border-color: color-mix(in srgb, var(--color-secondary) 65%, transparent);
+    }
+    .npc-card:hover::before,
+    .npc-card:focus-visible::before {
+        height: 4px;
+        opacity: 1;
+    }
+    .npc-card:hover .npc-card__img,
+    .npc-card:focus-visible .npc-card__img {
+        transform: scale(1.08);
+        opacity: 1;
+        filter: saturate(1.15) brightness(1.05);
+    }
+    .npc-card--killed:hover .npc-card__img,
+    .npc-card--killed:focus-visible .npc-card__img {
+        filter: grayscale(40%);
+    }
+    .npc-card:hover .npc-card__name,
+    .npc-card:focus-visible .npc-card__name {
+        color: var(--color-secondary-fixed);
+    }
+}
+
+/* Spotlight: with a mouse, the other cards step back while one is hovered */
+@media (min-width: 640px) and (hover: hover) {
+    .npc-grid:has(.npc-card:hover) .npc-card:not(:hover) {
+        filter: brightness(0.5) saturate(0.6);
     }
 }

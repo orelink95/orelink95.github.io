@@ -136,6 +136,12 @@
     };
 
     // Comes back on the workspace, tool and record last used, unless they no longer exist.
+    // "Show help": every field's help under it, instead of in its ⓘ (remembered on this computer)
+    function setShowHelp(on) {
+        $('#app').classList.toggle('show-help', on);
+        const b = $('#help-btn'); if (b) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+        try { localStorage.setItem('athenaeum.dashboard.help', on ? '1' : '0'); } catch (e) { /* private mode */ }
+    }
     function rememberUI() {
         if (TEST) return;
         kv.set('ui', {
@@ -737,9 +743,10 @@
         if (!entries.length) return;
         const last = S.wsLast[ws];
         const has = v => v && entries.some(e => e.kind === v.kind && e.key === v.key);
-        if (has(last && last.view)) { select(last.view, last.sel); return; }
+        if (has(last && last.view)) { select(last.view, last.sel); autoOpen(); return; }
         const e = entries[0];
         select({ kind: e.kind, key: e.key }, S.lastSel[`${e.kind}:${e.key}`] ?? null);
+        autoOpen();
     }
     // A tool of the current workspace (a sub-tab, a table): back on its last record, except the boards
     function openTool(kind, key) {
@@ -748,6 +755,7 @@
         const board = (kind === 'type' && wsOfDef(TYPES[key]) === 'tables') || (kind === 'single' && key === 'mapIcons');
         const last = S.lastSel[`${kind}:${key}`];
         select(view, !board && kind === 'type' && last && S.data[key].some(r => r.id === last) ? last : null);
+        autoOpen();
     }
 
     /* ---------- the list column ---------- */
@@ -1038,7 +1046,8 @@
             return v;
         }).filter(v => v !== undefined && v !== null && v !== '').join(' · ');
     }
-    const labelHtml = (f, key, id) => `<label ${id ? `for="${id}"` : ''}>${esc(f.label || key)}${f.required ? '<i class="req" title="Required">*</i>' : ''}${f.private ? ' <span class="lock material-symbols-outlined" title="DM only: saved to data/private.json, never published">lock</span>' : ''}</label>`;
+    // The help of a field: under it when "Show help" is on (#app.show-help), else in an ⓘ beside its label
+    const labelHtml = (f, key, id) => `<label ${id ? `for="${id}"` : ''}>${esc(f.label || key)}${f.required ? '<i class="req" title="Required">*</i>' : ''}${f.private ? ' <span class="lock material-symbols-outlined" title="DM only: saved to data/private.json, never published">lock</span>' : ''}${f.help ? ` <span class="help-i material-symbols-outlined" title="${esc(f.help)}">info</span>` : ''}</label>`;
     const helpHtml = f => (f.help ? `<p class="help">${esc(f.help)}</p>` : '');
     const wrap = (f, inner, extra = '') => `<div class="fld w-${widthOf(f)} ${extra}">${inner}</div>`;
 
@@ -1133,7 +1142,7 @@
             case 'text': case 'url': case 'number': case 'date': case 'time': case 'enum': case 'ref': case 'worlddate':
                 return wrap(f, `${labelHtml(f, key, id)}${controlHtml(f, value, path, id)}${help}`);
             case 'boolean':
-                return `<label class="chk" for="${id}">${controlHtml(f, value, path, id)}<span><b>${esc(f.label || key)}</b>${f.help ? `<small>${esc(f.help)}</small>` : ''}</span></label>`;
+                return `<label class="chk" for="${id}" ${f.help ? `title="${esc(f.help)}"` : ''}>${controlHtml(f, value, path, id)}<span><b>${esc(f.label || key)}${f.help ? ` <span class="help-i material-symbols-outlined">info</span>` : ''}</b>${f.help ? `<small class="help">${esc(f.help)}</small>` : ''}</span></label>`;
             case 'markdown': {
                 const ck = JSON.stringify(path), open = S.previews.has(ck);
                 return wrap(f, `<div class="md-head">${labelHtml(f, key, id)}
@@ -1211,8 +1220,46 @@
         }
         return parts.map(p => (p === null ? `<div class="chk-row">${checks.join('')}</div>` : p)).join('');
     }
+    // A record written on the spot from a link box, with just its name (its form fills in the rest).
+    // Not for places, which need to sit somewhere.
+    const canCreate = type => !!TYPES[type] && !TYPES[type].place;
+    function quickCreate(type, name, msg) {
+        const def = TYPES[type], base = slug(name) || type;
+        let id = base, n = 2;
+        while (allIds().has(id)) id = `${base}-${n++}`;
+        const rec = { id, name, ...emptyFor(def) };
+        if (def.fields.campaigns && def.fields.campaigns.kind === 'refs' && curCampaign() && ['rumour', 'notice', 'prophecy', 'npc', 'handout'].includes(type)) rec.campaigns = [curCampaign()];
+        if (type === 'notice') { rec.kind = 'job'; rec.status = 'open'; }
+        if (type === 'npc' && curCampaign()) rec.campaigns = [{ campaign: curCampaign() }];
+        S.data[type].push(rec);
+        toast(msg || `${def.label} “${name}” written and linked. Its name opens it, for the rest.`);
+        return id;
+    }
+    // A list of objects led by a link, with a few short fields (an NPC met + how it went, a faction + its
+    // standing…): one line each, the link as a name, the rest inline; a search box adds a line
+    const compactable = f => {
+        const e = Object.entries(f.fields || {});
+        return e.length >= 2 && e.length <= 3 && e[0][1].kind === 'ref'
+            && e.slice(1).every(([, sf]) => ['text', 'enum', 'number', 'boolean'].includes(sf.kind) && !sf.long && !sf.showIf && !sf.range);
+    };
+    function compactObjectsHtml(f, key, arr, path) {
+        const [[lk, lf], ...rest] = Object.entries(f.fields);
+        const rows = arr.map((item, i) => {
+            const v = (item || {})[lk], r = v ? S.store.get(v) : null;
+            const name = r ? `<a href="#" data-jump="${esc(r.id)}" title="Open">${esc(r.name)}</a>${lf.to.length > 1 ? `<small>${esc(typeLabel(S.store.typeOf(r)))}</small>` : ''}`
+                : `<span class="warn">⚠ ${esc(v || 'nothing linked')}</span>`;
+            const ctl = rest.map(([k, sf]) => `<span class="hs-ctl hs-ctl--${sf.kind}" title="${esc(sf.label || k)}">${sf.kind === 'boolean' ? `<label class="mini">${controlHtml(sf, (item || {})[k], [...path, i, k], fid([...path, i, k]))} ${esc(sf.label || k)}</label>` : controlHtml(sf, (item || {})[k], [...path, i, k], fid([...path, i, k]))}</span>`).join('');
+            return `<div class="hs-row"><div class="hs-name">${name}</div>${ctl}${rowActs(path, i, arr.length)}</div>`;
+        }).join('');
+        const creatable = lf.to.filter(canCreate)[0];
+        return `<div class="sub">
+            <div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span></div>${helpHtml(f)}
+            ${rows ? `<div class="hs-list">${rows}</div>` : ''}
+            ${adderHtml(path, lf.to, { wrap: lk, create: creatable, placeholder: `Add: type a name${creatable ? ` (Enter on a new one writes the ${lc(TYPES[creatable].label)})` : ''}` })}</div>`;
+    }
     function objectsHtml(f, key, value, path) {
         const arr = Array.isArray(value) ? value : [];
+        if (compactable(f)) return compactObjectsHtml(f, key, arr, path);
         const head = `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span></div>${helpHtml(f)}`;
         const add = `<button class="btn ghost" data-action="list-add" data-path="${pathAttr(path)}" data-object="1">+ Add</button>`;
         const acts = (i) => `<span class="acts">
@@ -1317,7 +1364,7 @@
                 .sort((a, b) => (q ? (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)) : 0))
                 .slice(0, 40);
             const exact = opts.some(o => o.label.toLowerCase() === q);
-            if (raw && !exact && box.dataset.create) opts.push({ id: raw, label: `New ${lc(TYPES[box.dataset.create].label)} “${raw}”`, sub: 'write it now', create: true });
+            if (raw && !exact && box.dataset.create) opts.push({ id: raw, type: box.dataset.create, label: `New ${lc(TYPES[box.dataset.create].label)} “${raw}”`, sub: 'write it now', create: true });
             if (raw && !exact && box.dataset.free) opts.push({ id: raw, label: `“${raw}”`, sub: 'plain text', raw: true });
             // typed text no name starts with: Enter takes the new / plain line, not a loose match
             const last = opts[opts.length - 1];
@@ -1330,10 +1377,16 @@
             // The places of each plane, right after the planes
             if (box.dataset.parts !== undefined && S.store.planeParts) (S.data.plane || []).forEach(pl => S.store.planeParts(pl.id, 'place').forEach(v =>
                 opts.push({ id: v.id, label: v.name, sub: `Place · ${pl.name}`, hay: [v.name, v.id, pl.name, ...v.aliases].join(' ').toLowerCase() })));
-            return opts
+            const list = opts
                 .filter(o => !current.includes(o.id) && (!q || o.hay.includes(q)))
                 .sort((a, b) => (q ? (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)) : 0))
                 .slice(0, 60);
+            // a name that is nowhere yet: write the record now (first, when no name starts with it)
+            if (raw && !list.some(o => o.label.toLowerCase() === q)) {
+                const news = to.filter(canCreate).slice(0, 3).map(t => ({ id: raw, type: t, label: `New ${lc(TYPES[t].label)} “${raw}”`, sub: 'write it now', create: true }));
+                if (list.some(o => o.label.toLowerCase().startsWith(q))) list.push(...news); else list.unshift(...news);
+            }
+            return list;
         }
         // tags: values used in the same field elsewhere (or in the pool it filters)
         const generic = path.filter(k => typeof k === 'string');
@@ -1381,20 +1434,15 @@
         // A list of objects (a hero's features, what they carry): one line per pick
         if (box.dataset.wrap) {
             let line;
-            if (pick && pick.create) {
-                const type = box.dataset.create, base = slug(value) || type;
-                let id = base, n = 2;
-                while (allIds().has(id)) id = `${base}-${n++}`;
-                S.data[type].push({ id, name: value });
-                line = { [box.dataset.wrap]: id };
-                toast(`${TYPES[type].label} “${value}” written. Its name opens it, for the full text.`);
-            } else line = pick && pick.raw ? { [box.dataset.free]: value } : { [box.dataset.wrap]: value };
+            if (pick && pick.create) line = { [box.dataset.wrap]: quickCreate(pick.type || box.dataset.create, value) };
+            else line = pick && pick.raw ? { [box.dataset.free]: value } : { [box.dataset.wrap]: value };
             const arr = getAt(curRecord(), path);
             if (Array.isArray(arr)) arr.push(line); else setAt(curRecord(), path, [line]);
             S.refocus = box.dataset.path;
             edited(true);
             return;
         }
+        if (pick && pick.create) value = quickCreate(pick.type, value);
         // A plane's place with no id of its own: fix the one made from its name,
         // so that renaming the place does not break the link
         const part = box.dataset.parts !== undefined ? planePlace(value) : null;
@@ -3260,7 +3308,7 @@
         const groups = gridGroups(type, cols);
         const shown = groups.reduce((n, g) => n + g.recs.length, 0), total = S.data[type].length;
         const span = cols.length + 3;
-        $('#grid-body').innerHTML = groups.map(g => `${g.label ? `<tr class="gr"><td colspan="${span}">${esc(g.label)} · ${g.recs.length}</td></tr>` : ''}${g.recs.map(r => gridRow(type, r, cols)).join('')}`).join('')
+        $('#grid-body').innerHTML = groups.map(g => `${g.label ? `<tr class="gr"><td colspan="${span}"><span class="gr-l">${esc(g.label)} · ${g.recs.length}</span></td></tr>` : ''}${g.recs.map(r => gridRow(type, r, cols)).join('')}`).join('')
             || `<tr><td colspan="${span}" class="empty">${(S.gridQ[type] || '').trim() ? 'No match.' : 'Nothing yet: click + Row.'}</td></tr>`;
         $('#grid-foot').textContent = `${shown === total ? `${total} row${total === 1 ? '' : 's'}` : `${shown} of ${total} rows`} · edit a cell in place, or click a row to open its full form · click a column’s name to sort`;
     }
@@ -3807,6 +3855,79 @@
         dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') create(); });
     }
 
+    // "+ New", "+ Row" and the N key: a new record of what is on screen
+    function newHere() {
+        if (S.page === 'home') { newAnyKind(); return; }
+        if (curWs() === 'atlas') { const ad = atlasAdd(); newRecord({ parent: ad.parent }, ad.type); return; }
+        if (S.view.kind === 'single') { newAnyKind(); return; }
+        if (isBoard()) { gridNewRow(); return; }
+        newRecord();
+    }
+    // Shift N: pick the kind, then its new-record dialog
+    function newAnyKind() {
+        const groups = WS.filter(w => w.id !== 'home' && w.id !== 'site').map(w => ({ w, types: Object.entries(TYPES).filter(([, d]) => wsOfDef(d) === w.id) })).filter(g => g.types.length);
+        const dlg = modal(`<h3>New…</h3>
+            <div class="search"><span class="material-symbols-outlined">search</span><input id="nk-q" placeholder="What kind? (NPC, item, rumour…)" autocomplete="off"></div>
+            <div class="nk-list" id="nk-list">${groups.map(g => `<div class="nk-group"><h4 style="--c:${g.w.color}">${esc(g.w.label)}</h4>
+                ${g.types.map(([t, d]) => `<button class="nk-item" data-nk="${esc(t)}" data-hay="${esc([d.label, d.plural, t, d.group].join(' ').toLowerCase())}"><span class="material-symbols-outlined">${esc(d.icon || 'description')}</span>${esc(d.label)}</button>`).join('')}</div>`).join('')}</div>
+            <p class="muted small">Type to narrow · Enter takes the first · N alone adds to the list on screen</p>`, 'nk');
+        const q = $('#nk-q', dlg);
+        const visible = () => $$('[data-nk]', dlg).filter(b => !b.hidden);
+        q.addEventListener('input', () => {
+            const v = q.value.trim().toLowerCase();
+            $$('[data-nk]', dlg).forEach(b => { b.hidden = !!v && !b.dataset.hay.includes(v); });
+            $$('.nk-group', dlg).forEach(g => { g.hidden = !$$('[data-nk]', g).some(b => !b.hidden); });
+        });
+        q.addEventListener('keydown', e => { if (e.key === 'Enter') { const b = visible()[0]; if (b) b.click(); } });
+        dlg.addEventListener('click', e => { const b = e.target.closest('[data-nk]'); if (!b) return; closeModal(); newRecord({}, b.dataset.nk); });
+        q.focus();
+    }
+    // "+ Row" of a grid: a line at the top to type the name in; Enter writes the record and moves on to its next cell
+    function gridNewRow() {
+        const body = $('#grid-body');
+        if (!body) return;
+        let tr = $('tr.rw-new', body);
+        if (!tr) {
+            const span = gridColumns(S.view.key).length + 3;
+            body.insertAdjacentHTML('afterbegin', `<tr class="rw-new"><td><span class="material-symbols-outlined">add</span></td>
+                <td class="c-name" colspan="${span - 1}"><input id="grid-new" placeholder="Name of the new ${esc(lc(TYPES[S.view.key].label))}, then Enter (Esc: cancel)" aria-label="Name of the new row"><span class="err" id="grid-new-err"></span></td></tr>`);
+            tr = $('tr.rw-new', body);
+            const inp = $('#grid-new', tr);
+            inp.addEventListener('keydown', e => {
+                if (e.key === 'Escape') { e.stopPropagation(); renderGridBody(); return; }
+                if (e.key !== 'Enter') return;
+                e.preventDefault(); e.stopPropagation();
+                const name = inp.value.trim();
+                if (!name) { $('#grid-new-err', tr).textContent = 'Type a name.'; return; }
+                const id = quickCreate(S.view.key, name, `Row “${name}” added — not saved yet. Fill in its cells.`);
+                rebuild();
+                S.gridQ[S.view.key] = '';
+                renderBoard(true); refreshChrome(); renderList();
+                const row = $(`#grid-body tr.rw[data-rec="${CSS.escape(id)}"]`);
+                if (row) { row.scrollIntoView({ block: 'center' }); const c = $('td:nth-child(3) input, td:nth-child(3) select', row) || $('td.c-name input', row); if (c) c.focus(); }
+            });
+        }
+        $('#grid-scroll').scrollTop = 0;
+        $('#grid-new', tr).focus();
+    }
+    // A workspace or tool opened with nothing picked: the last record, else the first of the list
+    // (in the Atlas, a place of the campaign's latest session, so the tree unfolds where the party is)
+    function autoOpen() {
+        if (S.page === 'home' || S.sel || S.view.kind !== 'type' || isBoard()) return;
+        let id = null;
+        if (curWs() === 'atlas') {
+            const camp = curCampaign();
+            for (const ss of S.store.all('session').filter(x => !camp || x.campaign === camp)) {
+                id = (ss.places || []).find(p => { const t = typeOfId(p); return t && TYPES[t].place; });
+                if (id) break;
+            }
+        } else {
+            const b = $('#list-items [data-select]');
+            id = b && b.dataset.select;
+        }
+        if (id) select(curWs() === 'atlas' ? { kind: 'type', key: typeOfId(id) } : S.view, id);
+    }
+
     function deleteRecord() {
         const rec = curRecord(), type = S.view.key;
         const users = [...S.store.children(rec.id), ...S.store.backrefs(rec.id)];
@@ -4128,6 +4249,22 @@
             }
         }
         const k = e.key.toLowerCase();
+        // the grid: Enter goes to the same cell of the next row (Shift Enter: the one above)
+        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && el.matches && el.matches('#grid-body tr.rw input:not([type=checkbox])')) {
+            e.preventDefault();
+            const td = el.closest('td'), tr = td.parentElement, col = [...tr.children].indexOf(td);
+            const rows = $$('#grid-body tr.rw'), n = rows[rows.indexOf(tr) + (e.shiftKey ? -1 : 1)];
+            const next = n && $('input, select', n.children[col]);
+            if (next) { next.focus(); if (next.select) next.select(); } else el.blur();
+            return;
+        }
+        // N: a new record of the list on screen · Shift N: of any kind (not while typing)
+        const typing = el.closest && el.closest('input, textarea, select, [contenteditable="true"]');
+        if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && k === 'n' && $('#modal').hidden && !$('#app').hidden) {
+            e.preventDefault();
+            if (e.shiftKey) newAnyKind(); else newHere();
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); save(); return; }
         if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); quickOpen(); return; }
         if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1); return; }
@@ -4262,7 +4399,7 @@
         if (t.closest('#menu')) closeMenu();
         switch (a) {
             case 'close-modal': closeModal(); break;
-            case 'new': if (curWs() === 'atlas') { const ad = atlasAdd(); newRecord({ parent: ad.parent }, ad.type); } else newRecord(); break;
+            case 'new': newHere(); break;
             case 'new-place': newRecord({ parent: t.dataset.parent }, t.dataset.type); break;
             case 'quick-new': newRecord({}, t.dataset.type); break;
             case 'ref-new': if (rec && path) newRecord({ assign: { rec, path } }, t.dataset.type); break;
@@ -4387,10 +4524,8 @@
         const box = e.target.closest('[data-chips]');
         if (box && !e.target.closest('.tok, .suggest, input')) $('.chip-in', box).focus();
     });
-    $('#new-btn').addEventListener('click', () => {
-        if (curWs() === 'atlas') { const ad = atlasAdd(); newRecord({ parent: ad.parent }, ad.type); }
-        else newRecord();
-    });
+    $('#new-btn').addEventListener('click', newHere);
+    $('#help-btn').addEventListener('click', () => setShowHelp(!$('#app').classList.contains('show-help')));
     $('#new-more').addEventListener('click', e => atlasAddMenu(e.currentTarget));
     $('#camp-btn').addEventListener('click', e => campMenu(e.currentTarget));
     $('#save-btn').addEventListener('click', save);
@@ -4424,6 +4559,8 @@
         $('#gate').hidden = true;
         $('#app').hidden = false;
         $('#brand').title = `Athenaeum · ${io.name()}`;
+        let help = false; try { help = localStorage.getItem('athenaeum.dashboard.help') === '1'; } catch (e) { /* private mode */ }
+        setShowHelp(help);
         await restoreUI();
         if (!S.camp) S.camp = S.store.settings.currentCampaign || 'all';
         renderAll();

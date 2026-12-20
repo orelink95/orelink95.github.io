@@ -39,6 +39,7 @@ showIf    { key, is: [values] } | { key, set: true } | { key, empty: true } — 
           sibling field `key` has one of these values / has a value / has none. Hidden fields keep their value.
 lines     list: one item per line in a text box, instead of tags
 color     text: adds a colour picker            icon  text: Material Symbols name, previewed
+suggest   text: offers the values the other records of the type already use in this field
 focus     text: a CSS position ("50% 30%") set with two sliders
 range     number: [min, max] adds a slider       choices  number: [[value, label], …] as a menu
 layers    map: offers the world map's layer (continents only)
@@ -1394,8 +1395,8 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     campaign: { kind: 'ref', to: ['campaign'], label: 'Campaign', required: true },
                     number: { kind: 'number', label: 'Session number', required: true, help: 'Sets the order (highest = latest); not shown.' },
                     date: { kind: 'worlddate', label: 'In-world date', help: 'Empty = unknown: the timeline puts the session between its neighbours.' },
-                    region: { kind: 'text', label: 'Region' },
-                    arc: { kind: 'text', label: 'Arc', help: 'Sessions with the same arc form a chapter: write it exactly as in the campaign’s Chapters.' },
+                    region: { kind: 'text', label: 'Region', suggest: true },
+                    arc: { kind: 'text', label: 'Arc', suggest: true, help: 'Sessions with the same arc form a chapter: write it exactly as in the campaign’s Chapters (the arcs already used are offered).' },
                     summary: { kind: 'text', label: 'Summary', long: true },
                     places: { kind: 'refs', to: ['poi', 'district', 'settlement', 'country', 'continent', 'plane'], planePlaces: true, label: 'Places visited', section: 'People & places', help: 'Planes, demiplanes and the places of a plane too (shown as “Place · <plane>”; choosing one gives it a fixed id). On the Journey they are listed under “Off the map”.' },
                     otherPlaces: { kind: 'list', label: 'Places with no page', section: 'People & places' },

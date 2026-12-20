@@ -381,8 +381,15 @@
     const recordErrors = (type, id) => ofRecord(S.issues.errors, type, id);
     const recordWarnings = (type, id) => ofRecord(S.issues.warnings, type, id);
     const singleIssues = (list, name) => list.filter(e => e.startsWith(`[${name}]`));
-    function getAt(obj, path) { return path.reduce((o, k) => (o == null ? undefined : o[k]), obj); }
+    // A path may start with "@<id>": it then reaches into that record, not the open one
+    // (a hero's form edits the hero's sheets, which live in the campaigns: ['@<campaign>', 'sheets', 0, …])
+    const recById = id => { for (const list of Object.values(S.data)) { const r = list.find(x => x.id === id); if (r) return r; } return null; };
+    const isRooted = path => typeof path[0] === 'string' && path[0][0] === '@';
+    const rooted = (obj, path) => (isRooted(path) ? [recById(path[0].slice(1)), path.slice(1)] : [obj, path]);
+    function getAt(obj, path) { [obj, path] = rooted(obj, path); return path.reduce((o, k) => (o == null ? undefined : o[k]), obj); }
     function setAt(obj, path, value) {
+        [obj, path] = rooted(obj, path);
+        if (!obj) return;
         let o = obj;
         for (let i = 0; i < path.length - 1; i++) {
             if (o[path[i]] == null || typeof o[path[i]] !== 'object') o[path[i]] = typeof path[i + 1] === 'number' ? [] : {};
@@ -439,7 +446,10 @@
             case 'festival': return [r.on && r.on.month ? `${r.on.day || '?'} ${r.on.month}${Number(r.days) > 1 ? ` · ${r.days} days` : ''}` : 'No date', r.kind && r.kind !== 'festival' ? enumLabel('festivalKind', r.kind) : ''].filter(Boolean).join(' · ');
             case 'plane': return [r.sealed ? 'Sealed' : '', r.kind === 'circle' ? `circle ${r.circle || '?'}` : '', r.kind === 'demiplane' && r.anchor ? `in ${nameOf(r.anchor)}` : ''].filter(Boolean).join(' · ');
             case 'event': return [r.sealed ? 'Hidden' : '', eventWhen(r), r.kind && r.kind !== 'event' ? enumLabel('eventKind', r.kind).split(' (')[0] : ''].filter(Boolean).join(' · ');
-            case 'hero': return r.raceClass || '';
+            case 'hero': {
+                const c = (S.data.campaign || []).find(x => x.id === curCampaign()), sh = c && (c.sheets || []).find(b => b && b.hero === r.id);
+                return [sh && sh.level ? `Lv ${sh.level}` : '', (sh && sh.classLine) || r.raceClass].filter(Boolean).join(' · ');
+            }
             case 'feature': return [enumLabel('featureKind', r.kind), r.source].filter(Boolean).join(' · ');
             case 'menuItem': return `${r.basePrice ?? '?'} cp · ${enumLabel('tavernTier', r.minTier)}–${enumLabel('tavernTier', r.maxTier)}`;
             case 'service': return [`${r.basePrice ?? '?'} cp`, r.unit].filter(Boolean).join(' · ');
@@ -1053,6 +1063,12 @@
                     <input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" placeholder="icon name"></div>`;
                 if (f.kind === 'url' && io === folderIO) return `<div class="row"><input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}">
                     <button class="btn" data-action="pick-image" data-path="${p}">Choose…</button></div>`;
+                if (f.suggest && !isSingle()) {
+                    // the values already used in this field, offered as you type
+                    const key = path[path.length - 1], seen = [...new Set((S.data[S.view.key] || []).map(r => r[key]).filter(v => typeof v === 'string' && v.trim()))].sort();
+                    return `<input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" list="dl-${esc(key)}" autocomplete="off">
+                        <datalist id="dl-${esc(key)}">${seen.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`;
+                }
                 return `<input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}">`;
             }
             case 'number':
@@ -1102,11 +1118,12 @@
         const subs = Object.values(f.fields || {});
         return subs.length <= 5 && subs.every(sf => TABLE_KINDS.includes(sf.kind) && !sf.long && !sf.showIf && !sf.range);
     };
-    const colOf = (key, sf) => sf.kind === 'number' ? 'minmax(64px,.55fr)'
-        : /^(name|title|label)$/.test(key) ? 'minmax(130px,1.4fr)'
+    // (small minimums: a row of five fields and its buttons fits a narrow form without spilling out)
+    const colOf = (key, sf) => sf.kind === 'number' ? 'minmax(56px,.55fr)'
+        : /^(name|title|label)$/.test(key) ? 'minmax(100px,1.4fr)'
             : sf.kind === 'boolean' ? '56px'
-                : /desc|description|text/.test(key) && sf.kind === 'text' ? 'minmax(140px,2fr)'
-                    : 'minmax(110px,1fr)';
+                : /desc|description|text/.test(key) && sf.kind === 'text' ? 'minmax(110px,2fr)'
+                    : 'minmax(72px,1fr)';
 
     function fieldHtml(f, key, value, path, holder) {
         if (!shown(f, holder)) return '';
@@ -1289,9 +1306,24 @@
     // Suggestions of a tag / link input
     function suggestions(box, q) {
         const path = JSON.parse(box.dataset.path);
-        const current = getAt(curRecord(), path) || [];
+        const wrap = box.dataset.wrap;
+        const current = (getAt(curRecord(), path) || []).map(x => (wrap ? x && x[wrap] : x));
         const raw = q.trim();
         q = raw.toLowerCase();
+        if (box.dataset.to && wrap) {
+            const to = JSON.parse(box.dataset.to);
+            const opts = to.flatMap(t => (S.data[t] || []).map(r => ({ id: r.id, label: r.name, sub: subtitle(t, r), hay: [r.name, r.id, ...(r.aliases || [])].join(' ').toLowerCase() })))
+                .filter(o => !current.includes(o.id) && (!q || o.hay.includes(q)))
+                .sort((a, b) => (q ? (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)) : 0))
+                .slice(0, 40);
+            const exact = opts.some(o => o.label.toLowerCase() === q);
+            if (raw && !exact && box.dataset.create) opts.push({ id: raw, label: `New ${lc(TYPES[box.dataset.create].label)} “${raw}”`, sub: 'write it now', create: true });
+            if (raw && !exact && box.dataset.free) opts.push({ id: raw, label: `“${raw}”`, sub: 'plain text', raw: true });
+            // typed text no name starts with: Enter takes the new / plain line, not a loose match
+            const last = opts[opts.length - 1];
+            if (last && (last.create || last.raw) && !opts.some(o => !o.create && !o.raw && o.label.toLowerCase().startsWith(q))) opts.unshift(opts.pop());
+            return opts;
+        }
         if (box.dataset.to) {
             const to = JSON.parse(box.dataset.to);
             const opts = to.flatMap(t => (S.data[t] || []).map(r => ({ id: r.id, label: r.name, sub: r.parent ? nameOf(r.parent) : (to.length > 1 ? TYPES[t].label : subtitle(t, r)), hay: [r.name, r.id, ...(r.aliases || [])].join(' ').toLowerCase() })));
@@ -1339,12 +1371,30 @@
     function addChip(input, value) {
         const box = input.closest('[data-chips]');
         const path = JSON.parse(box.dataset.path);
+        let pick = value && typeof value === 'object' ? value : null;
         if (value === undefined) {
             const sug = $('.suggest', box);
-            const pick = !sug.hidden && sug._list && sug._list[sug._i];
+            pick = !sug.hidden && sug._list && sug._list[sug._i];
             value = pick ? pick.id : (!box.dataset.to ? input.value.trim() : '');
-        }
+        } else if (pick) value = pick.id;
         if (!value) return;
+        // A list of objects (a hero's features, what they carry): one line per pick
+        if (box.dataset.wrap) {
+            let line;
+            if (pick && pick.create) {
+                const type = box.dataset.create, base = slug(value) || type;
+                let id = base, n = 2;
+                while (allIds().has(id)) id = `${base}-${n++}`;
+                S.data[type].push({ id, name: value });
+                line = { [box.dataset.wrap]: id };
+                toast(`${TYPES[type].label} “${value}” written. Its name opens it, for the full text.`);
+            } else line = pick && pick.raw ? { [box.dataset.free]: value } : { [box.dataset.wrap]: value };
+            const arr = getAt(curRecord(), path);
+            if (Array.isArray(arr)) arr.push(line); else setAt(curRecord(), path, [line]);
+            S.refocus = box.dataset.path;
+            edited(true);
+            return;
+        }
         // A plane's place with no id of its own: fix the one made from its name,
         // so that renaming the place does not break the link
         const part = box.dataset.parts !== undefined ? planePlace(value) : null;
@@ -1408,7 +1458,8 @@
             // A card holding a single object (Tavern, Shop, Temple, Statistics): its fields straight on the card
             const only = optionalBlock(sec) || (sec.fields.length === 1 && sec.fields[0][1].kind === 'object' ? sec.fields[0] : null);
             let body, extra = '';
-            if (only) {
+            if (S.view.key === 'campaign' && sec.fields.length === 1 && sec.fields[0][0] === 'sheets') body = sheetRoster(rec);
+            else if (only) {
                 const [key, f] = only, v = rec[key];
                 if (f.optional) extra = `<button class="btn sm danger" data-action="remove-block" data-key="${esc(key)}">Remove ${esc((f.label || key).toLowerCase())}</button>`;
                 const comp = companionsOf(sec);
@@ -1426,11 +1477,18 @@
                 <div class="sec-body">${body}</div>
             </section>`;
         }).filter(Boolean);
+        // A hero: its sheets (one per campaign) right after Identity
+        const idxTitles = secs.map(s => ({ title: s.title, role: !!optionalBlock(s) }));
+        if (S.view.key === 'hero') {
+            const sheets = heroSheetCards(rec);
+            cards.splice(1, 0, ...sheets.map(x => x.html));
+            idxTitles.splice(1, 0, ...sheets.map(x => ({ title: x.title })));
+        }
         const roles = addable.filter(s => s.title !== 'Look');
         const addBtn = addable.length ? `<button class="sec-add" data-action="sec-add" data-menu-left="1" aria-haspopup="menu" title="${esc(addable.map(s => s.title).join(', '))}">
                 <span class="material-symbols-outlined">add</span>${roles.length && S.view.key === 'poi' ? 'Role' : 'Add'}</button>` : '';
-        const index = secs.length > 1 || addBtn ? `<nav class="sec-index">${secs.map(s =>
-            `<a href="#${secId(s.title)}" data-sec="${secId(s.title)}" class="${optionalBlock(s) ? 'role' : ''}">${esc(s.title)}</a>`).join('')}${addBtn}</nav>` : '';
+        const index = idxTitles.length > 1 || addBtn ? `<nav class="sec-index">${idxTitles.map(s =>
+            `<a href="#${secId(s.title)}" data-sec="${secId(s.title)}" class="${s.role ? 'role' : ''}">${esc(s.title)}</a>`).join('')}${addBtn}</nav>` : '';
         const url = !isSingle() && S.store.url(rec.id);
         const board = isBoard();
         // Hidden from players: the switch, and a line saying why when it follows another record
@@ -2294,7 +2352,163 @@
         });
         return `<div class="box"><h4>Hero sheets</h4>
             ${lines.length ? `<div class="stack">${lines.join('')}</div>` : '<p class="warn">In no party yet: add the hero to a campaign’s Party.</p>'}
-            <p class="hint">Level, statistics, spells, features and what the hero carries depend on the campaign: open it, then its Hero sheets card.</p></div>`;
+            <p class="hint">Level, statistics, spells, features and what the hero carries depend on the campaign: each campaign has its Sheet card in this form.</p></div>`;
+    }
+
+    /* ---------- hero sheets, edited on the hero ----------
+       A hero's sheet lives in each campaign (campaign.sheets), but it is edited
+       here, on the hero's own form: one card per campaign, laid out like a
+       character sheet. Its fields write to the campaign through "@<campaign>"
+       paths (getAt / setAt). The campaign's own form only lists the sheets. */
+    const ABIL = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+    const signedN = n => (n == null || Number.isNaN(n) ? '—' : n >= 0 ? `+${n}` : `−${Math.abs(n)}`);
+    const modOf = v => (typeof v === 'number' ? Math.floor((v - 10) / 2) : null);
+    const sheetSecTitle = c => `Sheet · ${c.name || c.id}`;
+    // The campaigns a hero has a sheet in, or is in the party of: the campaign picked at the top first
+    function heroCampaigns(hero) {
+        const list = (S.data.campaign || []).filter(c => (c.party || []).includes(hero.id) || (c.sheets || []).some(b => b && b.hero === hero.id));
+        const cur = curCampaign();
+        return list.sort((a, b) => (b.id === cur) - (a.id === cur));
+    }
+    function sheetCalc(sh) {
+        const st = (sh && sh.stats) || {}, lvl = typeof (sh || {}).level === 'number' ? sh.level : null;
+        const prof = lvl ? Math.ceil(lvl / 4) + 1 : null;
+        const cm = sh && sh.spellAbility ? modOf(st[sh.spellAbility]) : null;
+        return {
+            prof, mods: Object.fromEntries(ABIL.map(k => [k, modOf(st[k])])),
+            init: typeof st.initiative === 'number' ? st.initiative : modOf(st.dex),
+            dc: prof != null && cm != null ? 8 + prof + cm : null, atk: prof != null && cm != null ? prof + cm : null,
+        };
+    }
+    // The worked-out numbers follow the typing
+    function refreshSheetCalc(box) {
+        const sh = getAt(null, JSON.parse(box.dataset.sheet));
+        if (!sh) return;
+        const k = sheetCalc(sh);
+        ABIL.forEach(a => { const el = $(`[data-calc="${a}"]`, box); if (el) el.textContent = signedN(k.mods[a]); });
+        const set = (n, v) => { const el = $(`[data-calc="${n}"]`, box); if (el) el.textContent = v; };
+        set('prof', signedN(k.prof)); set('dc', k.dc ?? '—'); set('atk', signedN(k.atk));
+        const ini = $('[data-calc-ph="init"]', box); if (ini) ini.placeholder = signedN(modOf(((sh.stats) || {}).dex));
+    }
+    // A search box that adds a line to a list of objects: {[wrap]: picked id}, or {[free]: typed text},
+    // or a new record of type `create`, written now and linked (see suggestions / addChip)
+    const adderHtml = (path, to, { wrap, free, create, placeholder }) => `<div class="chips adder" data-chips data-path="${pathAttr(path)}" data-to="${esc(JSON.stringify(to))}" data-wrap="${esc(wrap)}"
+            ${free ? `data-free="${esc(free)}"` : ''} ${create ? `data-create="${esc(create)}"` : ''}>
+            <span class="material-symbols-outlined adder-i">add</span><input class="chip-in" data-chip-in autocomplete="off" placeholder="${esc(placeholder)}">
+            <div class="suggest" hidden></div></div>`;
+    const rowActs = (path, i, n) => `<span class="acts">
+            <button class="btn icon" data-action="move" data-dir="-1" data-path="${pathAttr([...path, i])}" title="Move up" ${i === 0 ? 'disabled' : ''}><span class="material-symbols-outlined">arrow_upward</span></button>
+            <button class="btn icon" data-action="move" data-dir="1" data-path="${pathAttr([...path, i])}" title="Move down" ${i === n - 1 ? 'disabled' : ''}><span class="material-symbols-outlined">arrow_downward</span></button>
+            <button class="btn icon" data-action="remove" data-path="${pathAttr([...path, i])}" title="Remove"><span class="material-symbols-outlined">close</span></button></span>`;
+    function sheetBody(hero, c, idx) {
+        const sh = c.sheets[idx] || {}, P = [`@${c.id}`, 'sheets', idx];
+        const SF = TYPES.campaign.fields.sheets.fields, st = sh.stats || {}, k = sheetCalc(sh);
+        const num = (key, label, opts = {}) => {
+            const path = [...P, 'stats', key];
+            return `<div class="hs-box ${opts.cls || ''}"><label for="${fid(path)}">${label}</label>
+                <input id="${fid(path)}" type="number" data-path="${pathAttr(path)}" data-kind="number" value="${st[key] ?? ''}" ${opts.ph != null ? `placeholder="${esc(opts.ph)}" data-calc-ph="${key === 'initiative' ? 'init' : ''}"` : ''} ${opts.title ? `title="${esc(opts.title)}"` : ''}>
+                ${opts.calc ? `<small data-calc="${key}">${signedN(k.mods[key])}</small>` : ''}</div>`;
+        };
+        const lvlPath = [...P, 'level'], clsPath = [...P, 'classLine'], abPath = [...P, 'spellAbility'];
+        const feats = Array.isArray(sh.features) ? sh.features : [], FP = [...P, 'features'];
+        const inv = Array.isArray(sh.inventory) ? sh.inventory : [], IP = [...P, 'inventory'];
+        const featRows = feats.map((x, i) => {
+            const fr = x && x.feature ? S.store.get(x.feature) : null;
+            const name = fr ? `<a href="#" data-jump="${esc(fr.id)}" title="Open the feature">${esc(fr.name)}</a>` : `<span class="warn">⚠ ${esc((x && x.feature) || 'no feature')}</span>`;
+            const meta = fr ? [enumLabel('featureKind', fr.kind), fr.source].filter(Boolean).join(' · ') : '';
+            return `<div class="hs-row"><div class="hs-name">${name}${meta ? `<small>${esc(meta)}</small>` : ''}</div>
+                <input class="hs-uses" data-path="${pathAttr([...FP, i, 'uses'])}" data-kind="text" value="${esc((x || {}).uses)}" placeholder="${esc(fr && fr.uses ? fr.uses : 'Uses')}" title="Uses for this hero. Empty = the feature’s own${fr && fr.uses ? ` (${fr.uses})` : ''}">
+                ${rowActs(FP, i, feats.length)}</div>`;
+        }).join('');
+        const invRows = inv.map((x, i) => {
+            const it = x && x.item ? S.store.get(x.item) : null;
+            const what = x && x.item
+                ? `<div class="hs-name">${it ? `<a href="#" data-jump="${esc(it.id)}" title="Open the item card">${esc(it.name)}</a><small>card${it.rarity ? ' · ' + esc(it.rarity) : ''}</small>` : `<span class="warn">⚠ ${esc(x.item)}</span>`}</div>`
+                : `<input class="hs-text" data-path="${pathAttr([...IP, i, 'text'])}" data-kind="text" value="${esc((x || {}).text)}" placeholder="What it is">`;
+            return `<div class="hs-row">${what}
+                <input class="hs-qty" data-path="${pathAttr([...IP, i, 'qty'])}" data-kind="text" value="${esc((x || {}).qty)}" placeholder="Qty" title="Quantity: ×3, 30 ft…">
+                ${rowActs(IP, i, inv.length)}</div>`;
+        }).join('');
+        return `<div class="hsheet" data-sheet="${pathAttr(P)}">
+            <div class="hs-top">
+                <div class="fld hs-lvl"><label for="${fid(lvlPath)}">Level</label><input id="${fid(lvlPath)}" type="number" min="1" max="20" data-path="${pathAttr(lvlPath)}" data-kind="number" value="${sh.level ?? ''}"></div>
+                <div class="fld hs-cls"><label for="${fid(clsPath)}">Species and class</label><input id="${fid(clsPath)}" data-path="${pathAttr(clsPath)}" data-kind="text" value="${esc(sh.classLine)}" placeholder="${esc(hero.raceClass || 'e.g. Elf Wizard 5')}" title="Empty = the hero’s own (Identity)"></div>
+                <div class="fld hs-ab"><label for="${fid(abPath)}">Spellcasting</label>${controlHtml(SF.spellAbility, sh.spellAbility, abPath, fid(abPath))}</div>
+            </div>
+            <div class="hs-strip">
+                ${num('ac', 'AC')}${num('hp', 'HP', { title: 'Hit points (max)' })}${num('speed', 'Speed')}${num('initiative', 'Init.', { ph: signedN(modOf(st.dex)), title: 'Initiative bonus. Empty = the DEX modifier.' })}
+                <span class="hs-sep"></span>
+                ${ABIL.map(a => num(a, a.toUpperCase(), { calc: true, cls: 'abil' })).join('')}
+            </div>
+            <p class="hs-calc">Proficiency <b data-calc="prof">${signedN(k.prof)}</b> · Spell save DC <b data-calc="dc">${k.dc ?? '—'}</b> · Spell attack <b data-calc="atk">${signedN(k.atk)}</b> <span class="muted">(worked out from the level and the scores)</span></p>
+            <div class="hs-block">${objectsHtml(SF.attacks, 'attacks', sh.attacks, [...P, 'attacks'])}</div>
+            <div class="hs-block"><div class="sub-head"><label>Spells known</label><span class="muted">${(sh.spells || []).length || ''}</span></div>${chipsHtml(Array.isArray(sh.spells) ? sh.spells : [], [...P, 'spells'], fid([...P, 'spells']), ['spell'])}</div>
+            <div class="hs-cols">
+                <div class="hs-block"><div class="sub-head"><label>Features & feats</label><span class="muted">${feats.length || ''}</span></div>
+                    <div class="hs-list">${featRows}</div>
+                    ${adderHtml(FP, ['feature'], { wrap: 'feature', create: 'feature', placeholder: 'Add a feature: type its name (Enter on a new name writes it)' })}</div>
+                <div class="hs-block"><div class="sub-head"><label>Carries</label><span class="muted">${inv.length || ''}</span></div>
+                    <div class="hs-list">${invRows}</div>
+                    ${adderHtml(IP, ['item'], { wrap: 'item', free: 'text', placeholder: 'Add: an item card, or any text (“Hempen rope”)' })}</div>
+            </div>
+        </div>`;
+    }
+    // The cards of a hero's sheets: [{title, html}]
+    function heroSheetCards(hero) {
+        const camps = heroCampaigns(hero);
+        const others = (S.data.campaign || []).filter(c => !camps.includes(c));
+        const joinBtns = others.map(c => `<button class="btn sm" data-action="sheet-new" data-camp="${esc(c.id)}">+ ${esc(c.name)}</button>`).join('');
+        const cards = camps.map(c => {
+            const idx = (c.sheets || []).findIndex(b => b && b.hero === hero.id);
+            const title = sheetSecTitle(c), k = `sec:hero:${title}`, collapsed = S.collapsed.has(k);
+            const notInParty = !(c.party || []).includes(hero.id);
+            const body = idx < 0
+                ? `<div class="hs-none"><p>No sheet in ${esc(c.name)} yet.</p><button class="btn primary" data-action="sheet-new" data-camp="${esc(c.id)}">+ Create the sheet</button></div>`
+                : `${notInParty ? `<p class="warn">Not in the party of ${esc(c.name)}: the sheet is not shown on the site. <button class="lnk" data-action="sheet-new" data-camp="${esc(c.id)}">Add to the party</button></p>` : ''}${sheetBody(hero, c, idx)}`;
+            return { title, html: `<section class="sec ${collapsed ? 'collapsed' : ''}" id="${secId(title)}">
+                <header class="sec-head" data-action="collapse" data-key="${esc(k)}">
+                    <span class="material-symbols-outlined">contract</span><h3>${esc(title)}</h3>
+                    <button class="btn sm" data-jump="${esc(c.id)}" title="Open the campaign">Campaign</button>
+                    <span class="material-symbols-outlined chev">expand_more</span>
+                </header>
+                <div class="sec-body">${body}</div></section>` };
+        });
+        if (!camps.length || joinBtns) cards.push({ title: camps.length ? 'Other campaigns' : 'Sheet', html: `<section class="sec sec-join" id="${secId(camps.length ? 'Other campaigns' : 'Sheet')}">
+            <header class="sec-head"><span class="material-symbols-outlined">group_add</span><h3>${camps.length ? 'Other campaigns' : 'Sheet'}</h3></header>
+            <div class="sec-body"><p class="muted">${camps.length ? 'Adds the hero to its party, with an empty sheet.' : 'Not in any party yet. Add the hero to a campaign: it gets an empty sheet to fill in here.'}</p>
+            <div class="row wrap">${joinBtns || '<span class="muted">No campaign yet.</span>'}</div></div></section>` });
+        return cards;
+    }
+    // Adds the hero to the campaign's party, with an empty sheet (if missing)
+    function sheetNew(heroId, campId) {
+        const c = (S.data.campaign || []).find(x => x.id === campId);
+        if (!c) return;
+        if (!(c.party || []).includes(heroId)) c.party = [...(c.party || []), heroId];
+        if (!(c.sheets || []).some(b => b && b.hero === heroId)) c.sheets = [...(c.sheets || []), { hero: heroId, stats: {} }];
+        const h = S.store.get(heroId);
+        S.scrollTo = secId(sheetSecTitle(c));
+        edited(true);
+        toast(`${h ? h.name : heroId}: sheet in ${c.name} added — not saved yet`);
+    }
+    // The campaign's Hero sheets card: a roster; each sheet opens on its hero
+    function sheetRoster(c) {
+        const sheets = Array.isArray(c.sheets) ? c.sheets : [];
+        const missing = (c.party || []).filter(h => !sheets.some(b => b && b.hero === h));
+        const rows = sheets.map((sh, i) => {
+            const h = sh && S.store.get(sh.hero), st = (sh && sh.stats) || {};
+            const n = a => (Array.isArray(sh && sh[a]) ? sh[a].length : 0);
+            return `<tr>
+                <td>${h ? `<b>${esc(h.name)}</b>` : `<span class="warn">⚠ ${esc((sh && sh.hero) || 'no hero')}</span>`}${h && !(c.party || []).includes(h.id) ? ' <small class="warn">not in party</small>' : ''}</td>
+                <td class="num">${esc(sh && sh.level != null ? sh.level : '—')}</td>
+                <td class="muted">${esc((sh && sh.classLine) || (h && h.raceClass) || '')}</td>
+                <td class="num">${esc(st.ac ?? '—')}</td><td class="num">${esc(st.hp ?? '—')}</td>
+                <td class="muted small">${[n('attacks') && `${n('attacks')} attacks`, n('spells') && `${n('spells')} spells`, n('features') && `${n('features')} features`, n('inventory') && `${n('inventory')} carried`].filter(Boolean).join(' · ') || 'empty'}</td>
+                <td class="acts-c">${h ? `<button class="btn sm primary" data-action="sheet-open" data-hero="${esc(h.id)}" data-camp="${esc(c.id)}"><span class="material-symbols-outlined">edit</span>Edit</button>` : ''}
+                    <button class="btn icon" data-action="sheet-remove" data-i="${i}" title="Delete this sheet"><span class="material-symbols-outlined">delete</span></button></td></tr>`;
+        }).join('');
+        return `<p class="help">Each sheet is edited on its hero (Cast › Heroes), laid out like a character sheet. A hero of the party with no sheet shows no statistics on the site.</p>
+            ${rows ? `<table class="roster"><thead><tr><th>Hero</th><th>Lv</th><th>Species and class</th><th>AC</th><th>HP</th><th>On the sheet</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No sheet yet.</p>'}
+            ${missing.length ? `<div class="row wrap" style="margin-top:12px"><span class="muted">No sheet yet:</span>${missing.map(h => `<button class="btn sm" data-action="sheet-new" data-hero="${esc(h)}" data-camp="${esc(c.id)}">+ ${esc(nameOf(h))}</button>`).join('')}</div>` : ''}`;
     }
 
     /* ---------- printing cards: tick them in the list, print one sheet ----------
@@ -3467,8 +3681,9 @@
             S.recent = [{ type: view.key, id: S.sel }, ...S.recent.filter(x => !(x.type === view.key && x.id === S.sel))].slice(0, 12);
         }
         if (!sameTool) S.boardShown = null;
+        const keepScroll = !!S.scrollTo;   // renderEditor scrolls to a card (S.scrollTo)
         renderAll();
-        $('#editor').scrollTop = 0;
+        if (!keepScroll) $('#editor').scrollTop = 0;
         const active = $('#list-items .li.active'); if (active) active.scrollIntoView({ block: 'nearest' });
     }
     function jump(id) {
@@ -3860,6 +4075,8 @@
             const wdd = row.classList.contains('wdate') && $('[data-weekday]', row);
             if (wdd && S.store.calendar) wdd.textContent = S.store.calendar.weekday(getAt(holder, path.slice(0, -1)) || {});
         }
+        const hs = el.closest('[data-sheet]');
+        if (hs) refreshSheetCalc(hs);
         const fb = el.closest('[data-focus-for]');
         if (fb && !('fx' in el.dataset) && !('fy' in el.dataset)) {
             const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(el.value);
@@ -3879,12 +4096,12 @@
     });
     document.addEventListener('keydown', e => {
         const el = e.target;
-        if (el.matches && el.matches('[data-chip-in]')) {
+        if (el.matches && el.matches('[data-chip-in]') && !e.ctrlKey && !e.metaKey && !e.altKey) {   // (Ctrl S, Ctrl K… still work here)
             if (e.key === 'ArrowDown') { e.preventDefault(); moveSuggest(el, 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); moveSuggest(el, -1); }
             else if (e.key === 'Enter' || (e.key === ',' && !el.closest('[data-chips]').dataset.to)) { e.preventDefault(); addChip(el); }
             else if (e.key === 'Escape') { $('.suggest', el.closest('[data-chips]')).hidden = true; e.stopPropagation(); }
-            else if (e.key === 'Backspace' && !el.value) {
+            else if (e.key === 'Backspace' && !el.value && !el.closest('[data-chips]').dataset.wrap) {
                 const box = el.closest('[data-chips]'), arr = getAt(curRecord(), JSON.parse(box.dataset.path));
                 if (Array.isArray(arr) && arr.length) { arr.pop(); S.refocus = box.dataset.path; edited(true); }
             }
@@ -3933,7 +4150,7 @@
         if (sg) {
             e.preventDefault();
             const box = sg.closest('[data-chips]'), sug = $('.suggest', box);
-            addChip($('.chip-in', box), sug._list[Number(sg.dataset.i)].id);
+            addChip($('.chip-in', box), sug._list[Number(sg.dataset.i)]);
         }
     });
     // Chips: drag to reorder
@@ -4069,6 +4286,15 @@
                 edited(true); break;
             }
             case 'remove-block': removeBlock(t.dataset.key); break;
+            case 'sheet-new': sheetNew(t.dataset.hero || (rec && rec.id), t.dataset.camp); break;
+            case 'sheet-open': { const c = S.store.get(t.dataset.camp); S.scrollTo = c ? secId(sheetSecTitle(c)) : null; jump(t.dataset.hero); break; }
+            case 'sheet-remove': {
+                const i = Number(t.dataset.i), sh = (rec.sheets || [])[i];
+                modal(`<h3>Delete the sheet of ${esc(sh && sh.hero ? nameOf(sh.hero) : 'this hero')}?</h3><p>Its level, statistics, attacks, spells, features and what the hero carries in ${esc(rec.name)} go with it. Nothing is written until you save.</p>
+                    <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn danger" id="sr-ok">Delete</button></div>`);
+                $('#sr-ok').addEventListener('click', () => { rec.sheets.splice(i, 1); closeModal(); edited(true); });
+                break;
+            }
             case 'icon-pick': iconPicker(path); break;
             case 'go-icons': closeModal(); openTool('single', 'mapIcons'); break;
             case 'icon-new': newIconDialog(); break;
@@ -4129,8 +4355,8 @@
                 break;
             }
             case 'obj-add': {
-                let fields = curDef().fields, f = null;
-                for (const k of path) if (typeof k === 'string') { f = fields[k]; fields = f.fields || {}; }
+                let fields = isRooted(path) ? TYPES[typeOfId(path[0].slice(1))].fields : curDef().fields, f = null;
+                for (const k of isRooted(path) ? path.slice(1) : path) if (typeof k === 'string') { f = fields[k]; fields = f.fields || {}; }
                 setAt(rec, path, emptyFor(f));
                 edited(true); break;
             }

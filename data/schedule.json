@@ -3,10 +3,10 @@
   "sessions": [
     {
       "campaign": "last-sigil",
-      "number": 11,
-      "date": "2026-12-09",
-      "time": "11:30",
-      "where": "DM's Lair"
+      "number": 10,
+      "date": "2027-01-16",
+      "time": "14:00",
+      "where": "TBD"
     },
     {
       "campaign": "echoes-from-the-void",
@@ -19,8 +19,7 @@
       "campaign": "echoes-from-the-void",
       "number": 10,
       "date": "2027-02-27",
-      "time": "11:00",
-      "status": "tentative"
+      "time": "11:00"
     },
     {
       "number": 1,

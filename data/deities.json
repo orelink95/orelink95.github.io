@@ -220,5 +220,25 @@
     "portrait": "images/characters/Yogol.png",
     "icon": "skull",
     "colour": "#272626"
+  },
+  {
+    "id": "heimdal",
+    "name": "Heimdal",
+    "tier": "great",
+    "epithet": "The Watcher",
+    "domains": [
+      "Travel",
+      "Time",
+      "Portal",
+      "Elder Sign",
+      "Exchanges",
+      "Watchfulness"
+    ],
+    "portrait": "images/Heimdall.png",
+    "portraitFocus": "43% 57%",
+    "portraitZoom": 126,
+    "symbol": "images/Eraldom Gods Symbols/Heimdall Symbol.png",
+    "colour": "#610cb6",
+    "body": "Heimdall, The Watcher, a being of both orcish strength and celestial grace, stands as the vigilant guardian of all journeys, seen and unseen. With an unwavering gaze, they watch over the myriad paths that crisscross existence, from the well-trodden road to the unstable gateways between worlds. He is the divine facilitator of exchanges, ensuring the flow of ideas, goods, and even souls across the vast tapestry of reality. The power to open and close portals lies within their command, bending space and connecting disparate realms. Warding off ancient and chaotic forces, they bear the mark of the Elder Sign, a testament to their timeless struggle against ancient darkness. Above all, this god holds dominion over the currents of Time itself, observing its passage, influencing its flow, and ensuring the intricate dance of moments continues, ever watched, ever guided."
   }
 ]

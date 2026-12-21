@@ -399,5 +399,26 @@
         "relation": "Neutral"
       }
     ]
+  },
+  {
+    "id": "sam-eredil",
+    "name": "Sam Eredil",
+    "role": "Professor of Mathemagics",
+    "summary": "Distinguished Professor of  Mathemagics at Runebridge. One of the only living scholars to have studied the Dolerian concept of Ruin.",
+    "portrait": "images/characters/sam-eredil.png",
+    "avatar": "images/avatars/sam-eredil.png",
+    "home": "wildlands",
+    "whereabouts": "Ruins of Halvermere",
+    "species": "Human",
+    "age": "67",
+    "gender": "Male",
+    "campaigns": [
+      {
+        "campaign": "last-sigil",
+        "relation": "Ally (Friendly)"
+      }
+    ],
+    "relation": "Neutral",
+    "biography": "Distinguished Professor of  Mathemagics at Runebridge. One of the only living scholars to have studied the Dolerian concept of *Ruin*. "
   }
 ]

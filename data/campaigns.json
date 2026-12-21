@@ -800,7 +800,8 @@
       },
       {
         "hero": "maevik",
-        "level": 5
+        "level": 5,
+        "classLine": "Tielfling Monk"
       },
       {
         "hero": "m3mu",

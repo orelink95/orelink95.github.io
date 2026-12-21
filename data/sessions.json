@@ -545,8 +545,7 @@
   },
   {
     "id": "where-time-flows--stone",
-    "name": "Where Time Flows through the Stone",
-    "hidden": true,
+    "name": "Where Time Sinks through the Stone",
     "campaign": "last-sigil",
     "number": 10,
     "date": {
@@ -555,6 +554,19 @@
       "day": 5
     },
     "arc": "Main",
-    "summary": "The sunken temple of Halvemere opens itself to the heroes..."
+    "summary": "The sunken temple of Halvermere opens itself to the heroes...",
+    "otherPlaces": [
+      "Ruins of Halvermere"
+    ],
+    "npcs": [
+      {
+        "npc": "sam-eredil",
+        "sentiment": "like"
+      }
+    ],
+    "loot": [
+      "gem-of-brightness"
+    ],
+    "body": "After a difficult journey through the swamp, Maevik, Eli and M3MU discover the entrance of Halvermere. The old temple has now sunk into the surrounding murky waters. After a careful descent, the heroes find themselves in large room bordered with carved pillars, with water up to their knees. There, they discover eroded and washed out murals depicting a strange yet familiar figure : that of the god Heimdal. Typically depicted with Orcish traits, the father of Orcs appears vaguely human. \n\nAcross the walls of the room, the Watcher's symbol is replaced by that of eye surrounded by two orbiting spheres. As they carefully advanced towards a door that caught their eye, the scholarly duo and M3MU were stopped by a violent Befouled Water Weird. After a fight that turned out more difficult than expected the heroes pressed on. \n\nAs they delved deeper in the flooded temple the strong smell of wet earth and black mould was quickly replaced by the overpowering stench of decay. The succession of rooms offered more and more representation unfamiliar representations of the watchful god, each raising more questions than it answered. \n\nFinally, the party entered a strange hall : about 40 ft deep and 15 wide, split by a long carved wall. Each chamber was the mirrored version of the other, with a series of statues on the outer wall. What the statues depicted was indescribable, borrowing features of species with nothing in common, completely animal and definitely humanoid at the same time. Eli was mesmerized by the strange depiction, to the point where he could divert his eyes from the ineffable representations. His mind rushed to understand what the dreadful statues were meant to be, sacrificing some of his sanity in the process. Each new statue exerted a toll on the Elf's mind, in awe in front of the unknowable. At the end of this forsaken hall, stood a tall stele, effectively partitioning the room and hiding the exit door. \n\nBehind the stele, sitting in the cold stagnant water an old man was muttering to himself while rocking back and forth, his eyes fixed on the mysterious writings of him : Sam Eredil, the Mathemagics scholar Eli and Maevik were after was in a trance... and had apparently been so for days. While trying not to look at the strange inscriptions, Eli tried talking to the old professor. With Maevik's help, they managed to wake him up. The old man was looking for ancient mathemagical proof, supposedly stored in the vault of the temps, called the Rex Formulae. Driven by unbridled academic curiosity, the party pushed even deeper in the vault. \n\nAt a crossroads, and after having exhausted every other option, they decided to open the door to the room whence the terrible odour was the strongest. After a preemptive fireblast, they carefully made their way in a small corridor covered with maggots and entered a room filled with corpse flies. On the north-west corner of the room, they made out the abject shape of the wretched creature whose stench haunted the place : a bloated hive. \n\nDripping with sweet smelling pus and mucus, the creature shuffled about on spindly limbs like a gangly ape. It had long gnarled fingers and an emaciated whip-cord thin frame. Where there should be a head there was instead a mass of pulsing flesh covered in gaping pores that extended down its neck and across its shoulders. Its body writhed with thousands of bugs crawling beneath its skin and swarming around its head. They were burrowing in and out of open wounds and sores and buzzing in and out of its pores. It smelled faintly of honey and sweat, and gurgled painfully amidst the chorus of buzzing and clicking of insects, as if the thing was painfully aware of its wretched state.\n\nA painfully disgusting encounter later, and partly thanks to Sam's mastery of Ethyria, the creature fell to the ground. The final blow lands with a wet, hollow thock, like a fist punched through rotten comb. For a heartbeat the Bloated Hive goes rigid. Then the buzzing stops, all of it at once.\nIn that silence, the pores across its head-mass began to swell. One split, then a dozen, then all of them. They peeled open like overripe figs and poured out a slurry of yellow pus, half-formed larvae and thick amber honey streaked with blood. The smell hit the party like a wall: honey and rot, and the sour reek of sweat that has been stewing inside a body for far too long.\n\nThe hive's spindly legs buckle the wrong way. It dropped to its knees and claws with its long gnarled fingers at the mass where its face should be, as if trying to tear the hive out of itself. The skin of its chest rippled and bulged, then tore. Thousands of insects spilled from the wound in a glistening black tide, their wings still slick with mucus. They crawled over one another, over its arms, across the floor toward the heroes.\n\nThe gurgling rose into something almost like a voice: a long, wet, bubbling exhale which, horribly, sounded like relief.\nThe body finally caved in on itself. Without the swarm holding it up, it's little more than a sack of skin draped over whip-thin bones. The honeycombed flesh of its shoulders sagged and sloughed away in sticky sheets. \n\nThe party now faced an intricately carved door, topped by a half-erased sentence \"*on y the worthy s......... her......... or....*\". \n"
   }
 ]

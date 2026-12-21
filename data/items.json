@@ -185,5 +185,9 @@
     "rarity": "Unknown",
     "cost": "?",
     "weight": "as heavy as a book"
+  },
+  {
+    "id": "gem-of-brightness",
+    "name": "Gem of Brightness"
   }
 ]

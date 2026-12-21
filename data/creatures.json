@@ -368,5 +368,46 @@
     "look": {
       "theme": "void"
     }
+  },
+  {
+    "id": "befouled-water-weird",
+    "name": "Befouled Water Weird",
+    "arcana": "VII · THE STREAM",
+    "specimenNo": "099",
+    "location": "The Wildlands",
+    "image": "images/Befouled Weird.webp",
+    "threat": "Moderate",
+    "realm": "Material Plane",
+    "phylogeny": "Elemental",
+    "tags": [
+      "ELEMENTAL",
+      "AQUEOUS",
+      "Wildlands"
+    ]
+  },
+  {
+    "id": "bloated-hive",
+    "name": "Bloated Hive",
+    "arcana": "VIII · THE HIVE",
+    "specimenNo": "064",
+    "location": "The Wildlands",
+    "image": "images/bloated-hive.webp",
+    "imageFocus": "23% 30%",
+    "threat": "High",
+    "realm": "Material Plane",
+    "phylogeny": "Monstrosity",
+    "shortDesc": "Dripping with sweet smelling pus and mucus, the creature shuffles about on spindly limbs like a gangly ape. It has long gnarled fingers and an emaciated whip-cord thin frame. Where there should be a head there is instead a mass of pulsing flesh covered in gaping pores that extend down its neck and across its shoulders. Its body writhes with thousands of bugs crawling beneath its skin and swarming around its head. They burrow in and out of open wounds and sores and buzz in and out of its pores. It smells faintly of honey and sweat, and gurgles painfully amidst the chorus of buzzing and clicking of insects, as if the thing is painfully aware of its wretched state.",
+    "tags": [
+      "UNDEAD",
+      "Predator",
+      "ABOMINATION"
+    ],
+    "habitats": [
+      "Grave",
+      "Ruins"
+    ],
+    "body": "The Bloated {Hive} is a product of contamination that seems to have turned people or beasts into walking {hives} of insects. Their upper torso and head are now a writhing mass of open pores like a beehive, with bugs swarming in and out. They lumber around the ruins looking for nesting places where their hive can thrive. Many Bloated {Hives} operate alone, but sometimes a much more horrifying event occurs, where a single colony begins to occupy multiple Bloated {Hives}, forming a horrifying network.\n\nThe Bloated Hive tends to hide itself in the dark corners of ruins, often seeking the most damp and warm locations in the city. Many {hives}have been found in the weeks that followed the Ophrasian War, hiding in the rubbles. Whenever traversing into dark and damp areas in the wildlands, be on the lookout for their wretched smell, an increase in insect activity and the sound of buzzing.\n\nA Bloated Hive cannot speak, and acts on the whims of its occupants more so than its own free thought. Its mind is now a broken thing, connected inherently to the hive mind of a swarm of insects, but within that is a tortured creature struggling for sentience. \n",
+    "scholarQuote": "Some Bloated Hives have been known to respond to kind words, trinkets of their former selves, or music they recognize. Though these moments of subtle sentience are fleeting, as the hive reacts quickly to the feeling of an unwanted psyche struggling for dominance within the hive mind and could trigger a frenzied tantrum if not handled delicately.",
+    "scholarName": "Ellias Barton"
   }
 ]

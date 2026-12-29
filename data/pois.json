@@ -248,10 +248,10 @@
     "id": "turris-magi-finisclari",
     "name": "Turris Magi Finisclari",
     "aliases": [
-      "Sorcerer Surpreme Sanctorum"
+      "Sorcerer Supreme Sanctorum"
     ],
     "parent": "cloud_district",
-    "subtitle": "The Archamge's Tower",
+    "subtitle": "The Archmage's Tower",
     "body": "The Turris Magi is one of the highest building in the cloud district, second the Alabaster Palace. It is a landmark known by all but feared by most. As a place of magic most people shun it and some even avoid it.",
     "typeLabel": "Mage Tower",
     "featured": true,

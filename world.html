@@ -16,13 +16,13 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
-    <link href="styles/pages/world.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <link href="styles/atlas-style.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
+    <link href="styles/atlas.css" rel="stylesheet" />
     <script src="scripts/general-scripts.js"></script>
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
@@ -31,125 +31,46 @@
     <script src="scripts/atlas-scripts.js"></script>
 </head>
 
-<body
-    class="page">
-
-    <!-- inject Header here -->
+<body class="page">
     <div id="header-placeholder"></div>
 
-
-
-    <!-- Main Content Canvas -->
     <!-- Grand Atlas tabs: renderSectionTabs (scripts/general-scripts.js) -->
     <nav class="section-tabs" data-section="atlas"></nav>
 
-    <main class="page-main">
-
-        <header class="atlas-header">
-            <div>
-                <h1 class="atlas-header__title">The Known Realms</h1>
-            </div>
-
-            <!-- one button per map layer that has pins; hidden when there is only one -->
-            <div id="atlas-layers-scroller" class="atlas-layers-scroller custom-scrollbar">
-                <div id="atlas-layers" class="atlas-layers"></div>
-            </div>
+    <main class="atlas-main">
+        <header class="atlas-title">
+            <h1 id="world-name" class="atlas-title__name">The Known Realms</h1>
+            <!-- one button per map layer that has pins; empty when there is only one -->
+            <div id="atlas-layers" class="atlas-pills"></div>
         </header>
 
-        <div class="atlas-grid">
-
-            <div
-                class="lore-panel lore-card">
-
-                <div class="lore-panel__glow"
-                    style="background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(233,193,118, 0.08), transparent 40%);">
+        <div class="atlas-panel">
+            <div class="atlas-split">
+                <div class="atlas-map-col">
+                    <div class="map-frame">
+                        <div id="world-map" class="atlas-map"></div>
+                    </div>
                 </div>
-
-                <span
-                    class="lore-panel__watermark material-symbols-outlined"
-                    style="font-variation-settings: 'FILL' 1;">auto_stories</span>
-
-                <div class="lore-panel__scroll custom-scrollbar">
+                <!-- The world's text (data/world.json), or the place whose pin was clicked -->
+                <section class="lore-panel">
                     <div class="lore-panel__head">
-                        <div class="lore-panel__meta">
-                            <span id="lore-entry-id"
-                                class="lore-panel__entry"></span>
-                            <button id="reset-lore-btn"
-                                class="lore-panel__reset hidden"
-                                title="Return to Overview">
-                                <span class="lore-panel__reset-icon material-symbols-outlined">undo</span>
-                                <span
-                                    class="lore-panel__reset-label">Overview</span>
-                            </button>
-                        </div>
-                        <h2 id="lore-title"
-                            class="lore-panel__title"></h2>
-                        <div class="lore-panel__rule"></div>
+                        <button id="reset-lore-btn" type="button" class="lore-panel__reset hidden">
+                            <span class="material-symbols-outlined" aria-hidden="true">undo</span>Back to the overview</button>
+                        <h2 id="lore-title" class="lore-panel__title"></h2>
+                        <p id="lore-entry-id" class="lore-panel__entry"></p>
                     </div>
-
-                    <div id="lore-body"
-                        class="lore-panel__body lore">
-                        <!-- filled from data/world.json -->
-                    </div>
-                </div>
+                    <div id="lore-body" class="lore-panel__body lore"></div>
+                </section>
             </div>
-
-            <div class="atlas-map-column">
-                <div
-                    class="atlas-map-frame">
-                    <div
-                        class="atlas-map-vignette">
-                    </div>
-
-                    <div class="atlas-map-inner">
-                        <div
-                            class="atlas-map__corner-tl">
-                        </div>
-                        <div
-                            class="atlas-map__corner-tr">
-                        </div>
-                        <div
-                            class="atlas-map__corner-bl">
-                        </div>
-                        <div
-                            class="atlas-map__corner-br">
-                        </div>
-
-                        <div id="world-map"
-                            class="atlas-map">
-                        </div>
-                    </div>
-                </div>
+            <!-- filled by scripts/atlas-scripts.js -->
+            <div class="atlas-section">
+                <ul id="continents-list" class="atlas-rows atlas-rows--across"></ul>
             </div>
-        </div>
-
-        <!-- figures counted from the data by scripts/atlas-scripts.js -->
-        <div class="atlas-stats">
-            <a href="settlements.html" class="atlas-stat--settlements">
-                <div id="stat-settlements-label" class="atlas-stat__label">Known Settlements</div>
-                <div id="stat-settlements" class="atlas-stat__value--primary">–</div>
-                <div id="stat-settlements-note" class="atlas-stat__note"></div>
-            </a>
-            <a href="pois.html" class="atlas-stat--runes">
-                <div id="stat-pois-label" class="atlas-stat__label">Points of Interest</div>
-                <div id="stat-pois" class="atlas-stat__value--tertiary">–</div>
-                <div id="stat-pois-note" class="atlas-stat__note"></div>
-            </a>
-            <a href="npc.html" class="atlas-stat--archived">
-                <div class="atlas-stat__label">Known People</div>
-                <div id="stat-people" class="atlas-stat__value--neutral">–</div>
-                <div id="stat-people-note" class="atlas-stat__note"></div>
-            </a>
-            <a href="factions.html" class="atlas-stat--conflicts">
-                <div class="atlas-stat__label">Known Factions</div>
-                <div id="stat-factions" class="atlas-stat__value--secondary">–</div>
-                <div id="stat-factions-note" class="atlas-stat__note"></div>
-            </a>
+            <div id="atlas-figures" class="atlas-section atlas-figures"></div>
         </div>
     </main>
+
     <div id="footer-placeholder"></div>
-
-
 </body>
 
 </html>

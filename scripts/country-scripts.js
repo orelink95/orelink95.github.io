@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!country) return;   // leaving for the list page
     const $ = id => document.getElementById(id);
     const lore = rec => rec.body ? store.autolink(store.md(rec.body, { dropCap: true }), { exclude: rec.id }) : '';
-    Atlas.glow();
 
     // -----------------------------------------------------------------
     // 1. HEADER
@@ -23,7 +22,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     $('dynamic-title').textContent = country.name;
     $('dynamic-description').textContent = country.summary || country.subtitle || '';
     const mapImage = country.mapImage || null;
-    if (mapImage) $('dynamic-bg-blur').style.backgroundImage = `url('${mapImage.src}')`;
 
     // -----------------------------------------------------------------
     // 2. LORE PANEL
@@ -33,12 +31,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // -----------------------------------------------------------------
     // 3. MAP
     // -----------------------------------------------------------------
-    const mapElement = $('country-map');
-    if (!mapElement) return;
-    if (!mapImage) {
-        mapElement.innerHTML = '<p class="map-empty">No map of this land has reached the archive yet.</p>';
-        return;
-    }
+    if (!mapImage) { Atlas.noMap('country-map'); return; }
 
     const map = Atlas.createMap('country-map', { minZoom: -1, maxZoom: 2 });
     Atlas.showImage(map, mapImage);

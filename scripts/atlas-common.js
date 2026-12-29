@@ -10,7 +10,6 @@
      - show where a place is and its neighbours, set up a map, place a
        labelled pin, build a popup
      - drive the lore panel (Overview button, reset on an empty-map click)
-   Pages still choose their own pin look (gold world, green continent...).
    ===================================================================== */
 (function (root) {
 
@@ -69,11 +68,12 @@
     // -----------------------------------------------------------------
     // The Atlas pages themselves are one click away in the tab bar under the
     // header (SITE_NAV in scripts/general-scripts.js). A place's page adds:
-    //   placeLine(store, el, rec) -> the line above its heading:
-    //       "Settlement · Eperina, Maltona" (nearest place first, as links;
-    //       a POI's district has no page and shows as plain text)
+    //   placeLine(store, el, rec, kind) -> the line under its name:
+    //       "Settlement in Eperina, Maltona" (nearest place first, as links;
+    //       a POI's district has no page and shows as plain text).
+    //       kind: what to call the place, instead of its type ("Tavern & Lodging")
     //   elsewhere(store, el, rec) -> at the end of the page, the places of the
-    //       same type under the same parent, as cards: "Elsewhere in Brightend"
+    //       same type under the same parent, as a list: "Elsewhere in Brightend"
     //       ("Other continents" at the top). Districts don't count as parents:
     //       the POIs of a settlement are neighbours whatever their district.
     //       Unlisted countries stay out, as on the Countries page.
@@ -83,26 +83,30 @@
     // Alphabetical, "The Alabaster Palace" under A
     const sortKey = r => String(r.name || '').replace(/^the\s+/i, '');
 
+    // "Tavern & Lodging", "DOCKSIDE HANGAR" -> "Tavern & lodging", "Dockside hangar"
+    const sentence = v => { const t = String(v || '').trim().toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+
     // The place a record belongs to: its nearest ancestor that is not a district
     function placeParent(store, rec) {
         const up = store.ancestors(rec).filter(p => store.typeOf(p) !== 'district');
         return up.length ? up[up.length - 1] : null;
     }
 
-    function placeLine(store, el, rec) {
+    function placeLine(store, el, rec, kind) {
         if (!el || !rec) return;
         const type = store.typeOf(rec);
-        const label = (LABELS[type] || LABELS.poi).one;
         const parts = store.ancestors(rec).slice().reverse().map(p => {
-            const url = store.typeOf(p) === 'district' ? null : store.url(p);
-            const name = esc(p.shortName || p.name);
+            const isDistrict = store.typeOf(p) === 'district';
+            // A town with a single district: the town says it all
+            if (isDistrict && store.children(store.get(p.parent), 'district').length < 2) return '';
+            const name = esc(isDistrict ? p.name.replace(/^The /, 'the ') : p.shortName || p.name);
+            const url = isDistrict ? null : store.url(p);
             return url ? `<a class="place-line__link" href="${esc(url)}">${name}</a>` : `<span>${name}</span>`;
-        });
+        }).filter(Boolean);
+        const what = sentence(kind || (LABELS[type] || LABELS.poi).one);
         // A continent sits in nothing: no line
         if (!parts.length) { el.hidden = true; return; }
-        el.classList.add('place-line');
-        el.innerHTML = `<span class="place-line__type">${esc(label)}</span>`
-            + `<span class="place-line__sep" aria-hidden="true">·</span><span class="place-line__where">${parts.join(', ')}</span>`;
+        el.innerHTML = `${esc(what)} in ${parts.join(', ')}`;
         el.hidden = false;
     }
 
@@ -118,12 +122,6 @@
             .sort((x, y) => sortKey(x).localeCompare(sortKey(y)));
         if (!others.length) { el.hidden = true; return; }
 
-        const picture = r => {
-            const districtMap = type === 'settlement'
-                ? (store.children(r, 'district').find(d => d.mapImage && d.mapImage.src) || {}).mapImage
-                : null;
-            return r.image || (r.mapImage && r.mapImage.src) || (districtMap && districtMap.src) || 'images/pois/placeholder.png';
-        };
         const title = parent ? `Elsewhere in ${parent.shortName || parent.name}` : `Other ${label.many.toLowerCase()}`;
         el.classList.add('elsewhere');
         el.setAttribute('aria-label', title);
@@ -132,15 +130,13 @@
                 <h2 class="elsewhere__title">${esc(title)}</h2>
                 ${INDEX[type] ? `<a class="elsewhere__all" href="${INDEX[type]}">All ${esc(label.many.toLowerCase())}<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>` : ''}
             </header>
-            <ul class="elsewhere__grid">${others.map(r => `
-                <li><a class="elsewhere-card${r.danger ? ' is-danger' : ''}" href="${esc(store.url(r))}">
-                    <span class="elsewhere-card__img"><img src="${esc(picture(r))}" alt="" loading="lazy"></span>
-                    <span class="elsewhere-card__text">
-                        <span class="elsewhere-card__name">${esc(r.name)}</span>
-                        <span class="elsewhere-card__line">${esc(String(r.subtitle || r.typeLabel || label.one).trim())}</span>
-                    </span>
-                </a></li>`).join('')}
-            </ul>`;
+            <ul class="elsewhere__list">${others.map(r => {
+                const line = String(r.subtitle || r.typeLabel || '').trim();
+                return `<li><a class="atlas-row" href="${esc(store.url(r))}"><span>
+                    <span class="atlas-row__name">${esc(r.name)}</span>
+                    ${line ? `<span class="atlas-row__text">${esc(line === line.toUpperCase() ? sentence(line) : line)}</span>` : ''}
+                </span></a></li>`;
+            }).join('')}</ul>`;
         el.hidden = false;
     }
 
@@ -151,7 +147,8 @@
     // Any other Leaflet option can be passed too (zoomSnap…).
     function createMap(elementId, { minZoom = -1, maxZoom = 2, ...more } = {}) {
         const map = L.map(elementId, {
-            zoomSnap: 0.25,           // fitBounds fills the box, not the nearest whole zoom
+            zoomSnap: 0,              // the image fills the box exactly
+            zoomDelta: 0.5,
             ...more,
             crs: L.CRS.Simple,
             minZoom, maxZoom,
@@ -167,24 +164,67 @@
     function showImage(map, image, previous) {
         if (previous) map.removeLayer(previous);
         const bounds = [[0, 0], [image.height, image.width]];
-        // Phones: the map box takes the image's shape (atlas-style.css)
-        if (image.width && image.height) {
-            const box = map.getContainer();
-            (box.closest('.map-frame, .atlas-map-frame') || box)
-                .style.setProperty('--map-aspect', `${image.width} / ${image.height}`);
+        const box = map.getContainer();
+        const frame = box.closest('.map-frame');
+        // The frame takes the shape of the image (styles/atlas.css)
+        if (frame && image.width && image.height) {
+            frame.style.setProperty('--map-ratio', (image.width / image.height).toFixed(4));
             map.invalidateSize({ animate: false });
         }
         const overlay = L.imageOverlay(image.src, bounds).addTo(map);
-        // A narrow screen may need to zoom out further than the page's minZoom
-        // to show the whole image
+        // The whole image, and no zooming out further than that
         // (CRS.Simple: 1 image pixel = 2^zoom screen pixels)
-        const size = map.getSize();
-        if (image.width && image.height && size.x && size.y) {
-            const fit = Math.floor(4 * Math.log2(Math.min(size.x / image.width, size.y / image.height))) / 4;
-            if (fit < map.getMinZoom()) map.setMinZoom(fit);
+        const fit = () => {
+            const size = map.getSize();
+            if (!image.width || !image.height || !size.x || !size.y) return;
+            const zoom = Math.log2(Math.min(size.x / image.width, size.y / image.height));
+            // The limit goes last: raising it first would start a zoom of Leaflet's own
+            map.options.minZoom = -Infinity;
+            map.setView([image.height / 2, image.width / 2], zoom, { reset: true });
+            map.setMinZoom(Math.min(zoom, map.getMaxZoom()));
+        };
+        fit();
+        // Window resized, phone turned, or popup closed (opening it can push the map):
+        // fit again, unless the reader has zoomed in
+        // (maps outside a .map-frame, planes and institutions, have their own)
+        if (frame) {
+            map._atlasFit = fit;      // the image on show: a town changes maps
+            if (map._atlasRefit) map.off('resize popupclose', map._atlasRefit);
+            map._atlasRefit = e => {
+                if (map.getZoom() > map.getMinZoom() + 0.01) return;
+                // Closed because another pin opened its own: leave the map there
+                setTimeout(() => { if (e.type === 'resize' || !(map._popup && map._popup.isOpen())) map._atlasFit(); }, 0);
+            };
+            map.on('resize popupclose', map._atlasRefit);
         }
-        map.fitBounds(bounds);
         return overlay;
+    }
+
+    // A place without a map: its text takes the panel
+    function noMap(elementId) {
+        const box = document.getElementById(elementId);
+        box.closest('.atlas-split').classList.add('atlas-split--text');
+        box.closest('.atlas-map-col').remove();
+    }
+
+    // Rounded tile pin of the world and continent maps (red edge when dangerous)
+    function tileIcon(iconName, isDanger = false) {
+        return L.divIcon({
+            className: 'map-pin-shell',   // no Leaflet white square behind the pin
+            html: `<div class="atlas-pin${isDanger ? ' atlas-pin--danger' : ''}">
+                <img src="./images/atlas_icons/${iconName}.svg" alt="" class="atlas-pin__icon" /></div>`,
+            iconSize: [40, 40], iconAnchor: [20, 20], popupAnchor: [0, -20]
+        });
+    }
+
+    // One line of a list of places: pin icon, name, a few words
+    function row(store, rec, text) {
+        const icon = (rec.map || {}).icon;
+        return `<li><a class="atlas-row" href="${esc(store.url(rec))}">
+            ${icon ? `<img class="atlas-row__icon" src="images/atlas_icons/${esc(icon)}.svg" alt="">`
+                : `<span class="atlas-row__icon material-symbols-outlined" aria-hidden="true">${(LABELS[store.typeOf(rec)] || LABELS.poi).icon}</span>`}
+            <span><span class="atlas-row__name">${esc(rec.name)}</span>
+            ${text ? `<span class="atlas-row__text">${esc(text)}</span>` : ''}</span></a></li>`;
     }
 
     // A pin with a name: shown as a tooltip on hover, read by screen readers,
@@ -226,14 +266,13 @@
     });
 
     // Small pin icon used on the country and settlement maps (white disc, red if dangerous).
-    // The world and continent pages keep their own larger gold / green pins.
+    // The world and continent maps have larger tiles (tileIcon).
     function regionIcon(iconName, isDanger = false) {
         const tone = isDanger ? 'region-pin--danger' : '';
         return L.divIcon({
             className: 'map-pin-shell',   // no Leaflet white square behind the pin
             html: `
                 <div class="region-pin ${tone}">
-                    <div class="region-pin__shine"></div>
                     <img src="./images/atlas_icons/${iconName}.svg" alt=""
                          class="region-pin__icon${isDanger ? ' region-pin__icon--danger' : ''}" />
                 </div>`,
@@ -245,23 +284,24 @@
     // 5. LORE PANEL
     // -----------------------------------------------------------------
     // Expects #lore-entry-id, #lore-title, #lore-body and (optional) #reset-lore-btn.
-    // A "view" is { entry, title, body }. The base view is the page's overview:
-    // the Overview button is hidden while it is shown, and brings it back.
+    // A "view" is { entry, title, body } (entry: the small line under the title;
+    // a bare "Codex Entry: 04.A" is not shown). The base view is the page's overview:
+    // its title is the page's, so .is-home hides the heading; the Overview button brings it back.
     //   const panel = Atlas.lorePanel(base);
     //   panel.show(view)      panel.reset()      panel.setBase(view)
     //   panel.onReset = fn    (called when the Overview button is pressed)
     function lorePanel(base) {
         const $ = id => document.getElementById(id);
         const resetBtn = $('reset-lore-btn');
-        const scroller = document.querySelector('.lore-panel__scroll');
+        const box = document.querySelector('.lore-panel');
 
         const panel = {
             onReset: null,
             show(view) {
-                $('lore-entry-id').textContent = view.entry || 'Codex Entry';
+                $('lore-entry-id').textContent = /^codex\b/i.test(view.entry || '') ? '' : view.entry || '';
                 $('lore-title').textContent = view.title || '';
-                $('lore-body').innerHTML = view.body || '<p class="lore-panel__empty">No archival records found.</p>';
-                if (scroller) scroller.scrollTop = 0;
+                $('lore-body').innerHTML = view.body || '<p class="lore-panel__empty">Nothing has been written about this place yet.</p>';
+                box.classList.toggle('is-home', view === base);
                 if (resetBtn) resetBtn.classList.toggle('hidden', view === base);
             },
             reset() { panel.show(base); },
@@ -277,17 +317,6 @@
         return panel;
     }
 
-    // Spotlight that follows the mouse on .lore-card panels.
-    function glow() {
-        document.querySelectorAll('.lore-card').forEach(card => {
-            card.addEventListener('mousemove', e => {
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-            });
-        });
-    }
-
-    root.Atlas = { LABELS, INDEX, cta, requireEntry, placeLine, elsewhere, createMap, showImage, pin, popup, regionIcon, lorePanel, glow };
+    root.Atlas = { LABELS, INDEX, cta, requireEntry, placeLine, elsewhere, createMap, showImage, noMap, pin, popup, regionIcon, tileIcon, row, lorePanel };
 
 })(typeof window !== 'undefined' ? window : globalThis);

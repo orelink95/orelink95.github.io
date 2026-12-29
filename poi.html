@@ -20,8 +20,8 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <link href="styles/atlas-style.css" rel="stylesheet" />
-    <link href="styles/pages/poi.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
+    <link href="styles/atlas.css" rel="stylesheet" />
     <link href="styles/poi-style.css" rel="stylesheet" />
     <link href="styles/notice-board.css" rel="stylesheet" />
     <link href="styles/games.css" rel="stylesheet" />
@@ -59,11 +59,8 @@
     <!-- Grand Atlas tabs: renderSectionTabs (scripts/general-scripts.js) -->
     <nav class="section-tabs" data-section="atlas"></nav>
 
-    <main class="poi-main">
+    <main class="atlas-main">
         <div id="poi-root" class="poi-root">
-
-            <!-- "Settlement · Eperina, Maltona": Atlas.placeLine (scripts/atlas-common.js) -->
-            <p id="atlas-place-line" class="place-line" hidden></p>
 
             <!-- HERO -->
             <header class="poi-hero">
@@ -71,8 +68,9 @@
                     <img id="poi-image" src="" alt="" />
                 </div>
                 <div class="poi-hero-text">
-                    <p id="poi-eyebrow" class="poi-eyebrow" hidden></p>
-                    <h2 id="poi-title" class="poi-title"></h2>
+                    <h1 id="poi-title" class="poi-title"></h1>
+                    <!-- "Tavern & lodging in the Docks, Brightend, Eperina": Atlas.placeLine (scripts/atlas-common.js) -->
+                    <p id="atlas-place-line" class="place-line" hidden></p>
                     <p id="poi-subtitle" class="poi-subtitle"></p>
 
                     <dl class="poi-facts">
@@ -110,7 +108,7 @@
                 <!-- LEFT: lore and the people found here -->
                 <div class="poi-col">
                     <section class="poi-panel">
-                        <h3 id="poi-body-title" class="poi-panel-title">Archive Entry</h3>
+                        <h3 id="poi-body-title" class="poi-panel-title"></h3>
                         <div id="poi-body" class="poi-prose lore"></div>
                     </section>
 
@@ -134,9 +132,7 @@
 
                     <!-- Institution: its maps (one per floor, wing…) and the places pinned on them -->
                     <div id="tab-map" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">The Chart Room</p>
                         <h3 id="poi-map-heading" class="poi-menu-heading">Plan of the Grounds</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-map-picker" class="poi-mappicker" role="group" aria-label="Choose a map" hidden>
                         </div>
                         <div class="poi-mapframe">
@@ -148,32 +144,24 @@
 
                     <!-- The POIs that sit in this one, map by map -->
                     <div id="tab-places" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">Within These Walls</p>
                         <h3 id="poi-places-heading" class="poi-menu-heading">Places Within</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-places" class="poi-places"></div>
                     </div>
 
                     <!-- Institution: its people, by function (institution.groups) -->
                     <div id="tab-people" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">The Register</p>
                         <h3 id="poi-roster-heading" class="poi-menu-heading">Who’s Who</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-roster" class="poi-roster"></div>
                     </div>
 
                     <div id="tab-fare" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">Today at the Bar</p>
                         <h3 id="poi-folio" class="poi-menu-heading"></h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-tavern-keepers" class="poi-keepers" hidden></div>
                         <div id="poi-menu" class="poi-menu"></div>
                     </div>
 
                     <div id="tab-wares" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p id="poi-shop-kind" class="poi-eyebrow poi-center">On the Shelves Today</p>
                         <h3 id="poi-ledger-label" class="poi-menu-heading"></h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-shop-keepers" class="poi-keepers" hidden></div>
                         <div id="poi-wares" class="poi-menu"></div>
                         <!-- Brewed potions (shop.potions): bottle, name, price; scripts/alchemy-engine.js -->
@@ -186,9 +174,7 @@
                     <!-- An alchemist's bench (poi.alchemist): players mix what is stocked; they see the
                          craft DC, the tool and the price, never what the brew does -->
                     <div id="tab-bench" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">At the Alembic</p>
                         <h3 class="poi-menu-heading">The Workbench</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-bench-keepers" class="poi-keepers" hidden></div>
                         <p class="poi-bench-intro">Choose a vessel and one of each reagent from the shelves.
                             The alchemist names the difficulty of the work and the price of the bench and materials;
@@ -198,9 +184,7 @@
                     </div>
 
                     <div id="tab-shrine" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">At the Altar</p>
                         <h3 id="poi-shrine-heading" class="poi-menu-heading">Rites &amp; Offerings</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-temple-keepers" class="poi-keepers" hidden></div>
                         <div id="poi-prayer" class="poi-prayer"></div>
                         <div id="poi-rites" class="poi-menu"></div>
@@ -208,41 +192,31 @@
 
                     <!-- Divination: the practices offered, and today's reading (opens in the dialog below) -->
                     <div id="tab-readings" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">Behind the Veil</p>
                         <h3 id="poi-readings-heading" class="poi-menu-heading">The Seer’s Table</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-seer-keepers" class="poi-keepers" hidden></div>
                         <div id="poi-reading"></div>
                         <div id="poi-practices" class="poi-menu"></div>
                     </div>
 
                     <div id="tab-rumours" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">Overheard</p>
                         <h3 class="poi-menu-heading">Word Around the Hearth</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-rumours" class="poi-rumours"></div>
                     </div>
 
                     <!-- A fighting pit (poi.pit): tonight's card of bouts, bets from the gaming purse (scripts/pit.js) -->
                     <div id="tab-pit" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">Blood on the Sand</p>
                         <h3 class="poi-menu-heading">The Pit</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-pit-keepers" class="poi-keepers" hidden></div>
                         <div id="poi-pit" class="pit"></div>
                     </div>
 
                     <div id="tab-games" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">The Gaming Table</p>
                         <h3 class="poi-menu-heading">Games of Chance</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-games" class="gt"></div>
                     </div>
 
                     <div id="tab-board" class="poi-tabpanel" role="tabpanel" hidden>
-                        <p class="poi-eyebrow poi-center">Pinned by the Door</p>
                         <h3 class="poi-menu-heading">Notice Board</h3>
-                        <div class="poi-rule"></div>
                         <div id="poi-board" class="notice-board"></div>
                     </div>
                 </section>

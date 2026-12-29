@@ -15,7 +15,6 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
-    <link href="styles/pages/continent.css" rel="stylesheet" />
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -24,6 +23,8 @@
 
     <link href="styles/atlas-style.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
+    <link href="styles/atlas.css" rel="stylesheet" />
+    <link href="styles/pages/continent.css" rel="stylesheet" />
 
     <script src="scripts/general-scripts.js"></script>
     <script src="data/schema.js"></script>
@@ -33,90 +34,56 @@
     <script src="scripts/continent-scripts.js"></script>
 </head>
 
-<body
-    class="page">
-
-    <!--Header component-->
+<body class="page">
     <div id="header-placeholder"></div>
-
 
     <!-- Grand Atlas tabs: renderSectionTabs (scripts/general-scripts.js) -->
     <nav class="section-tabs" data-section="atlas"></nav>
 
-    <main class="continent-main">
-        <!-- "Settlement · Eperina, Maltona": Atlas.placeLine (scripts/atlas-common.js) -->
-        <p id="atlas-place-line" class="place-line" hidden></p>
-        <div class="continent-grid">
-            <div class="continent-main-column">
-                <div class="continent-map-card">
-                    <div
-                        class="continent-map-card__halo">
-                    </div>
-                    <div
-                        class="continent-map-card__frame">
-                        <div id="continent-frame" class="continent-map-card__viewport">
-                            <div id="continent-map"
-                                class="continent-map"></div>
-                            <div
-                                class="continent-map-card__label">
-                                <h1 id="continent-name" class="continent-map-card__name"></h1>
-                                <p id="continent-tagline" class="continent-map-card__tagline"></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <!-- Lore: the continent's text, or the nation whose pin was clicked -->
-                <div class="lore-panel lore-card">
-                    <div class="lore-panel__glow"
-                        style="background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(179,205,182, 0.08), transparent 40%);">
-                    </div>
-                    <span class="lore-panel__watermark material-symbols-outlined"
-                        style="font-variation-settings: 'FILL' 1;">auto_stories</span>
-                    <div class="lore-panel__scroll custom-scrollbar">
-                        <div class="lore-panel__head">
-                            <div class="lore-panel__meta">
-                                <span id="lore-entry-id" class="lore-panel__entry"></span>
-                                <button id="reset-lore-btn" type="button" class="lore-panel__reset hidden"
-                                    title="Return to Overview">
-                                    <span class="lore-panel__reset-icon material-symbols-outlined">undo</span>
-                                    <span class="lore-panel__reset-label">Overview</span>
-                                </button>
-                            </div>
-                            <h2 id="lore-title" class="lore-panel__title"></h2>
-                            <div class="lore-panel__rule"></div>
-                        </div>
-                        <div id="lore-body" class="lore-panel__body lore"></div>
-                    </div>
-                </div>
-                <div id="continent-facts" class="continent-facts"></div>
+    <main class="atlas-main">
+        <header class="atlas-title">
+            <div>
+                <h1 id="continent-name" class="atlas-title__name"></h1>
+                <p id="continent-tagline" class="atlas-title__text"></p>
             </div>
-            <div class="continent-side">
-                <section id="nations-section">
-                    <div class="continent-section__head">
-                        <h2 id="nations-title" class="continent-section__title">Nations</h2>
+        </header>
+
+        <div class="atlas-panel">
+            <div class="atlas-split">
+                <div class="atlas-map-col">
+                    <div class="map-frame">
+                        <div id="continent-map" class="atlas-map"></div>
                     </div>
-                    <ul id="nations-list" class="continent-nations"></ul>
-                </section>
-                <section id="notables-section" class="hidden">
-                    <div class="continent-section__head">
-                        <h2 class="continent-section__title">Very Important People</h2>
-                        <a href="npc.html" class="continent-section__link">Read the Almanach</a>
-                    </div>
-                    <div id="notables-list" class="continent-notables"></div>
-                </section>
-                <div id="epigraph" class="continent-epigraph hidden">
-                    <span
-                        class="continent-epigraph__mark material-symbols-outlined">format_quote</span>
-                    <p id="epigraph-text" class="continent-epigraph__text"></p>
-                    <p id="epigraph-source" class="continent-epigraph__source"></p>
                 </div>
+                <!-- The continent's text, or the place whose pin was clicked -->
+                <section class="lore-panel">
+                    <div class="lore-panel__head">
+                        <button id="reset-lore-btn" type="button" class="lore-panel__reset hidden">
+                            <span class="material-symbols-outlined" aria-hidden="true">undo</span>Back to the overview</button>
+                        <h2 id="lore-title" class="lore-panel__title"></h2>
+                        <p id="lore-entry-id" class="lore-panel__entry"></p>
+                    </div>
+                    <div id="lore-body" class="lore-panel__body lore"></div>
+                </section>
             </div>
+
+            <section class="atlas-section">
+                <h2 class="atlas-heading">Countries</h2>
+                <ul id="nations-list" class="atlas-rows atlas-rows--across"></ul>
+            </section>
+
+            <!-- the facts, then the people -->
+            <div id="continent-more" class="atlas-section continent-more"></div>
         </div>
+
+        <figure id="epigraph" class="continent-epigraph hidden">
+            <blockquote id="epigraph-text" class="continent-epigraph__text"></blockquote>
+            <figcaption id="epigraph-source" class="continent-epigraph__source"></figcaption>
+        </figure>
+
         <!-- the places next to this one: Atlas.elsewhere (scripts/atlas-common.js) -->
         <section id="atlas-elsewhere" class="elsewhere" hidden></section>
     </main>
-
-
 
     <div id="footer-placeholder"></div>
 </body>

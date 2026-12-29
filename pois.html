@@ -14,9 +14,9 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
-    <link href="styles/pages/atlas-index.css" rel="stylesheet" />
     <link href="styles/atlas-style.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
+    <link href="styles/atlas.css" rel="stylesheet" />
 
     <script src="scripts/general-scripts.js"></script>
     <script src="data/schema.js"></script>
@@ -34,24 +34,18 @@
     <!-- Grand Atlas tabs: renderSectionTabs (scripts/general-scripts.js) -->
     <nav class="section-tabs" data-section="atlas"></nav>
 
-    <main class="landmarks-main">
-        <div class="landmarks">
-            <header class="landmarks-header">
-                <div>
-                    <p class="landmarks-header__eyebrow">Enchanted Landmarks</p>
-                    <h1 id="index-title" class="landmarks-header__title">Points of Interest</h1>
-                    <p id="index-count" class="landmarks-header__count" aria-live="polite"></p>
-                </div>
-
-                <div id="index-filters" class="landmark-filters">
-                    <input id="index-search" type="search" class="landmark-filter landmark-filter--search"
-                        placeholder="Search by name" aria-label="Search by name" autocomplete="off" />
-                    <!-- one menu per place above this type (continent, country, settlement) -->
-                </div>
-            </header>
-
-            <div id="index-grid" class="poi-grid"></div>
-        </div>
+    <main class="atlas-main">
+        <header class="atlas-title">
+            <h1 id="index-title" class="atlas-title__name">Points of Interest</h1>
+            <div id="index-filters" class="atlas-filters">
+                <input id="index-search" type="search" class="atlas-filter atlas-filter--search"
+                    placeholder="Search by name" aria-label="Search by name" autocomplete="off" />
+                <!-- one menu per place above this type (continent, country, settlement) -->
+            </div>
+        </header>
+        <!-- "Showing 3 of 25", while a search or a menu narrows the list -->
+        <p id="index-count" class="atlas-count" aria-live="polite"></p>
+        <div id="index-grid" class="place-groups"></div>
     </main>
 
     <div id="footer-placeholder"></div>

@@ -74,18 +74,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /* ---------- Hero ---------- */
     const roles = [inst && instKind.label, tavern && 'Tavern & Lodging', pit && 'Fighting Pit', den && 'Gambling Den', shop && M.shopKind(store, shop).label, bench && 'Alchemist', temple && 'Temple', seer && 'Seer'].filter(Boolean);
-    $('poi-image').src = poi.image || 'images/pois/placeholder.png';
-    $('poi-image').alt = poi.name;
+    // No picture: the name takes the whole width
+    if (poi.image) { $('poi-image').src = poi.image; $('poi-image').alt = poi.name; }
+    else { $('poi-image').parentElement.remove(); document.querySelector('.poi-hero').classList.add('poi-hero--plain'); }
     // Roles (institution, tavern, shop, temple) name the place; otherwise the label set by hand,
-    // else the danger / featured flags. Nothing to say = no eyebrow (no more default "Landmark").
+    // else the danger / featured flags. Nothing to say = "Point of interest".
     const typeLabel = String(poi.typeLabel || '').trim();
-    const eyebrow = roles.length ? roles.join(' · ') : typeLabel || (poi.danger ? 'Danger Zone' : poi.featured ? 'Featured Landmark' : '');
-    $('poi-eyebrow').textContent = eyebrow;
-    $('poi-eyebrow').hidden = !eyebrow;
+    const kind = roles.length ? roles.join(' and ') : typeLabel || (poi.danger ? 'Danger zone' : '');
     $('poi-title').textContent = poi.name;
     $('poi-subtitle').textContent = poi.subtitle || '';
-    // Where it is ("Point of Interest · Cloud District, Brightend, Eperina"); its neighbours at the end
-    Atlas.placeLine(store, $('atlas-place-line'), poi);
+    // What and where it is ("Tavern & lodging in the Docks, Brightend"); its neighbours at the end
+    Atlas.placeLine(store, $('atlas-place-line'), poi, kind);
     Atlas.elsewhere(store, $('atlas-elsewhere'), poi);
 
     const fact = (key, html) => { $(`poi-${key}`).innerHTML = html; $(`poi-${key}-fact`).hidden = false; };
@@ -120,7 +119,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (deities.length) fact('deities', deities.map(d => `<a class="poi-link" href="${store.url(d)}">${esc(d.name)}</a>`).join(', '));
 
     /* ---------- Lore & people ---------- */
-    $('poi-body-title').textContent = inst ? `The ${instKind.label}` : tavern ? 'The Establishment' : pit ? 'The Pit' : den ? 'The Den' : temple ? 'The Sanctuary' : shop ? 'The Shop' : bench ? 'The Laboratory' : seer ? 'The Seer' : 'Archive Entry';
+    $('poi-body-title').textContent = inst ? `The ${instKind.label}` : tavern ? 'The Establishment' : pit ? 'The Pit' : den ? 'The Den' : temple ? 'The Sanctuary' : shop ? 'The Shop' : bench ? 'The Laboratory' : seer ? 'The Seer' : 'About this place';
     $('poi-body').innerHTML = poi.body
         ? store.autolink(store.md(poi.body, { dropCap: true }), { exclude: poi.id })
         : '<p class="poi-muted">No lore recorded for this landmark yet.</p>';
@@ -236,7 +235,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* Wares */
     if (shop) {
         const wares = M.buildWares(store, poi, code);
-        $('poi-shop-kind').textContent = `${M.shopKind(store, shop).label} · On the Shelves Today`;
         $('poi-ledger-label').textContent = M.waresLabel(code, poi.id);
         showKeepers('poi-shop-keepers', shop, 'Behind the counter');
         const potions = M.buildPotions(store, poi, code);

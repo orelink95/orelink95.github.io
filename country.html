@@ -14,7 +14,6 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
-    <link href="styles/pages/country.css" rel="stylesheet" />
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
         integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
@@ -23,6 +22,7 @@
 
     <link href="styles/atlas-style.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
+    <link href="styles/atlas.css" rel="stylesheet" />
 
     <script src="scripts/general-scripts.js"></script>
     <script src="data/schema.js"></script>
@@ -32,104 +32,47 @@
     <script src="scripts/country-scripts.js"></script>
 </head>
 
-<body
-    class="page">
-
+<body class="page">
     <div id="header-placeholder"></div>
 
     <!-- Grand Atlas tabs: renderSectionTabs (scripts/general-scripts.js) -->
     <nav class="section-tabs" data-section="atlas"></nav>
 
-    <main
-        class="region-main">
-
-        <div id="dynamic-bg-blur"
-            class="region-backdrop"></div>
-
-        <header class="region-header">
-            <!-- "Settlement · Eperina, Maltona": Atlas.placeLine (scripts/atlas-common.js) -->
-            <p id="atlas-place-line" class="place-line" hidden></p>
-            <h1 id="dynamic-title" class="region-header__title">Loading...
-            </h1>
-            <p id="dynamic-description"
-                class="region-header__summary">Fetching
-                archive data...</p>
+    <main class="atlas-main">
+        <header class="atlas-title">
+            <div>
+                <h1 id="dynamic-title" class="atlas-title__name"></h1>
+                <!-- "Settlement in Eperina, Maltona": Atlas.placeLine (scripts/atlas-common.js) -->
+                <p id="atlas-place-line" class="place-line" hidden></p>
+                <p id="dynamic-description" class="atlas-title__text"></p>
+            </div>
         </header>
 
-        <div class="region-grid">
-
-            <div
-                class="lore-panel lore-card">
-
-                <div class="lore-panel__glow"
-                    style="background: radial-gradient(400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(233,193,118, 0.08), transparent 40%);">
+        <div class="atlas-panel">
+            <div class="atlas-split">
+                <div class="atlas-map-col">
+                    <div class="map-frame">
+                        <div id="country-map" class="atlas-map"></div>
+                    </div>
                 </div>
-
-                <span
-                    class="lore-panel__watermark material-symbols-outlined"
-                    style="font-variation-settings: 'FILL' 1;">
-                    auto_stories
-                </span>
-
-                <div class="lore-panel__scroll custom-scrollbar">
+                <!-- The country's text, or the place whose pin was clicked -->
+                <section class="lore-panel">
                     <div class="lore-panel__head">
-                        <div class="lore-panel__meta">
-                            <span id="lore-entry-id"
-                                class="lore-panel__entry">Codex
-                                Entry</span>
-
-                            <button id="reset-lore-btn"
-                                class="lore-panel__reset hidden"
-                                title="Return to Overview">
-                                <span class="lore-panel__reset-icon material-symbols-outlined">undo</span>
-                                <span
-                                    class="lore-panel__reset-label">Overview</span>
-                            </button>
-                        </div>
-
-                        <h2 id="lore-title" class="lore-panel__title">
-                            Loading Lore...</h2>
-                        <div class="lore-panel__rule"></div>
+                        <button id="reset-lore-btn" type="button" class="lore-panel__reset hidden">
+                            <span class="material-symbols-outlined" aria-hidden="true">undo</span>Back to the overview</button>
+                        <h2 id="lore-title" class="lore-panel__title"></h2>
+                        <p id="lore-entry-id" class="lore-panel__entry"></p>
                     </div>
-
-                    <div id="lore-body" class="lore-panel__body lore">
-                    </div>
-                </div>
-            </div>
-
-            <div class="region-map-column">
-
-                <div
-                    class="map-frame">
-
-                    <div class="map-frame__inner">
-                        <div
-                            class="map-frame__corner-tl">
-                        </div>
-                        <div
-                            class="map-frame__corner-tr">
-                        </div>
-                        <div
-                            class="map-frame__corner-bl">
-                        </div>
-                        <div
-                            class="map-frame__corner-br">
-                        </div>
-
-                        <div id="country-map"
-                            class="region-map">
-                        </div>
-                    </div>
-
-                </div>
+                    <div id="lore-body" class="lore-panel__body lore"></div>
+                </section>
             </div>
         </div>
 
         <!-- the places next to this one: Atlas.elsewhere (scripts/atlas-common.js) -->
         <section id="atlas-elsewhere" class="elsewhere" hidden></section>
     </main>
-    <div id="footer-placeholder"></div>
 
+    <div id="footer-placeholder"></div>
 </body>
 
 </html>

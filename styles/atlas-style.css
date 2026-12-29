@@ -10,7 +10,7 @@
     /* text-on-surface */
     border: 1px solid rgba(233, 193, 118, 0.2);
     /* border-secondary/20 */
-    border-radius: 0.25rem;
+    border-radius: 0.75rem;
     box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.8);
 }
 
@@ -42,35 +42,6 @@
     margin: 20px 24px;
 }
 
-/* =========================================
-   POI View styling
-   ========================================= */
-
-.poi-card-inner {
-    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-style: preserve-3d;
-}
-
-/* The card turns over on mouse hover or keyboard focus. On touch screens it
-   stays face up: a tap opens the entry (the card is a link). */
-@media (hover: hover) {
-    .poi-card:hover .poi-card-inner {
-        transform: rotateY(180deg);
-    }
-}
-.poi-card:focus-visible .poi-card-inner {
-    transform: rotateY(180deg);
-}
-
-.poi-card-front,
-.poi-card-back {
-    backface-visibility: hidden;
-}
-
-.poi-card-back {
-    transform: rotateY(180deg);
-}
-
 .glass-panel {
     background: rgba(30, 32, 30, 0.85);
     backdrop-filter: blur(12px);
@@ -78,7 +49,7 @@
 
 /* =========================================
    SHARED BY THE ATLAS MAP PAGES
-   (world, continent, country, settlement; built by scripts/atlas-common.js)
+   (built by scripts/atlas-common.js; the pages' own look: styles/atlas.css)
    ========================================= */
 
 /* Small white pin of the country and settlement maps (Atlas.regionIcon) */
@@ -92,13 +63,6 @@
     overflow: hidden;
     box-sizing: border-box;
     border-radius: 50%;
-}
-
-.region-pin__shine {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 60%);
-    pointer-events: none;
 }
 
 .region-pin__icon {
@@ -122,18 +86,17 @@
 }
 
 /* Popup button: same on every map */
-.map-popup__button {
+.map-popup .map-popup__button {      /* over Leaflet's blue links */
     display: inline-block;
     margin-top: 0.75rem;
-    padding: 0.375rem 1rem;
-    border-radius: 0.125rem;
-    border: 1px solid color-mix(in srgb, var(--color-secondary) 40%, transparent);
+    padding: 0.4rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-secondary) 45%, transparent);
+    border-radius: 0.5rem;
     font-family: var(--font-label);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-size: 0.875rem;
+    font-weight: 500;
     color: var(--color-secondary);
-    transition: all 150ms var(--ease);
+    transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
 }
 .map-popup__button:hover {
     border-color: var(--color-secondary);
@@ -143,44 +106,31 @@
 /* "Read the lore": only where the lore panel is under the map */
 .map-popup__lore {
     display: none;
-    margin: 0.5rem auto 0;
+    margin: 0.6rem auto 0;
     font-family: var(--font-label);
-    font-size: 9px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-size: 0.875rem;
     text-decoration: underline;
+    text-underline-offset: 3px;
     color: var(--color-on-surface-variant);
 }
 
-.lore-panel__empty {
-    font-style: italic;
-    opacity: 0.6;
-}
-
-/* Narrow screens: map first, lore panel under it at its natural height */
+/* Narrow screens: the lore panel is under the map */
 @media (max-width: 1023px) {
     .map-popup__lore {
         display: block;
     }
-
-    .atlas-grid > .atlas-map-column,
-    .region-grid > .region-map-column,
-    .settlement-grid > .settlement-map-column {
-        order: -1;
+}
+/* Phones: a short popup, the map is hardly taller */
+@media (max-width: 640px) {
+    .map-popup .map-popup__button {
+        margin-top: 0.4rem;
+        padding: 0.25rem 0.75rem;
     }
-
-    .atlas-grid > .lore-panel,
-    .region-grid > .lore-panel,
-    .settlement-grid > .lore-panel {
-        height: auto;
-        scroll-margin-top: 6rem;   /* stops below the fixed header */
+    .map-popup__lore {
+        margin-top: 0.35rem;
     }
-
-    .atlas-grid > .lore-panel .lore-panel__scroll,
-    .region-grid > .lore-panel .lore-panel__scroll,
-    .settlement-grid > .lore-panel .lore-panel__scroll {
-        height: auto;
-        max-height: 70vh;
+    .map-popup .map-popup__subtitle {
+        display: none;
     }
 }
 

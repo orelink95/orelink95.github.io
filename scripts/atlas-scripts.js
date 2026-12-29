@@ -11,32 +11,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const store = await Athenaeum.ready;
     const world = store.world;
-    Atlas.glow();
+    document.getElementById('world-name').textContent = world.loreTitle || world.name;
 
     // -----------------------------------------------------------------
     // 1. MAP
     // -----------------------------------------------------------------
     const map = Atlas.createMap('world-map', { minZoom: -1, maxZoom: 2 });
     Atlas.showImage(map, world.mapImage);
-
-    // Gold pins (red when dangerous): see .atlas-pin in pages/world.css
-    function createFantasyIcon(iconName, isDanger = false) {
-        const tone = isDanger ? 'atlas-pin--danger' : '';
-        return L.divIcon({
-            className: 'map-pin-shell', // no Leaflet white square behind the pin
-            html: `
-                <div class="atlas-pin ${tone}">
-                    <div class="atlas-pin__glow"></div>
-                    <div class="atlas-pin__disc">
-                        <img src="./images/atlas_icons/${iconName}.svg" alt="" class="atlas-pin__icon" style="filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(10deg);" />
-                    </div>
-                </div>
-            `,
-            iconSize: [40, 40],
-            iconAnchor: [20, 20],
-            popupAnchor: [0, -20]
-        });
-    }
 
     // -----------------------------------------------------------------
     // 2. LORE PANEL
@@ -62,7 +43,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
         const marker = Atlas.pin({
             y: c.map.y, x: c.map.x, name: c.name,
-            icon: createFantasyIcon(c.map.icon, !!c.danger),
+            icon: Atlas.tileIcon(c.map.icon, !!c.danger),
             // Every continent has a page, with or without a map of its own
             popupHtml: Atlas.popup({ title: c.name, subtitle: c.subtitle, danger: c.danger, url: store.url(c), cta: Atlas.cta(store, c) }),
             onClick: () => panel.show(view)
@@ -86,12 +67,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     const first = used[0];
     if (first) layers[first].addTo(map);
 
-    const scroller = document.getElementById('atlas-layers-scroller');
     const holder = document.getElementById('atlas-layers');
     if (used.length > 1) {
         holder.innerHTML = used.map(name => `
             <button type="button" data-layer="${name}" aria-pressed="${name === first}"
-                class="atlas-layer layer-btn${name === first ? ' is-active' : ''}">
+                class="atlas-pill layer-btn${name === first ? ' is-active' : ''}">
                 ${LAYER_NAMES[name] || name}
             </button>`).join('');
         holder.querySelectorAll('.layer-btn').forEach(button => {
@@ -107,13 +87,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                 });
             });
         });
-    } else if (scroller) {
-        scroller.classList.add('hidden');
     }
 
     // -----------------------------------------------------------------
-    // 5. FIGURES UNDER THE MAP (counted from the data)
+    // 5. UNDER THE MAP: the continents, then figures counted from the data
     // -----------------------------------------------------------------
+    document.getElementById('continents-list').innerHTML =
+        store.all('continent').map(c => Atlas.row(store, c, c.subtitle)).join('');
+
     const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     const settlements = store.all('settlement');
     const countriesWithTowns = new Set(settlements.map(s => (store.ancestors(s).find(p => store.typeOf(p) === 'country') || {}).id).filter(Boolean));
@@ -123,17 +104,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const factions = store.all('faction').filter(f => !f.stub);
     // Standing in the current campaign (store.standing)
     const hostile = factions.filter(f => /^hostile/i.test(store.standing(f))).length;
-    const L_ = Atlas.LABELS;
-
-    const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-    set('stat-settlements-label', `Known ${L_.settlement.many}`);
-    set('stat-settlements', settlements.length);
-    set('stat-settlements-note', `Across ${plural(countriesWithTowns.size, L_.country.one.toLowerCase(), L_.country.many.toLowerCase())}`);
-    set('stat-pois-label', L_.poi.many);
-    set('stat-pois', pois.length);
-    set('stat-pois-note', taverns ? `Including ${plural(taverns, 'tavern', 'taverns')}` : 'Landmarks on record');
-    set('stat-people', people.length);
-    set('stat-people-note', 'Recorded in the Almanach');
-    set('stat-factions', factions.length);
-    set('stat-factions-note', hostile ? `${hostile} ${hostile === 1 ? 'is' : 'are'} hostile to the party` : 'None hostile to the party');
+    const figure = (url, n, one, many, note) =>
+        `<a href="${url}"><b>${n}</b> ${n === 1 ? one : many}${note ? `, ${note}` : ''}</a>`;
+    document.getElementById('atlas-figures').innerHTML = [
+        figure('settlements.html', settlements.length, 'settlement', 'settlements', `in ${plural(countriesWithTowns.size, 'country', 'countries')}`),
+        figure('pois.html', pois.length, 'point of interest', 'points of interest', taverns ? `${taverns} of them ${taverns === 1 ? 'a tavern' : 'taverns'}` : ''),
+        figure('npc.html', people.length, 'person', 'people', 'in the Almanach'),
+        figure('factions.html', factions.length, 'faction', 'factions', hostile ? `${hostile} hostile to the party` : ''),
+    ].join('');
 });

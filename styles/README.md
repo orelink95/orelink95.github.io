@@ -20,7 +20,8 @@ Every page loads `tokens.css`, `base.css` and `components.css` first (most also 
 |---|---|---|---|
 | `preview.css` | The preview cards over linked names: the hover card (mouse, keyboard) and the bottom sheet (touch), one colour per kind of record, the same as the links. | every page that loads the store (added by `general-scripts.js`) | `scripts/core/preview.js` |
 | `looks.css` | The look of ONE page: themes, textures, frames and banner of a POI, a creature or a plane, set per record in the dashboard (card **Look**, `record.look`). Its header lists the `--look-*` variables and how to add a theme. Loaded last. | `poi.html`, `beast.html`, `plane.html` | `scripts/core/look.js`; plane decorations `scripts/plane-themes.js` |
-| `atlas-style.css` | Leaflet popups, the small country/settlement pins, the popup button and "Read the lore" link, list-card flip, and the narrow-screen layout (map first, lore panel under it). | Atlas pages, `plane.html`, `npc.html`, `404.html` | `scripts/atlas-common.js` |
+| `atlas-style.css` | Leaflet popups, the small country/settlement pins, the popup button and the "Read the lore" link of narrow screens. | Atlas pages, `plane.html`, `npc.html`, `404.html` | `scripts/atlas-common.js` |
+| `atlas.css` | The look the nine Atlas pages share: title and filters, the one rounded panel (`.atlas-panel`), map beside text (`.atlas-split`, `.map-frame`, `.lore-panel`), lists of names (`.atlas-rows`), pills, and the list pages (`.place-*`). | the nine Atlas pages | `scripts/atlas-common.js`, `scripts/atlas-index-scripts.js` |
 | `personae.css` | What Dramatis Personae's three pages share: the centred page title (`.personae-hero`) and the NPCs · Heroes · Factions tab bar (`.personae-tabs`, written out in each page: keep them in step). | `npc.html`, `heroes.html`, `hero.html`, `factions.html`, `scriptorium.html` | `scripts/personae.js` |
 | `notice-board.css` | The cork board and its pinned notes. | `settlement.html` (Town Board), `poi.html` (Board tab), dashboard preview | `scripts/notice-board.js` |
 | `games.css` | The gaming table (Games tab): bone dice, table chrome and game picker (`.gt-*`), the purse bar, stakes screen and Double Down, the pot, the ledger, Liar's Dice (`.ld-*`) and Knucklebones (`.kb-*`). Crown and Dagger uses the table chrome (`.gt-*`) only. | `poi.html` | `scripts/games/` |
@@ -39,7 +40,7 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 | Section | Pages and sheets |
 |---|---|
 | Home | `index.css` (upcoming sessions cards, Today in Eraldom, gateways) |
-| Grand Atlas | `world.css`, `continent.css`, `country.css`, `settlement.css`, `poi.css`; `atlas-index.css` serves the four list pages (see below) |
+| Grand Atlas | `continent.css`, `settlement.css`; the rest is in `atlas.css` and `poi-style.css` (see below) |
 | Black Archive | `library.css` (the doors), `pantheon.css`, `deity.css`, `planes.css` (the orrery), `plane.css` (a plane's page), `timeline.css` (the Book of Days), `bestiary.css`, `beast.css`, `tomes.css`, `spellbook.css` (Tome of Shadows), `vault.css`, `handouts.css` |
 | Dramatis Personae | `npc.css`, `heroes.css` (the party and a hero's sheet, `hero.html`), `factions.css` (with `personae.css`) |
 | Scriptorium | `scriptorium.css` (with `personae.css`) |
@@ -52,7 +53,7 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 ## Conventions
 
 - **Class names describe the thing, not its look**: `npc-card`, `npc-card__name`, `npc-modal__close`.
-  `block__part` for the parts of a block, `block--variant` for a variant (`tag--gold`, `poi-pill--danger`).
+  `block__part` for the parts of a block, `block--variant` for a variant (`tag--gold`, `place-mark--danger`).
 - **State classes** are toggled by the page scripts: `is-active` (selected tab or button), `is-open` (open menu), `is-visible`, and `hidden` (display: none).
 - **Colours with transparency** are written `color-mix(in srgb, var(--color-secondary) 30%, transparent)` — read it as "secondary at 30%".
 - Breakpoints follow the old Tailwind ones: 640px (sm), 768px (md), 1024px (lg), 1280px (xl), 1536px (2xl).
@@ -64,20 +65,20 @@ The library pages share `components.css` (library header, footer and the tab bar
 
 | Page | Stylesheets (besides `tokens`, `base`, `components`, `main-style`) | Script |
 |---|---|---|
-| `world.html` | `pages/world.css`, `atlas-style.css` | `atlas-scripts.js` |
-| `continent.html?id=…` | `pages/continent.css`, `atlas-style.css` | `continent-scripts.js` |
-| `country.html?id=…` | `pages/country.css`, `atlas-style.css` | `country-scripts.js` |
-| `settlement.html?id=…[&district=…]` | `pages/settlement.css`, `atlas-style.css`, `notice-board.css` | `settlement-scripts.js` (town board: `market.js`, `notice-board.js`) |
-| `poi.html?id=…` | `atlas-style.css`, `pages/poi.css`, `poi-style.css`, `notice-board.css`, `games.css`, `pit.css`, `fortune-card.css`, `looks.css` | `poi-scripts.js` (with `institution.js`, `tavern-menu.js`, `market.js`, `alchemy-engine.js`, `divination.js`, `fortune-card.js`, `notice-board.js`, `personae.js`, `games/*.js`, `pit.js`) |
-| `continents.html`, `countries.html`, `settlements.html`, `pois.html` (lists) | `pages/atlas-index.css`, `atlas-style.css` | `atlas-index-scripts.js` |
+| `world.html` | `atlas-style.css`, `atlas.css` | `atlas-scripts.js` |
+| `continent.html?id=…` | `atlas-style.css`, `atlas.css`, `pages/continent.css` | `continent-scripts.js` |
+| `country.html?id=…` | `atlas-style.css`, `atlas.css` | `country-scripts.js` |
+| `settlement.html?id=…[&district=…]` | `atlas-style.css`, `atlas.css`, `pages/settlement.css`, `notice-board.css` | `settlement-scripts.js` (town board: `market.js`, `notice-board.js`) |
+| `poi.html?id=…` | `atlas-style.css`, `atlas.css`, `poi-style.css`, `notice-board.css`, `games.css`, `pit.css`, `fortune-card.css`, `looks.css` | `poi-scripts.js` (with `institution.js`, `tavern-menu.js`, `market.js`, `alchemy-engine.js`, `divination.js`, `fortune-card.js`, `notice-board.js`, `personae.js`, `games/*.js`, `pit.js`) |
+| `continents.html`, `countries.html`, `settlements.html`, `pois.html` (lists) | `atlas-style.css`, `atlas.css` | `atlas-index-scripts.js` |
 
-On the map pages `atlas-style.css` is loaded after the page stylesheet, so it wins on equal selectors; on `poi.html` (and `plane.html`) it comes first and the page sheet wins.
+Load order: `atlas-style.css`, `main-style.css`, `atlas.css`, then the page's own sheet, which wins on equal selectors.
 
-Every Atlas page also loads `scripts/atlas-common.js`: names shown to players (`Atlas.LABELS`), the place line and neighbour cards, map set-up, pins, popups and the lore panel. An entry page opened without a valid `?id=` goes to its list page.
+Every Atlas page also loads `scripts/atlas-common.js`: names shown to players (`Atlas.LABELS`), the place line and the neighbours, map set-up, pins, popups and the lore panel. An entry page opened without a valid `?id=` goes to its list page.
 
 - **Renaming a kind of place** (e.g. "Countries"): change `Atlas.LABELS` in `scripts/atlas-common.js`, then its menu entry in `SITE_NAV` (`scripts/general-scripts.js`), the one list behind every menu: header highlight, mobile orb menu and the tab bars of the Grand Atlas and the Black Archive.
-- **The lore panel** (`.lore-panel*`) is styled in each map page's own stylesheet; `pages/continent.css` has a shorter version that sits under the map.
+- **The lore panel** (`.lore-panel*`) is styled in `atlas.css`, beside the map (under it on narrow screens). A place without a map gives the whole panel to its text (`Atlas.noMap()`). A bare "Codex Entry: …" caption is not shown.
 - **Navigation.** Every Atlas page has the tab bar `<nav class="section-tabs" data-section="atlas">` before its `<main>` (World Map · Continents · Countries · Settlements · Points of Interest; a place's page lights the tab of its type), filled by `renderSectionTabs()` in `general-scripts.js`. A place's page (continent, country, settlement, POI) also has:
-  - `<p id="atlas-place-line">`, filled by `Atlas.placeLine()`: "Settlement · Eperina, Maltona" above the heading, nearest place first, as links (a district, which has no page, as plain text). Hidden on continents, which sit in nothing.
-  - `<section id="atlas-elsewhere">` at the end of `<main>`, filled by `Atlas.elsewhere()`: the places of the same type under the same parent as cards ("Elsewhere in Brightend", "Other continents"), plus a link to the list page. On phones the cards scroll sideways.
-- **List cards** reuse the `.poi-card` / `.poi-pill` classes for every type, not only points of interest. The icon on the back of a card is the pin icon's `cardIcon` (`data/map-icons.json`).
+  - `<p id="atlas-place-line">`, filled by `Atlas.placeLine()`: "Settlement in Eperina, Maltona" under the name, nearest place first, as links (a district, which has no page, as plain text). Hidden on continents, which sit in nothing.
+  - `<section id="atlas-elsewhere">` at the end of `<main>`, filled by `Atlas.elsewhere()`: the places of the same type under the same parent as a list ("Elsewhere in Brightend", "Other continents"), plus a link to the list page.
+- **List pages** group the places by the settlement or country that holds them: a picture and a name (`.place-card`) for those that have a picture, a list with the pin icon (`.atlas-row`) for the others.

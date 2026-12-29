@@ -3,10 +3,10 @@
 // Without a valid id the player is sent to settlements.html.
 //   - Lore panel: the settlement's own text, then the district on show.
 //     A pin shows its own lore; "Overview" or a click on empty map comes back.
-//   - Map: one map per district, chosen with the district picker.
+//   - Map: one map per district, chosen with the district buttons.
 //     The chosen district is written into the address (reload / share keep it).
 //   - Residents: NPCs whose home is the settlement, the district or one of
-//     the district's points of interest. A card centres its home on the map.
+//     the district's points of interest. The place under a name centres it on the map.
 //   - Town board: notices pinned on the settlement (data/notices.json), for the
 //     campaign of the drop-down (shared with Dramatis Personae), plus links to
 //     the POIs of the settlement that have a board of their own.
@@ -19,7 +19,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!settlement) return;   // leaving for the list page
     const $ = id => document.getElementById(id);
     const lore = (rec, dropCap) => rec.body ? store.autolink(store.md(rec.body, { dropCap }), { exclude: rec.id }) : '';
-    Atlas.glow();
 
     // -----------------------------------------------------------------
     // 1. HEADER
@@ -59,20 +58,17 @@ document.addEventListener("DOMContentLoaded", async () => {
             parts.push(`<h3 class="lore-panel__subhead">${dist.rec.name}</h3>`);
             parts.push(lore(dist.rec, !settlement.body));
         }
-        // Caption: the selected district's own, else the settlement's
-        const entry = (dist && dist.rec.codex) || settlement.codex || 'Town Charter';
-        return { entry, title: settlement.name, body: parts.join('') };
+        return { title: settlement.name, body: parts.join('') };
     }
 
     // -----------------------------------------------------------------
     // 3. LORE PANEL & MAP
     // -----------------------------------------------------------------
     const panel = Atlas.lorePanel(overview(null));
-    const mapElement = $('settlement-map');
 
     // A settlement with no district has no map: lore and residents only
     if (!districts.length) {
-        mapElement.innerHTML = '<p class="map-empty">No map of this settlement has reached the archive yet.</p>';
+        Atlas.noMap('settlement-map');
         renderResidents(townFolk, {});
         return;
     }
@@ -92,9 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         current = dist;
         map.closePopup();
 
-        // Background blur and map image
         const image = dist.image || { src: 'images/placeholder.png', width: 1000, height: 1000 };
-        $('dynamic-bg-blur').style.backgroundImage = `url('${image.src}')`;
         overlay = Atlas.showImage(map, image, overlay);
 
         // Pins, kept by POI id so resident cards can find their home
@@ -112,12 +106,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         renderResidents(dist.residents, markers);
         panel.setBase(overview(dist));
 
-        // District picker: name on the button, current entry marked
-        $('district-current').textContent = dist.name;
-        document.querySelectorAll('.district-btn').forEach(btn => {
+        document.querySelectorAll('#district-nav [data-district]').forEach(btn => {
             const on = btn.dataset.district === dist.id;
             btn.classList.toggle('is-active', on);
-            btn.setAttribute('aria-current', on ? 'true' : 'false');
+            btn.setAttribute('aria-pressed', on);
         });
 
         // Address bar: settlement.html?id=...&district=... (no new history entry)
@@ -129,91 +121,49 @@ document.addEventListener("DOMContentLoaded", async () => {
     // -----------------------------------------------------------------
     function renderResidents(npcs, markers) {
         const container = $('dynamic-npc-list');
-        $('dynamic-npc-count').textContent = `${npcs.length} Known`;
+        $('dynamic-npc-count').textContent = npcs.length ? `${npcs.length} ${npcs.length === 1 ? 'person' : 'people'} of note` : '';
         if (!npcs.length) {
-            container.innerHTML = '<p class="residents__empty">No one of note recorded here yet.</p>';
+            container.innerHTML = '<p class="atlas-empty">No one of note recorded here yet.</p>';
             return;
         }
-        container.innerHTML = '';
-
-        npcs.forEach(npc => {
+        container.innerHTML = npcs.map(npc => {
             const home = store.get(npc.home);
             // Someone living in a hall of an institution is shown at the institution's pin
             const pinned = home ? [home, ...store.ancestors(home).reverse()].find(p => markers[p.id]) : null;
-            const marker = pinned ? markers[pinned.id] : null;
-            const card = document.createElement('div');
-            card.className = 'resident';
-            card.dataset.npcId = npc.id;
-            card.innerHTML = `
-                <div class="resident__row">
-                    <div class="resident__portrait">
-                        <img class="resident__image" src="${npc.avatar || npc.portrait || 'images/placeholder.png'}" alt="${npc.name}"/>
-                    </div>
-                    <div class="resident__body">
-                        <div class="resident__name-row">
-                            <h4 class="resident__name">${npc.name}</h4>
-                            <a href="${store.url(npc)}" class="resident__profile-link material-symbols-outlined" title="View Full Profile" aria-label="View ${npc.name}'s profile">person_search</a>
-                        </div>
-                        <p class="resident__role">${npc.role || ''}</p>
-                        <p class="resident__quote">"${npc.quote || '…'}"</p>
-                        <div class="resident__place">
-                            <span class="resident__place-icon material-symbols-outlined">location_on</span>
-                            ${(home && home.name) || npc.whereabouts || 'Unknown Location'}
-                        </div>
-                    </div>
+            const where = `<span class="material-symbols-outlined" aria-hidden="true">location_on</span>${(home && home.name) || npc.whereabouts || 'Unknown'}`;
+            return `
+            <div class="resident">
+                <img class="atlas-row__face" src="${npc.avatar || npc.portrait || 'images/placeholder.png'}" alt="">
+                <div>
+                    <a class="resident__name" href="${store.url(npc)}">${npc.name}</a>
+                    ${npc.role ? `<p class="resident__role">${npc.role}</p>` : ''}
+                    ${pinned ? `<button type="button" class="resident__place" data-pin="${pinned.id}" title="Show on the map">${where}</button>`
+                        : `<span class="resident__place">${where}</span>`}
                 </div>
-            `;
-
-            // Card with a home on this map: click / Enter centres it and shows its lore.
-            // The profile icon still opens the NPC page.
-            if (marker) {
-                card.tabIndex = 0;
-                card.setAttribute('role', 'button');
-                card.setAttribute('aria-label', `Show ${pinned.name} on the map`);
-                const focusHome = () => {
-                    map.panTo(marker.getLatLng(), { animate: true });
-                    marker.openPopup();
-                    panel.show(pinView(pinned));
-                };
-                card.addEventListener('click', e => { if (!e.target.closest('a')) focusHome(); });
-                card.addEventListener('keydown', e => {
-                    if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('a')) { e.preventDefault(); focusHome(); }
-                });
-            } else {
-                card.classList.add('resident--static');
-            }
-
-            container.appendChild(card);
-        });
+            </div>`;
+        }).join('');
+        // The place under a name: centre it on the map and show its lore
+        container.querySelectorAll('[data-pin]').forEach(btn => btn.addEventListener('click', () => {
+            const marker = markers[btn.dataset.pin];
+            document.querySelector('.map-frame').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            map.panTo(marker.getLatLng(), { animate: true });
+            marker.openPopup();
+            panel.show(pinView(store.get(btn.dataset.pin)));
+        }));
     }
 
     // -----------------------------------------------------------------
     // 5. DISTRICT PICKER (only with more than one district)
     // -----------------------------------------------------------------
-    const toggleBtn = $('district-toggle-btn');
-    const navWrapper = $('district-nav-wrapper');
-    const chevron = $('district-chevron');
-
-    function setMenu(open) {
-        navWrapper.classList.toggle('is-open', open);
-        chevron.classList.toggle('is-open', open);
-        toggleBtn.setAttribute('aria-expanded', open);
-    }
-
     if (districts.length > 1) {
-        toggleBtn.classList.remove('hidden');
-        $('district-nav').innerHTML = districts.map(d =>
-            `<button type="button" class="district-btn" data-district="${d.id}">${d.name}</button>`).join('');
-        $('district-nav').querySelectorAll('.district-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                loadDistrict(districts.find(d => d.id === btn.dataset.district));
-                setMenu(false);
-            });
+        const nav = $('district-nav');
+        nav.classList.remove('hidden');
+        nav.innerHTML = districts.map(d =>
+            `<button type="button" class="atlas-pill" data-district="${d.id}">${d.name}</button>`).join('');
+        nav.addEventListener('click', e => {
+            const btn = e.target.closest('[data-district]');
+            if (btn) loadDistrict(districts.find(d => d.id === btn.dataset.district));
         });
-        toggleBtn.addEventListener('click', () => setMenu(!navWrapper.classList.contains('is-open')));
-        // Close the menu with Escape or a click elsewhere
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-        document.addEventListener('click', e => { if (!e.target.closest('.district-picker')) setMenu(false); });
     }
 
     // -----------------------------------------------------------------

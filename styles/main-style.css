@@ -112,88 +112,101 @@
 }
 
 
-/* Categorized Keyword Colors */
+/* Categorized Keyword Colors: muted, one thin underline in the same colour */
 
 
 /* Green */
 .kw-person {
-    color: #66c488;
-    font-weight: 600;
+    color: #83bd97;
+    font-weight: 500;
     cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: rgba(138, 223, 142, 0.65)
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #83bd97 45%, transparent);
 }
 
 /* Blue */
 .kw-place {
-    color: #559df7;
-    font-weight: 600;
+    color: #82aede;
+    font-weight: 500;
     cursor: pointer;
-    text-decoration: underline;
-    text-decoration-color: rgba(96, 165, 250, 0.3);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #82aede 45%, transparent);
 }
 
 /* Red */
 .kw-monster {
-    color: #bd6363;
-    font-weight: 600;
+    color: #d08582;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(248, 113, 113, 0.5);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #d08582 45%, transparent);
     position: relative;
 }
 
 /* Orange */
 .kw-faction {
-    color: #fb923c;
-    font-weight: 600;
+    color: #dc9f6c;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(251, 146, 60, 0.5);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #dc9f6c 45%, transparent);
     position: relative;
 }
 
 /* gold */
 .kw-lore {
-    color: #e9c176;
-    font-weight: 600;
+    color: #d9bd85;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(233, 193, 118, 0.5);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #d9bd85 45%, transparent);
     position: relative;
 }
 
 /* Purple */
 .kw-object {
-    color: #b294ef;   /* 6.8:1 on the cards' #1a1c1a (was #7b49d8, 3.1:1) */
-    font-weight: 600;
+    color: #b5a1dc;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(192, 132, 252, 0.5);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #b5a1dc 45%, transparent);
     position: relative;
 }
 
 /* Teal: spells (scripts/core/store.js LINK_CLASS) */
 .kw-spell {
-    color: #4fb8c4;
-    font-weight: 600;
+    color: #74b6bf;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(79, 184, 196, 0.5);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #74b6bf 45%, transparent);
     position: relative;
 }
 
 /* Jade: planes of existence (scripts/core/store.js LINK_CLASS) */
 .kw-plane {
-    color: #8fdcb0;
-    font-weight: 600;
+    color: #97cdb0;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dotted rgba(143, 220, 176, 0.6);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #97cdb0 45%, transparent);
     position: relative;
 }
 
 /* Pale gold: deities (scripts/core/store.js LINK_CLASS) */
 .kw-deity {
-    color: #f3dc9b;
-    font-weight: 600;
+    color: #dccd9f;
+    font-weight: 500;
     cursor: pointer;
-    border-bottom: 1px dotted rgba(243, 220, 155, 0.6);
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, #dccd9f 45%, transparent);
     position: relative;
+}
+
+/* On paper (notices, item sheets) the links have their own ink and underline */
+.notice__body a,
+.item-sheet__text a {
+    border-bottom: 0;
 }
 
 

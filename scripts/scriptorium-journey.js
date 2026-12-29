@@ -9,8 +9,8 @@
    - Stops are numbered in the order the party first reached them, and the
      dotted line joins them in that order (a session's own order when one
      session is followed).
-   - The map shown first is the smallest one that holds every stop. On a
-     wider map, the stops inside a smaller place gather on its pin; a click
+   - The map shown first is the one where most of the stops are pinned, else
+     the smallest one that holds every stop. On a wider map, the stops inside a smaller place gather on its pin; a click
      zooms into it. The trail above the map goes back up.
    - Pins count y from the bottom of the picture, as the atlas does
      (Leaflet's flat maps: scripts/atlas-common.js).
@@ -58,6 +58,12 @@
             const shared = chains[0].find(r => chains.every(c => c.includes(r)));
             for (let r = shared; r; r = parentOf(r)) if (hasMap(r)) return r;
             return null;
+        }
+
+        // The map to open on: the one most of the stops are pinned on, if there is one
+        function bestMap(stops) {
+            const busiest = stops.map(s => s.host).find(h => stops.filter(s => s.host === h).length > stops.length / 2);
+            return busiest || commonMap(stops);
         }
 
         /* ---------- state ---------- */
@@ -108,7 +114,7 @@
             stops = [...byId.values()];
             offMap = [...off.values()];
             follow = null; selected = null; chooser = null;
-            current = commonMap(stops);
+            current = bestMap(stops);
             render();
         }
 
@@ -173,7 +179,6 @@
                         <polyline class="jr-map__shadow" points="${points}" vector-effect="non-scaling-stroke"></polyline>
                         <polyline class="jr-map__line" points="${points}" vector-effect="non-scaling-stroke"></polyline></svg>` : ''}
                     ${pins}
-                    <span class="jr-map__label">${esc(nameOf(current))}</span>
                 </div>
                 ${elsewhere > 0 ? `<p class="jr-note">${elsewhere} ${elsewhere === 1 ? 'stop is' : 'stops are'} on another map: go up the trail above.</p>` : ''}`;
         }
@@ -221,11 +226,11 @@
                     <section class="jr-panel"><h3 class="jr-panel__title">Follow a session</h3>
                         <div class="jr-pills">${pills}</div><p class="jr-panel__help">${note}</p></section>
                     ${selectedHtml()}
-                    ${list.length ? `<section class="jr-panel jr-panel--stops"><h3 class="jr-panel__title jr-panel__title--place">Stops, in order</h3>
+                    ${list.length ? `<section class="jr-panel jr-panel--stops"><h3 class="jr-panel__title">Stops, in order</h3>
                         <ol class="jr-stops">${list.map(stop => `<li><button type="button" class="jr-stop${selectedStop() === stop ? ' is-selected' : ''}" data-stop="${stop.n}">
                             <span class="jr-num">${stop.n}</span><span class="jr-stop__name">${esc(stop.rec.name)}</span></button>
                             <span class="jr-stop__sessions">${chips(stop.sessions)}</span></li>`).join('')}</ol></section>` : ''}
-                    ${offList.length ? `<section class="jr-panel jr-panel--off"><h3 class="jr-panel__title jr-panel__title--muted">Off the map</h3>
+                    ${offList.length ? `<section class="jr-panel jr-panel--off"><h3 class="jr-panel__title">Off the map</h3>
                         <ul class="jr-off">${offList.map(o => `<li><span>${o.rec ? recLink(o.rec, 'kw-place') : o.part && partLink ? partLink(o.part, 'kw-place') : esc(o.name)}</span>
                             <span class="jr-stop__sessions">${chips(follow ? [follow] : o.sessions)}</span></li>`).join('')}</ul></section>` : ''}
                 </aside>`;
@@ -290,7 +295,7 @@
             follow = id ? sessions.find(s => s.id === id) || null : null;
             selected = null; chooser = null;
             const list = shownStops();
-            const fit = commonMap(list.length ? list : stops);
+            const fit = bestMap(list.length ? list : stops);
             if (fit) current = fit;
             render();
         }

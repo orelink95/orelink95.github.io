@@ -131,12 +131,10 @@
     "arc": "A Tome twice missing",
     "summary": "After rescuing Maera Voss and escaping the Vale House, the party discovered a highly coordinated thieve's guild had stolen their prize.",
     "places": [
+      "vale-house-demiplane",
       "cloud_district",
       "hammers-candy",
       "alabaster-palace"
-    ],
-    "otherPlaces": [
-      "The Vale House"
     ],
     "npcs": [
       {
@@ -534,7 +532,7 @@
     "recap": "Deep in the Roost, Tulcuvaina cornered Iskavor Velsh, the Shade Hand. Darkness fell, and a Void Dragon Wyrmling answered his whisper. Then an alarm rang out in the sewers below: someone was fleeing the tower.\n\nThe party split. In the Shade Hand's quarters, Davnis, Gust, Helix and M3MU fought the Hexblood and his wyrmling. Davnis came within a breath of death, twice, before Velsh finally fell, alive.\n\nBeneath the tower, Nimo, Eli and Wyck raced through the sewers to the outflow. There, a Talon courier handed a wrapped package to a figure in red waiting on the river. Wyck's Void Lance sank the boat. Even so, the figure kept the package, drained the courier's life and vanished in a crimson mist.\n\nAs a familiar constellation burned brighter in the night sky, Eli was overcome with grief for someone he had never met…\n\nThe heroes are back in the Roost, empty-handed. The Shade Hand lies bound before them, and it is time for answers.",
     "quotes": [
       {
-        "text": "\"Good ol' Dave\"",
+        "text": "Good ol' Dave",
         "by": "pc-wyck"
       },
       {

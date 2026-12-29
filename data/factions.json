@@ -6,8 +6,10 @@
       "The Wardens"
     ],
     "summary": "The elite militia tasked with protecting Brightend and enforcing the law. The most prestigious branch of Eperinian Wardens.",
-    "crest": "https://ui-avatars.com/api/?background=e9c176&color=121412&font-size=0.4&name=AW",
-    "quote": "\"Order is not a natural state. It must be enforced.\"",
+    "crestShape": "shield",
+    "crestSymbol": "tower",
+    "crestColor": "#4b5a5c",
+    "quote": "Order is not a natural state. It must be enforced.",
     "reputation": 51,
     "reputationText": "Respected",
     "base": "The Alabaster Palace, Brightend",
@@ -39,12 +41,12 @@
         "type": "note",
         "seal": "AW",
         "title": "Official Mandate",
-        "content": "\"The bearers of this writ are operating under the partial jurisdiction of Grand Warden Foll. Provide them necessary access to the Cloud District crime scenes.\""
+        "content": "The bearers of this writ are operating under the partial jurisdiction of Grand Warden Foll. Provide them necessary access to the Cloud District crime scenes."
       },
       {
         "type": "target",
         "name": "Grand Warden Foll",
-        "image": "https://ui-avatars.com/api/?background=1a1c1a&color=e9c176&name=Foll",
+        "image": "images/avatars/ledon_foll.png",
         "description": "Stern, unyielding leader of the city guard. Currently dealing with internal corruption and erased witnesses.",
         "tags": [
           {
@@ -108,6 +110,9 @@
   },
   {
     "id": "runebridge",
+    "crestShape": "shield",
+    "crestSymbol": "bridge",
+    "crestColor": "#2f4668",
     "name": "Runebridge",
     "summary": "Members of Staff from the University of Runebridge",
     "status": "Neutral",
@@ -122,12 +127,18 @@
   },
   {
     "id": "blackwater-syndicate",
+    "crestShape": "shield",
+    "crestSymbol": "waves",
+    "crestColor": "#23262b",
     "name": "The Blackwater Syndicate",
     "summary": "A mysterious criminal syndicate involved in illegal fighting rings and gambling in Brightend",
     "quote": "Gold never lies"
   },
   {
     "id": "caeraotrom-faction",
+    "crestShape": "shield",
+    "crestSymbol": "book",
+    "crestColor": "#4a3a5c",
     "name": "Caeraotrom",
     "summary": "Members of Staff of the Caeraotrom Athenæum",
     "status": "Allied",

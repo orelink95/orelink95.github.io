@@ -195,6 +195,8 @@
         loadedIcons: new Set(), // map icons whose picture is in the folder (as loaded / saved)
         search: '',
         collapsed: new Set(),
+        cards: new Map(),  // cards of the lists of objects: cardKey(path) -> folded? (a list's own key: how its cards start)
+        linksAll: null,    // the record whose links are all shown in the strip under its title
         previews: new Set(),
         icons: null,
         thumbs: new Map(),
@@ -202,9 +204,10 @@
         sealed: new Map(), // "type:id:key" -> the {text, password} its encrypted copy was made from
         cardSide: 'front', // item, spell and deity previews: 'front', 'sheet', 'back' or 'sealed'
         sample: { deck: '', n: 0 }, // a spread's sample reading: the deck it draws from, and the draw
-        sideToggled: false, // previews panel: hidden on wide screens / shown on narrow ones
+        side: { wide: true, narrow: false, board: false }, // is the previews panel shown: wide window, narrow one, beside a grid
         refocus: null,     // data-path of the tag / link input to focus again after a re-render
         print: { on: false, picked: { item: new Set(), spell: new Set() }, groups: [] }, // cards ticked for printing
+        bulk: { on: false, type: null, ids: new Set() }, // records ticked for a bulk change
     };
     if (TEST) { window.__dash = S; window.__dashboardIO = io; } // inspected by the headless tests
 
@@ -266,11 +269,119 @@
     // One record as it would be saved (private fields included): spots unsaved records
     const recSnap = (type, r) => JSON.stringify(tidy(TYPES[type].fields, r, BASE_KEYS));
     const recKey = (type, r) => `${type}:${r.id}`;
-    function snapshotRecords() {
-        S.recBase.clear();
-        for (const type of Object.keys(TYPES)) for (const r of S.data[type]) S.recBase.set(recKey(type, r), recSnap(type, r));
+    function snapshotRecords(types = Object.keys(TYPES)) {
+        for (const k of [...S.recBase.keys()]) if (types.includes(k.split(':')[0])) S.recBase.delete(k);
+        for (const type of types) for (const r of S.data[type]) S.recBase.set(recKey(type, r), recSnap(type, r));
     }
     const isDirtyRec = (type, r) => S.recBase.get(recKey(type, r)) !== recSnap(type, r);
+
+    /* ---------- undo / redo, and the local draft ----------
+       The whole state as text, one string per list ("t:<type>") and per one-object file
+       ("s:<name>"), taken after each change (a pause in typing makes one step). Strings
+       that did not change are shared with the step before, so a step costs only what
+       changed. Undo puts back the lists that differ, and returns to where the change was.
+       H.disk: the same strings as on disk (at load, after each save); what differs from it
+       is copied to the browser's storage (the draft), so a crash loses nothing. */
+    const H = { stack: [], at: -1, timer: null, mute: false, disk: {}, draftTimer: null };
+    const DRAFT_KEY = TEST ? 'draft-test' : 'draft';
+    function snapState() {
+        const o = {};
+        for (const t of Object.keys(TYPES)) o[`t:${t}`] = JSON.stringify(S.data[t]);
+        for (const n of Object.keys(SINGLES)) o[`s:${n}`] = JSON.stringify(S.singles[n] || {});
+        return o;
+    }
+    function histReset() {
+        clearTimeout(H.timer);
+        const st = snapState();
+        H.stack = [{ state: st, view: null }]; H.at = 0; H.disk = { ...st };
+        histButtons();
+    }
+    function histSchedule(ms) { if (H.mute || !H.stack.length) return; clearTimeout(H.timer); H.timer = setTimeout(histCommit, ms); }
+    function histCommit() {
+        clearTimeout(H.timer); H.timer = null;
+        if (H.mute || !H.stack.length) return;
+        const st = snapState(), cur = H.stack[H.at].state;
+        let changed = false;
+        for (const k of Object.keys(st)) { if (st[k] === cur[k]) st[k] = cur[k]; else changed = true; }
+        if (!changed) return;
+        H.stack.splice(H.at + 1);
+        H.stack.push({ state: st, view: S.page === 'home' ? null : { view: { ...S.view }, sel: S.sel } });
+        if (H.stack.length > 200) H.stack.shift();
+        H.at = H.stack.length - 1;
+        histButtons();
+        draftSchedule();
+    }
+    // Puts back the state of step `to`; `where`: the step whose place to return to
+    function histGo(to) {
+        if (H.timer) histCommit();
+        if (to < 0 || to >= H.stack.length || to === H.at) return;
+        const where = H.stack[to > H.at ? to : H.at].view;
+        const st = H.stack[to].state, cur = snapState();
+        const what = [];
+        for (const k of Object.keys(st)) {
+            if (st[k] === cur[k]) continue;
+            const [kind, name] = [k.slice(0, 1), k.slice(2)];
+            if (kind === 't') { S.data[name] = JSON.parse(st[k]); what.push(TYPES[name].plural || TYPES[name].label); }
+            else { S.singles[name] = JSON.parse(st[k]); what.push(SINGLES[name].label); }
+        }
+        const back = to < H.at;
+        H.at = to;
+        H.mute = true;
+        try {
+            rebuild();
+            if (where && where.view && (where.view.kind === 'single' || (TYPES[where.view.key] && (!where.sel || S.data[where.view.key].some(r => r.id === where.sel))))) select(where.view, where.sel);
+            else { if (S.view.kind === 'type' && S.sel && !S.data[S.view.key].some(r => r.id === S.sel)) S.sel = null; renderAll(); }
+        } finally { H.mute = false; }
+        histButtons();
+        draftSchedule();
+        toast(`${back ? 'Undone' : 'Redone'}${what.length ? ` (${what.slice(0, 3).join(', ')})` : ''} — Ctrl ${back ? 'Shift Z redoes' : 'Z undoes'}`);
+    }
+    const undo = () => histGo(H.at - 1), redo = () => histGo(H.at + 1);
+    function histButtons() {
+        const u = $('#undo-btn'), r = $('#redo-btn');
+        if (u) u.disabled = H.at <= 0;
+        if (r) r.disabled = H.at >= H.stack.length - 1;
+    }
+    // A short fingerprint of a text (to tell whether a file changed on disk since the draft)
+    const hashOf = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return `${t.length}:${h}`; };
+    function draftSchedule() { clearTimeout(H.draftTimer); H.draftTimer = setTimeout(draftWrite, 1200); }
+    async function draftWrite() {
+        const st = H.stack[H.at] && H.stack[H.at].state;
+        if (!st) return;
+        const entries = {};
+        for (const [k, v] of Object.entries(st)) if (v !== H.disk[k]) entries[k] = { text: v, base: hashOf(H.disk[k] || '') };
+        await kv.set(DRAFT_KEY, Object.keys(entries).length ? { at: Date.now(), folder: io.name(), entries } : null);
+    }
+    const draftLabel = k => (k[0] === 't' ? (TYPES[k.slice(2)] || {}).plural || (TYPES[k.slice(2)] || {}).label : (SINGLES[k.slice(2)] || {}).label) || k.slice(2);
+    // On opening: unsaved changes kept from last time (a crash, a closed tab) are offered back
+    async function draftOffer() {
+        const d = await kv.get(DRAFT_KEY);
+        if (!d || !d.entries || !Object.keys(d.entries).length || d.folder !== io.name()) return;
+        const keys = Object.keys(d.entries).filter(k => H.disk[k] !== undefined && d.entries[k].text !== H.disk[k]);
+        if (!keys.length) { kv.set(DRAFT_KEY, null); return; }
+        const when = new Date(d.at).toLocaleString(undefined, { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+        const lines = keys.map(k => {
+            const moved = d.entries[k].base !== hashOf(H.disk[k]);
+            return `<li><b>${esc(draftLabel(k))}</b>${moved ? ' <span class="warn">— the file changed on disk since: restoring puts back the whole list as it was in the dashboard</span>' : ''}</li>`;
+        }).join('');
+        const dlg = modal(`<h3>Unsaved changes found</h3>
+            <p>The dashboard was closed (${esc(when)}) with changes that were never saved, in:</p><ul class="draft-list">${lines}</ul>
+            <p class="muted">Restore them to go on where you left off (nothing is written until you save), or discard them.</p>
+            <div class="foot"><button class="btn danger" id="dr-no">Discard</button><button class="btn primary" id="dr-ok">Restore</button></div>`);
+        $('#dr-no', dlg).addEventListener('click', () => { kv.set(DRAFT_KEY, null); closeModal(); });
+        $('#dr-ok', dlg).addEventListener('click', () => {
+            for (const k of keys) {
+                const name = k.slice(2);
+                if (k[0] === 't' && TYPES[name]) S.data[name] = JSON.parse(d.entries[k].text);
+                else if (SINGLES[name]) S.singles[name] = JSON.parse(d.entries[k].text);
+            }
+            closeModal();
+            if (S.view.kind === 'type' && S.sel && !S.data[S.view.key].some(r => r.id === S.sel)) S.sel = null;
+            rebuild(); histCommit(); renderAll();
+            toast(`Restored: ${keys.map(draftLabel).join(', ')} — not saved yet`);
+        });
+        $('#dr-ok', dlg).focus();
+    }
     const isDirtySingle = name => {
         const def = SINGLES[name];
         return S.base[def.file] !== JSON.stringify(tidy(def.fields, S.singles[name] || {}, [], false, true), null, 2) + '\n';
@@ -299,7 +410,9 @@
         S.base = serializeAll(); // normalised: an unchanged file never counts as edited
         snapshotRecords();
         await checkSealed();
+        H.stack = [];
         rebuild();
+        histReset();
     }
 
     /* Sealed fields (hero secrets): the public file holds an encrypted copy of a
@@ -351,22 +464,131 @@
         for (const [name, def] of Object.entries(SINGLES)) singles[name] = tidy(def.fields, S.singles[name] || {});
         S.store = ATH.createStore(schema, datasets, privateOverlay(), singles);
         S.issues = S.store.validate();
+        histSchedule(0);   // a step of the undo history (typing: see scheduleRefresh)
     }
+    // The file an issue is about ("[npc] lordwhite.avatar: …"), or null when it can't be told
+    function issueFile(e) {
+        const m = e.match(/^\[([a-zA-Z]+)\]/);
+        if (!m) return null;
+        if (m[1] === 'private') return PRIVATE_FILE;
+        return TYPES[m[1]] ? TYPES[m[1]].file : SINGLES[m[1]] ? SINGLES[m[1]].file : null;
+    }
+    // Files that can't be saved now: those with a problem, and those that link to a new record of one of them
+    function heldFiles(files) {
+        const errs = S.issues.errors;
+        if (!errs.length) return { held: new Set(), all: false };
+        const held = new Set(errs.map(issueFile));
+        if (held.has(null)) return { held: new Set(files.map(([p]) => p)), all: true };
+        const typeOfFile = Object.fromEntries(Object.entries(TYPES).map(([t, d]) => [d.file, t]));
+        let grew = true;
+        while (grew) {
+            grew = false;
+            const newIds = [...held].flatMap(f => typeOfFile[f] ? S.data[typeOfFile[f]].filter(r => !S.recBase.has(recKey(typeOfFile[f], r))).map(r => r.id) : []);
+            for (const [p, t] of files) {
+                if (held.has(p) || t === null || !newIds.length) continue;
+                if (newIds.some(id => t.includes(`"${id}"`))) { held.add(p); grew = true; }
+            }
+        }
+        return { held, all: false };
+    }
+    // What changed since the last save, record by record: [{type, id, name, kind: added|changed|deleted, fields}]
+    function changesSinceSave() {
+        const out = [];
+        for (const [type, def] of Object.entries(TYPES)) {
+            const ids = new Set();
+            for (const r of S.data[type]) {
+                ids.add(r.id);
+                const base = S.recBase.get(recKey(type, r));
+                if (base === undefined) { out.push({ type, id: r.id, name: r.name, kind: 'added' }); continue; }
+                const now = recSnap(type, r);
+                if (base === now) continue;
+                const a = JSON.parse(base), b = JSON.parse(now);
+                const fields = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
+                    .map(k => k === 'name' ? 'name' : k === 'aliases' ? 'other names' : k === 'parent' ? 'sits in' : (def.fields[k] && def.fields[k].label) || k);
+                out.push({ type, id: r.id, name: r.name, kind: 'changed', fields });
+            }
+            for (const [k, snap] of S.recBase) {
+                if (!k.startsWith(`${type}:`)) continue;
+                const id = k.slice(type.length + 1);
+                if (!ids.has(id)) out.push({ type, id, name: (JSON.parse(snap) || {}).name || id, kind: 'deleted' });
+            }
+        }
+        for (const name of Object.keys(SINGLES)) if (isDirtySingle(name)) out.push({ single: name, name: SINGLES[name].label, kind: 'changed', fields: [] });
+        return out;
+    }
+    // Puts one record (or one-object file) back as it was at the last save
+    function revertChange(c) {
+        if (c.single) { S.singles[c.single] = JSON.parse(S.base[SINGLES[c.single].file]); return; }
+        const list = S.data[c.type], i = list.findIndex(r => r.id === c.id);
+        if (c.kind === 'added') { if (i >= 0) list.splice(i, 1); return; }
+        const rec = JSON.parse(S.recBase.get(`${c.type}:${c.id}`));
+        if (c.kind === 'changed') { list[i] = rec; return; }
+        // deleted: back where it was in the saved file
+        const order = JSON.parse(H.disk[`t:${c.type}`] || '[]').map(r => r && r.id), at = order.indexOf(c.id);
+        const before = order.slice(at + 1).map(id => list.findIndex(r => r.id === id)).find(j => j >= 0);
+        list.splice(before === undefined ? list.length : before, 0, rec);
+    }
+    // Save (Ctrl S): first a review of what changed, each with its Revert; Enter saves
     async function save() {
         try { await updateSealed(); }
         catch (e) { alertBox('Could not encrypt the secrets', `<p>${esc(e.message)}</p>`); return; }
         rebuild();
-        if (S.issues.errors.length) { showIssues(true); return; }
+        histCommit();
         const files = dirtyFiles();
         if (!files.length) { toast('Nothing to save'); return; }
+        const { held, all } = heldFiles(files);
+        const changes = changesSinceSave();
+        const fileOf = c => (c.single ? SINGLES[c.single].file : TYPES[c.type].file);
+        const KIND = { added: ['add_circle', 'New'], changed: ['edit', 'Changed'], deleted: ['delete', 'Deleted'] };
+        const groups = new Map();
+        changes.forEach((c, i) => { const f = fileOf(c); if (!groups.has(f)) groups.set(f, []); groups.get(f).push([c, i]); });
+        const others = files.filter(([p]) => ![...groups.keys()].includes(p) && p !== PRIVATE_FILE);
+        const errsOf = f => S.issues.errors.filter(e => issueFile(e) === f);
+        const toSave = files.filter(([p]) => !held.has(p));
+        const html = [...groups.entries()].map(([f, list]) => {
+            const h = held.has(f), errs = errsOf(f);
+            return `<section class="rv-file ${h ? 'rv-held' : ''}"><h4><code>${esc(f)}</code>${h ? `<span class="rv-tag">held back</span>` : ''}</h4>
+                ${h ? (errs.length ? `<ul class="issues">${errs.slice(0, 6).map(issueLine).join('')}${errs.length > 6 ? `<li class="muted">…and ${errs.length - 6} more</li>` : ''}</ul>` : '<p class="warn small">Links to a new record of a file held back: saved with it.</p>') : ''}
+                ${list.map(([c, i]) => `<div class="rv-row"><span class="material-symbols-outlined rv-k rv-${c.kind}" title="${KIND[c.kind][1]}">${KIND[c.kind][0]}</span>
+                    <span class="rv-t">${c.kind === 'deleted' || c.single ? `<b>${esc(c.name || c.id)}</b>` : `<a href="#" data-jump="${esc(c.id)}"><b>${esc(c.name || c.id)}</b></a>`}
+                    <small>${c.single ? 'settings' : esc(TYPES[c.type].label)}${c.kind === 'changed' && c.fields.length ? ` · ${esc(c.fields.slice(0, 6).join(', '))}${c.fields.length > 6 ? '…' : ''}` : c.kind !== 'changed' ? ` · ${KIND[c.kind][1].toLowerCase()}` : ''}</small></span>
+                    <button class="btn sm" data-revert="${i}" title="Put it back as it was at the last save">Revert</button></div>`).join('')}</section>`;
+        }).join('') + (others.length ? `<section class="rv-file"><h4>Other files</h4><p class="small muted">${others.map(([p, t]) => esc(t === null ? `delete ${p}` : p)).join(' · ')}</p></section>` : '');
+        const dlg = modal(`<h3>Save ${toSave.length} file${toSave.length === 1 ? '' : 's'}?</h3>
+            ${all ? '<p class="err">A problem can’t be traced to one file: nothing can be saved until it is fixed.</p>'
+                : held.size ? `<p class="warn">${held.size} file${held.size === 1 ? ' has' : 's have'} a problem and ${held.size === 1 ? 'is' : 'are'} held back; the rest can be saved now.</p>` : ''}
+            <div class="rv-list">${html || '<p class="muted">Only files with no record of their own.</p>'}</div>
+            <div class="foot"><span class="muted small grow">Revert puts one record back as it was · Ctrl Z undoes too</span>
+                <button class="btn" data-action="close-modal">Cancel</button>
+                <button class="btn primary" id="rv-ok" ${toSave.length ? '' : 'disabled'}>${held.size && toSave.length ? `Save the other ${toSave.length}` : 'Save'}</button></div>`, 'wide');
+        dlg.addEventListener('click', e => {
+            const b = e.target.closest('[data-revert]');
+            if (!b) return;
+            revertChange(changes[Number(b.dataset.revert)]);
+            closeModal(); edited(true); histCommit();
+            save();
+        });
+        const ok = $('#rv-ok', dlg);
+        ok.addEventListener('click', () => { closeModal(); writeFiles(toSave); });
+        dlg.addEventListener('keydown', e => { if ((e.key === 'Enter' && !e.target.closest('a, button:not(#rv-ok)')) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's')) { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } });
+        if (!ok.disabled) ok.focus();
+    }
+    async function writeFiles(files) {
+        const typeOfFile = Object.fromEntries(Object.entries(TYPES).map(([t, d]) => [d.file, t]));
+        const singleOfFile = Object.fromEntries(Object.entries(SINGLES).map(([n, d]) => [d.file, n]));
         try {
             for (const [path, text] of files) {
                 const icon = path.match(/^images\/atlas_icons\/(.+)\.svg$/);
                 if (text === null) { await io.remove(path); S.removals.delete(path); delete S.base[path]; if (icon) S.loadedIcons.delete(icon[1]); continue; }
                 await io.write(path, text); S.base[path] = text;
                 if (icon) S.loadedIcons.add(icon[1]);
+                // what is on disk now, for the undo history's draft
+                const cur = H.stack[H.at] && H.stack[H.at].state;
+                if (cur && typeOfFile[path]) H.disk[`t:${typeOfFile[path]}`] = cur[`t:${typeOfFile[path]}`];
+                if (cur && singleOfFile[path]) H.disk[`s:${singleOfFile[path]}`] = cur[`s:${singleOfFile[path]}`];
             }
-            snapshotRecords();
+            snapshotRecords(files.map(([p]) => typeOfFile[p]).filter(Boolean));
+            draftWrite();
             await listIcons();
             toast(`Saved ${files.map(([p, t]) => (t === null ? 'deleted ' : '') + p.split('/').pop()).join(', ')}`);
         } catch (e) {
@@ -634,13 +856,13 @@
     // The rail. Each type and one-object file says its workspace in the schema (`workspace`);
     // one that says none (or an unknown one) lands in Tables, under its `group`.
     const WS = [
-        { id: 'home', label: 'Home', icon: 'home', color: '#e9c176' },
-        { id: 'atlas', label: 'Atlas', icon: 'travel_explore', color: '#6aa9fa', blurb: 'Every place in one tree: continents, countries, settlements, districts, points of interest and the places inside them.' },
-        { id: 'cast', label: 'Cast', icon: 'groups', color: '#66c488', blurb: 'NPCs, factions, heroes and the Pantheon.' },
-        { id: 'chronicle', label: 'Chronicle', icon: 'history_edu', color: '#f28b82', blurb: 'Campaigns, sessions, the Book of Days (timeline and festivals), rumours and notice boards, filtered by the campaign in the top bar.' },
-        { id: 'codex', label: 'Codex', icon: 'menu_book', color: '#b79cf5', blurb: 'Glossary, tomes, handouts, bestiary, spellbook, items and the planes of existence.' },
-        { id: 'tables', label: 'Tables', icon: 'table_view', color: '#f0a35e', blurb: 'The pools the site draws from, each one a grid: markets, faith, divination, alchemy, folios.' },
-        { id: 'site', label: 'Site', icon: 'settings', color: '#b4bac2', bottom: true, blurb: 'World map, settings, the homepage, upcoming sessions and the map icons.' },
+        { id: 'home', label: 'Home', icon: 'home' },
+        { id: 'atlas', label: 'Atlas', icon: 'travel_explore', blurb: 'Every place in one tree: continents, countries, settlements, districts, points of interest and the places inside them.' },
+        { id: 'cast', label: 'Cast', icon: 'groups', blurb: 'NPCs, factions, heroes and the Pantheon.' },
+        { id: 'chronicle', label: 'Chronicle', icon: 'history_edu', blurb: 'Campaigns, sessions, the Book of Days (timeline and festivals), rumours and notice boards, filtered by the campaign in the top bar.' },
+        { id: 'codex', label: 'Codex', icon: 'menu_book', blurb: 'Glossary, tomes, handouts, bestiary, spellbook, items and the planes of existence.' },
+        { id: 'tables', label: 'Tables', icon: 'table_view', blurb: 'The pools the site draws from, each one a grid: markets, faith, divination, alchemy, folios.' },
+        { id: 'site', label: 'Site', icon: 'settings', bottom: true, blurb: 'World map, settings, the homepage, upcoming sessions and the map icons.' },
     ];
     const WS_BY = Object.fromEntries(WS.map(w => [w.id, w]));
     const wsOfDef = d => (d && d.workspace && WS_BY[d.workspace] && d.workspace !== 'home' ? d.workspace : 'tables');
@@ -652,14 +874,6 @@
     const wsEntries = ws => ALL_ENTRIES.filter(e => wsOfDef(e.d) === ws);
     const entryDirty = e => (e.kind === 'type' ? S.data[e.key].some(r => isDirtyRec(e.key, r)) : isDirtySingle(e.key));
     const entryLabel = e => e.d.navLabel || e.d.plural || e.d.label;
-    // Colour of a type: its workspace's, or its group's among the tables
-    const GROUP_COLOURS = { Markets: '#f0a35e', Faith: '#f3dc9b', 'Town life': '#4fd1c5', Divination: '#c4a3f7', Alchemy: '#8fd6a8', Generators: '#d4d86a' };
-    const SPARE_COLOURS = ['#4fd1c5', '#f48fb1', '#d4d86a'];
-    const colourOf = d => {
-        const ws = wsOfDef(d);
-        if (ws !== 'tables') return WS_BY[ws].color;
-        return GROUP_COLOURS[d.group] || SPARE_COLOURS[[...new Set(ALL_ENTRIES.map(e => e.d.group))].indexOf(d.group) % SPARE_COLOURS.length] || WS_BY.tables.color;
-    };
     // A table (and the map icons) opens as a board: a grid / gallery, the open record beside it
     const isBoard = () => S.page !== 'home' && ((S.view.kind === 'type' && curWs() === 'tables') || (S.view.kind === 'single' && S.view.key === 'mapIcons'));
     const PLACE_TYPES = Object.keys(TYPES).filter(t => TYPES[t].place);
@@ -686,7 +900,7 @@
     function renderCampBtn() {
         const b = $('#camp-btn'), camp = campOf();
         b.className = 'camp-btn' + (camp ? '' : ' all');
-        b.innerHTML = `<span class="material-symbols-outlined">auto_stories</span><span class="t">${esc(camp ? nameOf(camp) : 'All campaigns')}</span><span class="material-symbols-outlined">expand_more</span>`;
+        b.innerHTML = `<span class="t">${esc(camp ? nameOf(camp) : 'All campaigns')}</span><span class="material-symbols-outlined">expand_more</span>`;
     }
     function campMenu(btn) {
         const camp = campOf() || 'all';
@@ -703,8 +917,8 @@
         const ws = curWs();
         const btn = w => {
             const dirty = w.id !== 'home' && wsEntries(w.id).some(entryDirty);
-            return `<button class="rb ${ws === w.id ? 'active' : ''}" style="--c:${w.color}" data-ws="${w.id}" ${ws === w.id ? 'aria-current="page"' : ''} title="${esc(w.blurb || w.label)}">
-                <span class="material-symbols-outlined">${w.icon}</span>${esc(w.label)}${dirty ? '<span class="dot" title="Unsaved changes"></span>' : ''}</button>`;
+            return `<button class="rb ${ws === w.id ? 'active' : ''}" data-ws="${w.id}" ${ws === w.id ? 'aria-current="page"' : ''} title="${esc(w.blurb || w.label)}">
+                ${esc(w.label)}${dirty ? '<span class="dot" title="Unsaved changes"></span>' : ''}</button>`;
         };
         $('#nav-items').innerHTML = WS.filter(w => !w.bottom).map(btn).join('');
         $('#nav-bottom').innerHTML = WS.filter(w => w.bottom).map(btn).join('');
@@ -713,8 +927,8 @@
     function renderCrumbs() {
         const ws = curWs(), w = WS_BY[ws];
         const sep = '<span class="material-symbols-outlined sep">chevron_right</span>';
-        if (ws === 'home') { $('#crumbs').innerHTML = `<span class="cur ws" style="--c:${w.color}">Home</span>`; return; }
-        const parts = [`<a href="#" class="ws" style="--c:${w.color}" data-ws="${ws}">${esc(w.label)}</a>`];
+        if (ws === 'home') { $('#crumbs').innerHTML = `<span class="cur ws">Home</span>`; return; }
+        const parts = [`<a href="#" class="ws" data-ws="${ws}">${esc(w.label)}</a>`];
         const def = curDef();
         if (ws === 'tables' && def.group) parts.push(`<span class="cur" style="font-weight:500;color:var(--ink-faint)">${esc(def.group)}</span>`);
         const rec = isSingle() ? null : curRecord();
@@ -730,7 +944,6 @@
                 if (up.length > 3) parts.push(`<span class="more" title="${esc(up.slice(0, -3).map(x => x.name).join(' › '))}">…</span>`);
                 up.slice(-3).forEach(a => parts.push(`<a href="#" data-jump="${esc(a.id)}">${esc(a.name)}</a>`));
             }
-            parts.push(`<span class="cur">${esc(rec.name || '(no name)')}</span>`);
         }
         $('#crumbs').innerHTML = parts.join(sep);
     }
@@ -768,7 +981,7 @@
         $('#new-more').hidden = !more;
         const st = $('#subtabs');
         st.hidden = !tabs;
-        if (tabs) { st.style.setProperty('--c', WS_BY[curWs()].color); st.innerHTML = tabs; }
+        if (tabs) { st.innerHTML = tabs; }
         $('#search-wrap').hidden = !search;
         $('#search').placeholder = placeholder;
     }
@@ -780,9 +993,12 @@
         if (ws === 'home') return;
         listFoot('');
         $('#print-btn').hidden = true; $('#print-bar').hidden = true;   // (shown again by the item and spell lists)
+        if (S.bulk.on && (S.bulk.type !== S.view.key || S.view.kind !== 'type')) { S.bulk.on = false; S.bulk.ids.clear(); }
+        $('#bulk-btn').hidden = !['cast', 'chronicle', 'codex'].includes(ws) || S.view.kind !== 'type';
         if (ws === 'atlas') renderTree();
         else if (ws === 'tables' || ws === 'site') renderToolList(ws);
         else renderRecordList(ws);
+        bulkBar();
     }
     // Tables and Site: the tools themselves (Tables by group)
     function renderToolList(ws) {
@@ -792,7 +1008,7 @@
         const item = e => {
             const on = S.view.kind === e.kind && S.view.key === e.key;
             const n = e.kind === 'type' ? S.data[e.key].length : e.key === 'mapIcons' ? iconList().length : '';
-            return `<button class="li tbl-i ${on ? 'active' : ''}" style="--c:${colourOf(e.d)}" data-nav="${e.kind}:${e.key}">
+            return `<button class="li tbl-i ${on ? 'active' : ''}" data-nav="${e.kind}:${e.key}">
                 <span class="material-symbols-outlined">${esc(e.d.icon || 'description')}</span><span class="t">${esc(entryLabel(e))}</span>
                 ${entryDirty(e) ? '<span class="dot" title="Unsaved changes"></span>' : ''}<span class="n">${n}</span></button>`;
         };
@@ -821,20 +1037,21 @@
         $('#print-btn').hidden = !PRINTABLE[type];
         $('#print-btn').classList.toggle('on', !!printing);
         const pick = r => printing ? `<span class="pick${picked.has(r.id) ? ' on' : ''}" data-print-pick="${esc(r.id)}" role="checkbox" aria-checked="${picked.has(r.id)}" title="Print this card"><span class="material-symbols-outlined">${picked.has(r.id) ? 'check_box' : 'check_box_outline_blank'}</span></span>` : '';
-        const item = r => {
+        const item = (r, group) => {
+            const sub = subtitle(type, r).split(' · ').filter(x => x.toLowerCase() !== String(group || '').toLowerCase()).join(' · ');
             const bad = recordErrors(type, r.id).length;
-            return `<button class="li ${r.id === S.sel ? 'active' : ''} ${printing ? 'picking' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-select="${esc(r.id)}" ${def.order ? '' : 'draggable="true" title="Drag to change the order on the site"'}>
-                ${pick(r)}<span class="t">${esc(r.name || '(no name)')}</span>
+            return `<button class="li ${r.id === S.sel ? 'active' : ''} ${printing || (S.bulk.on && S.bulk.type === type) ? 'picking' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-select="${esc(r.id)}" ${def.order ? '' : 'draggable="true" title="Drag to change the order on the site"'}>
+                ${pick(r)}${bulkTick(r.id)}<span class="t">${esc(r.name || '(no name)')}</span>
                 ${hiddenTag(r.id)}${isDirtyRec(type, r) ? '<span class="dot" title="Unsaved changes"></span>' : ''}
                 ${bad ? `<span class="bad" title="${bad} problem${bad === 1 ? '' : 's'}">${bad}</span>` : ''}
-                <span class="s">${esc(subtitle(type, r))}</span>
+                ${sub ? `<span class="s">${esc(sub)}</span>` : ''}
             </button>`;
         };
         S.print.groups = groups.map(g => g.recs.map(r => r.id));
         const groupPick = i => printing ? `<button class="lg-pick" data-print-group="${i}" title="Tick or untick the whole group">${S.print.groups[i].every(id => picked.has(id)) ? 'None' : 'All'}</button>` : '';
         $('#list-items').innerHTML = groups.map((g, i) => `
             ${g.label ? `<div class="lg"><span>${esc(g.label)}</span>${groupPick(i)}<small>${g.recs.length}</small></div>` : ''}
-            ${g.recs.map(item).join('')}`).join('')
+            ${g.recs.map(r => item(r, g.label)).join('')}`).join('')
             || `<p class="empty">${q ? 'No match.' : 'Nothing yet: click <b>+ New</b>.'}</p>`;
         const bar = $('#print-bar');
         bar.hidden = !printing;
@@ -845,7 +1062,7 @@
                     <button class="btn sm" data-action="print-all" title="Tick every card shown">All</button>
                     <button class="btn sm" data-action="print-none" ${n ? '' : 'disabled'}>None</button></div>
                 <div class="pb-row"><button class="btn sm" data-action="print-mode">Done</button>
-                    <button class="btn sm primary grow" data-action="print-open" ${n ? '' : 'disabled'}><span class="material-symbols-outlined">print</span>Print…</button></div>`;
+                    <button class="btn sm primary grow" data-action="print-open" ${n ? '' : 'disabled'}>Print…</button></div>`;
         }
         const hidden = inCamp ? S.data[type].length - total : 0;
         listFoot(hidden ? `${hidden} more in other campaigns · <button data-action="camp" data-camp="all">Show every campaign</button>` : '');
@@ -917,7 +1134,7 @@
             html += `<div class="li tn ${r.id === S.sel ? 'active' : ''} ${ch.length && !open ? 'closed' : ''} ${q && hit(r) ? 'match' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" style="--depth:${depth}" data-depth="${Math.min(depth, 2)}"
                     data-select="${esc(r.id)}" tabindex="0" role="treeitem" ${ch.length ? `aria-expanded="${open}"` : ''} ${q ? '' : 'draggable="true"'} title="${esc(def.label)}${r.subtitle ? ' · ' + esc(r.subtitle) : ''}">
                 <button class="car ${ch.length ? '' : 'none'}" data-action="tree-toggle" data-id="${esc(r.id)}" tabindex="-1" aria-label="${open ? 'Close' : 'Open'}"><span class="material-symbols-outlined">expand_more</span></button>
-                <span class="ti material-symbols-outlined" style="--tc:#6aa9fa">${esc(def.icon)}</span>
+                <span class="ti material-symbols-outlined">${esc(def.icon)}</span>
                 <span class="t">${esc(r.name || '(no name)')}</span>
                 ${type === 'poi' ? `<span class="roles">${roleIcons(type, r)}</span>` : ''}
                 ${hiddenTag(r.id)}${isDirtyRec(type, r) ? '<span class="dot" title="Unsaved changes"></span>' : ''}
@@ -947,6 +1164,7 @@
         const pill = $('#save-pill');
         pill.textContent = dirty.length ? `${dirty.length} file${dirty.length === 1 ? '' : 's'} unsaved` : 'All saved';
         pill.className = 'pill ' + (dirty.length ? 'dirty' : 'ok');
+        $('#save-btn').classList.toggle('primary', !!dirty.length);
         pill.title = dirty.map(([p, t]) => (t === null ? 'delete ' : '') + p).join('\n');
         const n = S.issues.errors.length, w = S.issues.warnings.length;
         const ip = $('#issues-pill');
@@ -959,7 +1177,7 @@
     let refreshTimer = null;
     function scheduleRefresh() {
         clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(() => { rebuild(); renderNav(); renderList(); renderSide(); refreshChrome(); updateHeader(); if (isBoard()) syncBoard(); }, 250);
+        refreshTimer = setTimeout(() => { rebuild(); histSchedule(700); renderNav(); renderList(); renderSide(); refreshChrome(); updateHeader(); if (isBoard()) syncBoard(); }, 250);
     }
     // Everything, after a change of workspace or tool
     function renderAll() {
@@ -973,9 +1191,10 @@
         $('#home').hidden = !home;
         $('#board').hidden = !board;
         $('#editor').hidden = home;
-        if (home) { renderHome(); rememberUI(); return; }
+        if (home) { applySide(); renderHome(); rememberUI(); return; }
         if (board) renderBoard();
         renderEditor();
+        applySide();
     }
 
     /* =================================================================
@@ -1026,8 +1245,25 @@
             case 'ref': return 6;
             case 'text': return f.long ? 12 : 6;
             case 'image': return 6;
+            case 'list': return f.lines ? 12 : 6;
             default: return 12;
         }
+    }
+    // A field left alone on half a row shares it with the next one in the same case
+    // (parts: [{ html, fixed }] in order; fixed: stays where it is)
+    function packRows(parts) {
+        const rows = [];
+        for (const p of parts) {
+            const w = +(/^<div class="fld w-(\d+)/.exec(p.html) || [0, 12])[1], last = rows[rows.length - 1];
+            if (last && last.w + w <= 12) { last.w += w; last.parts.push(p); } else rows.push({ w, parts: [p] });
+        }
+        const lone = r => r.w <= 6;
+        for (let i = 0; i < rows.length; i++) {
+            if (!lone(rows[i])) continue;
+            const j = rows.findIndex((r, n) => n > i && lone(r) && !r.parts.some(p => p.fixed));
+            if (j > 0) rows[i].parts.push(...rows.splice(j, 1)[0].parts);
+        }
+        return rows.flatMap(r => r.parts.map(p => p.html)).join('');
     }
     // Title of a card in a list of objects: its itemLabel field (or several,
     // joined with ·); a link (ref) shows the name it points to, not the id
@@ -1050,6 +1286,21 @@
     const labelHtml = (f, key, id) => `<label ${id ? `for="${id}"` : ''}>${esc(f.label || key)}${f.required ? '<i class="req" title="Required">*</i>' : ''}${f.private ? ' <span class="lock material-symbols-outlined" title="DM only: saved to data/private.json, never published">lock</span>' : ''}${f.help ? ` <span class="help-i material-symbols-outlined" title="${esc(f.help)}">info</span>` : ''}</label>`;
     const helpHtml = f => (f.help ? `<p class="help">${esc(f.help)}</p>` : '');
     const wrap = (f, inner, extra = '') => `<div class="fld w-${widthOf(f)} ${extra}">${inner}</div>`;
+
+    // A faction's crest: a swatch per shape, pattern or symbol, each drawn as the crest will look (scripts/crest.js)
+    const crestSwatch = (rec, pick, id) => ATH.crest.html(rec, { [pick]: id, picture: src => `data-thumb="${esc(src)}"` });
+    function crestPick(f, value, p) {
+        const rec = curRecord() || {}, on = f.crestPick === 'shape' ? ATH.crest.shapeOf(rec) : value || '';
+        const none = { symbol: 'None', pattern: 'Plain' }[f.crestPick];
+        const opts = none ? [{ id: '', label: none }, ...enumOpts(f)] : enumOpts(f);
+        return `<div class="crest-pick" role="radiogroup" aria-label="${esc(f.label)}">${opts.map(o => `<label>
+            <input type="radio" name="${esc(f.crestPick)}-pick" data-path="${p}" data-kind="enum" value="${esc(o.id)}" ${o.id === on ? 'checked' : ''}>
+            <span class="crest-pick__pic" data-crest="${esc(f.crestPick)}" data-crest-id="${esc(o.id)}">${crestSwatch(rec, f.crestPick, o.id)}</span>${esc(o.label)}</label>`).join('')}</div>`;
+    }
+    function redrawCrests(rec) {
+        $$('[data-crest]').forEach(el => { el.innerHTML = crestSwatch(rec, el.dataset.crest, el.dataset.crestId); });
+        clearTimeout(S.tt); S.tt = setTimeout(loadThumbs, 400);
+    }
 
     // The bare control of a simple field (also used in the cells of a table)
     function controlHtml(f, value, path, id) {
@@ -1111,6 +1362,7 @@
                 </div>`;
             }
             case 'enum':
+                if (f.crestPick && ATH.crest) return crestPick(f, value, p);
                 return `<select ${idA} data-path="${p}" data-kind="enum"><option value="">—</option>
                     ${enumOpts(f).map(o => `<option value="${esc(o.id)}" ${o.id === value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
                     ${value && !enumOpts(f).some(o => o.id === value) ? `<option value="${esc(value)}" selected>${esc(value)} (not in the list)</option>` : ''}
@@ -1118,7 +1370,7 @@
             case 'ref':
                 return `<div class="row">${refSelect(f.to, value, `${idA} data-path="${p}" data-kind="ref"`)}
                     ${value && allIds().has(value) ? `<button class="btn icon" data-jump="${esc(value)}" title="Open ${esc(nameOf(value))}"><span class="material-symbols-outlined">arrow_forward</span></button>` : ''}
-                    ${f.create && !value ? `<button class="btn" data-action="ref-new" data-type="${esc(f.to[0])}" data-path="${p}" title="Write a new ${esc(lc(TYPES[f.to[0]].label))} and link it here"><span class="material-symbols-outlined">add</span>New</button>` : ''}</div>`;
+                    ${f.create && !value ? `<button class="btn" data-action="ref-new" data-type="${esc(f.to[0])}" data-path="${p}" title="Write a new ${esc(lc(TYPES[f.to[0]].label))} and link it here">New</button>` : ''}</div>`;
         }
         return '';
     }
@@ -1147,7 +1399,7 @@
                 const ck = JSON.stringify(path), open = S.previews.has(ck);
                 return wrap(f, `<div class="md-head">${labelHtml(f, key, id)}
                         <span class="md-tools"><span class="hint-i material-symbols-outlined" title="${esc(MD_HELP)}">help</span>
-                        <button class="btn sm ${open ? 'on' : ''}" data-action="md-preview" data-key="${esc(ck)}"><span class="material-symbols-outlined">visibility</span>${open ? 'Hide preview' : 'Preview'}</button></span></div>
+                        <button class="btn sm ${open ? 'on' : ''}" data-action="md-preview" data-key="${esc(ck)}">${open ? 'Hide preview' : 'Preview'}</button></span></div>
                     <div class="${open ? 'md-split' : ''}">
                         <textarea ${`id="${id}"`} class="auto md" rows="6" data-path="${pathAttr(path)}" data-kind="markdown">${esc(value)}</textarea>
                         ${open ? `<div class="md-preview" data-preview="${esc(ck)}">${renderMd(value)}</div>` : ''}
@@ -1210,15 +1462,16 @@
     }
     // Fields of a record or object: checkboxes in a row of their own, the rest on the grid
     // (all the checkboxes of a card in one row, where the first one is)
-    function fieldsGrid(fields, holder, path) {
-        const parts = [], checks = [];
+    // lead: the HTML of the fields that come before (name, other names…)
+    function fieldsGrid(fields, holder, path, lead = []) {
+        const parts = lead.filter(Boolean).map(html => ({ html })), checks = [];
         for (const [k, f] of Object.entries(fields)) {
             const html = fieldHtml(f, k, holder[k], [...path, k], holder);
             if (!html) continue;
-            if (f.kind === 'boolean') { if (!checks.length) parts.push(null); checks.push(html); continue; }
-            parts.push(html);
+            if (f.kind === 'boolean') { if (!checks.length) parts.push({ checks }); checks.push(html); continue; }
+            parts.push({ html, fixed: !!f.showIf });
         }
-        return parts.map(p => (p === null ? `<div class="chk-row">${checks.join('')}</div>` : p)).join('');
+        return packRows(parts.map(p => (p.checks ? { html: `<div class="chk-row">${checks.join('')}</div>` } : p)));
     }
     // A record written on the spot from a link box, with just its name (its form fills in the rest).
     // Not for places, which need to sit somewhere.
@@ -1257,10 +1510,46 @@
             ${rows ? `<div class="hs-list">${rows}</div>` : ''}
             ${adderHtml(path, lf.to, { wrap: lk, create: creatable, placeholder: `Add: type a name${creatable ? ` (Enter on a new one writes the ${lc(TYPES[creatable].label)})` : ''}` })}</div>`;
     }
+    // Cards of a list of objects: a list of more than 3 starts folded, one line per entry.
+    // The state is kept per record and place in the list; it follows the entries (shiftCards)
+    const cardKey = path => `${S.view.key}:${S.sel}|${JSON.stringify(path)}`;
+    function isFolded(path, n) {
+        const own = S.cards.get(cardKey(path));
+        if (own !== undefined) return own;
+        const list = cardKey(path.slice(0, -1));
+        if (!S.cards.has(list)) S.cards.set(list, n > 3);
+        return S.cards.get(list);
+    }
+    // to(i): the new place of the entry i of a list, null when it is gone
+    function shiftCards(listPath, to) {
+        const pre = `${cardKey(listPath).slice(0, -1)},`, moved = [];
+        for (const [k, v] of [...S.cards]) {
+            const m = k.startsWith(pre) && /^(\d+)(.*)$/s.exec(k.slice(pre.length));
+            if (!m) continue;
+            S.cards.delete(k);
+            const j = to(+m[1]);
+            if (j !== null) moved.push([`${pre}${j}${m[2]}`, v]);
+        }
+        moved.forEach(([k, v]) => S.cards.set(k, v));
+    }
+    // The schema field at a path of the open record
+    function fieldAt(path) {
+        let fields = isRooted(path) ? TYPES[typeOfId(path[0].slice(1))].fields : curDef().fields, f = null;
+        for (const k of isRooted(path) ? path.slice(1) : path) if (typeof k === 'string') { f = fields[k]; fields = f.fields || {}; }
+        return f;
+    }
+    // The line of a card: its title and, when folded, its opening words (or how many entries it holds)
+    function cardTitle(f, item, i) {
+        const inTitle = [].concat(f.itemLabel || []), subs = Object.entries(f.fields || {}).filter(([k]) => !inTitle.includes(k));
+        const text = subs.filter(([k, sf]) => ['text', 'markdown'].includes(sf.kind) && !sf.icon && !sf.color && item && item[k]).sort((a, b) => (b[1].long || b[1].kind === 'markdown' ? 1 : 0) - (a[1].long || a[1].kind === 'markdown' ? 1 : 0))[0];
+        const words = text ? String(item[text[0]]).replace(/[*_#>`]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 180)
+            : subs.filter(([k, sf]) => sf.kind === 'objects' && item && (item[k] || []).length).map(([k, sf]) => `${item[k].length} ${lc(sf.label || k)}`).join(' · ');
+        return `<span class="material-symbols-outlined chev">expand_more</span><span class="card-t">${esc(cardLabel(f, item) || `Entry ${i + 1}`)}</span>${words ? `<span class="card-x">${esc(words)}</span>` : ''}`;
+    }
     function objectsHtml(f, key, value, path) {
         const arr = Array.isArray(value) ? value : [];
         if (compactable(f)) return compactObjectsHtml(f, key, arr, path);
-        const head = `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span></div>${helpHtml(f)}`;
+        const headOf = (extra = '') => `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span>${extra}</div>${helpHtml(f)}`;
         const add = `<button class="btn ghost" data-action="list-add" data-path="${pathAttr(path)}" data-object="1">+ Add</button>`;
         const acts = (i) => `<span class="acts">
             <button class="btn icon" data-action="move" data-dir="-1" data-path="${pathAttr([...path, i])}" title="Move up" ${i === 0 ? 'disabled' : ''}><span class="material-symbols-outlined">arrow_upward</span></button>
@@ -1269,19 +1558,21 @@
         if (tableable(f)) {
             const subs = Object.entries(f.fields);
             const cols = `grid-template-columns:${subs.map(([k, sf]) => colOf(k, sf)).join(' ')} auto`;
-            return `<div class="sub">${head}
+            return `<div class="sub">${headOf()}
                 ${arr.length ? `<div class="otable" style="${cols}">
                     ${subs.map(([k, sf]) => `<div class="oth">${esc(sf.label || k)}${sf.required ? '<i class="req">*</i>' : ''}</div>`).join('')}<div class="oth"></div>
                     ${arr.map((item, i) => subs.map(([k, sf]) => `<div class="otd">${controlHtml(sf, (item || {})[k], [...path, i, k], fid([...path, i, k]))}</div>`).join('') + `<div class="otd">${acts(i)}</div>`).join('')}
                 </div>` : ''}
                 ${add}</div>`;
         }
-        return `<div class="sub">${head}
+        const folded = arr.map((_, i) => isFolded([...path, i], arr.length)), some = folded.includes(true);
+        const foldAll = arr.length > 1 ? `<button class="btn sm fold-all" data-action="fold-all" data-path="${pathAttr(path)}" data-fold="${some ? '' : 1}">${some ? 'Unfold all' : 'Fold all'}</button>` : '';
+        return `<div class="sub">${headOf(foldAll)}
             ${arr.map((item, i) => {
-            const ik = JSON.stringify([...path, i]), ic = S.collapsed.has(ik);
+            const ic = folded[i];
             return `<div class="card ${ic ? 'collapsed' : ''}">
-                    <div class="card-head" data-action="collapse" data-key="${esc(ik)}">
-                        <b><span class="material-symbols-outlined chev">expand_more</span>${esc(cardLabel(f, item) || `Entry ${i + 1}`)}</b>${acts(i)}
+                    <div class="card-head" data-action="fold" data-path="${pathAttr([...path, i])}">
+                        <b class="card-fold" tabindex="0" role="button" aria-expanded="${!ic}">${cardTitle(f, item, i)}</b>${acts(i)}
                     </div>
                     <div class="grid card-body">${fieldsGrid(f.fields, item || {}, [...path, i])}</div>
                 </div>`;
@@ -1325,7 +1616,7 @@
                 <option value="">${esc(hostMaps[0].name || hostMaps[0].id)} (the first)</option>
                 ${hostMaps.slice(1).map(x => `<option value="${esc(x.id)}" ${x.id === m.on ? 'selected' : ''}>${esc(x.name || x.id)}</option>`).join('')}
                 ${m.on && !hostMaps.some(x => x.id === m.on) ? `<option value="${esc(m.on)}" selected>⚠ ${esc(m.on)} (no such map)</option>` : ''}</select>` : ''}
-            <button class="btn" data-action="place" data-path="${pathAttr(path)}"><span class="material-symbols-outlined">add_location_alt</span>Place on the map</button>
+            <button class="btn" data-action="place" data-path="${pathAttr(path)}">Place on the map</button>
         </div>${helpHtml(f)}`;
     }
     function refSelect(to, value, attrs) {
@@ -1363,7 +1654,8 @@
                 .filter(o => !current.includes(o.id) && (!q || o.hay.includes(q)))
                 .sort((a, b) => (q ? (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)) : 0))
                 .slice(0, 40);
-            const exact = opts.some(o => o.label.toLowerCase() === q);
+            // (a name already used, even by one already in the list, is never written twice)
+            const exact = to.some(t => (S.data[t] || []).some(r => String(r.name || '').toLowerCase() === q));
             if (raw && !exact && box.dataset.create) opts.push({ id: raw, type: box.dataset.create, label: `New ${lc(TYPES[box.dataset.create].label)} “${raw}”`, sub: 'write it now', create: true });
             if (raw && !exact && box.dataset.free) opts.push({ id: raw, label: `“${raw}”`, sub: 'plain text', raw: true });
             // typed text no name starts with: Enter takes the new / plain line, not a loose match
@@ -1382,7 +1674,7 @@
                 .sort((a, b) => (q ? (b.label.toLowerCase().startsWith(q) - a.label.toLowerCase().startsWith(q)) : 0))
                 .slice(0, 60);
             // a name that is nowhere yet: write the record now (first, when no name starts with it)
-            if (raw && !list.some(o => o.label.toLowerCase() === q)) {
+            if (raw && !to.some(t => (S.data[t] || []).some(r => String(r.name || '').toLowerCase() === q))) {
                 const news = to.filter(canCreate).slice(0, 3).map(t => ({ id: raw, type: t, label: `New ${lc(TYPES[t].label)} “${raw}”`, sub: 'write it now', create: true }));
                 if (list.some(o => o.label.toLowerCase().startsWith(q))) list.push(...news); else list.unshift(...news);
             }
@@ -1411,7 +1703,7 @@
         const list = suggestions(box, input.value);
         sug._list = list; sug._i = 0;
         sug.innerHTML = list.map((o, i) => `<div class="sg ${i === 0 ? 'on' : ''}" data-i="${i}"><span>${esc(o.label)}</span><small>${esc(o.sub || '')}</small></div>`).join('')
-            || '<div class="sg none">No match</div>';
+            || `<div class="sg none">${input.value.trim() && box.dataset.to ? `No other match: “${esc(input.value.trim())}” may be in the list already` : 'No match'}</div>`;
         sug.hidden = false;
     }
     function moveSuggest(input, d) {
@@ -1496,11 +1788,11 @@
         // absent optional blocks: no card, offered in the "+ Add" menu of the section index
         const secs = allSecs.filter(sec => { const o = optionalBlock(sec); return !o || rec[o[0]] != null; });
         const addable = allSecs.filter(sec => { const o = optionalBlock(sec); return o && rec[o[0]] == null; });
-        const base = isSingle() ? '' : [
+        const base = isSingle() ? [] : [
             fieldHtml({ kind: 'text', label: 'Name', required: true }, 'name', rec.name, ['name'], rec),
             def.place && def.parent.length ? fieldHtml({ kind: 'ref', to: def.parent, label: 'Sits in', required: true }, 'parent', rec.parent, ['parent'], rec) : '',
-            fieldHtml({ kind: 'list', label: 'Other names', help: 'Aliases: they become links too.', width: 'full' }, 'aliases', rec.aliases, ['aliases'], rec),
-        ].join('');
+            fieldHtml({ kind: 'list', label: 'Other names', help: 'Aliases: they become links too.' }, 'aliases', rec.aliases, ['aliases'], rec),
+        ];
         const cards = secs.map(sec => {
             const k = `sec:${S.view.key}:${sec.title}`, collapsed = S.collapsed.has(k);
             // A card holding a single object (Tavern, Shop, Temple, Statistics): its fields straight on the card
@@ -1513,13 +1805,12 @@
                 const comp = companionsOf(sec);
                 body = `${helpHtml(f)}<div class="grid">${fieldsGrid(f.fields, v || {}, [key])}${comp.length ? fieldsGrid(Object.fromEntries(comp), rec, []) : ''}</div>`;
             } else {
-                const inner = (sec.first ? base : '') + fieldsGrid(Object.fromEntries(sec.fields), rec, []);
+                const inner = fieldsGrid(Object.fromEntries(sec.fields), rec, [], sec.first ? base : []);
                 if (!inner.trim()) return '';
                 body = `<div class="grid">${inner}</div>`;
             }
             return `<section class="sec ${collapsed ? 'collapsed' : ''}" id="${secId(sec.title)}">
                 <header class="sec-head" data-action="collapse" data-key="${esc(k)}">
-                    <span class="material-symbols-outlined">${esc(SECTION_ICONS[sec.title] || 'segment')}</span>
                     <h3>${esc(sec.title)}</h3>${extra}<span class="material-symbols-outlined chev">expand_more</span>
                 </header>
                 <div class="sec-body">${body}</div>
@@ -1542,8 +1833,8 @@
         // Hidden from players: the switch, and a line saying why when it follows another record
         const why = isSingle() ? null : hiddenWhy(rec.id);
         const hideBtn = isSingle() ? '' : rec.hidden
-            ? `<button class="btn hide-btn on ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hidden from players: click to reveal it on the site"><span class="material-symbols-outlined">visibility_off</span>${board ? '' : 'Hidden'}</button>`
-            : `<button class="btn hide-btn ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hide from players: kept off the site until you reveal it"><span class="material-symbols-outlined">visibility</span>${board ? '' : 'Visible'}</button>`;
+            ? `<button class="btn hide-btn on ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hidden from players: click to reveal it on the site">${board ? '<span class="material-symbols-outlined">visibility_off</span>' : 'Hidden'}</button>`
+            : `<button class="btn hide-btn ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hide from players: kept off the site until you reveal it">${board ? '<span class="material-symbols-outlined">visibility</span>' : 'Visible'}</button>`;
         const hiddenNote = !why ? '' : why === 'own'
             ? `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players.</b> No page, card, pin or link on the site${TYPES[S.view.key].place ? ', and nothing inside it either' : ''}. Save, then click <b>Hidden</b> again when they meet it.</span></p>`
             : why === 'campaigns'
@@ -1554,14 +1845,13 @@
             <div class="ed-head">
                 <div class="ed-top">
                     <div class="ed-title">
-                        <div class="kind" style="--c:${colourOf(def)}"><span class="material-symbols-outlined">${esc(def.icon || 'description')}</span>${esc(def.label)}<span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></div>
-                        <h2 id="ed-title">${esc(isSingle() ? def.label : rec.name || '(no name)')}</h2>
-                        <code>${isSingle() ? esc(def.file) : `${esc(rec.id)} · ${esc(def.file)}`}</code>
+                        <h2><span id="ed-title">${esc(isSingle() ? def.label : rec.name || '(no name)')}</span><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></h2>
+                        <code>${def.place ? `${esc(def.label)} · ` : ''}${isSingle() ? esc(def.file) : `${esc(rec.id)} · ${esc(def.file)}`}</code>
                     </div>
                     <div class="ed-actions">
                         ${hideBtn}
-                        ${url ? `<a class="btn ${board ? 'icon' : ''}" href="../${esc(siteUrl)}" target="_blank" rel="noopener" title="${why ? 'View on site (DM preview: hidden content shown on your copy only)' : 'View on site'}"><span class="material-symbols-outlined">open_in_new</span>${board ? '' : 'View on site'}</a>` : ''}
-                        <button class="btn icon ${S.sideToggled ? 'on' : ''}" data-action="toggle-side" title="Previews and links" aria-label="Previews and links" id="side-btn"><span class="material-symbols-outlined">right_panel_open</span></button>
+                        ${url ? `<a class="btn ${board ? 'icon' : ''}" href="../${esc(siteUrl)}" target="_blank" rel="noopener" title="${why ? 'View on site (DM preview: hidden content shown on your copy only)' : 'View on site'}">${board ? '<span class="material-symbols-outlined">open_in_new</span>' : 'View on site'}</a>` : ''}
+                        <button class="btn icon" data-action="toggle-side" title="Previews and links" aria-label="Previews and links" id="side-btn"><span class="material-symbols-outlined">right_panel_open</span></button>
                         ${isSingle() ? '' : `<button class="btn icon" data-action="more" title="Rename id, move, delete…" aria-label="More actions"><span class="material-symbols-outlined">more_horiz</span></button>`}
                         ${board ? `<button class="btn icon" data-action="close-sel" title="Close (Esc)" aria-label="Close the form"><span class="material-symbols-outlined">close</span></button>` : ''}
                     </div>
@@ -1569,7 +1859,7 @@
                 ${hiddenNote}
                 ${index}
             </div>
-            <div class="ed-wrap ${S.sideToggled ? 'side-toggled' : ''}">
+            <div class="ed-wrap">
                 <div class="form">${cards.join('')}</div>
                 <aside class="side" id="side"></aside>
             </div>`;
@@ -1649,36 +1939,51 @@
     function chips(list) {
         return list.map(r => `<span class="chip" data-jump="${esc(r.id)}">${esc(r.name)} <small>${esc(TYPES[S.store.typeOf(r)].label)}</small></span>`).join('');
     }
+    // In the strip (.side-light), only the first links show until “more” is clicked
+    const linkBox = (title, list, count) => `<div class="box"><h4>${title}${count ? ` <span>${list.length}</span>` : ''}</h4><div class="lk ${list.length > 8 ? 'lk--long' : ''}">${chips(list)}${list.length > 8 ? `<button class="lnk lk-more" data-action="links-more">${list.length - 8} more</button>` : ''}</div></div>`;
+    // The previews panel sits beside the form. In a narrow window it is closed at first, and opening it
+    // folds the list to make room (below 900 px, and beside a grid, it is a drawer over the form)
+    const narrowMq = window.matchMedia('(max-width: 1360px)'), drawerMq = window.matchMedia('(max-width: 900px)');
+    const sideMode = () => (S.page !== 'home' && isBoard() ? 'board' : narrowMq.matches ? 'narrow' : 'wide');
+    function applySide() {
+        const w = $('#editor .ed-wrap'), app = $('#app'), mode = sideMode(), on = S.side[mode];
+        const panel = !!w && S.page !== 'home' && !w.classList.contains('no-side') && !w.classList.contains('side-light');
+        if (w) w.classList.toggle('side-off', !on);
+        const b = $('#side-btn'); if (b) { b.hidden = !panel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+        const pair = panel && on && mode === 'narrow' && !drawerMq.matches;
+        if (app.classList.contains('side-pair') !== pair) app.classList.toggle('side-pair', pair);
+    }
     function renderSide() {
         const side = $('#side');
         if (!side) return;
         const rec = curRecord();
         if (!rec) { side.innerHTML = ''; return; }
-        const parts = [];
+        const parts = [], light = [];   // light: links and notes only, shown in a strip under the title when there is nothing else
         const errs = isSingle() ? singleIssues(S.issues.errors, S.view.key) : recordErrors(S.view.key, rec.id);
         const warns = isSingle() ? singleIssues(S.issues.warnings, S.view.key) : recordWarnings(S.view.key, rec.id);
         const clean = e => esc(e.replace(/^\[[^\]]+\] /, ''));
-        if (errs.length || warns.length) parts.push(`<div class="box box--issues"><h4>To fix</h4><ul class="issues">${errs.map(e => `<li>${clean(e)}</li>`).join('')}${warns.map(e => `<li class="w">${clean(e)}</li>`).join('')}</ul></div>`);
+        if (errs.length || warns.length) light.push(`<div class="box box--issues"><h4>To fix</h4><ul class="issues">${errs.map(e => `<li>${clean(e)}</li>`).join('')}${warns.map(e => `<li class="w">${clean(e)}</li>`).join('')}</ul></div>`);
         if (isSingle() && S.view.key === 'schedule' && ATH.upcoming) parts.push(schedulePreview(rec));
         if (isSingle() && S.view.key === 'alchemy') parts.push(alchemyPanel());
         if (isSingle() && S.view.key === 'homepage' && ATH.latest) parts.push(homepagePreview(rec));
         if (!isSingle()) {
             const crumbs = S.store.ancestors(rec.id);
-            if (crumbs.length) parts.push(`<div class="box"><h4>Sits in</h4>${chips(crumbs)}</div>`);
+            if (crumbs.length) light.push(linkBox('Sits in', crumbs));
             const kids = S.store.children(rec.id);
-            if (kids.length) parts.push(`<div class="box"><h4>Contains <span>${kids.length}</span></h4>${chips(kids)}</div>`);
+            if (kids.length) light.push(linkBox('Contains', kids, true));
             const users = S.store.backrefs(rec.id);
             // (a spell's campaigns are shown in "Known by", with the hero)
-            if (users.length && !['spell', 'feature', 'hero'].includes(S.view.key)) parts.push(`<div class="box"><h4>Used by <span>${users.length}</span></h4>${chips(users.map(r => S.store.get(r.id)).filter(Boolean))}</div>`);
-            if (S.view.key === 'poi' && ATH.market) parts.push(...marketPreview(rec));
+            if (users.length && !['spell', 'feature', 'hero'].includes(S.view.key)) light.push(linkBox('Used by', users.map(r => S.store.get(r.id)).filter(Boolean), true));
+            // (a plain place has only its notice board there)
+            if (S.view.key === 'poi' && ATH.market) { const m = marketPreview(rec); (m.length > 1 ? parts : light).push(...m); }
             if (S.view.key === 'settlement' && ATH.market) parts.push(...townPreview(rec));
             if (S.view.key === 'rumour' && ATH.market) parts.unshift(rumourPlaces(rec));
             if (S.view.key === 'notice' && ATH.noticeBoard) parts.unshift(noticePreview(rec));
             if (S.view.key === 'item' && ATH.lootCard) parts.unshift(cardPreview(rec), potionPanel(rec), foundIn(rec));
             if (['solvent', 'principle', 'catalyst', 'vessel'].includes(S.view.key)) parts.unshift(reagentPanel(rec, S.view.key));
             if (S.view.key === 'spell' && ATH.spellCard) parts.unshift(spellPreview(rec), knownBy(rec));
-            if (S.view.key === 'feature') parts.unshift(givenTo(rec));
-            if (S.view.key === 'hero') parts.unshift(heroSheets(rec));
+            if (S.view.key === 'feature') light.unshift(givenTo(rec));
+            if (S.view.key === 'hero') light.unshift(heroSheets(rec));
             if (S.view.key === 'deity' && ATH.deityCard) parts.unshift(deityPreview(rec), sealStatus(rec));
             if (S.view.key === 'plane') parts.unshift(planePreview(rec), planeSeal(rec));
             if (S.view.key === 'item' && ATH.deityCard) parts.unshift(artifactOf(rec));
@@ -1687,10 +1992,16 @@
             if (S.view.key === 'creature' && rec.image) parts.unshift(beastFramePreview(rec));
             if (S.view.key === 'folio' && ATH.sigil) parts.unshift(folioPreview(rec));
         }
-        const html = parts.filter(Boolean).join('');
+        const heavy = parts.filter(Boolean);
+        // “To fix” first, then the previews, then the links
+        const fix = light.filter(x => x.includes('box--issues')), links = light.filter(x => !fix.includes(x));
+        const html = [...fix, ...heavy, ...links].join('');
         side.innerHTML = html ? `<div class="side-head"><span>Previews & links</span><button class="btn icon" data-action="toggle-side" title="Close"><span class="material-symbols-outlined">close</span></button></div>${html}` : '';
-        $('.ed-wrap').classList.toggle('no-side', !html);
-        const sb = $('#side-btn'); if (sb) sb.hidden = !html;
+        const wrapEl = $('.ed-wrap');
+        wrapEl.classList.toggle('no-side', !html);
+        wrapEl.classList.toggle('side-light', !!html && !heavy.length);
+        wrapEl.classList.toggle('links-all', S.linksAll === S.sel);
+        applySide();
         if (['item', 'deity', 'creature', 'fortuneCard', 'deck', 'prophecy', 'spread', 'omen', 'plane', 'practice', 'pieceSet', 'castPiece'].includes(S.view.key)) loadThumbs();
         if (S.view.key === 'spell') loadSymbols();
         if (isSingle() && S.view.key === 'homepage') loadThumbs();
@@ -1772,11 +2083,11 @@
     }
     function folioPreview(rec) {
         const ok = !!folioState(rec);
-        const btn = (what, icon, label) => `<button class="btn" data-action="folio-export" data-what="${what}"${ok ? '' : ' disabled'}><span class="material-symbols-outlined">${icon}</span>${label}</button>`;
+        const btn = (what, icon, label) => `<button class="btn" data-action="folio-export" data-what="${what}"${ok ? '' : ' disabled'}>${label}</button>`;
         return `<div class="box"><div class="box-head"><h4>The folio</h4>${ok ? '<button class="btn sm" data-action="folio-big">Open large</button>' : ''}</div>
             ${ok ? `<div class="folio-prev" id="folio-prev">${folioCache.url ? `<img src="${folioCache.url}" alt="The folio">` : '<p class="muted">Drawing the book…</p>'}</div>`
                 : `<p class="muted">No circle yet. Make one in the Sigil Maker (<code>sigil-maker.html</code>), click <b>Save recipe</b>, then import that file here.</p>`}
-            <div class="row wrap"><button class="btn${ok ? '' : ' primary'}" data-action="folio-import"><span class="material-symbols-outlined">upload_file</span>${ok ? 'Replace the circle…' : 'Import a recipe…'}</button></div>
+            <div class="row wrap"><button class="btn${ok ? '' : ' primary'}" data-action="folio-import">${ok ? 'Replace the circle…' : 'Import a recipe…'}</button></div>
             <p class="hint">Text fields left empty keep the generated text; a single “-” leaves that part blank.</p></div>
             <div class="box"><h4>Export</h4>
             <div class="row wrap">${btn('pdf-spread', 'picture_as_pdf', 'PDF · A3 spread')}${btn('pdf-pages', 'picture_as_pdf', 'PDF · two A4 pages')}</div>
@@ -1879,8 +2190,8 @@
     function potionPanel(rec) {
         if (!ALC) return '';
         const got = potionOf(rec);
-        const brewBtn = (label, primary) => `<button class="btn${primary ? ' primary' : ''}" data-action="potion-brew"><span class="material-symbols-outlined">science</span>${label}</button>`;
-        const importBtn = `<button class="btn" data-action="potion-import"><span class="material-symbols-outlined">upload_file</span>Import a recipe…</button>`;
+        const brewBtn = (label, primary) => `<button class="btn${primary ? ' primary' : ''}" data-action="potion-brew">${label}</button>`;
+        const importBtn = `<button class="btn" data-action="potion-import">Import a recipe…</button>`;
         if (!rec.potion) {
             return `<div class="box"><h4>Potion</h4>
                 <p class="muted">No potion: the card shows its picture.</p>
@@ -1917,7 +2228,7 @@
             ${potion ? `<div class="potion-sum">${potionArt(potion, {}, 'sample', 100)}
                 <div><b>${esc(potion.title)}</b><p>A sample with the first ${type === 'vessel' ? 'reagents' : 'vessel and reagents'} of the lists.<br>${potionLine(potion)}</p></div></div>`
                 : '<p class="warn">This record can’t be brewed yet: check its required fields.</p>'}
-            <div class="row wrap"><button class="btn" data-action="potion-new" data-part="${type}"><span class="material-symbols-outlined">science</span>Brew a card with it…</button></div>
+            <div class="row wrap"><button class="btn" data-action="potion-new" data-part="${type}">Brew a card with it…</button></div>
             ${cards.length ? `<h4 style="margin-top:14px">On the cards <span>${cards.length}</span></h4>${chips(cards.map(c => S.store.get(c.id)).filter(Boolean))}
                 <p class="hint">Deleting this record leaves these cards without a bottle.</p>` : ''}</div>`;
     }
@@ -1928,11 +2239,11 @@
         const cards = S.data.item.filter(i => i.potion);
         return `<div class="box"><h4>Potion cards <span>${cards.length}</span></h4>
             ${cards.length ? chips(cards.map(c => S.store.get(c.id)).filter(Boolean)) : '<p class="muted">None yet.</p>'}
-            <div class="row wrap"><button class="btn primary" data-action="potion-new"><span class="material-symbols-outlined">science</span>Brew a new potion card…</button></div>
+            <div class="row wrap"><button class="btn primary" data-action="potion-new">Brew a new potion card…</button></div>
             <p class="hint">Players meet potions in shops (bottle, name, price) and at an alchemist’s Workbench (craft DC, tool, price and a brew mark). Effects show only here, on the potion maker and on the cards you make.</p></div>
             <div class="box"><h4>Potion maker</h4>
             <p class="muted">The full page: seeds, recipes, the bottle’s look, effects, values and DCs, and a shelf kept in this browser.</p>
-            <div class="row wrap"><a class="btn" href="potion-maker.html" target="_blank" rel="noopener"><span class="material-symbols-outlined">open_in_new</span>Open the potion maker</a></div>
+            <div class="row wrap"><a class="btn" href="potion-maker.html" target="_blank" rel="noopener">Open the potion maker</a></div>
             <p class="hint">It reads the site’s files, so open it through the live server (like the other pages), not from disk. Players reach a version without effects, rarity, values, DCs or brew marks from The Scribe’s Guild in the site’s footer.</p></div>`;
     }
 
@@ -2228,6 +2539,7 @@
         const sorted = arr.map((e, i) => [e, i]).sort((a, b) => key(a[0]).localeCompare(key(b[0])) || a[1] - b[1]).map(([e]) => e);
         if (sorted.every((e, i) => e === arr[i])) { toast('Already in date order'); return; }
         arr.splice(0, arr.length, ...sorted);
+        S.cards.clear();
         edited(true);
     }
     function schedulePrune() {
@@ -2235,7 +2547,7 @@
         const list = ATH.upcoming.resolve(rec.sessions || [], { campaigns: S.data.campaign });
         const n = list.filter(s => s.past).length;
         rec.sessions = (rec.sessions || []).filter((e, i) => !list[i].past);
-        S.collapsed.clear();
+        S.cards.clear();
         edited(true);
         toast(`Removed ${n} past session${n === 1 ? '' : 's'} — not saved yet`);
     }
@@ -2515,14 +2827,14 @@
                 : `${notInParty ? `<p class="warn">Not in the party of ${esc(c.name)}: the sheet is not shown on the site. <button class="lnk" data-action="sheet-new" data-camp="${esc(c.id)}">Add to the party</button></p>` : ''}${sheetBody(hero, c, idx)}`;
             return { title, html: `<section class="sec ${collapsed ? 'collapsed' : ''}" id="${secId(title)}">
                 <header class="sec-head" data-action="collapse" data-key="${esc(k)}">
-                    <span class="material-symbols-outlined">contract</span><h3>${esc(title)}</h3>
+                    <h3>${esc(title)}</h3>
                     <button class="btn sm" data-jump="${esc(c.id)}" title="Open the campaign">Campaign</button>
                     <span class="material-symbols-outlined chev">expand_more</span>
                 </header>
                 <div class="sec-body">${body}</div></section>` };
         });
         if (!camps.length || joinBtns) cards.push({ title: camps.length ? 'Other campaigns' : 'Sheet', html: `<section class="sec sec-join" id="${secId(camps.length ? 'Other campaigns' : 'Sheet')}">
-            <header class="sec-head"><span class="material-symbols-outlined">group_add</span><h3>${camps.length ? 'Other campaigns' : 'Sheet'}</h3></header>
+            <header class="sec-head"><h3>${camps.length ? 'Other campaigns' : 'Sheet'}</h3></header>
             <div class="sec-body"><p class="muted">${camps.length ? 'Adds the hero to its party, with an empty sheet.' : 'Not in any party yet. Add the hero to a campaign: it gets an empty sheet to fill in here.'}</p>
             <div class="row wrap">${joinBtns || '<span class="muted">No campaign yet.</span>'}</div></div></section>` });
         return cards;
@@ -2551,7 +2863,7 @@
                 <td class="muted">${esc((sh && sh.classLine) || (h && h.raceClass) || '')}</td>
                 <td class="num">${esc(st.ac ?? '—')}</td><td class="num">${esc(st.hp ?? '—')}</td>
                 <td class="muted small">${[n('attacks') && `${n('attacks')} attacks`, n('spells') && `${n('spells')} spells`, n('features') && `${n('features')} features`, n('inventory') && `${n('inventory')} carried`].filter(Boolean).join(' · ') || 'empty'}</td>
-                <td class="acts-c">${h ? `<button class="btn sm primary" data-action="sheet-open" data-hero="${esc(h.id)}" data-camp="${esc(c.id)}"><span class="material-symbols-outlined">edit</span>Edit</button>` : ''}
+                <td class="acts-c">${h ? `<button class="btn sm" data-action="sheet-open" data-hero="${esc(h.id)}" data-camp="${esc(c.id)}">Edit</button>` : ''}
                     <button class="btn icon" data-action="sheet-remove" data-i="${i}" title="Delete this sheet"><span class="material-symbols-outlined">delete</span></button></td></tr>`;
         }).join('');
         return `<p class="help">Each sheet is edited on its hero (Cast › Heroes), laid out like a character sheet. A hero of the party with no sheet shows no statistics on the site.</p>
@@ -2701,7 +3013,7 @@
             </div>
             <p class="pr-sum" id="pr-sum"></p>
             <p class="hint">In the print dialog: Scale “Default” (100%) so the cards keep their size, and two-sided printing if you print the backs. “Save as PDF” keeps a file.</p>
-            <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="pr-go"><span class="material-symbols-outlined">print</span>Print…</button></div>`, 'wide');
+            <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="pr-go">Print…</button></div>`, 'wide');
         const read = () => {
             const n = { ...o, [type]: { faces: $$('[name="pr-face"]:checked', dlg).map(i => i.value), backs: $('#pr-backs', dlg).checked } };
             n.copies = Math.max(1, Math.min(20, parseInt($('#pr-copies', dlg).value, 10) || 1));
@@ -2905,7 +3217,7 @@
                     <p>${b.vessels.length} vessel${b.vessels.length === 1 ? '' : 's'} · ${b.solvents.length} solvent${b.solvents.length === 1 ? '' : 's'} · ${b.actives.length} active principle${b.actives.length === 1 ? '' : 's'} · ${b.catalysts.length} catalyst${b.catalysts.length === 1 ? '' : 's'}: ${combos.toLocaleString('en')} mixes.</p>
                     <p class="muted">Craft DC ${range(dcs, x => x)} · brewing ${range(gps, x => `${x.toLocaleString('en')} gp`)} (${b.fee > 0 ? b.fee : 50}% of the value)</p>
                     <div class="row wrap"><input id="mark-in" placeholder="Brew mark, e.g. LR7-YR9" aria-label="Brew mark" style="flex:1;min-width:0">
-                        <button class="btn" data-action="mark-find"><span class="material-symbols-outlined">search</span>Find</button></div>
+                        <button class="btn" data-action="mark-find">Find</button></div>
                     ${hint('Players see the reagents’ names and lore, the craft DC, the tool and the price, and a brew mark to read out to you. Type it here, or in “Brew a potion”, to get the potion.')}</div>`);
             }
         }
@@ -3089,7 +3401,7 @@
         const view = D.view(store, saved);
         return `<div class="box fortune-prev sample-prev"><h4>A sample cast</h4>
             ${view ? `<div class="fread">${F.reading(view, { allTurned: true, picture: thumb, mask: maskOf })}</div>` : '<p class="muted">Nothing to cast.</p>'}
-            <button class="btn" data-action="sample-again"><span class="material-symbols-outlined">casino</span> Cast again</button>
+            <button class="btn" data-action="sample-again">Cast again</button>
             ${hint('Thrown here only. Players throw it themselves, then touch each face to read it; the seer speaks once every face is read.')}</div>`;
     }
     // A spread drawn at random from a deck, with the seer's interpretation (Draw again = another)
@@ -3118,7 +3430,7 @@
         return `<div class="box fortune-prev sample-prev"><div class="box-head"><h4>A sample reading</h4>
             ${decks.length > 1 ? `<span class="seg">${decks.map(btn).join('')}</span>` : ''}</div>
             <div class="fread">${F.reading(view, { tag: 'div', allTurned: true, picture: thumb })}</div>
-            <button class="btn" data-action="sample-again"><span class="material-symbols-outlined">casino</span> Draw again</button>
+            <button class="btn" data-action="sample-again">Draw again</button>
             ${hint('Drawn here only. Players get it once every card is turned (never for a prophecy). Rules: Tables › Reading rules.')}</div>`;
     }
     async function thumbUrl(src) {
@@ -3150,33 +3462,34 @@
     function issueHl(e, cls) {
         const m = e.match(/^\[([a-zA-Z]+)\] ([^.:\s"]+)/);
         const target = m && TYPES[m[1]] ? `data-jump="${esc(m[2])}"` : m && SINGLES[m[1]] ? `data-jump-single="${esc(m[1])}"` : 'data-action="show-issues"';
-        return `<button class="hl ${cls}" ${target} title="${esc(e)}"><span class="material-symbols-outlined" style="--c:${cls === 'err' ? 'var(--red)' : 'var(--amber)'}">${cls === 'err' ? 'error' : 'warning'}</span><span class="t">${esc(e.replace(/^\[[^\]]+\] /, ''))}</span></button>`;
+        return `<button class="hl ${cls}" ${target} title="${esc(e)}"><span class="t">${esc(e.replace(/^\[[^\]]+\] /, ''))}</span></button>`;
     }
     function renderHome() {
-        const camp = campOf();
         const today = new Date().toISOString().slice(0, 10);
         // Next sessions (Site › Upcoming sessions)
         const sessions = ((S.singles.schedule || {}).sessions || []).filter(x => x && (!x.date || x.date >= today))
             .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).slice(0, 3);
         const TAGS = { tentative: ['Not confirmed', 'tbd'], postponed: ['Postponed', ''], cancelled: ['Cancelled', 'off'] };
-        const sessHtml = sessions.map(x => {
+        const day = (d, weekday) => new Date(`${d}T12:00`).toLocaleDateString('en-GB', { weekday, day: 'numeric', month: 'long' });
+        const sessHtml = sessions.map((x, i) => {
             const tag = TAGS[x.status];
-            return `<button class="sess" data-nav="single:schedule">
-                <span class="date">${x.date ? `<b>${Number(x.date.slice(8, 10))}</b><span>${MONTHS[Number(x.date.slice(5, 7)) - 1] || ''}</span>` : '<b>?</b><span>TBA</span>'}</span>
-                <span class="tx"><b>${esc(x.title || (x.campaign ? nameOf(x.campaign) : 'Session'))}${x.number != null ? ` · Session ${x.number}` : ''}</b>
-                <span>${esc([x.time, x.where].filter(Boolean).join(' · ') || (x.date ? '' : 'Date to be announced'))}</span>
-                ${tag ? `<span class="tag ${tag[1]}">${tag[0]}</span>` : ''}</span></button>`;
+            const what = `${x.title || (x.campaign ? nameOf(x.campaign) : 'Session')}${x.number != null ? `, session ${x.number}` : ''}`;
+            return `<button class="sess ${i ? '' : 'next'}" data-nav="single:schedule">
+                <span class="date">${x.date ? day(x.date, i ? 'short' : 'long') : 'Date to be announced'}</span>
+                <span class="what">${esc(what)}</span>
+                <small>${esc([x.time, x.where].filter(Boolean).join(' · '))}</small>
+                ${tag ? `<span class="tag ${tag[1]}">${tag[0]}</span>` : ''}</button>`;
         }).join('') || '<p class="none">No session planned: add one in Site › Upcoming sessions.</p>';
         // Quick add
         const quick = ['session', 'npc', 'poi', 'notice', 'rumour', 'item', 'creature'].filter(t => TYPES[t]).map(t =>
-            `<button class="btn" style="--c:${colourOf(TYPES[t])}" data-action="quick-new" data-type="${t}"><span class="material-symbols-outlined">${esc(TYPES[t].icon)}</span>${esc(t === 'poi' ? 'POI' : TYPES[t].label)}</button>`).join('');
+            `<button class="btn" data-action="quick-new" data-type="${t}">${esc(t === 'poi' ? 'POI' : TYPES[t].label)}</button>`).join('');
         // Unsaved
         const dirty = [];
-        for (const [t, d] of Object.entries(TYPES)) for (const r of S.data[t]) if (isDirtyRec(t, r)) dirty.push(`<button class="hl" style="--c:${colourOf(d)}" data-jump="${esc(r.id)}"><span class="material-symbols-outlined">${esc(d.icon)}</span><span class="t">${esc(r.name || r.id)}</span><small>${esc(d.label)}</small></button>`);
-        for (const [k, d] of Object.entries(SINGLES)) if (isDirtySingle(k)) dirty.push(`<button class="hl" style="--c:${colourOf(d)}" data-nav="single:${k}"><span class="material-symbols-outlined">${esc(d.icon)}</span><span class="t">${esc(d.label)}</span><small>Site page</small></button>`);
+        for (const [t, d] of Object.entries(TYPES)) for (const r of S.data[t]) if (isDirtyRec(t, r)) dirty.push(`<button class="hl" data-jump="${esc(r.id)}"><span class="t">${esc(r.name || r.id)}</span><small>${esc(d.label)}</small></button>`);
+        for (const [k, d] of Object.entries(SINGLES)) if (isDirtySingle(k)) dirty.push(`<button class="hl" data-nav="single:${k}"><span class="t">${esc(d.label)}</span><small>Site page</small></button>`);
         const files = dirtyFiles();
         const pics = files.filter(([p]) => p.startsWith(ICON_DIR + '/')).length;
-        if (pics) dirty.push(`<button class="hl" data-nav="single:mapIcons"><span class="material-symbols-outlined">image</span><span class="t">Map icon pictures</span><small>${pics}</small></button>`);
+        if (pics) dirty.push(`<button class="hl" data-nav="single:mapIcons"><span class="t">Map icon pictures</span><small>${pics}</small></button>`);
         // Problems
         const { errors, warnings } = S.issues;
         const issues = [...errors.slice(0, 5).map(e => issueHl(e, 'err')), ...warnings.slice(0, Math.max(0, 5 - errors.length)).map(e => issueHl(e, 'warn'))].join('');
@@ -3192,34 +3505,28 @@
         }).length;
         const hiddenHtml = hiddenOwn.slice(0, 10).map(({ d, r }) => {
             const n = followers(r.id);
-            return `<div class="hl-row"><button class="hl" style="--c:${colourOf(d)}" data-jump="${esc(r.id)}"><span class="material-symbols-outlined">${esc(d.icon)}</span><span class="t">${esc(r.name || r.id)}</span><small>${esc(d.label)}${n ? ` · +${n} with it` : ''}</small></button>
-                <button class="btn sm" data-action="reveal" data-id="${esc(r.id)}" title="Show it on the site (once saved)"><span class="material-symbols-outlined">visibility</span>Reveal</button></div>`;
+            return `<div class="hl-row"><button class="hl" data-jump="${esc(r.id)}"><span class="t">${esc(r.name || r.id)}</span><small>${esc(d.label)}${n ? ` · +${n} with it` : ''}</small></button>
+                <button class="btn sm" data-action="reveal" data-id="${esc(r.id)}" title="Show it on the site (once saved)">Reveal</button></div>`;
         }).join('') + (hiddenOwn.length > 10 ? `<p class="none">and ${hiddenOwn.length - 10} more</p>` : '');
         // Recently opened
         const recent = S.recent.map(x => ({ x, r: TYPES[x.type] && S.data[x.type].find(r => r.id === x.id) })).filter(o => o.r).slice(0, 7)
-            .map(({ x, r }) => `<button class="hl" style="--c:${colourOf(TYPES[x.type])}" data-jump="${esc(r.id)}"><span class="material-symbols-outlined">${esc(TYPES[x.type].icon)}</span><span class="t">${esc(r.name || r.id)}</span><small>${esc(TYPES[x.type].label)}</small></button>`).join('');
-        // Workspaces
-        const tiles = WS.filter(w => w.id !== 'home').map(w => {
-            const es = wsEntries(w.id);
-            const sum = w.id === 'tables' ? `${es.length} tables · ${es.reduce((n, e) => n + (e.kind === 'type' ? S.data[e.key].length : 0), 0)} rows`
-                : es.map(e => { const l = /^[A-Z]{2}/.test(entryLabel(e)) ? entryLabel(e) : entryLabel(e).toLowerCase(); return e.kind === 'type' ? `${S.data[e.key].length} ${l}` : e.key === 'mapIcons' ? `${iconList().length} map icons` : l; }).join(' · ');
-            return `<button class="wt" style="--c:${w.color}" data-ws="${w.id}"><b><span class="material-symbols-outlined">${w.icon}</span>${esc(w.label)}</b><span>${esc(sum)}</span><span>${esc(w.blurb || '')}</span></button>`;
-        }).join('');
-        $('#home').innerHTML = `
-            <div class="home-head"><h1>The Athenaeum</h1>
-                <p>Folder <code>${esc(io.name())}</code> · the lists show <b>${esc(camp ? nameOf(camp) : 'every campaign')}</b> (change it at the top right) · Ctrl K finds anything.</p></div>
-            <div class="hgrid">
-                <section class="hc s7"><h3><span class="material-symbols-outlined">event_upcoming</span>Next sessions</h3>${sessHtml}</section>
-                <section class="hc s5"><h3><span class="material-symbols-outlined">add_circle</span>Add</h3><div class="qa">${quick}</div></section>
-                <section class="hc"><h3><span class="material-symbols-outlined">edit_note</span>Not saved yet<small>${files.length ? `${files.length} file${files.length === 1 ? '' : 's'}` : ''}</small></h3>
-                    ${dirty.length ? dirty.slice(0, 8).join('') + (dirty.length > 8 ? `<p class="none">and ${dirty.length - 8} more</p>` : '') + '<button class="btn primary" data-action="save" style="align-self:flex-start"><span class="material-symbols-outlined">save</span>Save all</button>' : '<p class="none">Everything is saved.</p>'}</section>
-                <section class="hc"><h3><span class="material-symbols-outlined">rule</span>To check<small>${errors.length || warnings.length ? `${errors.length} problem${errors.length === 1 ? '' : 's'} · ${warnings.length} warning${warnings.length === 1 ? '' : 's'}` : ''}</small></h3>
-                    ${issues || '<p class="none">No problem found in the data.</p>'}${more > 0 ? `<button class="btn sm" data-action="show-issues" style="align-self:flex-start">See all ${errors.length + warnings.length}</button>` : ''}</section>
-                <section class="hc"><h3><span class="material-symbols-outlined">visibility_off</span>Hidden from players<small>${S.store.hidden.size ? `${S.store.hidden.size} record${S.store.hidden.size === 1 ? '' : 's'} off the site` : ''}</small></h3>
-                    ${hiddenHtml || '<p class="none">Nothing hidden. To prepare something out of sight, tick <b>Hidden from players</b> when you create it, or click <b>Visible</b> at the top of its form.</p>'}</section>
-                <section class="hc"><h3><span class="material-symbols-outlined">history</span>Opened lately</h3>${recent || '<p class="none">Nothing yet.</p>'}</section>
-                <section class="hc s12"><h3><span class="material-symbols-outlined">space_dashboard</span>Workspaces</h3><div class="wst">${tiles}</div></section>
-            </div>`;
+            .map(({ x, r }) => `<button class="hl" data-jump="${esc(r.id)}"><span class="t">${esc(r.name || r.id)}</span><small>${esc(TYPES[x.type].label)}</small></button>`).join('');
+        const total = errors.length + warnings.length;
+        const count = (n, word) => (n ? `${n} ${word}${n === 1 ? '' : 's'}` : '');
+        // Sections with nothing to say are left out
+        const sec = (title, body, note = '') => (body ? `<section><h2>${title}${note ? `<small>${note}</small>` : ''}</h2>${body}</section>` : '');
+        $('#home').innerHTML = `<div class="home">
+            <div>
+                ${sec('Next session', sessHtml)}
+                ${sec('Not saved yet', dirty.slice(0, 8).join('') + (dirty.length > 8 ? `<p class="none">and ${dirty.length - 8} more</p>` : ''), count(files.length, 'file'))}
+                ${sec('To check', issues && issues + (more > 0 ? `<button class="lnk" data-action="show-issues">See all ${total}</button>` : ''), [count(errors.length, 'problem'), count(warnings.length, 'warning')].filter(Boolean).join(' · '))}
+                ${sec('Hidden from players', hiddenHtml, S.store.hidden.size ? `${count(S.store.hidden.size, 'record')} off the site` : '')}
+            </div>
+            <div>
+                ${sec('Add', `<div class="qa">${quick}</div>`)}
+                ${sec('Opened lately', recent)}
+            </div>
+            <p class="home-foot">${esc(io.name())}</p></div>`;
     }
 
     /* =================================================================
@@ -3265,7 +3572,7 @@
     function gridRow(type, r, cols) {
         const on = r.id === S.sel;
         return `<tr class="rw ${on ? 'on' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-rec="${esc(r.id)}">
-            <td><button class="open" data-select="${esc(r.id)}" title="${on ? 'Open beside' : 'Open the full form'}" aria-label="Open ${esc(r.name || r.id)}"><span class="material-symbols-outlined">${on ? 'chevron_right' : 'open_in_full'}</span></button></td>
+            <td>${bulkTick(r.id)}<button class="open" data-select="${esc(r.id)}" title="${on ? 'Open beside' : 'Open the full form'}" aria-label="Open ${esc(r.name || r.id)}"><span class="material-symbols-outlined">${on ? 'chevron_right' : 'open_in_full'}</span></button></td>
             <td class="c-name"><input data-path="${pathAttr(['name'])}" data-kind="text" value="${esc(r.name)}" aria-label="Name"></td>
             ${cols.map(c => `<td class="${c.cls}">${gridCell(c, r)}</td>`).join('')}
             <td class="flags">${flagsHtml(type, r)}</td></tr>`;
@@ -3290,13 +3597,14 @@
         const focused = document.activeElement && document.activeElement.id === 'grid-q';
         $('#board').innerHTML = `
             <div class="bd-head">
-                <div class="bd-title"><div class="kind" style="--c:${colourOf(def)}"><span class="material-symbols-outlined">${esc(def.icon || 'table_view')}</span>${esc(def.group || 'Table')}</div>
+                <div class="bd-title">
                     <h2>${esc(def.plural || def.label)}</h2><code>${esc(def.file)}${def.dmOnly ? ' · DM only: never on the site' : ''}</code></div>
                 <div class="search"><span class="material-symbols-outlined">filter_list</span><input id="grid-q" value="${esc(S.gridQ[type] || '')}" placeholder="Filter rows…" aria-label="Filter rows" autocomplete="off"></div>
-                <button class="btn primary" data-action="new" title="New ${lc(esc(def.label))}"><span class="material-symbols-outlined">add</span>Row</button>
+                <button class="btn ${S.bulk.on ? 'on' : ''}" data-action="bulk-mode" title="Tick rows to change them all at once">Select</button>
+                <button class="btn" data-action="new" title="New ${lc(esc(def.label))}">+ Row</button>
             </div>
             <div class="bd-scroll" id="grid-scroll">
-                <table class="grid-t"><thead><tr><th scope="col" aria-label="Open" style="width:1%"></th>${th('name', 'Name')}${cols.map(c => th(c.k, c.f.label || c.k)).join('')}<th scope="col" aria-label="State" style="width:1%"></th></tr></thead>
+                <table class="grid-t ${S.bulk.on ? 'bulk' : ''}"><thead><tr><th scope="col" aria-label="Open" style="width:1%"></th>${th('name', 'Name')}${cols.map(c => th(c.k, c.f.label || c.k)).join('')}<th scope="col" aria-label="State" style="width:1%"></th></tr></thead>
                 <tbody id="grid-body"></tbody></table>
             </div>
             <div class="bd-foot" id="grid-foot"></div>`;
@@ -3376,10 +3684,10 @@
     function renderIconBoard() {
         $('#board').innerHTML = `
             <div class="bd-head">
-                <div class="bd-title"><div class="kind" style="--c:${WS_BY.site.color}"><span class="material-symbols-outlined">add_location_alt</span>Site</div>
+                <div class="bd-title">
                     <h2>Map icons</h2><code>${ICON_DIR}/ · data/map-icons.json</code></div>
                 <div class="search"><span class="material-symbols-outlined">filter_list</span><input id="icon-q" value="${esc(S.iconQ || '')}" placeholder="Filter icons…" aria-label="Filter icons" autocomplete="off"></div>
-                <button class="btn primary" data-action="icon-new"><span class="material-symbols-outlined">add</span>New icon</button>
+                <button class="btn" data-action="icon-new">+ New icon</button>
             </div>
             <div class="bd-scroll" id="icon-drop"><div class="icon-gal" id="icon-gal"></div></div>
             <div class="bd-foot">Drop an SVG or PNG on this page to add it · a pin picks its icon in Atlas › a place › Map · new pictures are written when you save</div>`;
@@ -3416,28 +3724,27 @@
         const pin = cls => `<span class="pinp ${cls}"><img data-thumb="${esc(src)}" alt=""></span>`;
         ed.innerHTML = `
             <div class="ed-head"><div class="ed-top">
-                <div class="ed-title"><div class="kind" style="--c:${WS_BY.site.color}"><span class="material-symbols-outlined">add_location_alt</span>Map icon<span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></div>
-                    <h2 id="ed-title">${esc(ic.label || ic.id)}</h2><code>${esc(src)}${pending ? ' · new picture, written on save' : ''}</code></div>
+                <div class="ed-title"><h2><span id="ed-title">${esc(ic.label || ic.id)}</span><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></h2><code>${esc(src)}${pending ? ' · new picture, written on save' : ''}</code></div>
                 <div class="ed-actions"><button class="btn icon" data-action="close-sel" title="Close (Esc)" aria-label="Close"><span class="material-symbols-outlined">close</span></button></div>
             </div></div>
             <div class="ed-wrap no-side"><div class="form">
-                <section class="sec"><header class="sec-head"><span class="material-symbols-outlined">visibility</span><h3>As the site shows it</h3></header>
+                <section class="sec"><header class="sec-head"><h3>As the site shows it</h3></header>
                     <div class="sec-body"><div class="pin-row">
                         ${pin('lg')}${pin('lg danger')}<span class="on-map" title="On a map">${pin('sm')}</span>
                         <span class="icon-prev material-symbols-outlined" data-card-prev title="On the back of the places’ cards">${esc(ic.cardIcon || 'location_on')}</span>
                     </div>
                     <p class="help" style="margin-top:10px">Gold pin · red for a dangerous place · on a map · the card icon.</p>
-                    <div class="row wrap"><button class="btn" data-action="icon-replace"><span class="material-symbols-outlined">upload</span>Replace the picture…</button></div></div></section>
-                <section class="sec"><header class="sec-head"><span class="material-symbols-outlined">badge</span><h3>Details</h3></header>
+                    <div class="row wrap"><button class="btn" data-action="icon-replace">Replace the picture…</button></div></div></section>
+                <section class="sec"><header class="sec-head"><h3>Details</h3></header>
                     <div class="sec-body"><div class="grid">
                         <div class="fld w-6"><label for="ic-label">Name</label><input id="ic-label" data-path="${pathAttr(['icons', i, 'label'])}" data-kind="text" value="${esc(ic.label)}" placeholder="${esc(humanize(ic.id))}"><p class="help">How the icon picker names it.</p></div>
                         <div class="fld w-6"><label for="ic-id">File name</label><div class="row"><input id="ic-id" value="${esc(ic.id)}" readonly><button class="btn" data-action="icon-rename">Rename…</button></div><p class="help">What a pin stores. Renaming updates every pin.</p></div>
                         <div class="fld w-12"><label for="ic-card">Card icon</label>${controlHtml({ kind: 'text', icon: true }, ic.cardIcon, ['icons', i, 'cardIcon'], 'ic-card')}
                             <p class="help">A Material Symbols name (fonts.google.com/icons) for the back of the places’ cards in the Atlas list pages. Empty = location_on.</p></div>
                     </div></div></section>
-                <section class="sec"><header class="sec-head"><span class="material-symbols-outlined">push_pin</span><h3>Pins using it <span class="muted" style="font:500 13px Manrope">${users.length}</span></h3></header>
+                <section class="sec"><header class="sec-head"><h3>Pins using it <span class="muted" style="font:500 13px Manrope">${users.length}</span></h3></header>
                     <div class="sec-body">${users.length ? chips(users.map(r => S.store.get(r.id)).filter(Boolean)) : '<p class="help">No pin uses it yet: pick it in a place’s Map section.</p>'}
-                    <div class="row wrap"><button class="btn danger" data-action="icon-delete"><span class="material-symbols-outlined">delete</span>Delete this icon</button></div></div></section>
+                    <div class="row wrap"><button class="btn danger" data-action="icon-delete">Delete this icon</button></div></div></section>
             </div></div>`;
         loadThumbs();
         updateHeader();
@@ -3448,8 +3755,8 @@
         const dlg = modal(`<h3>Pin icon</h3>
             <div class="search"><span class="material-symbols-outlined">search</span><input id="ip-q" placeholder="Find an icon…" autocomplete="off" aria-label="Find an icon"></div>
             <div class="ip-grid" id="ip-grid"></div>
-            <div class="foot"><button class="btn" data-action="go-icons" style="margin-right:auto"><span class="material-symbols-outlined">add_location_alt</span>Manage the icons</button>
-                <button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="ip-new"><span class="material-symbols-outlined">add</span>New icon…</button></div>`, 'wide');
+            <div class="foot"><button class="btn" data-action="go-icons" style="margin-right:auto">Manage the icons</button>
+                <button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="ip-new">+ New icon…</button></div>`, 'wide');
         const grid = $('#ip-grid', dlg), qIn = $('#ip-q', dlg);
         const draw = () => {
             const q = qIn.value.trim().toLowerCase();
@@ -3672,28 +3979,58 @@
        QUICK OPEN (Ctrl K): any record, any tool
        ================================================================= */
     function quickOpen() {
-        const dlg = modal(`<div class="qo"><span class="material-symbols-outlined">search</span><input id="qo-in" placeholder="Find a record or a tool…" autocomplete="off"></div>
+        const dlg = modal(`<div class="qo"><span class="material-symbols-outlined">search</span><input id="qo-in" placeholder="Find a record or a tool… (3 letters or more also search the texts)" autocomplete="off"></div>
             <div id="qo-list" class="qo-list"></div>
             <p class="hint">↑ ↓ to choose · Enter to open · Esc to close</p>`, 'top');
         const input = $('#qo-in', dlg), list = $('#qo-list', dlg);
         // Each entry wears the colour of its workspace (of its group, for the tables)
-        const col = colourOf;
         const all = [
-            ...WS.map(w => ({ ws: w.id, name: w.label, sub: w.blurb || 'Start page', tag: 'Workspace', icon: w.icon, c: w.color })),
-            ...Object.entries(TYPES).map(([k, d]) => ({ nav: `type:${k}`, name: d.plural || d.label, sub: `${WS_BY[wsOfDef(d)].label} · ${S.data[k].length} records`, tag: d.group, icon: d.icon, c: col(d) })),
-            ...Object.entries(SINGLES).map(([k, d]) => ({ nav: `single:${k}`, name: d.label, sub: `${WS_BY[wsOfDef(d)].label} · ${d.file}`, tag: d.group, icon: d.icon, c: col(d) })),
-            ...Object.entries(TYPES).flatMap(([t, d]) => S.data[t].map(r => ({ id: r.id, name: r.name || r.id, sub: subtitle(t, r), tag: d.label, icon: d.icon, c: col(d), hay: [r.name, r.id, ...(r.aliases || [])].join(' ').toLowerCase() }))),
+            ...WS.map(w => ({ ws: w.id, name: w.label, sub: w.blurb || 'Start page', tag: 'Workspace', icon: w.icon })),
+            ...Object.entries(TYPES).map(([k, d]) => ({ nav: `type:${k}`, name: d.plural || d.label, sub: `${WS_BY[wsOfDef(d)].label} · ${S.data[k].length} records`, tag: d.group, icon: d.icon })),
+            ...Object.entries(SINGLES).map(([k, d]) => ({ nav: `single:${k}`, name: d.label, sub: `${WS_BY[wsOfDef(d)].label} · ${d.file}`, tag: d.group, icon: d.icon })),
+            ...Object.entries(TYPES).flatMap(([t, d]) => S.data[t].map(r => ({ id: r.id, name: r.name || r.id, sub: subtitle(t, r), tag: d.label, icon: d.icon, hay: [r.name, r.id, ...(r.aliases || [])].join(' ').toLowerCase() }))),
         ];
+        // Full text: every piece of text of every record (descriptions, transcripts, notes…), by field
+        const texts = new Map();
+        const textsOf = (t, r) => {
+            if (!texts.has(r.id)) {
+                const out = [];
+                const walk = (v, key) => {
+                    if (typeof v === 'string') { if (v.length > 2 && !ID_RE.test(v)) out.push([key, v]); }
+                    else if (Array.isArray(v)) v.forEach(x => walk(x, key));
+                    else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, key || k));
+                };
+                Object.entries(r).forEach(([k, v]) => { if (!['id', 'name', 'aliases', 'parent'].includes(k)) walk(v, k); });
+                texts.set(r.id, out.map(([k, v]) => [(TYPES[t].fields[k] || {}).label || k, v]));
+            }
+            return texts.get(r.id);
+        };
+        const snippet = (v, q) => {
+            const i = v.toLowerCase().indexOf(q), a = Math.max(0, i - 40), flat = x => x.replace(/\s+/g, ' ');
+            return `${a ? '…' : ''}${flat(v.slice(a, i))}<mark>${esc(v.slice(i, i + q.length))}</mark>${flat(v.slice(i + q.length, i + q.length + 60))}…`;
+        };
         let items = [], at = 0;
         const draw = () => {
             const q = input.value.trim().toLowerCase();
             const tool = o => !!(o.nav || o.ws);
             items = (q ? all.filter(o => (o.hay || o.name.toLowerCase()).includes(q))
                 .sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || (tool(a) - tool(b)) * -1) : all.filter(tool)).slice(0, 60);
+            // then the records whose text says it (3 letters or more)
+            if (q.length >= 3 && items.length < 60) {
+                const named = new Set(items.map(o => o.id).filter(Boolean));
+                for (const [t, d] of Object.entries(TYPES)) {
+                    for (const r of S.data[t]) {
+                        if (items.length >= 60) break;
+                        if (named.has(r.id)) continue;
+                        const hit = textsOf(t, r).find(([, v]) => v.toLowerCase().includes(q));
+                        if (hit) items.push({ id: r.id, name: r.name || r.id, subHtml: `<i>${esc(hit[0])}:</i> ${snippet(hit[1], q)}`, tag: d.label, icon: d.icon });
+                    }
+                }
+            }
             at = Math.min(at, Math.max(0, items.length - 1));
-            list.innerHTML = items.map((o, i) => `<div class="qo-i ${i === at ? 'on' : ''}" data-i="${i}" style="--c:${o.c}">
+            list.innerHTML = items.map((o, i) => `<div class="qo-i ${i === at ? 'on' : ''}" data-i="${i}">
                 <span class="qo-ic material-symbols-outlined">${esc(o.icon || 'description')}</span>
-                <span class="qo-txt"><b>${esc(o.name)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>
+                <span class="qo-txt"><b>${esc(o.name)}</b>${o.subHtml ? `<small class="qo-snip">${o.subHtml}</small>` : o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>
                 <span class="qo-tag">${esc(o.ws ? 'Workspace' : o.nav ? 'Go to' : o.tag)}</span></div>`).join('') || '<p class="muted qo-none">No match.</p>';
             const on = $('.qo-i.on', list); if (on) on.scrollIntoView({ block: 'nearest' });
         };
@@ -3868,7 +4205,7 @@
         const groups = WS.filter(w => w.id !== 'home' && w.id !== 'site').map(w => ({ w, types: Object.entries(TYPES).filter(([, d]) => wsOfDef(d) === w.id) })).filter(g => g.types.length);
         const dlg = modal(`<h3>New…</h3>
             <div class="search"><span class="material-symbols-outlined">search</span><input id="nk-q" placeholder="What kind? (NPC, item, rumour…)" autocomplete="off"></div>
-            <div class="nk-list" id="nk-list">${groups.map(g => `<div class="nk-group"><h4 style="--c:${g.w.color}">${esc(g.w.label)}</h4>
+            <div class="nk-list" id="nk-list">${groups.map(g => `<div class="nk-group"><h4>${esc(g.w.label)}</h4>
                 ${g.types.map(([t, d]) => `<button class="nk-item" data-nk="${esc(t)}" data-hay="${esc([d.label, d.plural, t, d.group].join(' ').toLowerCase())}"><span class="material-symbols-outlined">${esc(d.icon || 'description')}</span>${esc(d.label)}</button>`).join('')}</div>`).join('')}</div>
             <p class="muted small">Type to narrow · Enter takes the first · N alone adds to the list on screen</p>`, 'nk');
         const q = $('#nk-q', dlg);
@@ -3926,6 +4263,117 @@
             id = b && b.dataset.select;
         }
         if (id) select(curWs() === 'atlas' ? { kind: 'type', key: typeOfId(id) } : S.view, id);
+    }
+
+    // A copy of the open record, beside it: same fields, "(copy)" after the name, an id of its own.
+    // (A hero's sheets live in the campaigns and are not copied.)
+    function duplicateRecord(rec = curRecord(), type = S.view.key, open = true) {
+        if (!rec || !TYPES[type]) return null;
+        const copy = JSON.parse(JSON.stringify(rec));
+        copy.name = `${rec.name || rec.id} (copy)`;
+        const base = slug(copy.name) || `${rec.id}-copy`;
+        let id = base, n = 2;
+        while (allIds().has(id)) id = `${base}-${n++}`;
+        copy.id = id;
+        const list = S.data[type];
+        list.splice(list.indexOf(rec) + 1, 0, copy);
+        if (!open) return id;
+        rebuild();
+        select({ kind: 'type', key: type }, id);
+        refreshChrome();
+        const nm = $('#editor [data-path=\'["name"]\']'); if (nm) { nm.focus(); nm.select(); }
+        toast(`Copy made — rename it. Ctrl Z takes it back.`);
+        return id;
+    }
+
+    /* ---------- bulk edit: tick records in the list (or the grid), then change them all ---------- */
+    function bulkMode(on) {
+        S.bulk.on = on;
+        if (!on) S.bulk.ids.clear();
+        S.bulk.type = S.view.key;
+        renderList(); if (isBoard()) renderBoard(true);
+        bulkBar();
+    }
+    const bulkShownIds = () => (isBoard() ? $$('#grid-body tr.rw').map(tr => tr.dataset.rec) : $$('#list-items [data-select]').map(b => b.dataset.select));
+    function bulkPick(ids, on) {
+        ids.forEach(id => (on ? S.bulk.ids.add(id) : S.bulk.ids.delete(id)));
+        ids.forEach(id => $$(`[data-bulk-pick="${CSS.escape(id)}"]`).forEach(el => {
+            el.classList.toggle('on', on); el.setAttribute('aria-checked', on);
+            const i = $('.material-symbols-outlined', el); if (i) i.textContent = on ? 'check_box' : 'check_box_outline_blank';
+        }));
+        bulkBar();
+    }
+    const bulkRecs = () => (S.data[S.bulk.type] || []).filter(r => S.bulk.ids.has(r.id));
+    const bulkTick = id => (S.bulk.on && S.bulk.type === S.view.key
+        ? `<span class="pick${S.bulk.ids.has(id) ? ' on' : ''}" data-bulk-pick="${esc(id)}" role="checkbox" aria-checked="${S.bulk.ids.has(id)}" title="Tick for a change to several at once"><span class="material-symbols-outlined">${S.bulk.ids.has(id) ? 'check_box' : 'check_box_outline_blank'}</span></span>` : '');
+    function bulkBar() {
+        let bar = $('#bulk-bar');
+        if (!bar) { bar = document.createElement('div'); bar.id = 'bulk-bar'; $('#app').appendChild(bar); }
+        const on = S.bulk.on && S.bulk.type === S.view.key && S.view.kind === 'type' && S.page !== 'home';
+        bar.hidden = !on;
+        const btn = $('#bulk-btn'); if (btn) btn.classList.toggle('on', on);
+        if (!on) return;
+        const n = bulkRecs().length, dis = n ? '' : 'disabled';
+        bar.innerHTML = `<b>${n}</b> ${esc(lc(n === 1 ? TYPES[S.bulk.type].label : TYPES[S.bulk.type].plural || TYPES[S.bulk.type].label))} ticked
+            <button class="btn sm" data-action="bulk-all" title="Tick every one shown (the filter applies)">All shown</button>
+            <button class="btn sm" data-action="bulk-none" ${dis}>None</button><span class="sep"></span>
+            <button class="btn sm primary" data-action="bulk-edit" ${dis}>Change a field…</button>
+            <button class="btn sm" data-action="bulk-dup" ${dis}>Duplicate</button>
+            <button class="btn sm" data-action="bulk-hide" data-on="1" ${dis}>Hide</button>
+            <button class="btn sm" data-action="bulk-hide" data-on="" ${dis}>Reveal</button><span class="sep"></span>
+            <button class="btn sm" data-action="bulk-mode">Done</button>`;
+    }
+    function bulkHide(on) {
+        const recs = bulkRecs();
+        recs.forEach(r => { if (on) r.hidden = true; else delete r.hidden; });
+        edited(true); bulkBar();
+        toast(`${recs.length} ${on ? 'hidden from players' : 'revealed'} — not saved yet`);
+    }
+    function bulkDuplicate() {
+        const recs = bulkRecs();
+        recs.forEach(r => duplicateRecord(r, S.bulk.type, false));
+        edited(true);
+        toast(`${recs.length} cop${recs.length === 1 ? 'y' : 'ies'} made (named “… (copy)”) — not saved yet`);
+    }
+    // The fields a bulk change can set: short ones (a choice, a tick, a number, a line, a link) and lists of tags or links
+    const BULK_KINDS = ['enum', 'boolean', 'number', 'text', 'url', 'ref', 'refs', 'list', 'date', 'time'];
+    function bulkDialog() {
+        const type = S.bulk.type, def = TYPES[type], recs = bulkRecs();
+        const fields = Object.entries(def.fields).filter(([, f]) => BULK_KINDS.includes(f.kind) && !f.long && !f.private && !f.color && !f.focus && !(f.kind === 'list' && f.lines));
+        const dlg = modal(`<h3>Change ${recs.length} ${esc(lc(def.plural || def.label))}</h3>
+            <div class="grid">
+                <div class="fld w-12"><label for="bk-f">Field</label><select id="bk-f">${fields.map(([k, f]) => `<option value="${esc(k)}">${esc(f.label || k)}${f.section ? ` (${esc(f.section)})` : ''}</option>`).join('')}</select></div>
+                <div class="fld w-12" id="bk-how"></div>
+                <div class="fld w-12" id="bk-v"></div>
+            </div>
+            <p class="muted small" id="bk-now"></p>
+            <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="bk-ok">Apply to ${recs.length}</button></div>`);
+        const fsel = $('#bk-f', dlg);
+        const draw = () => {
+            const k = fsel.value, f = def.fields[k], many = f.kind === 'refs' || f.kind === 'list';
+            $('#bk-how', dlg).innerHTML = `<label>What to do</label><div class="row wrap">${(many ? [['add', 'Add'], ['remove', 'Remove'], ['clear', 'Empty the list']] : [['set', 'Set to'], ['clear', 'Empty it']])
+                .map(([v, l], i) => `<label class="mini"><input type="radio" name="bk-how" value="${v}" ${i === 0 ? 'checked' : ''}> ${l}</label>`).join('')}</div>`;
+            const one = f.kind === 'refs' ? { kind: 'ref', to: f.to } : f.kind === 'list' ? { kind: 'text' } : f;
+            $('#bk-v', dlg).innerHTML = `<label for="bk-val">${many ? (f.kind === 'refs' ? 'Which one' : 'Which tag') : 'Value'}</label>${f.kind === 'boolean' ? `<label class="mini"><input type="checkbox" id="bk-val"> ${esc(f.label || k)}</label>` : controlHtml(one, undefined, ['__bulk'], 'bk-val')}`;
+            const vals = recs.map(r => cellText({ f, opts: f.kind === 'enum' ? enumOpts(f) : null }, r[k]) || '—');
+            const counts = [...vals.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map())].sort((a, b) => b[1] - a[1]).slice(0, 4);
+            $('#bk-now', dlg).textContent = `Now: ${counts.map(([v, n]) => `${v.length > 40 ? v.slice(0, 40) + '…' : v} (${n})`).join(' · ')}`;
+        };
+        fsel.addEventListener('change', draw);
+        draw();
+        $('#bk-ok', dlg).addEventListener('click', () => {
+            const k = fsel.value, f = def.fields[k], how = ($('input[name=bk-how]:checked', dlg) || {}).value;
+            const el = $('#bk-val', dlg), v = f.kind === 'boolean' ? el.checked : readValue(el);
+            if (how !== 'clear' && (v === undefined || v === '' || Number.isNaN(v))) { toast('Choose a value first'); return; }
+            for (const r of recs) {
+                if (how === 'clear') delete r[k];
+                else if (how === 'set') { if (f.kind === 'boolean' && !v) delete r[k]; else r[k] = v; }
+                else if (how === 'add') { const a = Array.isArray(r[k]) ? r[k] : (r[k] = []); if (!a.includes(v)) a.push(v); }
+                else if (how === 'remove' && Array.isArray(r[k])) r[k] = r[k].filter(x => x !== v);
+            }
+            closeModal(); edited(true); bulkBar();
+            toast(`“${f.label || k}” changed on ${recs.length} — not saved yet · Ctrl Z undoes`);
+        });
     }
 
     function deleteRecord() {
@@ -4024,6 +4472,7 @@
                 ? { action: 'feature', data: { on: '' }, icon: 'remove_from_queue', label: 'Remove from Latest updates (homepage)' }
                 : { action: 'feature', data: { on: '1' }, icon: 'newspaper', label: 'Show in Latest updates (homepage)' });
         }
+        items.push(null, { action: 'duplicate', icon: 'content_copy', label: `Duplicate this ${lc(def.label)}` });
         items.push(null, { action: 'delete', icon: 'delete', label: `Delete this ${lc(def.label)}…`, danger: true });
         openMenu(btn, items);
     }
@@ -4180,6 +4629,7 @@
         const path = JSON.parse(el.dataset.path);
         setAt(holder, path, v);
         if (S.view.key === 'plane' && ['iconScale', 'iconX', 'iconY'].includes(path[path.length - 1])) nudgePlanePreview(holder);
+        if (S.view.key === 'faction' && /^(name|crest)/.test(path[0])) redrawCrests(holder);
         if (path[path.length - 1] === 'cardIcon') { const cp = $('[data-card-prev]'); if (cp) cp.textContent = el.value.trim() || 'location_on'; }
         if (el.dataset.kind === 'markdown') {
             const prev = document.querySelector(`[data-preview="${CSS.escape(JSON.stringify(path))}"]`);
@@ -4266,6 +4716,14 @@
             return;
         }
         if ((e.ctrlKey || e.metaKey) && k === 's') { e.preventDefault(); save(); return; }
+        // Ctrl Z / Ctrl Shift Z (Ctrl Y): the dashboard's undo; in a text box, the box's own first
+        if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'y') && $('#modal').hidden && !$('#app').hidden) {
+            const textBox = el.matches && el.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([data-chip-in])');
+            if (textBox) return;
+            e.preventDefault();
+            if (k === 'y' || e.shiftKey) redo(); else undo();
+            return;
+        }
         if ((e.ctrlKey || e.metaKey) && k === 'k') { e.preventDefault(); quickOpen(); return; }
         if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); step(e.key === 'ArrowUp' ? -1 : 1); return; }
         if (e.key === 'Escape') {
@@ -4370,13 +4828,14 @@
 
     document.addEventListener('click', e => {
         if (!e.target.closest('#menu') && !e.target.closest('[aria-haspopup="menu"], [data-action="more"]')) closeMenu();
-        const t = e.target.closest('[data-print-pick],[data-print-group],[data-ws],[data-tab],[data-icon],[data-nav],[data-select],[data-jump],[data-jump-single],[data-action],[data-sec]');
+        const t = e.target.closest('[data-bulk-pick],[data-print-pick],[data-print-group],[data-ws],[data-tab],[data-icon],[data-nav],[data-select],[data-jump],[data-jump-single],[data-action],[data-sec]');
         // a row of the grid, outside its cells' controls: open it beside
         if (!t || t.matches('tr')) {
             const tr = e.target.closest('#board tr.rw');
             if (tr && !e.target.closest('input, select, textarea, button, a')) select(S.view, tr.dataset.rec);
             if (!t) return;
         }
+        if (t.dataset.bulkPick) { e.preventDefault(); e.stopPropagation(); bulkPick([t.dataset.bulkPick], !S.bulk.ids.has(t.dataset.bulkPick)); return; }
         if (t.dataset.printPick) { e.preventDefault(); const set = S.print.picked[S.view.key]; togglePick(S.view.key, [t.dataset.printPick], !set.has(t.dataset.printPick)); return; }
         if (t.dataset.printGroup) { const ids = S.print.groups[Number(t.dataset.printGroup)] || [], set = S.print.picked[S.view.key]; togglePick(S.view.key, ids, !ids.every(id => set.has(id))); return; }
         if (t.dataset.ws) { e.preventDefault(); closeModal(); goWs(t.dataset.ws); return; }
@@ -4443,7 +4902,7 @@
             case 'feature': if (rec && !isSingle()) featureRecord(rec.id, t.dataset.on === '1'); break;
             case 'toggle-hidden': if (rec && !isSingle()) setHidden(rec, !rec.hidden); break;
             case 'reveal': { const id = t.dataset.id, ty = typeOfId(id), r = ty && S.data[ty].find(x => x.id === id); if (r) setHidden(r, false); break; }
-            case 'toggle-side': S.sideToggled = !S.sideToggled; $('.ed-wrap').classList.toggle('side-toggled', S.sideToggled); $('#side-btn').classList.toggle('on', S.sideToggled); break;
+            case 'toggle-side': S.side[sideMode()] = !S.side[sideMode()]; applySide(); break;
             case 'card-side': S.cardSide = t.dataset.side; renderSide(); break;
             case 'sample-deck': S.sample.deck = t.dataset.deck; renderSide(); break;
             case 'sample-again': S.sample.n++; renderSide(); break;
@@ -4466,35 +4925,50 @@
                 if (e.target.closest('button')) return;
                 const k = t.dataset.key;
                 S.collapsed.has(k) ? S.collapsed.delete(k) : S.collapsed.add(k);
-                const box = t.closest('.sec, .card');
+                const box = t.closest('.sec');
                 if (box) box.classList.toggle('collapsed', S.collapsed.has(k)); else renderEditor();
                 if (box) autosizeAll();
                 break;
             }
+            case 'fold': {
+                if (e.target.closest('button')) return;
+                const box = t.closest('.card'), fold = !box.classList.contains('collapsed'), b = $('.card-fold', t);
+                S.cards.set(cardKey(path), fold);
+                box.classList.toggle('collapsed', fold);
+                b.setAttribute('aria-expanded', String(!fold));
+                b.innerHTML = cardTitle(fieldAt(path), getAt(rec, path), path[path.length - 1]);
+                autosizeAll();
+                break;
+            }
+            case 'fold-all': {
+                (getAt(rec, path) || []).forEach((_, i) => S.cards.set(cardKey([...path, i]), !!t.dataset.fold));
+                renderEditor();
+                break;
+            }
+            case 'links-more': S.linksAll = S.sel; renderSide(); break;
             case 'md-preview': S.previews.has(t.dataset.key) ? S.previews.delete(t.dataset.key) : S.previews.add(t.dataset.key); renderEditor(); break;
             case 'list-add': {
                 if (isSingle() && S.view.key === 'schedule' && path.join('.') === 'sessions' && ATH.upcoming) { scheduleAdd(); break; }
                 const arr = getAt(rec, path);
                 const item = t.dataset.object ? {} : '';
                 if (Array.isArray(arr)) arr.push(item); else setAt(rec, path, [item]);
+                S.cards.set(cardKey([...path, getAt(rec, path).length - 1]), false);
                 edited(true); break;
             }
             case 'remove': {
                 const parentPath = path.slice(0, -1), last = path[path.length - 1];
                 const holder = parentPath.length ? getAt(rec, parentPath) : rec;
-                if (Array.isArray(holder)) holder.splice(last, 1); else delete holder[last];
+                if (Array.isArray(holder)) { holder.splice(last, 1); shiftCards(parentPath, i => (i === last ? null : i > last ? i - 1 : i)); } else delete holder[last];
                 if (t.closest('[data-chips]')) S.refocus = t.closest('[data-chips]').dataset.path;
                 edited(true); break;
             }
             case 'move': {
                 const arr = getAt(rec, path.slice(0, -1)), i = path[path.length - 1], j = i + Number(t.dataset.dir);
-                if (j >= 0 && j < arr.length) { [arr[i], arr[j]] = [arr[j], arr[i]]; edited(true); }
+                if (j >= 0 && j < arr.length) { [arr[i], arr[j]] = [arr[j], arr[i]]; shiftCards(path.slice(0, -1), n => (n === i ? j : n === j ? i : n)); edited(true); }
                 break;
             }
             case 'obj-add': {
-                let fields = isRooted(path) ? TYPES[typeOfId(path[0].slice(1))].fields : curDef().fields, f = null;
-                for (const k of isRooted(path) ? path.slice(1) : path) if (typeof k === 'string') { f = fields[k]; fields = f.fields || {}; }
-                setAt(rec, path, emptyFor(f));
+                setAt(rec, path, emptyFor(fieldAt(path)));
                 edited(true); break;
             }
             case 'place': placeOnMap(path); break;
@@ -4516,6 +4990,13 @@
             case 'schedule-sort': scheduleSort(); break;
             case 'schedule-prune': schedulePrune(); break;
             case 'rename': renameRecord(); break;
+            case 'duplicate': duplicateRecord(); break;
+            case 'bulk-mode': bulkMode(!S.bulk.on); break;
+            case 'bulk-all': bulkPick(bulkShownIds(), true); break;
+            case 'bulk-none': bulkPick([...S.bulk.ids], false); break;
+            case 'bulk-edit': bulkDialog(); break;
+            case 'bulk-hide': bulkHide(t.dataset.on === '1'); break;
+            case 'bulk-dup': bulkDuplicate(); break;
             case 'delete': deleteRecord(); break;
         }
     });
@@ -4525,15 +5006,30 @@
         if (box && !e.target.closest('.tok, .suggest, input')) $('.chip-in', box).focus();
     });
     $('#new-btn').addEventListener('click', newHere);
+    $('#undo-btn').addEventListener('click', undo);
+    $('#redo-btn').addEventListener('click', redo);
     $('#help-btn').addEventListener('click', () => setShowHelp(!$('#app').classList.contains('show-help')));
     $('#new-more').addEventListener('click', e => atlasAddMenu(e.currentTarget));
     $('#camp-btn').addEventListener('click', e => campMenu(e.currentTarget));
     $('#save-btn').addEventListener('click', save);
     $('#qo-btn').addEventListener('click', quickOpen);
     $('#issues-pill').addEventListener('click', () => showIssues(false));
-    $('#collapse-btn').addEventListener('click', () => { $('#app').classList.toggle('list-collapsed'); rememberUI(); });
+    $('#collapse-btn').addEventListener('click', () => {
+        const app = $('#app');
+        // the list folded by the previews panel: bringing it back closes the panel
+        if (app.classList.contains('side-pair')) { S.side.narrow = false; app.classList.remove('list-collapsed'); applySide(); }
+        else app.classList.toggle('list-collapsed');
+        rememberUI();
+    });
+    narrowMq.addEventListener('change', applySide);
+    drawerMq.addEventListener('change', applySide);
+    // The text boxes fit their text again once the columns have moved
+    $('#app').addEventListener('transitionend', e => { if (e.target.id === 'app') { fitHead(); autosizeAll(); } });
+    // A folded card opens from the keyboard
+    $('#editor').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card-fold')) { e.preventDefault(); e.target.click(); } });
     $('#reload-btn').addEventListener('click', async () => {
         if (dirtyFiles().length && !confirm('Reload from disk and lose the unsaved changes?')) return;
+        kv.set(DRAFT_KEY, null);
         S.thumbs.clear(); S.assets = {}; S.removals.clear();
         await loadAll(); await listIcons(); S.loadedIcons = new Set(iconList().map(i => i && i.id));
         if (!isSingle() && S.sel && !S.data[S.view.key].some(r => r.id === S.sel)) S.sel = null;
@@ -4541,7 +5037,8 @@
         renderAll();
         toast('Reloaded from disk');
     });
-    window.addEventListener('resize', () => { const ed = $('#editor'), h = $('.ed-head'); if (h) ed.style.setProperty('--head-h', `${h.offsetHeight}px`); });
+    const fitHead = () => { const ed = $('#editor'), h = $('.ed-head'); if (h) ed.style.setProperty('--head-h', `${h.offsetHeight}px`); };
+    window.addEventListener('resize', fitHead);
     window.addEventListener('beforeunload', e => { if (rootHandle || TEST) { if (dirtyFiles().length) { e.preventDefault(); e.returnValue = ''; } } });
 
     /* =================================================================
@@ -4566,6 +5063,7 @@
         renderAll();
         const active = $('#list-items .li.active');
         if (active) active.scrollIntoView({ block: 'nearest' });
+        draftOffer();
     }
     function gateError(msg) {
         const el = $('#gate-error');

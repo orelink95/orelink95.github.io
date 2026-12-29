@@ -18,6 +18,7 @@
         inventory + the sessions' loot) that no hero of the campaign carries
    Athenaeum.heroSheet.timing(spell)  -> 'action' | 'bonus' | 'reaction' | 'longer',
         from its casting time
+   Athenaeum.heroSheet.itemIcon(item) -> the icon of an item with no picture, from its type and name
    Athenaeum.heroSheet.signed(n)      -> '+3', '−1' (a real minus sign)
    ===================================================================== */
 (function (root) {
@@ -92,5 +93,17 @@
         return [...new Set(found)].filter(id => !carried.has(id)).map(id => store.get(id)).filter(Boolean);
     }
 
-    ATH.heroSheet = { ABILITIES, view, campaignsOf, stash, timing, signed, mod };
+    // First match wins; anything else is something in a backpack
+    const ITEM_ICONS = [
+        [/potion|phial|vial|elixir|blood|oil|ingredient/, 'experiment'], [/\b(book|tome|journal|manual|grimoire)\b/, 'menu_book'],
+        [/\b(map|maps|chart)\b/, 'map'], [/scroll|letter|note|writ|contract/, 'description'], [/\b(die|dice)\b/, 'casino'], [/\bkeys?\b/, 'key'],
+        [/amulet|gem|ring\b|shard|jewel|crystal|necklace|charm|stone/, 'diamond'], [/sword|dagger|blade|axe|bow|mace|weapon|rapier|spear/, 'swords'],
+        [/armou?r|shield/, 'shield'], [/cloth|cloak|robe|boots|hat|gloves/, 'checkroom'], [/wound|curse/, 'psychology'],
+    ];
+    function itemIcon(item) {
+        const words = `${(item && item.type) || ''} ${(item && item.name) || ''}`.toLowerCase();
+        return (ITEM_ICONS.find(([re]) => re.test(words)) || [0, 'backpack'])[1];
+    }
+
+    ATH.heroSheet = { itemIcon, ABILITIES, view, campaignsOf, stash, timing, signed, mod };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -59,5 +59,15 @@
         });
     }
 
-    ATH.personae = { ALL, choose, remember, picker };
+    /* The colour family of a standing or relation (styles/personae.css, .tone--*) */
+    function tone(word) {
+        const w = String(word || '').toLowerCase();
+        if (/all(y|ied)|friendly/.test(w)) return 'ally';
+        if (/hostile|enemy|threat|displeased/.test(w)) return 'hostile';
+        if (/neutral/.test(w)) return 'neutral';
+        if (/killed/.test(w)) return 'killed';
+        return 'unknown';
+    }
+
+    ATH.personae = { ALL, choose, remember, picker, tone };
 })(typeof window !== 'undefined' ? window : globalThis);

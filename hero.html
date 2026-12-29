@@ -59,12 +59,12 @@
                     class="panel-icon material-symbols-outlined">close</span></button>
             <div class="secret-gate__head">
                 <span class="secret-gate__lock material-symbols-outlined">lock</span>
-                <h3 class="secret-gate__title" id="pwd-title">Unlock Secret</h3>
-                <p class="secret-gate__subtitle">Classified File</p>
+                <h3 class="secret-gate__title" id="pwd-title">Unlock the secret</h3>
+                <p class="secret-gate__subtitle">Enter the passphrase to read it</p>
             </div>
-            <input type="password" id="secret-pwd-input" class="secret-gate__input" placeholder="Enter Passphrase..." aria-label="Passphrase">
-            <p id="pwd-error" class="secret-gate__error hidden">Incorrect Passphrase</p>
-            <button onclick="checkPassword()" class="secret-gate__submit">Decrypt</button>
+            <input type="password" id="secret-pwd-input" class="secret-gate__input" placeholder="Passphrase" aria-label="Passphrase">
+            <p id="pwd-error" class="secret-gate__error hidden">Wrong passphrase</p>
+            <button onclick="checkPassword()" class="secret-gate__submit">Open</button>
         </div>
     </div>
 
@@ -72,8 +72,8 @@
         <div class="secret-file__card custom-scrollbar">
             <button onclick="closeSecretModals()" class="secret-file__close" aria-label="Close"><span
                     class="material-symbols-outlined">close</span></button>
-            <p class="secret-file__eyebrow"><span class="panel-icon material-symbols-outlined">warning</span> For Your Eyes Only</p>
-            <h2 class="secret-file__title" id="secret-hero-name">Hero's Secret</h2>
+            <p class="secret-file__eyebrow"><span class="panel-icon material-symbols-outlined">warning</span> For your eyes only</p>
+            <h2 class="secret-file__title" id="secret-hero-name">The secret</h2>
             <div id="secret-content" class="secret-file__text"></div>
         </div>
     </div>

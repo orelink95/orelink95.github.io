@@ -347,7 +347,12 @@ document.addEventListener("DOMContentLoaded", () => {
     css.rel = 'stylesheet';
     css.href = SITE_ROOT + 'styles/preview.css';
     document.head.appendChild(css);
-    const js = document.createElement('script');
-    js.src = SITE_ROOT + 'scripts/core/preview.js';
-    document.head.appendChild(js);
+    // (crest.js draws the factions' crests on their cards)
+    ['scripts/crest.js', 'scripts/core/preview.js'].forEach(file => {
+        if (file.endsWith('crest.js') && window.Athenaeum.crest) return;
+        const js = document.createElement('script');
+        js.async = false;
+        js.src = SITE_ROOT + file;
+        document.head.appendChild(js);
+    });
 });

@@ -57,7 +57,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             group: 'unknown',
             biography: npc.biography
                 ? store.autolink(store.md(npc.biography), { exclude: npc.id })
-                : '<p class="npc-modal__empty">No archival biography exists for this individual.</p>',
+                : '<p class="npc-modal__empty">No biography yet.</p>',
             secrets: npc.secrets ? store.md(npc.secrets) : ''
         };
     });
@@ -87,8 +87,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             p.relationToParty = store.standing(p.rec, id);
             p.group = relationGroup(p.relationToParty);
         });
-        populate(settlementFilter, 'settlement', 'All Locations');
-        populate(affiliationFilter, 'affiliation', 'All Affiliations');
+        populate(settlementFilter, 'settlement', 'All locations');
+        populate(affiliationFilter, 'affiliation', 'All affiliations');
         count();
     };
 
@@ -97,7 +97,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // The one CSS hides is not downloaded, thanks to loading="lazy".
     function renderGrid(npcs) {
         if (npcs.length === 0) {
-            grid.innerHTML = `<p class="npc-grid__empty">No individuals match these archival parameters.</p>`;
+            grid.innerHTML = `<p class="npc-grid__empty">Nobody matches these filters.</p>`;
             return;
         }
 
@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <div class="npc-card__shade"></div>
 
                 <div class="npc-card__badges">
-                    <div class="npc-card__place">${npc.affiliation}</div>
+                    ${npc.affiliation === 'Independent' ? '' : `<div class="npc-card__place">${npc.affiliation}</div>`}
                     <div class="npc-card__relation npc-card__relation--${rel}">
                         <span class="npc-card__dot"></span>
                         <span class="npc-card__relation-label">${npc.relationToParty}</span>
@@ -221,7 +221,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const quoteEl = document.getElementById('modal-npc-quote');
         if (npc.quote && npc.quote !== 'No recorded dialogue.') {
-            quoteEl.textContent = `"${npc.quote}"`;
+            quoteEl.textContent = `“${npc.quote}”`;
             quoteEl.classList.remove('hidden');
         } else {
             quoteEl.classList.add('hidden');

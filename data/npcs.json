@@ -69,7 +69,7 @@
         "relation": "Ally"
       }
     ],
-    "biography": "Grand Warden Foll is well respect amongst his peers, but also revered by most citizens who recognize his dedication to the city. The towering Earth Genasi with granite-grey skin has spent his life in service of Brightend."
+    "biography": "Grand Warden Foll is well respected amongst his peers, but also revered by most citizens who recognize his dedication to the city. The towering Earth Genasi with granite-grey skin has spent his life in service of Brightend."
   },
   {
     "id": "maeravoss",
@@ -218,7 +218,7 @@
     "name": "Ovan",
     "role": "Librarium Clerk",
     "portrait": "images/characters/Ovan.jpg",
-    "avatar": "images/Ovan.jpg",
+    "avatar": "images/avatars/ovan.jpg",
     "home": "oddmoss-librarium",
     "species": "Gnome",
     "age": "27",

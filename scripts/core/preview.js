@@ -236,7 +236,9 @@
             const thumb = v.image
                 ? `<img class="pv-thumb pv-thumb--${v.thumb}" src="${esc(src(v.image))}" alt="" loading="lazy"${rec.colour ? ` style="--glow:${esc(rec.colour)}"` : ''} onerror="this.outerHTML = this.nextElementSibling.innerHTML"><template>${letters}</template>`
                 : letters;
-            head = `<div class="pv-head">${thumb}${titles}</div>`;
+            const crest = type === 'faction' && window.Athenaeum.crest
+                ? `<span style="flex:none;width:48px;height:56px">${window.Athenaeum.crest.html(rec, { picture: s => `src="${esc(src(s))}"` })}</span>` : '';
+            head = `<div class="pv-head">${crest || thumb}${titles}</div>`;
         } else if (v.layout === 'spell') {
             head = `<div class="pv-head pv-head--spell"><span class="pv-level" aria-hidden="true">${esc(v.mark)}</span>${titles}</div>
                 <div class="pv-stats">${v.stats.filter(s => known(s[1])).map(([l, val]) =>

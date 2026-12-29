@@ -162,3 +162,69 @@
         letter-spacing: normal;
     }
 }
+
+/* =====================================================================
+   THE THREE PAGES' OWN LOOK (the Scriptorium shares .personae-hero and
+   .personae-picker above, and keeps the centred title)
+   ===================================================================== */
+
+/* One colour per standing, the same on NPCs, Heroes and Factions.
+   scripts/personae.js (tone) picks the class from the word. */
+:root {
+    --tone-ally: #86c795;
+    --tone-hostile: #eb9f92;
+    --tone-neutral: #c3c8c0;
+    --tone-unknown: #a4aaa0;
+}
+.tone--ally { color: var(--tone-ally); }
+.tone--hostile { color: var(--tone-hostile); }
+.tone--neutral { color: var(--tone-neutral); }
+.tone--unknown,
+.tone--killed { color: var(--tone-unknown); }
+
+/* A plain background: no dot grid */
+.page.archival-bg:has(> .personae-tabs)::before {
+    background-color: #181b18;
+    background-image: none;
+    filter: none;
+}
+
+/* Title on the left, campaign on the right, a line under both */
+.personae-tabs ~ main .personae-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-secondary) 28%, transparent);
+    text-align: left;
+}
+.personae-tabs ~ main .personae-hero__title {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.15;
+    font-weight: 600;
+    color: #f1ead9;
+    filter: none;
+}
+@media (min-width: 768px) {
+    .personae-tabs ~ main .personae-hero {
+        margin-bottom: 2rem;
+    }
+    .personae-tabs ~ main .personae-hero__title {
+        font-size: 2.75rem;
+        line-height: 1.1;
+    }
+}
+.personae-tabs ~ main .personae-picker {
+    margin: 0;
+    border-radius: 0.625rem;
+    background-color: #101210;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--color-on-surface);
+}

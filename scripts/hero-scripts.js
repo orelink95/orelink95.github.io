@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const box = (label, value, title) => `<div class="sheet-vital"${title ? ` title="${esc(title)}"` : ''}><span class="sheet-vital__label">${label}</span><span class="sheet-vital__value">${esc(value)}</span></div>`;
         const vitals = [];
         if (v.stats) {
-            vitals.push(box('Armor Class', v.stats.ac ?? '—'), box('Hit Points', v.stats.hp ?? '—'), box('Speed', v.stats.speed != null ? `${v.stats.speed} ft` : '—'));
+            vitals.push(box('Armor class', v.stats.ac ?? '—'), box('Hit points', v.stats.hp ?? '—'), box('Speed', v.stats.speed != null ? `${v.stats.speed} ft` : '—'));
             vitals.push(box('Initiative', HS.signed(v.initiative)));
         }
         if (v.prof) vitals.push(box('Proficiency', HS.signed(v.prof)));
@@ -85,63 +85,57 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <h1 class="sheet-head__name">${esc(hero.name)}</h1>
                     ${hero.background ? `<p class="sheet-head__background">${esc(hero.background)}</p>` : ''}
                 </div>
-                ${vitals.length ? `<div class="sheet-vitals">${vitals.join('')}</div>` : ''}
-                ${abilities}
+                ${vitals.length || abilities ? `<div class="sheet-band">${vitals.length ? `<div class="sheet-vitals">${vitals.join('')}</div>` : ''}${abilities}</div>` : ''}
             </div>
         </section>`;
     }
 
     // One line of “At the table”: a spell opens its card, a feature its text
-    function entry({ name, meta, kind, dot, attrs = '', cls = '', still = false }) {
-        const tag = still ? 'div' : 'button type="button"';
-        return `<${tag} class="table-entry ${cls}" ${attrs}>
-            <span class="table-entry__dot" style="--dot:${dot}" aria-hidden="true"></span>
+    function entry({ name, meta, attrs = '', cls = '', still = false }, kind = '') {
+        const tag = still ? 'div' : 'button';
+        return `<${tag}${still ? '' : ' type="button"'} class="table-entry ${cls}" ${attrs}>
             <span class="table-entry__text"><span class="table-entry__name">${esc(name)}</span>${meta ? `<span class="table-entry__meta">${esc(meta)}</span>` : ''}</span>
-            <span class="table-entry__kind">${kind}</span>
-        </${still ? 'div' : 'button'}>`;
+            ${kind ? `<span class="table-entry__kind">${kind}</span>` : ''}
+        </${tag}>`;
     }
 
     function atTheTable(v) {
-        const cols = Object.fromEntries(COLUMNS.map(([k]) => [k, []]));
-        // Weapons and other attacks first: the Attack action
-        v.attacks.forEach(a => {
-            cols.action.push(entry({
-                name: a.name, kind: 'Attack', dot: 'var(--color-error)', still: true,
-                meta: [a.hit ? `${a.hit} to hit` : '', a.damage, a.range, a.notes].filter(Boolean).join(' · '),
-            }));
-        });
+        // when it is used -> what it is -> its lines
+        const cols = Object.fromEntries(COLUMNS.map(([k]) => [k, { Attack: [], Feature: [], Spell: [], Rule: [] }]));
+        v.attacks.forEach(a => cols.action.Attack.push({
+            name: a.name, still: true,
+            meta: [a.hit ? `${a.hit} to hit` : '', a.damage, a.range, a.notes].filter(Boolean).join(' · '),
+        }));
         v.features.forEach(({ rec, uses }) => {
-            const when = rec.activation || 'passive';
-            if (!cols[when]) return;
-            cols[when].push(entry({
-                name: rec.name, meta: [uses, rec.summary].filter(Boolean).join(' · '), kind: 'Feature',
-                dot: 'var(--color-secondary)', attrs: `data-feature="${esc(rec.id)}"`,
-            }));
+            const col = cols[rec.activation || 'passive'];
+            if (col) col.Feature.push({ name: rec.name, meta: [uses, rec.summary].filter(Boolean).join(' · '), attrs: `data-feature="${esc(rec.id)}"` });
         });
-        v.spells.forEach(s => {
-            const meta = [spellLevel(s), s.range, s.concentration ? 'Concentration' : '', s.ritual ? 'Ritual' : ''].filter(Boolean).join(' · ');
-            cols[HS.timing(s)].push(entry({
-                name: s.name, meta, kind: 'Spell', dot: 'var(--school)',
-                attrs: `data-spell="${esc(s.id)}"`, cls: `school--${esc(String(s.school || 'transmutation').toLowerCase())}`,
-            }));
-        });
+        v.spells.forEach(s => cols[HS.timing(s)].Spell.push({
+            name: s.name, meta: [spellLevel(s), s.range, s.concentration ? 'Concentration' : '', s.ritual ? 'Ritual' : ''].filter(Boolean).join(' · '),
+            attrs: `data-spell="${esc(s.id)}"`, cls: `school--${esc(String(s.school || 'transmutation').toLowerCase())}`,
+        }));
         // Anyone can make an opportunity attack
-        cols.reaction.push(`<div class="table-entry table-entry--rule">
-            <span class="table-entry__dot" style="--dot:var(--color-outline)" aria-hidden="true"></span>
-            <span class="table-entry__text"><span class="table-entry__name">Opportunity Attack</span><span class="table-entry__meta">A creature you can see leaves your reach</span></span>
-            <span class="table-entry__kind">Rule</span></div>`);
+        cols.reaction.Rule.push({ name: 'Opportunity Attack', meta: 'A creature you can see leaves your reach', still: true });
 
         const resources = v.features.filter(f => f.uses).map(f => ({ label: f.rec.name, value: f.uses, id: f.rec.id }));
         const res = [
-            ...(v.spellDC !== null ? [`<div class="resource"><span class="resource__label">Spellcasting · ${esc(ABILITY_NAMES[v.ability])}</span><span class="resource__value">Save DC ${v.spellDC} · Attack ${HS.signed(v.spellAttack)}</span></div>`] : []),
+            ...(v.spellDC !== null ? [`<div class="resource"><span class="resource__label">Spellcasting (${esc(ABILITY_NAMES[v.ability])})</span><span class="resource__value">Save DC ${v.spellDC}, attack ${HS.signed(v.spellAttack)}</span></div>`] : []),
             ...resources.map(r => `<button type="button" class="resource" data-feature="${esc(r.id)}"><span class="resource__label">${esc(r.label)}</span><span class="resource__value">${esc(r.value)}</span></button>`),
         ];
+
+        // Action is long: its attacks, features and spells each have their own list
+        const action = Object.entries(cols.action).filter(([, list]) => list.length);
+        const groups = action.map(([kind, list]) => `<div><h3 class="table-group__title">${kind}s</h3>${list.map(x => entry(x)).join('')}</div>`);
+        // Two columns: spells on the right, the rest on the left
+        const spellGroup = cols.action.Spell.length && groups.length > 1 ? groups.pop() : '';
+        const actionHtml = groups.length ? `<div class="table-groups${spellGroup ? ' table-groups--many' : ''}"><div class="table-groups">${groups.join('')}</div>${spellGroup}</div>` : '<p class="sheet-none">Nothing</p>';
+        const column = (label, body) => `<section><h2 class="table-column__title">${label}</h2>${body}</section>`;
         return `${res.length ? `<div class="resources">${res.join('')}</div>` : ''}
-            <div class="table-columns">${COLUMNS.map(([k, label]) => `
-                <section class="table-column">
-                    <h2 class="table-column__title">${label}</h2>
-                    <div class="table-column__list">${cols[k].join('') || '<p class="sheet-none">Nothing</p>'}</div>
-                </section>`).join('')}</div>`;
+            <div class="table-columns">
+                ${column('Action', actionHtml)}
+                <div class="table-side">${COLUMNS.slice(1).map(([k, label]) => [label, Object.entries(cols[k]).flatMap(([kind, list]) => list.map(x => entry(x, kind)))])
+                    .filter(([, lines]) => lines.length).map(([label, lines]) => column(label, lines.join(''))).join('')}</div>
+            </div>`;
     }
 
     function features(v) {
@@ -184,7 +178,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         return `<p class="sheet-note">${esc(note)} · <a href="heroes.html${campaign ? `?campaign=${encodeURIComponent(campaign.id)}` : ''}">Party stash <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></p>
             ${cards.length ? `<div class="carried-grid">${cards.map(({ item, qty }) => `
                 <a class="carried ${rarityClass(item.rarity)}" href="${esc(store.url(item) || 'vault.html')}">
-                    <span class="carried__picture">${item.image ? `<img src="${esc(item.image)}" alt="">` : `<span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>`}</span>
+                    <span class="carried__picture">${item.image ? `<img src="${esc(item.image)}" alt="">` : `<span class="material-symbols-outlined" aria-hidden="true">${HS.itemIcon(item)}</span>`}</span>
                     <span class="carried__text">
                         <span class="carried__rarity">${esc(item.rarity || 'Unknown')}</span>
                         <span class="carried__name">${esc(item.name)}${qty ? ` <span class="carried__qty">${esc(qty)}</span>` : ''}</span>
@@ -210,7 +204,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 <h3 class="story__label">Factions &amp; allegiances</h3>
                 <div class="sheet-chips">${factions || '<span class="sheet-none">None</span>'}</div>
                 ${hero.sealedSecret ? `<button type="button" class="story__secret" onclick="promptSecret()">
-                    <span class="material-symbols-outlined" aria-hidden="true">lock</span>Classified file</button>` : ''}
+                    <span class="material-symbols-outlined" aria-hidden="true">lock</span>Secret</button>` : ''}
             </aside>
         </div>`;
     }
@@ -281,10 +275,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     render();
 
-    /* ---------- the classified file (hero.sealedSecret) ---------- */
+    /* ---------- the secret (hero.sealedSecret) ---------- */
     window.promptSecret = () => {
         if (!hero.sealedSecret) return;
-        document.getElementById('pwd-title').textContent = `${hero.name}'s File`;
+        document.getElementById('pwd-title').textContent = `${hero.name}’s secret`;
         document.getElementById('secret-pwd-input').value = '';
         document.getElementById('pwd-error').classList.add('hidden');
         document.getElementById('password-modal').classList.remove('hidden');
@@ -296,7 +290,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const secret = await Athenaeum.unseal(hero.sealedSecret, input);
         if (secret !== null) {
             document.getElementById('password-modal').classList.add('hidden');
-            document.getElementById('secret-hero-name').textContent = `Classified: ${hero.name}`;
+            document.getElementById('secret-hero-name').textContent = `${hero.name}’s secret`;
             document.getElementById('secret-content').innerHTML = store.md(secret);
             document.getElementById('secret-modal').classList.remove('hidden');
         } else {

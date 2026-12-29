@@ -44,9 +44,7 @@
     <main class="heroes-main">
 
         <header class="personae-hero">
-            <p class="personae-hero__eyebrow">Dramatis Personae</p>
             <h1 id="party-title" class="personae-hero__title">The Heroes</h1>
-            <div class="personae-hero__rule"></div>
             <select id="party-campaign" class="personae-picker hidden" aria-label="Campaign"></select>
         </header>
 
@@ -56,38 +54,19 @@
             <section class="party-roster" id="party-roster" aria-label="The party"></section>
 
             <aside class="heroes-aside">
-                <div class="treasury">
-                    <h3 class="treasury__title">
-                        <span class="panel-icon material-symbols-outlined">savings</span> Party Treasury
-                    </h3>
-                    <div class="treasury__gold">
-                        <div class="treasury__coin-row">
-                            <div class="treasury__gold-coin">
-                                <span class="treasury__gold-mark">GP</span>
-                            </div>
-                            <span class="treasury__gold-amount" id="gold-amt">0</span>
-                        </div>
-                    </div>
-                    <div class="treasury__small">
-                        <div class="treasury__silver">
-                            <div class="treasury__silver-coin">
-                                <span class="treasury__silver-mark">SP</span>
-                            </div>
-                            <span class="treasury__small-amount" id="silver-amt">0</span>
-                        </div>
-                        <div class="treasury__copper">
-                            <div class="treasury__copper-coin">
-                                <span class="treasury__copper-mark">CP</span>
-                            </div>
-                            <span class="treasury__small-amount" id="copper-amt">0</span>
-                        </div>
-                    </div>
+                <div class="party-panel">
+                    <h3 class="party-panel__title"><span class="panel-icon material-symbols-outlined">savings</span> Party treasury</h3>
+                    <dl class="treasury">
+                        <div class="treasury__coin treasury__coin--gold"><dt>Gold</dt><dd id="gold-amt">0</dd></div>
+                        <div class="treasury__coin treasury__coin--silver"><dt>Silver</dt><dd id="silver-amt">0</dd></div>
+                        <div class="treasury__coin treasury__coin--copper"><dt>Copper</dt><dd id="copper-amt">0</dd></div>
+                    </dl>
                 </div>
 
                 <!-- What the party found and no hero carries (scripts/hero-sheet.js, stash) -->
                 <div class="party-panel">
-                    <h3 class="party-panel__title party-panel__title--stash">
-                        <span class="panel-icon material-symbols-outlined">work</span> Party Stash
+                    <h3 class="party-panel__title">
+                        <span class="panel-icon material-symbols-outlined">work</span> Party stash
                     </h3>
                     <p class="party-panel__note">Found items nobody carries</p>
                     <ul id="party-stash" class="stash-list"></ul>
@@ -178,7 +157,7 @@
                 stashList.innerHTML = stash.length
                     ? stash.map((item, i) => `
                         <li${i >= STASH_SHOWN ? ' class="hidden" data-more' : ''}><a class="stash-item" href="${esc(store.url(item))}">
-                            ${item.image ? `<img class="stash-item__img" src="${esc(item.image)}" alt="">` : `<span class="stash-item__img stash-item__img--none material-symbols-outlined" aria-hidden="true">auto_awesome</span>`}
+                            ${item.image ? `<img class="stash-item__img" src="${esc(item.image)}" alt="">` : `<span class="stash-item__img stash-item__img--none material-symbols-outlined" aria-hidden="true">${HS.itemIcon(item)}</span>`}
                             <span class="stash-item__name">${esc(item.name)}</span>
                         </a></li>`).join('')
                     : `<li class="party-panel__empty">Everything found is in someone's pack.</li>`;
@@ -194,11 +173,11 @@
                 const standings = (campaign.standings || []).map(g => ({ rec: store.get(g.faction), status: g.status || 'Unknown' })).filter(g => g.rec);
                 document.getElementById('group-factions-list').innerHTML = standings.length
                     ? standings.map(({ rec, status }) => {
-                        // Allied in green, hostile in red (see .standing__status--* in pages/heroes.css)
+                        // One colour per standing (.tone--* in styles/personae.css)
                         const href = rec.stub ? 'factions.html' : (store.url(rec) || 'factions.html');
                         return `<li><a href="${esc(href)}" class="standing">
                             <span class="standing__name">${esc(rec.name)}</span>
-                            <span class="standing__status standing__status--${esc(status.toLowerCase())}">${esc(status)}</span>
+                            <span class="standing__status tone--${P.tone(status)}">${esc(status)}</span>
                         </a></li>`;
                     }).join('')
                     : `<li class="party-panel__empty">No known allegiances.</li>`;

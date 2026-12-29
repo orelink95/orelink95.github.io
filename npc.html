@@ -45,9 +45,7 @@
     <main class="roster-main">
         <div class="roster">
             <header class="personae-hero">
-                <p class="personae-hero__eyebrow">Dramatis Personae</p>
                 <h1 class="personae-hero__title">The People of Eraldom</h1>
-                <div class="personae-hero__rule"></div>
                 <select id="personae-campaign" class="personae-picker hidden" aria-label="Campaign"></select>
             </header>
 
@@ -73,7 +71,7 @@
                         <label class="filter-select">
                             <span class="filter-select__label">Location</span>
                             <select id="filter-settlement" class="filter-select__input">
-                                <option value="all">All Locations</option>
+                                <option value="all">All locations</option>
                             </select>
                             <span class="filter-select__chevron material-symbols-outlined">expand_more</span>
                         </label>
@@ -81,7 +79,7 @@
                         <label class="filter-select">
                             <span class="filter-select__label">Affiliation</span>
                             <select id="filter-affiliation" class="filter-select__input">
-                                <option value="all">All Affiliations</option>
+                                <option value="all">All affiliations</option>
                             </select>
                             <span class="filter-select__chevron material-symbols-outlined">expand_more</span>
                         </label>
@@ -149,8 +147,7 @@
                         <ul id="modal-npc-campaigns" class="npc-modal__campaign-list"></ul>
                     </div>
                     <div class="npc-modal__whereabouts">
-                        <p class="npc-modal__fact-label">Known Whereabouts
-                        </p>
+                        <p class="npc-modal__fact-label">Where to find them</p>
                         <div class="npc-modal__location">
                             <span class="npc-modal__location-icon material-symbols-outlined">location_on</span>
                             <p id="modal-npc-location" class="npc-modal__location-text"></p>
@@ -158,15 +155,15 @@
                     </div>
                 </div>
 
-                <h3 class="npc-modal__section-title">Archival Biography</h3>
+                <h3 class="npc-modal__section-title">Biography</h3>
                 <div id="modal-npc-body"
                     class="npc-modal__body">
                 </div>
 
-                <div class="npc-secrets" id="npc-secrets" tabindex="0" role="button" aria-label="Reveal classified secrets">
+                <div class="npc-secrets" id="npc-secrets" tabindex="0" role="button" aria-label="Reveal the secrets">
                     <h3
                         class="npc-secrets__title">
-                        <span class="npc-secrets__icon material-symbols-outlined">lock</span> Classified Secrets
+                        <span class="npc-secrets__icon material-symbols-outlined">lock</span> Secrets
                     </h3>
 
                     <div id="modal-npc-secrets"
@@ -175,7 +172,7 @@
 
                     <div
                         class="npc-secrets__veil">
-                        <span class="npc-secrets__badge"><span class="npc-secrets__hint--hover">Hover</span><span class="npc-secrets__hint--touch">Tap</span> to Decrypt</span>
+                        <span class="npc-secrets__badge"><span class="npc-secrets__hint--hover">Hover</span><span class="npc-secrets__hint--touch">Tap</span> to reveal</span>
                     </div>
                 </div>
 

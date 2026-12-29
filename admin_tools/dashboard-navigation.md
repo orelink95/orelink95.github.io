@@ -42,3 +42,42 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`, `data/schema.js
 - **Tables.** The open button and the Name column stay in view when scrolling sideways; Enter in a cell goes to the same cell of the next row (Shift Enter: up); **+ Row** opens a name line at the top: Enter writes the row and moves to its first cell.
 - **No empty screen.** A workspace or list opened with nothing picked opens its last record, else the first of the list; the Atlas opens a place of the current campaign's latest session, so the tree unfolds where the party is.
 - **Keys.** N: a new record of the list on screen (a new row in a grid). Shift N: pick any kind first.
+
+# Safety and search — 23 Dec 2026
+
+- **Undo / redo.** Ctrl Z, Ctrl Shift Z (or Ctrl Y), and the two arrows of the top bar. One step per change (a pause in typing makes one step), up to 200; undo returns to the record that changed. In a text box, Ctrl Z first undoes the box's own typing. The history is the whole state as text, one string per list, shared between steps when unchanged (`H`, `histCommit`, `histGo`). Map icon pictures are not in it.
+- **Draft.** What differs from the files on disk is kept in the browser (IndexedDB, key `draft`) a second after each change. On opening, unsaved changes from last time are offered back (Restore / Discard), with a warning for a list whose file changed on disk since. Reload from disk drops the draft.
+- **Review before saving.** Save (Ctrl S) lists what changed since the last save, file by file and record by record (new / changed, with the fields / deleted), each with **Revert**. Enter or Ctrl S again saves.
+- **Partial save.** A file with a problem is held back, and so is a file that links to a new record of a held file; the rest is saved. Only a problem that can't be traced to one file blocks everything.
+- **Full-text search.** Ctrl K: from 3 letters, records whose text says it (descriptions, transcripts, notes…) come after the name matches, with the field and the passage.
+- **Duplicate.** ⋯ › Duplicate this … : a copy beside it, “(copy)” after the name, its name selected to retype.
+- **Bulk edit.** The ✓ button of a list (Cast, Chronicle, Codex) or **Select** on a grid: tick records, then **Change a field…** (set or empty a field; add to, remove from or empty a list of tags or links), **Duplicate**, **Hide**, **Reveal**.
+
+# Layout of the forms — 23 Dec 2026
+
+- **Lists of cards** (chapters' passages, quests, evidence…): more than 3 entries start folded, one line each with the title and the opening words. **Fold all / Unfold all** beside the label. The state is kept per record while the dashboard is open and follows an entry when it moves (`S.cards`, `isFolded`, `shiftCards`); a new entry opens.
+- **Previews panel.** Always beside the form. In a window of 1360 px or less it is closed at first; opening it folds the list, and the list button (top left) brings the list back and closes the panel. Only below 900 px, and beside a grid, is it a drawer over the form (`applySide`).
+- **Links only.** A record with no preview (sessions, heroes, NPCs, factions, campaigns, plain places…) has its links in a strip under the title, the first 8 of each kind and a “more” button, and the form takes the full width (`.side-light`).
+- **Shared rows.** A field alone on half a row shares it with the next one in the same case (`packRows`), and short tag lists (other names, keywords…) are half a row wide. Only the display changes, not the order of the keys in the files.
+- **Fixes.** The in-world date no longer runs under the field beside it. In a small window the search button is only its icon, so Save stays in view.
+
+# Restyle — 29 Dec 2026
+
+- **Flat.** Section cards are now a rule and a heading; entries of a list are ruled lines. One corner radius (`--r`, 2px).
+- **One accent.** Workspaces and table groups no longer have a colour of their own. Gold marks what is selected, and fills Save only when something is unsaved. Amber: warnings and hidden. Red: errors.
+- **Icons** only where they say something (place types, roles, tables, hidden, search results) or on familiar buttons.
+- **Type.** Noto Serif for headings, Newsreader for the texts you write, Manrope for the rest. Four sizes: `--fs-s`, `--fs`, `--fs-l`, `--fs-xl` (previews and printed cards keep their own).
+- **Labels beside fields** when the form is at least 760px wide, above otherwise. Long Markdown texts, lists and sliders keep them above.
+- **Home** is one page: next session, not saved, to check, hidden; Add and Opened lately on the right. Sections with nothing to say are left out. The Workspaces tiles are gone (the rail does that).
+- **No repeats.** The breadcrumbs stop above the open record, the kind is no longer written over the title, and a list line no longer repeats its group.
+
+- **Mark.** The EA die of the site, redrawn as an inline SVG, replaces the letter A; the page also has the site's favicon.
+
+Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`.
+
+# Faction crests — 29 Dec 2026
+
+- **Crest** (Cast › Factions): pick a shape (shield, round, banner, lozenge, hexagon, square, no outline), a symbol and a colour. Each swatch is drawn with the other choices, so it shows the result. A picture of your own takes the symbol's place inside the shape; with neither, the crest shows the initials.
+- **Two colours.** A pattern (16: halves, quarters, stripes, chequered, border…) divides the field; picking one shows the *Second colour* field. The symbol gets a thin edge so it reads on both colours.
+- The drawings are in `scripts/crest.js`, the lists in `data/schema.js` (`crestShape`, `crestSymbol`, `crestPattern`). A new one goes in both.
+- The other faction fields have the names used on the Factions page (Seat, Reach, Work, Resources, Current orders…); the keys in the file are unchanged.

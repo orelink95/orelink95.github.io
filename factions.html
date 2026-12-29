@@ -23,6 +23,7 @@
     <script src="scripts/core/markdown.js"></script>
     <script src="scripts/core/store.js"></script>
     <script src="scripts/personae.js"></script>
+    <script src="scripts/crest.js"></script>
     <script src="scripts/factions-script.js"></script>
 </head>
 
@@ -41,28 +42,15 @@
 
     <main class="factions-main">
         <header class="personae-hero">
-            <p class="personae-hero__eyebrow">Dramatis Personae</p>
             <h1 class="personae-hero__title">Factions &amp; Guilds</h1>
-            <div class="personae-hero__rule"></div>
             <select id="personae-campaign" class="personae-picker hidden" aria-label="Campaign"></select>
         </header>
 
         <div class="factions-layout">
 
-            <aside class="faction-tabs" id="faction-tabs">
-            </aside>
+            <nav class="faction-list" id="faction-tabs" aria-label="Factions"></nav>
 
-            <div class="dossier hidden"
-                id="dossier-view">
-
-            </div>
-
-            <div id="empty-state"
-                class="dossier-empty">
-                <span class="dossier-empty__icon material-symbols-outlined">folder_open</span>
-                <p class="dossier-empty__text">Select a dossier to view contents
-                </p>
-            </div>
+            <article class="dossier hidden" id="dossier-view" aria-live="polite"></article>
 
         </div>
     </main>

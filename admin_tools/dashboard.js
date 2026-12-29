@@ -240,6 +240,7 @@
         previews: new Set(),
         icons: null,
         thumbs: new Map(),
+        thumbUrls: new Map(), // picture -> its address, once known: a list drawn again doesn't blink
         menuCode: null,
         sealed: new Map(), // "type:id:key" -> the {text, password} its encrypted copy was made from
         cardSide: 'front', // item, spell and deity previews: 'front', 'sheet', 'back' or 'sealed'
@@ -815,6 +816,25 @@
     // lowercase, except names that start with an acronym (NPC, POI)
     const lc = s => (/^[A-Z]{2}/.test(String(s || '')) ? String(s) : String(s || '').toLowerCase());
 
+    // The picture in front of a row (Cast) and of the party on Home: a face, a faction's crest, else the initial
+    const PIC_TYPES = new Set(['npc', 'hero', 'deity', 'faction']);
+    function rowPic(type, r) {
+        if (!PIC_TYPES.has(type)) return '';
+        const attr = src => { const url = S.thumbUrls.get(src); return url ? `src="${esc(url)}"` : `data-thumb="${esc(src)}"`; };
+        if (type === 'faction' && ATH.crest) return `<span class="pic pic--crest">${ATH.crest.html(r, { picture: attr })}</span>`;
+        const src = r.avatar || r.portrait || r.image;
+        return `<span class="pic">${esc(String(r.name || '?').replace(/^The /, '')[0] || '?')}${src ? `<img ${attr(src)} alt="" draggable="false">` : ''}</span>`;
+    }
+    // The line under the title of a form: who or what the record is
+    function leadLine(type, r) {
+        const def = TYPES[type], sub = subtitle(type, r), the = s => String(s).replace(/^The /, 'the ');
+        if (type === 'npc') return [r.role, r.home ? `found at ${the(nameOf(r.home))}` : ''].filter(Boolean).join(', ') || def.label;
+        if (def.place) return r.parent ? `${def.label} in ${the(nameOf(r.parent))}` : def.label;
+        if (type === 'session') return [r.number != null ? `Session ${r.number}` : def.label, r.campaign ? nameOf(r.campaign) : ''].filter(Boolean).join(' of ');
+        if (type === 'hero') return sub.replace(/^Lv /, 'Level ').split(' · ').join(', ') || def.label;
+        if (wsOfDef(def) === 'cast' || type === 'spell' || type === 'item' || type === 'creature') return [def.label, ...sub.split(' · ')].filter(Boolean).join(', ');
+        return def.label;
+    }
     // Second line of a record in the list
     function subtitle(type, r) {
         const def = TYPES[type];
@@ -969,10 +989,28 @@
     function alertBox(title, body) {
         modal(`<h3>${esc(title)}</h3>${body}<div class="foot"><button class="btn primary" data-action="close-modal">OK</button></div>`);
     }
+    // "[plane] plane-of-water.revealedIn: message" -> the record's name, the field's label and the message, ids as names
+    function plainIssue(e) {
+        const m = /^\[([a-zA-Z]+)\] ([^.:\s"]+)([^:\s]*): (.+)$/s.exec(e), def = m && (TYPES[m[1]] || SINGLES[m[1]]);
+        if (!def) return { text: e.replace(/^\[[^\]]+\] /, '') };
+        const one = !TYPES[m[1]], rec = one ? null : S.data[m[1]].find(r => r.id === m[2]);
+        if (!one && !rec) return { text: e.replace(/^\[[^\]]+\] /, '') };
+        const labels = [];
+        let fields = def.fields;
+        for (const k of ((one ? m[2] : '') + m[3]).replace(/\[\d+\]/g, '').split('.').filter(Boolean)) {
+            const f = fields && fields[k];
+            if (!f) break;
+            labels.push(f.label || k); fields = f.fields;
+        }
+        const sealed = /^sealed and (learned|met) in no campaign yet$/.exec(m[4]);
+        const text = sealed ? `sealed, and not yet ${sealed[1]} in any campaign` : m[4].replace(/"([^"]+)"/g, (all, id) => (S.store.get(id) ? `“${nameOf(id)}”` : all));
+        return { type: m[1], id: one ? '' : rec.id, single: one ? m[1] : '', name: one ? def.label : rec.name || rec.id, text: labels.length && !sealed ? `${text} (${labels[labels.length - 1]})` : text };
+    }
     function issueLine(e) {
         const m = e.match(/^\[([a-zA-Z]+)\] ([^.:\s"]+)/);
         const target = m && TYPES[m[1]] ? `data-jump="${esc(m[2])}"` : m && SINGLES[m[1]] ? `data-jump-single="${esc(m[1])}"` : '';
-        return `<li><a href="#" ${target}>${esc(e)}</a></li>`;
+        const p = plainIssue(e);
+        return `<li><a href="#" ${target} title="${esc(e)}">${p.name ? `<b>${esc(p.name)}</b>: ` : ''}${esc(p.text)}</a></li>`;
     }
     function showIssues(fromSave) {
         const { errors, warnings } = S.issues;
@@ -1075,12 +1113,22 @@
     }
 
     /* ---------- rail and breadcrumbs ---------- */
+    // Cast, Chronicle, Codex: their lists are named in the rail (Tables and Site name theirs in the list column)
+    const RAIL_TOOLS = new Set(['cast', 'chronicle', 'codex']);
+    function railTools(ws) {
+        return wsEntries(ws).map(e => {
+            const f = e.kind === 'type' && campFilter(e.key), on = S.view.kind === e.kind && S.view.key === e.key;
+            const n = e.kind !== 'type' ? '' : f ? S.data[e.key].filter(f).length : S.data[e.key].length;
+            return `<button class="rs ${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''} data-nav="${e.kind}:${e.key}">${esc(entryLabel(e))}${entryDirty(e) ? '<span class="dot" title="Unsaved changes"></span>' : ''}<small>${n}</small></button>`;
+        }).join('');
+    }
     function renderNav() {
         const ws = curWs();
         const btn = w => {
             const dirty = w.id !== 'home' && wsEntries(w.id).some(entryDirty);
-            return `<button class="rb ${ws === w.id ? 'active' : ''}" data-ws="${w.id}" ${ws === w.id ? 'aria-current="page"' : ''} title="${esc(w.blurb || w.label)}">
-                ${esc(w.label)}${dirty ? '<span class="dot" title="Unsaved changes"></span>' : ''}</button>`;
+            const tools = ws === w.id && RAIL_TOOLS.has(w.id) ? railTools(w.id) : '';
+            return `<button class="rb ${ws !== w.id ? '' : tools ? 'open' : 'active'}" data-ws="${w.id}" ${ws === w.id && !tools ? 'aria-current="page"' : ''} title="${esc(w.blurb || w.label)}">
+                ${esc(w.label)}${dirty ? '<span class="dot" title="Unsaved changes"></span>' : ''}</button>${tools}`;
         };
         $('#nav-items').innerHTML = WS.filter(w => !w.bottom).map(btn).join('');
         $('#nav-bottom').innerHTML = WS.filter(w => w.bottom).map(btn).join('');
@@ -1089,7 +1137,8 @@
     function renderCrumbs() {
         const ws = curWs(), w = WS_BY[ws];
         const sep = '<span class="material-symbols-outlined sep">chevron_right</span>';
-        if (ws === 'home') { $('#crumbs').innerHTML = `<span class="cur ws">Home</span>`; return; }
+        // nothing to add where the rail already says it
+        if (ws === 'home' || RAIL_TOOLS.has(ws)) { $('#crumbs').innerHTML = ''; return; }
         const parts = [`<a href="#" class="ws" data-ws="${ws}">${esc(w.label)}</a>`];
         const def = curDef();
         if (ws === 'tables' && def.group) parts.push(`<span class="cur" style="font-weight:500;color:var(--ink-faint)">${esc(def.group)}</span>`);
@@ -1134,16 +1183,13 @@
     }
 
     /* ---------- the list column ---------- */
-    function listHead({ title, count = '', newLabel = '', newTitle = '', more = false, tabs = null, search = true, placeholder = 'Filter this list…' }) {
-        $('#list-title').innerHTML = `${esc(title)} <span>${esc(count)}</span>`;
+    function listHead({ title, count = '', newLabel = '', newTitle = '', more = false, search = true, placeholder = 'Filter this list…' }) {
+        $('#list-title').innerHTML = `${esc(title)} <span class="${S.search.trim() ? 'hit' : ''}">${esc(count)}</span>`;
         const nb = $('#new-btn');
         $('#new-wrap').hidden = !newLabel;
         $('#new-wrap').classList.toggle('split', !!more);
         nb.textContent = newLabel; nb.title = newTitle || newLabel.replace(/^\+\s*/, 'New ');
         $('#new-more').hidden = !more;
-        const st = $('#subtabs');
-        st.hidden = !tabs;
-        if (tabs) { st.innerHTML = tabs; }
         $('#search-wrap').hidden = !search;
         $('#search').placeholder = placeholder;
     }
@@ -1177,22 +1223,17 @@
         $('#list-items').innerHTML = groups.map(g => `${g ? `<div class="lg"><span>${esc(g)}</span></div>` : ''}
             ${entries.filter(e => !g || (e.d.group || 'Other') === g).map(item).join('')}`).join('');
     }
-    // Cast, Chronicle, Codex: one tab per type above its records
+    // Cast, Chronicle, Codex: the records of the type picked in the rail
     function renderRecordList(ws) {
         if (isSingle()) { renderToolList(ws); return; }
         const type = S.view.key, def = TYPES[type];
-        const tabs = wsEntries(ws).filter(e => e.kind === 'type').map(e => {
-            const f = campFilter(e.key);
-            const n = f ? S.data[e.key].filter(f).length : S.data[e.key].length;
-            return `<button class="st ${e.key === type ? 'on' : ''}" role="tab" aria-selected="${e.key === type}" data-tab="${e.key}">${esc(entryLabel(e))} <small>${n}</small>${entryDirty(e) ? '<span class="dot" title="Unsaved changes"></span>' : ''}</button>`;
-        }).join('');
         const q = S.search.trim().toLowerCase();
         const inCamp = campFilter(type);
         const match = r => !q || [r.id, r.name, ...(r.aliases || []), subtitle(type, r)].some(v => String(v || '').toLowerCase().includes(q));
         const groups = orderedRecords(type).map(g => ({ ...g, recs: g.recs.filter(r => match(r) && (!inCamp || inCamp(r))) })).filter(g => g.recs.length);
         const total = inCamp ? S.data[type].filter(inCamp).length : S.data[type].length;
         const shown = groups.reduce((n, g) => n + g.recs.length, 0);
-        listHead({ title: def.plural || def.label, count: q ? `${shown} / ${total}` : total, newLabel: '+ New', newTitle: `New ${lc(def.label)}`, tabs, placeholder: `Filter ${lc(def.plural || def.label)}…` });
+        listHead({ title: def.navLabel || def.plural || def.label, count: q ? `${shown} / ${total}` : '', newLabel: '+ New', newTitle: `New ${lc(def.label)}`, placeholder: `Filter ${lc(def.plural || def.label)}…` });
         // Item and spell lists: a tick on each row while choosing cards to print
         const printing = S.print.on && PRINTABLE[type];
         const picked = printing && S.print.picked[type];
@@ -1205,11 +1246,11 @@
             // an NPC: what they are to the party of the campaign on screen
             if (type === 'npc') {
                 const rel = S.store.standing(r.id, campOf());
-                if (rel && rel !== 'Unknown') sub += `${sub ? ' · ' : ''}<b class="${tintCls('relation', rel)}">${esc(rel)}</b>`;
+                if (rel && rel !== 'Unknown' && rel !== 'Neutral') sub += `${sub ? ' · ' : ''}<b class="${tintCls('relation', rel)}">${esc(rel)}</b>`;
             }
-            const bad = recordErrors(type, r.id).length;
-            return `<button class="li ${r.id === S.sel ? 'active' : ''} ${printing || (S.bulk.on && S.bulk.type === type) ? 'picking' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-select="${esc(r.id)}" ${def.order ? '' : 'draggable="true" title="Drag to change the order on the site"'}>
-                ${pick(r)}${bulkTick(r.id)}<span class="t">${esc(r.name || '(no name)')}</span>
+            const bad = recordErrors(type, r.id).length, pic = rowPic(type, r);
+            return `<button class="li ${pic ? 'has-pic' : ''} ${r.id === S.sel ? 'active' : ''} ${printing || (S.bulk.on && S.bulk.type === type) ? 'picking' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-select="${esc(r.id)}" ${def.order ? '' : 'draggable="true" title="Drag to change the order on the site"'}>
+                ${pick(r)}${bulkTick(r.id)}${pic}<span class="t">${esc(r.name || '(no name)')}</span>
                 ${hiddenTag(r.id)}${isDirtyRec(type, r) ? '<span class="dot" title="Unsaved changes"></span>' : ''}
                 ${bad ? `<span class="bad" title="${bad} problem${bad === 1 ? '' : 's'}">${bad}</span>` : ''}
                 ${sub ? `<span class="s">${sub}</span>` : ''}
@@ -1221,6 +1262,7 @@
             ${g.label ? `<div class="lg"><span class="${type === 'item' ? tintCls('itemRarity', g.key === '~' ? '' : g.key) : type === 'lore' ? `k--${esc(g.key)}` : ''}">${esc(g.label)}</span>${groupPick(i)}<small>${g.recs.length}</small></div>` : ''}
             ${g.recs.map(r => item(r, g.label)).join('')}`).join('')
             || `<p class="empty">${q ? 'No match.' : 'Nothing yet: click <b>+ New</b>.'}</p>`;
+        loadThumbs($('#list-items'));
         const bar = $('#print-bar');
         bar.hidden = !printing;
         if (printing) {
@@ -1419,10 +1461,11 @@
     }
     // A field left alone on half a row shares it with the next one in the same case
     // (parts: [{ html, fixed }] in order; fixed: stays where it is)
+    const partW = p => +(/^<div class="fld w-(\d+)/.exec(p.html) || [0, 12])[1];
     function packRows(parts) {
         const rows = [];
         for (const p of parts) {
-            const w = +(/^<div class="fld w-(\d+)/.exec(p.html) || [0, 12])[1], last = rows[rows.length - 1];
+            const w = partW(p), last = rows[rows.length - 1];
             if (last && last.w + w <= 12) { last.w += w; last.parts.push(p); } else rows.push({ w, parts: [p] });
         }
         const lone = r => r.w <= 6;
@@ -1430,6 +1473,15 @@
             if (!lone(rows[i])) continue;
             const j = rows.findIndex((r, n) => n > i && lone(r) && !r.parts.some(p => p.fixed));
             if (j > 0) rows[i].parts.push(...rows.splice(j, 1)[0].parts);
+        }
+        // a quarter opening a half that has room to spare takes the half: its field lines up with the ones above
+        for (const r of rows) {
+            let col = 0, spare = 12 - r.parts.reduce((n, p) => n + partW(p), 0);
+            for (const p of r.parts) {
+                const w = partW(p);
+                if (w === 3 && col % 6 === 0 && spare >= 3) { p.html = p.html.replace('w-3', 'w-6'); spare -= 3; }
+                col += partW(p);
+            }
         }
         return rows.flatMap(r => r.parts.map(p => p.html)).join('');
     }
@@ -2021,7 +2073,7 @@
                 <div class="ed-top">
                     <div class="ed-title">
                         <h2><span id="ed-title">${esc(isSingle() ? def.label : rec.name || '(no name)')}</span><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></h2>
-                        <code>${def.place ? `${esc(def.label)} · ` : ''}${isSingle() ? esc(def.file) : `${esc(rec.id)} · ${esc(def.file)}`}</code>
+                        ${isSingle() ? '' : `<p class="lead" id="ed-lead">${esc(leadLine(S.view.key, rec))}</p>`}
                     </div>
                     <div class="ed-actions">
                         ${hideBtn}
@@ -2080,7 +2132,7 @@
         const t = $('#ed-title'), rec = curRecord();
         if (!t || !rec) return;
         if (S.view.kind === 'single' && S.view.key === 'mapIcons') { const ic = iconList().find(i => i.id === S.sel); if (ic) t.textContent = ic.label || ic.id; }
-        else if (!isSingle()) t.textContent = rec.name || '(no name)';
+        else if (!isSingle()) { t.textContent = rec.name || '(no name)'; const l = $('#ed-lead'); if (l) l.textContent = leadLine(S.view.key, rec); }
         const d = $('#ed-dirty');
         if (d) d.hidden = isSingle() ? !isDirtySingle(S.view.key) : !isDirtyRec(S.view.key, rec);
     }
@@ -2136,7 +2188,7 @@
         const parts = [], light = [];   // light: links and notes only, shown in a strip under the title when there is nothing else
         const errs = isSingle() ? singleIssues(S.issues.errors, S.view.key) : recordErrors(S.view.key, rec.id);
         const warns = isSingle() ? singleIssues(S.issues.warnings, S.view.key) : recordWarnings(S.view.key, rec.id);
-        const clean = e => esc(e.replace(/^\[[^\]]+\] /, ''));
+        const clean = e => { const t = plainIssue(e).text; return esc(t.charAt(0).toUpperCase() + t.slice(1)); };
         if (errs.length || warns.length) light.push(`<div class="box box--issues"><h4>To fix</h4><ul class="issues">${errs.map(e => `<li>${clean(e)}</li>`).join('')}${warns.map(e => `<li class="w">${clean(e)}</li>`).join('')}</ul></div>`);
         if (isSingle() && S.view.key === 'schedule' && ATH.upcoming) parts.push(schedulePreview(rec));
         if (isSingle() && S.view.key === 'alchemy') parts.push(alchemyPanel());
@@ -3571,14 +3623,15 @@
         if (!S.thumbs.has(src)) S.thumbs.set(src, io.url(path).catch(() => ''));
         return S.thumbs.get(src);
     }
-    function loadThumbs() {
-        document.querySelectorAll('img[data-thumb]').forEach(async img => {
+    function loadThumbs(root = document) {
+        root.querySelectorAll('img[data-thumb]').forEach(async img => {
             const url = await thumbUrl(img.dataset.thumb);
+            if (url) S.thumbUrls.set(img.dataset.thumb, url);
             img.src = url || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
             img.classList.toggle('none', !url);
         });
         // An SVG drawn in a colour (a plane's icon): the picture is the mask
-        document.querySelectorAll('[data-mask]').forEach(async el => {
+        root.querySelectorAll('[data-mask]').forEach(async el => {
             const url = await thumbUrl(el.dataset.mask);
             el.style.webkitMaskImage = el.style.maskImage = url ? `url("${url}")` : 'none';
         });
@@ -3588,10 +3641,20 @@
        HOME
        ================================================================= */
     const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    function issueHl(e, cls) {
-        const m = e.match(/^\[([a-zA-Z]+)\] ([^.:\s"]+)/);
-        const target = m && TYPES[m[1]] ? `data-jump="${esc(m[2])}"` : m && SINGLES[m[1]] ? `data-jump-single="${esc(m[1])}"` : 'data-action="show-issues"';
-        return `<button class="hl ${cls}" ${target} title="${esc(e)}"><span class="t">${esc(e.replace(/^\[[^\]]+\] /, ''))}</span></button>`;
+    // Problems and warnings as sentences; the records that share one are named together
+    function issueParas(list, cls) {
+        const groups = new Map();
+        for (const e of list) {
+            const p = plainIssue(e), key = `${p.type}|${p.text}`;
+            if (!groups.has(key)) groups.set(key, { text: p.text, all: [] });
+            groups.get(key).all.push({ ...p, raw: e });
+        }
+        return [...groups.values()].map(({ text, all }) => {
+            const names = all.filter(p => p.name).slice(0, 3).map(p => `<button ${p.single ? `data-jump-single="${esc(p.single)}"` : `data-jump="${esc(p.id)}"`} title="${esc(p.raw)}">${esc(p.name)}</button>`);
+            const rest = all.length - names.length;
+            const more = names.length && rest ? ` and <button data-action="show-issues">${rest} more</button>` : '';
+            return `<p class="issue ${cls}">${names.length ? `${names.join(', ')}${more}: ` : ''}${names.length ? esc(text) : `<button data-action="show-issues">${esc(text)}</button>`}</p>`;
+        });
     }
     function renderHome() {
         const today = new Date().toISOString().slice(0, 10);
@@ -3621,8 +3684,20 @@
         if (pics) dirty.push(`<button class="hl" data-nav="single:mapIcons"><span class="t">Map icon pictures</span><small>${pics}</small></button>`);
         // Problems
         const { errors, warnings } = S.issues;
-        const issues = [...errors.slice(0, 5).map(e => issueHl(e, 'err')), ...warnings.slice(0, Math.max(0, 5 - errors.length)).map(e => issueHl(e, 'warn'))].join('');
-        const more = errors.length + warnings.length - Math.min(5, errors.length) - Math.max(0, Math.min(warnings.length, 5 - errors.length));
+        const paras = [...issueParas(errors, 'err'), ...issueParas(warnings, 'warn')];
+        const issues = paras.slice(0, 5).join('') + (paras.length > 5 ? `<button class="lnk" data-action="show-issues">See all ${errors.length + warnings.length}</button>` : '');
+        // The campaign of the top bar: how its last session ended, and its party
+        const camp = S.data.campaign.find(c => c.id === curCampaign());
+        const last = camp && S.data.session.filter(s => s.campaign === camp.id).sort((a, b) => (b.number || 0) - (a.number || 0))[0];
+        const said = last ? String(last.summary || '').replace(/[*_]+/g, '').trim().split(/(?<=[.!?…])\s+/) : [];
+        let end = said.pop() || '';
+        while (said.length && end.length + said[said.length - 1].length < 260) end = `${said.pop()} ${end}`;
+        const recap = last ? `<p class="recap"><button data-jump="${esc(last.id)}">${esc(last.name)}</button>${last.number != null ? `, session ${last.number}` : ''}.${end ? ` ${esc(end)}` : ''}</p>` : '';
+        const party = camp ? (camp.party || []).map(id => S.data.hero.find(h => h.id === id)).filter(Boolean).map(h => {
+            const sh = (camp.sheets || []).find(b => b && b.hero === h.id) || {};
+            const what = [sh.level ? `Level ${sh.level}` : '', sh.classLine || h.raceClass].filter(Boolean).join(', ');
+            return `<button class="hero-row" data-jump="${esc(h.id)}">${rowPic('hero', h)}<span><b>${esc(h.name)}</b><small>${esc(what)}</small></span></button>`;
+        }).join('') : '';
         // Hidden from players: what was ticked, with how much follows it
         const hiddenOwn = [];
         for (const [t, d] of Object.entries(TYPES)) for (const r of S.data[t]) if (r.hidden === true) hiddenOwn.push({ t, d, r });
@@ -3640,7 +3715,6 @@
         // Recently opened
         const recent = S.recent.map(x => ({ x, r: TYPES[x.type] && S.data[x.type].find(r => r.id === x.id) })).filter(o => o.r).slice(0, 7)
             .map(({ x, r }) => `<button class="hl" data-jump="${esc(r.id)}"><span class="t ${kindCls(x.type, r)}">${esc(r.name || r.id)}</span><small>${esc(TYPES[x.type].label)}</small></button>`).join('');
-        const total = errors.length + warnings.length;
         const count = (n, word) => (n ? `${n} ${word}${n === 1 ? '' : 's'}` : '');
         // Sections with nothing to say are left out
         const sec = (title, body, note = '') => (body ? `<section><h2>${title}${note ? `<small>${note}</small>` : ''}</h2>${body}</section>` : '');
@@ -3648,14 +3722,17 @@
             <div>
                 ${sec('Next session', sessHtml)}
                 ${sec('Not saved yet', dirty.slice(0, 8).join('') + (dirty.length > 8 ? `<p class="none">and ${dirty.length - 8} more</p>` : ''), count(files.length, 'file'))}
-                ${sec('To check', issues && issues + (more > 0 ? `<button class="lnk" data-action="show-issues">See all ${total}</button>` : ''), [count(errors.length, 'problem'), count(warnings.length, 'warning')].filter(Boolean).join(' · '))}
+                ${sec(camp ? `Last time in ${esc(camp.name)}` : '', recap)}
+                ${sec('To check', issues, [count(errors.length, 'problem'), count(warnings.length, 'warning')].filter(Boolean).join(' · '))}
                 ${sec('Hidden from players', hiddenHtml, S.store.hidden.size ? `${count(S.store.hidden.size, 'record')} off the site` : '')}
             </div>
             <div>
                 ${sec('Add', `<div class="qa">${quick}</div>`)}
+                ${sec(camp ? `<span>${esc(camp.partyName || 'The party')}</span>` : '', party)}
                 ${sec('Opened lately', recent)}
             </div>
             <p class="home-foot">${esc(io.name())}</p></div>`;
+        loadThumbs($('#home'));
     }
 
     /* =================================================================
@@ -3873,7 +3950,7 @@
         $('#board').innerHTML = `
             <div class="bd-head">
                 <div class="bd-title">
-                    <h2>${esc(def.plural || def.label)}</h2><code>${esc(def.file)}${def.dmOnly ? ' · DM only: never on the site' : ''}</code></div>
+                    <h2 title="${esc(def.file)}">${esc(def.plural || def.label)}</h2>${def.dmOnly ? '<p class="lead">DM only: never on the site</p>' : ''}</div>
                 <div class="search"><span class="material-symbols-outlined">search</span><input id="grid-q" value="${esc(S.gridQ[type] || '')}" placeholder="Search the rows…" aria-label="Search the rows" autocomplete="off"></div>
                 <button class="btn ${S.bulk.on ? 'on' : ''}" data-action="bulk-mode" title="Tick rows to change them all at once">Select</button>
                 <button class="btn" data-action="new" title="New ${lc(esc(def.label))}">+ Row</button>
@@ -3985,7 +4062,7 @@
         $('#board').innerHTML = `
             <div class="bd-head">
                 <div class="bd-title">
-                    <h2>Map icons</h2><code>${ICON_DIR}/ · data/map-icons.json</code></div>
+                    <h2 title="${ICON_DIR}/, data/map-icons.json">Map icons</h2></div>
                 <div class="search"><span class="material-symbols-outlined">filter_list</span><input id="icon-q" value="${esc(S.iconQ || '')}" placeholder="Filter icons…" aria-label="Filter icons" autocomplete="off"></div>
                 <button class="btn" data-action="icon-new">+ New icon</button>
             </div>
@@ -4775,6 +4852,7 @@
         }
         items.push(null, { action: 'duplicate', icon: 'content_copy', label: `Duplicate this ${lc(def.label)}` });
         items.push(null, { action: 'delete', icon: 'delete', label: `Delete this ${lc(def.label)}…`, danger: true });
+        items.push({ note: `Id ${S.sel}, in ${def.file}` });
         openMenu(btn, items);
     }
 
@@ -5142,7 +5220,7 @@
 
     document.addEventListener('click', e => {
         if (!e.target.closest('#menu') && !e.target.closest('[aria-haspopup="menu"], [data-action="more"]')) closeMenu();
-        const t = e.target.closest('[data-bulk-pick],[data-print-pick],[data-print-group],[data-ws],[data-tab],[data-icon],[data-nav],[data-select],[data-jump],[data-jump-single],[data-action],[data-sec]');
+        const t = e.target.closest('[data-bulk-pick],[data-print-pick],[data-print-group],[data-ws],[data-icon],[data-nav],[data-select],[data-jump],[data-jump-single],[data-action],[data-sec]');
         // a row of the grid, outside its cells' controls: open it beside
         if (!t || t.matches('tr')) {
             const tr = e.target.closest('#board tr.rw');
@@ -5155,7 +5233,6 @@
         if (t.dataset.printPick) { e.preventDefault(); const set = S.print.picked[S.view.key]; togglePick(S.view.key, [t.dataset.printPick], !set.has(t.dataset.printPick)); return; }
         if (t.dataset.printGroup) { const ids = S.print.groups[Number(t.dataset.printGroup)] || [], set = S.print.picked[S.view.key]; togglePick(S.view.key, ids, !ids.every(id => set.has(id))); return; }
         if (t.dataset.ws) { e.preventDefault(); closeModal(); goWs(t.dataset.ws); return; }
-        if (t.dataset.tab) { openTool('type', t.dataset.tab); return; }
         if (t.dataset.icon) { select({ kind: 'single', key: 'mapIcons' }, t.dataset.icon === S.sel ? null : t.dataset.icon); return; }
         if (t.dataset.sec) { e.preventDefault(); const s = document.getElementById(t.dataset.sec); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
         if (t.dataset.nav) { e.preventDefault(); closeModal(); const [kind, key] = t.dataset.nav.split(':'); openTool(kind, key); return; }

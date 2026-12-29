@@ -122,3 +122,16 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 - **Atlas**: places in blue, dangerous ones red, safe havens green.
 - **Amber** on the left edge: DM-only fields, and warnings on Home. Gold is still what is selected.
 - **Depth**: the bars are darker than the page, the list a little lighter; headings in a warm cream.
+
+# New look — 29 Dec 2026
+
+- **Surfaces**: three dark greens (bars and menu, list, page) instead of one near-black. The tokens are at the top of `dashboard.html`.
+- **Fields** are dark and filled, **buttons** lighter, neither has an outline; the outline comes back in gold on the field in use. Corners 4px.
+- **Gold** marks where you are, links, what is ticked and what is unsaved. Headings, modifiers and required marks no longer use it; warnings are a clearer orange.
+- **Menu**: the lists of Cast, Chronicle and Codex are under their workspace on the left (`railTools`), also when the list is folded. No more tabs over the list, and breadcrumbs only for the Atlas, Tables and Site.
+- **Pictures** in the rows of Cast: faces, the factions' crests, else the initial (`rowPic`). None in the headers.
+- **Under a title**: who or what the record is (`leadLine`). Its id and file are at the foot of the ⋯ menu.
+- **Neutral** is no longer written in the NPC list; the other relations are.
+- **Warnings** in words, with names instead of ids (`plainIssue`); on Home, records with the same warning share a line.
+- **Home** adds how the last session of the top bar's campaign ended, and its party.
+- **Fixes**: “Read from the image” ran over the map's size; short fields opening a row (a glossary term's kind, a session's number) now line up with the others.

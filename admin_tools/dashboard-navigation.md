@@ -110,3 +110,15 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`.
 - **It stops rather than guess**: a conflict, a broken data file, a DM-only file, a refused push. It never forces and never discards; the message says what happened and what to do.
 - Newer changes from GitHub are merged first, and the dashboard reloads them.
 - Opened without the app, the dashboard works as before.
+
+# Colour — 29 Dec 2026
+
+Replaces “One accent” of the restyle. Colour only where it says something; workspaces and tables still have none of their own.
+
+- **Linked names** wear the colours of the site's links (`.kw-*` in `styles/main-style.css`): people green, places blue, creatures red, factions orange, items purple, spells teal, lore, planes and gods as there. In the forms, the links strip, the tables, Home and Ctrl K. Sessions, campaigns and the rest stay plain.
+- **Values**: standing, threat, truth, notice and session status, reading tone, rarity, school of magic. In the lists, the tables and the forms' drop-downs. The table is `TINTS` in `dashboard.js` (a new list goes there), the colours are the `.v--*` classes in `dashboard.html`.
+- **NPC list**: the relation to the party is now written after the role.
+- **Prices** in the tables: copper, silver, gold.
+- **Atlas**: places in blue, dangerous ones red, safe havens green.
+- **Amber** on the left edge: DM-only fields, and warnings on Home. Gold is still what is selected.
+- **Depth**: the bars are darker than the page, the list a little lighter; headings in a warm cream.

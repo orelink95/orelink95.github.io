@@ -41,6 +41,9 @@
             --panel-2: #1e201e;
             --field: #1a1c1a;
             --field-hover: #1e201e;
+            --chrome: #0d0f0d;
+            --list: #171917;
+            --head: #ead9b4;
             --line: #2a2d29;
             --line-2: #434842;
             --ink: #e2e3df;
@@ -4678,6 +4681,10 @@
             color: var(--amber);
         }
 
+        .sess .tag.tbd {
+            color: #b9a5e2;
+        }
+
         .sess .tag.off {
             color: var(--red);
         }
@@ -5451,6 +5458,117 @@
 
         #app.board-mode .ed-head h2 {
             font-size: var(--fs-xl);
+        }
+
+        /* =============================================================
+           COLOUR: only where it says something (kindCls, tintCls in dashboard.js)
+           ============================================================= */
+        /* what a linked name is: the colours of the site's links (.kw-* in styles/main-style.css) */
+        .k--person { --k: #83bd97; }
+        .k--place { --k: #82aede; }
+        .k--monster { --k: #d08582; }
+        .k--faction { --k: #dc9f6c; }
+        .k--lore { --k: #d9bd85; }
+        .k--object { --k: #b5a1dc; }
+        .k--spell { --k: #74b6bf; }
+        .k--plane { --k: #97cdb0; }
+        .k--deity { --k: #dccd9f; }
+
+        :is(.k--person, .k--place, .k--monster, .k--faction, .k--lore, .k--object, .k--spell, .k--plane, .k--deity):not(:hover) {
+            color: var(--k);
+        }
+
+        /* what a value means: standing, threat, truth, state; then rarities and schools */
+        .v--good { --v: #86c795; }
+        .v--low { --v: #6fc5b8; }
+        .v--mid { --v: #82aede; }
+        .v--warn { --v: #e8bd6a; }
+        .v--high { --v: #e8a06a; }
+        .v--bad { --v: #eb9f92; }
+        .v--tbd { --v: #b9a5e2; }
+        .v--dim { --v: #a4aaa0; }
+        .v--common { --v: #b4b9b2; }
+        .v--uncommon { --v: #84c97f; }
+        .v--rare { --v: #7fb0ea; }
+        .v--very-rare { --v: #c39ae8; }
+        .v--legendary { --v: #efb062; }
+        .v--artifact { --v: #d8a48c; }
+        .v--abjuration { --v: #8aaade; }
+        .v--conjuration { --v: #d9ab62; }
+        .v--divination { --v: #6dbcc6; }
+        .v--enchantment { --v: #dd94b5; }
+        .v--evocation { --v: #e29077; }
+        .v--illusion { --v: #b39ce0; }
+        .v--necromancy { --v: #86bb94; }
+        .v--transmutation { --v: #bcbc86; }
+        .v--blood { --v: #dc8390; }
+        .v--chaos { --v: #d58acb; }
+        .v--void { --v: #a3a0d6; }
+
+        :is(.v--good, .v--low, .v--mid, .v--warn, .v--high, .v--bad, .v--tbd, .v--dim, .v--common, .v--uncommon, .v--rare, .v--very-rare, .v--legendary, .v--artifact, .v--abjuration, .v--conjuration, .v--divination, .v--enchantment, .v--evocation, .v--illusion, .v--necromancy, .v--transmutation, .v--blood, .v--chaos, .v--void)[class] {
+            color: var(--v);
+        }
+
+        select option,
+        select optgroup {
+            color: var(--ink);
+        }
+
+        .li .s b {
+            font-weight: 600;
+        }
+
+        /* prices: each coin in its metal */
+        .coin--cp { color: #cf9b7c; }
+        .coin--sp { color: #bcc7ce; }
+        .coin--gp { color: #dfc07a; }
+
+        /* the Atlas: places in blue; a dangerous one red, a safe one green */
+        .tn .ti:not([class*="v--"]) {
+            color: #82aedecc;
+        }
+
+        /* three depths: bars, list, page */
+        #topbar,
+        #nav {
+            background: var(--chrome);
+        }
+
+        #list,
+        #list .lg {
+            background: var(--list);
+        }
+
+        .rb.active,
+        .li.active {
+            background: #e9c17617;
+        }
+
+        .li.active {
+            box-shadow: inset 2px 0 0 var(--gold);
+        }
+
+        .sec-head h3,
+        .home h2,
+        .grid-t tr.gr td {
+            color: var(--head);
+        }
+
+        /* DM only: amber, like what is hidden from players */
+        .fld.dm {
+            border-left: 2px solid #f2b84b80;
+            padding-left: 12px;
+        }
+
+        .hl.warn,
+        .hl.err {
+            border-left: 2px solid #f2b84b80;
+            border-radius: 0;
+            padding-left: 12px;
+        }
+
+        .hl.err {
+            border-left-color: var(--red);
         }
     </style>
 

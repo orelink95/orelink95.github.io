@@ -779,6 +779,39 @@
     const enumOpts = f => (f.enum ? S.store.enumOptions(f.enum) : (f.options || []).map(o => ({ id: o, label: o })));
     const enumLabel = (name, id) => (S.store.enumOptions(name).find(o => o.id === id) || {}).label || id || '';
     const typeLabel = t => (TYPES[t] ? TYPES[t].label : t);
+
+    /* ---------- colour: only where it says something (the .k-- and .v-- classes of dashboard.html) ---------- */
+    // The kind of a linked record, in the colours of the site's own links (.kw-* in styles/main-style.css)
+    const KIND = { npc: 'person', hero: 'person', faction: 'faction', creature: 'monster', item: 'object', spell: 'spell', deity: 'deity', plane: 'plane', lore: 'lore' };
+    const kindOf = (type, rec) => (TYPES[type] && TYPES[type].place ? 'place' : type === 'lore' && rec && rec.kind ? rec.kind : KIND[type]);
+    const kindCls = (type, rec) => { const k = kindOf(type, rec); return k ? `k--${k}` : ''; };
+    const recCls = id => { const rec = S.store.get(id); return rec ? kindCls(S.store.typeOf(rec), rec) : ''; };
+    // The value of a choice: good to bad, rarity, school. A list that isn't here stays plain.
+    const SAME = v => slug(v);
+    const threatTint = v => ({ harmless: 'good', friendly: 'good', low: 'low', moderate: 'mid', high: 'high', severe: 'high', lethal: 'bad', omega: 'bad' })[slug(v)];
+    const standingTint = v => (/all(y|ied)|friendly/i.test(v) ? 'good' : /hostile|enemy|displeased/i.test(v) ? 'bad' : 'dim');   // as in scripts/personae.js
+    const TINTS = {
+        relation: standingTint, factionStatus: standingTint,
+        sentiment: v => ({ like: 'good', dislike: 'bad' })[v],
+        creatureThreat: threatTint, threatLevel: threatTint,
+        rumourTruth: v => ({ true: 'good', partly: 'warn', false: 'bad' })[v],
+        noticeStatus: v => ({ open: 'good', taken: 'mid', done: 'dim' })[v],
+        sessionStatus: v => ({ tentative: 'tbd', postponed: 'warn', cancelled: 'bad' })[v],
+        reactionKind: v => ({ boon: 'good', bane: 'bad' })[v],
+        readingTone: v => ({ bright: 'warn', dark: 'tbd' })[v],
+        itemRarity: SAME, potionRarity: SAME, spellSchool: SAME,
+    };
+    const tintCls = (name, v) => { const t = v && TINTS[name] && TINTS[name](v); return t ? `v--${t}` : ''; };
+    // The line under a name in a list: its coloured words
+    const LIST_TINTS = { faction: 'factionStatus', creature: 'creatureThreat', spell: 'spellSchool', item: 'itemRarity', rumour: 'rumourTruth', notice: 'noticeStatus' };
+    function subHtml(type, r, parts) {
+        const name = LIST_TINTS[type], key = { faction: 'status', creature: 'threat', spell: 'school', item: 'rarity', rumour: 'truth', notice: 'status' }[type];
+        const v = type === 'faction' ? S.store.standing(r.id) : type === 'notice' ? r.status || 'open' : r[key];
+        const word = name && v ? String(enumLabel(name, v)).split(' (')[0] : '';
+        return parts.map(p => { const c = word && p === word ? tintCls(name, v) : ''; return c ? `<b class="${c}">${esc(p)}</b>` : esc(p); }).join(' · ');
+    }
+    // A price in coins, each in its metal
+    const coinHtml = text => esc(text).replace(/([\d.,]+)\s*(pp|gp|ep|sp|cp)\b/g, '<span class="coin--$2">$1 $2</span>');
     // lowercase, except names that start with an acronym (NPC, POI)
     const lc = s => (/^[A-Z]{2}/.test(String(s || '')) ? String(s) : String(s || '').toLowerCase());
 
@@ -1167,19 +1200,25 @@
         $('#print-btn').classList.toggle('on', !!printing);
         const pick = r => printing ? `<span class="pick${picked.has(r.id) ? ' on' : ''}" data-print-pick="${esc(r.id)}" role="checkbox" aria-checked="${picked.has(r.id)}" title="Print this card"><span class="material-symbols-outlined">${picked.has(r.id) ? 'check_box' : 'check_box_outline_blank'}</span></span>` : '';
         const item = (r, group) => {
-            const sub = subtitle(type, r).split(' · ').filter(x => x.toLowerCase() !== String(group || '').toLowerCase()).join(' · ');
+            const parts = subtitle(type, r).split(' · ').filter(x => x && x.toLowerCase() !== String(group || '').toLowerCase());
+            let sub = subHtml(type, r, parts);
+            // an NPC: what they are to the party of the campaign on screen
+            if (type === 'npc') {
+                const rel = S.store.standing(r.id, campOf());
+                if (rel && rel !== 'Unknown') sub += `${sub ? ' · ' : ''}<b class="${tintCls('relation', rel)}">${esc(rel)}</b>`;
+            }
             const bad = recordErrors(type, r.id).length;
             return `<button class="li ${r.id === S.sel ? 'active' : ''} ${printing || (S.bulk.on && S.bulk.type === type) ? 'picking' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-select="${esc(r.id)}" ${def.order ? '' : 'draggable="true" title="Drag to change the order on the site"'}>
                 ${pick(r)}${bulkTick(r.id)}<span class="t">${esc(r.name || '(no name)')}</span>
                 ${hiddenTag(r.id)}${isDirtyRec(type, r) ? '<span class="dot" title="Unsaved changes"></span>' : ''}
                 ${bad ? `<span class="bad" title="${bad} problem${bad === 1 ? '' : 's'}">${bad}</span>` : ''}
-                ${sub ? `<span class="s">${esc(sub)}</span>` : ''}
+                ${sub ? `<span class="s">${sub}</span>` : ''}
             </button>`;
         };
         S.print.groups = groups.map(g => g.recs.map(r => r.id));
         const groupPick = i => printing ? `<button class="lg-pick" data-print-group="${i}" title="Tick or untick the whole group">${S.print.groups[i].every(id => picked.has(id)) ? 'None' : 'All'}</button>` : '';
         $('#list-items').innerHTML = groups.map((g, i) => `
-            ${g.label ? `<div class="lg"><span>${esc(g.label)}</span>${groupPick(i)}<small>${g.recs.length}</small></div>` : ''}
+            ${g.label ? `<div class="lg"><span class="${type === 'item' ? tintCls('itemRarity', g.key === '~' ? '' : g.key) : type === 'lore' ? `k--${esc(g.key)}` : ''}">${esc(g.label)}</span>${groupPick(i)}<small>${g.recs.length}</small></div>` : ''}
             ${g.recs.map(r => item(r, g.label)).join('')}`).join('')
             || `<p class="empty">${q ? 'No match.' : 'Nothing yet: click <b>+ New</b>.'}</p>`;
         const bar = $('#print-bar');
@@ -1263,7 +1302,7 @@
             html += `<div class="li tn ${r.id === S.sel ? 'active' : ''} ${ch.length && !open ? 'closed' : ''} ${q && hit(r) ? 'match' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" style="--depth:${depth}" data-depth="${Math.min(depth, 2)}"
                     data-select="${esc(r.id)}" tabindex="0" role="treeitem" ${ch.length ? `aria-expanded="${open}"` : ''} ${q ? '' : 'draggable="true"'} title="${esc(def.label)}${r.subtitle ? ' · ' + esc(r.subtitle) : ''}">
                 <button class="car ${ch.length ? '' : 'none'}" data-action="tree-toggle" data-id="${esc(r.id)}" tabindex="-1" aria-label="${open ? 'Close' : 'Open'}"><span class="material-symbols-outlined">expand_more</span></button>
-                <span class="ti material-symbols-outlined">${esc(def.icon)}</span>
+                <span class="ti material-symbols-outlined ${r.danger ? 'v--bad' : r.safe ? 'v--good' : ''}"${r.danger ? ' title="Dangerous place"' : r.safe ? ' title="Safe haven"' : ''}>${esc(def.icon)}</span>
                 <span class="t">${esc(r.name || '(no name)')}</span>
                 ${type === 'poi' ? `<span class="roles">${roleIcons(type, r)}</span>` : ''}
                 ${hiddenTag(r.id)}${isDirtyRec(type, r) ? '<span class="dot" title="Unsaved changes"></span>' : ''}
@@ -1414,7 +1453,7 @@
     // The help of a field: under it when "Show help" is on (#app.show-help), else in an ⓘ beside its label
     const labelHtml = (f, key, id) => `<label ${id ? `for="${id}"` : ''}>${esc(f.label || key)}${f.required ? '<i class="req" title="Required">*</i>' : ''}${f.private ? ' <span class="lock material-symbols-outlined" title="DM only: saved to data/private.json, never published">lock</span>' : ''}${f.help ? ` <span class="help-i material-symbols-outlined" title="${esc(f.help)}">info</span>` : ''}</label>`;
     const helpHtml = f => (f.help ? `<p class="help">${esc(f.help)}</p>` : '');
-    const wrap = (f, inner, extra = '') => `<div class="fld w-${widthOf(f)} ${extra}">${inner}</div>`;
+    const wrap = (f, inner, extra = '') => `<div class="fld w-${widthOf(f)} ${extra} ${f.private ? 'dm' : ''}">${inner}</div>`;
 
     // A faction's crest: a swatch per shape, pattern or symbol, each drawn as the crest will look (scripts/crest.js)
     const crestSwatch = (rec, pick, id) => ATH.crest.html(rec, { [pick]: id, picture: src => `data-thumb="${esc(src)}"` });
@@ -1492,7 +1531,7 @@
             }
             case 'enum':
                 if (f.crestPick && ATH.crest) return crestPick(f, value, p);
-                return `<select ${idA} data-path="${p}" data-kind="enum"><option value="">—</option>
+                return `<select ${idA} data-path="${p}" data-kind="enum" ${TINTS[f.enum] ? `data-tint="${esc(f.enum)}" class="${tintCls(f.enum, value)}"` : ''}><option value="">—</option>
                     ${enumOpts(f).map(o => `<option value="${esc(o.id)}" ${o.id === value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
                     ${value && !enumOpts(f).some(o => o.id === value) ? `<option value="${esc(value)}" selected>${esc(value)} (not in the list)</option>` : ''}
                 </select>`;
@@ -1628,7 +1667,7 @@
         const [[lk, lf], ...rest] = Object.entries(f.fields);
         const rows = arr.map((item, i) => {
             const v = (item || {})[lk], r = v ? S.store.get(v) : null;
-            const name = r ? `<a href="#" data-jump="${esc(r.id)}" title="Open">${esc(r.name)}</a>${lf.to.length > 1 ? `<small>${esc(typeLabel(S.store.typeOf(r)))}</small>` : ''}`
+            const name = r ? `<a href="#" class="${recCls(r.id)}" data-jump="${esc(r.id)}" title="Open">${esc(r.name)}</a>${lf.to.length > 1 ? `<small>${esc(typeLabel(S.store.typeOf(r)))}</small>` : ''}`
                 : `<span class="warn">⚠ ${esc(v || 'nothing linked')}</span>`;
             const ctl = rest.map(([k, sf]) => `<span class="hs-ctl hs-ctl--${sf.kind}" title="${esc(sf.label || k)}">${sf.kind === 'boolean' ? `<label class="mini">${controlHtml(sf, (item || {})[k], [...path, i, k], fid([...path, i, k]))} ${esc(sf.label || k)}</label>` : controlHtml(sf, (item || {})[k], [...path, i, k], fid([...path, i, k]))}</span>`).join('');
             return `<div class="hs-row"><div class="hs-name">${name}</div>${ctl}${rowActs(path, i, arr.length)}</div>`;
@@ -1720,7 +1759,7 @@
             const sub = to ? (part ? `Place · ${part.plane.name}` : exists ? (to.length > 1 ? typeLabel(S.store.typeOf(v)) : '') : 'missing') : '';
             const target = part ? part.plane.id : v;   // a plane's place opens its plane
             return `<span class="tok ${exists ? '' : 'tok--bad'}" draggable="true" data-i="${i}">
-                ${to && exists ? `<a href="#" data-jump="${esc(target)}" title="Open">${esc(nameOf(v))}</a>` : `<span>${esc(to && !exists ? '⚠ ' + v : v)}</span>`}
+                ${to && exists ? `<a href="#" class="${part ? 'k--place' : recCls(v)}" data-jump="${esc(target)}" title="Open">${esc(nameOf(v))}</a>` : `<span>${esc(to && !exists ? '⚠ ' + v : v)}</span>`}
                 ${sub ? `<small>${esc(sub)}</small>` : ''}
                 <button data-action="remove" data-path="${pathAttr([...path, i])}" title="Remove" aria-label="Remove"><span class="material-symbols-outlined">close</span></button></span>`;
         }).join('');
@@ -2073,7 +2112,7 @@
     const autosizeAll = () => $$('#editor textarea.auto').forEach(autosize);
 
     function chips(list) {
-        return list.map(r => `<span class="chip" data-jump="${esc(r.id)}">${esc(r.name)} <small>${esc(TYPES[S.store.typeOf(r)].label)}</small></span>`).join('');
+        return list.map(r => `<span class="chip ${recCls(r.id)}" data-jump="${esc(r.id)}">${esc(r.name)} <small>${esc(TYPES[S.store.typeOf(r)].label)}</small></span>`).join('');
     }
     // In the strip (.side-light), only the first links show until “more” is clicked
     const linkBox = (title, list, count) => `<div class="box"><h4>${title}${count ? ` <span>${list.length}</span>` : ''}</h4><div class="lk ${list.length > 8 ? 'lk--long' : ''}">${chips(list)}${list.length > 8 ? `<button class="lnk lk-more" data-action="links-more">${list.length - 8} more</button>` : ''}</div></div>`;
@@ -3575,7 +3614,7 @@
             `<button class="btn" data-action="quick-new" data-type="${t}">${esc(t === 'poi' ? 'POI' : TYPES[t].label)}</button>`).join('');
         // Unsaved
         const dirty = [];
-        for (const [t, d] of Object.entries(TYPES)) for (const r of S.data[t]) if (isDirtyRec(t, r)) dirty.push(`<button class="hl" data-jump="${esc(r.id)}"><span class="t">${esc(r.name || r.id)}</span><small>${esc(d.label)}</small></button>`);
+        for (const [t, d] of Object.entries(TYPES)) for (const r of S.data[t]) if (isDirtyRec(t, r)) dirty.push(`<button class="hl" data-jump="${esc(r.id)}"><span class="t ${kindCls(t, r)}">${esc(r.name || r.id)}</span><small>${esc(d.label)}</small></button>`);
         for (const [k, d] of Object.entries(SINGLES)) if (isDirtySingle(k)) dirty.push(`<button class="hl" data-nav="single:${k}"><span class="t">${esc(d.label)}</span><small>Site page</small></button>`);
         const files = dirtyFiles();
         const pics = files.filter(([p]) => p.startsWith(ICON_DIR + '/')).length;
@@ -3593,14 +3632,14 @@
             for (let w = why.get(x), n = 0; w && w !== 'own' && w !== 'campaigns' && n < 50; w = why.get(w), n++) if (w === id) return true;
             return false;
         }).length;
-        const hiddenHtml = hiddenOwn.slice(0, 10).map(({ d, r }) => {
+        const hiddenHtml = hiddenOwn.slice(0, 10).map(({ t, d, r }) => {
             const n = followers(r.id);
-            return `<div class="hl-row"><button class="hl" data-jump="${esc(r.id)}"><span class="t">${esc(r.name || r.id)}</span><small>${esc(d.label)}${n ? ` · +${n} with it` : ''}</small></button>
+            return `<div class="hl-row"><button class="hl" data-jump="${esc(r.id)}"><span class="t ${kindCls(t, r)}">${esc(r.name || r.id)}</span><small>${esc(d.label)}${n ? ` · +${n} with it` : ''}</small></button>
                 <button class="btn sm" data-action="reveal" data-id="${esc(r.id)}" title="Show it on the site (once saved)">Reveal</button></div>`;
         }).join('') + (hiddenOwn.length > 10 ? `<p class="none">and ${hiddenOwn.length - 10} more</p>` : '');
         // Recently opened
         const recent = S.recent.map(x => ({ x, r: TYPES[x.type] && S.data[x.type].find(r => r.id === x.id) })).filter(o => o.r).slice(0, 7)
-            .map(({ x, r }) => `<button class="hl" data-jump="${esc(r.id)}"><span class="t">${esc(r.name || r.id)}</span><small>${esc(TYPES[x.type].label)}</small></button>`).join('');
+            .map(({ x, r }) => `<button class="hl" data-jump="${esc(r.id)}"><span class="t ${kindCls(x.type, r)}">${esc(r.name || r.id)}</span><small>${esc(TYPES[x.type].label)}</small></button>`).join('');
         const total = errors.length + warnings.length;
         const count = (n, word) => (n ? `${n} ${word}${n === 1 ? '' : 's'}` : '');
         // Sections with nothing to say are left out
@@ -3667,7 +3706,8 @@
         if (f.drawn) return `<svg class="c-draw" viewBox="${esc(f.drawn)}" role="img" aria-label="${esc(f.label || k)}"><path d="${esc(v)}"/></svg>`;
         if (f.color) return `<span class="c-sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(v) ? v : 'none'}"></span>${esc(text)}`;
         const gone = (f.kind === 'ref' && !allIds().has(v)) || (f.kind === 'enum' && !c.opts.some(o => o.id === v));
-        return `<div class="c-t${gone ? ' c-miss' : ''}"${text.length > 90 ? ` title="${esc(text)}"` : ''}>${gone ? '⚠ ' : ''}${esc(text)}</div>`;
+        const tint = gone ? 'c-miss' : f.kind === 'enum' ? tintCls(f.enum, v) : f.kind === 'ref' ? recCls(v) : '';
+        return `<div class="c-t ${tint}"${text.length > 90 ? ` title="${esc(text)}"` : ''}>${gone ? '⚠ ' : ''}${c.coin ? coinHtml(text) : esc(text)}</div>`;
     }
     // The control a cell turns into
     function cellControl(c, r) {
@@ -4248,7 +4288,7 @@
             ...WS.map(w => ({ ws: w.id, name: w.label, sub: w.blurb || 'Start page', tag: 'Workspace', icon: w.icon })),
             ...Object.entries(TYPES).map(([k, d]) => ({ nav: `type:${k}`, name: d.plural || d.label, sub: `${WS_BY[wsOfDef(d)].label} · ${S.data[k].length} records`, tag: d.group, icon: d.icon })),
             ...Object.entries(SINGLES).map(([k, d]) => ({ nav: `single:${k}`, name: d.label, sub: `${WS_BY[wsOfDef(d)].label} · ${d.file}`, tag: d.group, icon: d.icon })),
-            ...Object.entries(TYPES).flatMap(([t, d]) => S.data[t].map(r => ({ id: r.id, name: r.name || r.id, sub: subtitle(t, r), tag: d.label, icon: d.icon, hay: [r.name, r.id, ...(r.aliases || [])].join(' ').toLowerCase() }))),
+            ...Object.entries(TYPES).flatMap(([t, d]) => S.data[t].map(r => ({ id: r.id, name: r.name || r.id, sub: subtitle(t, r), tag: d.label, icon: d.icon, cls: kindCls(t, r), hay: [r.name, r.id, ...(r.aliases || [])].join(' ').toLowerCase() }))),
         ];
         // Full text: every piece of text of every record (descriptions, transcripts, notes…), by field
         const texts = new Map();
@@ -4283,15 +4323,15 @@
                         if (items.length >= 60) break;
                         if (named.has(r.id)) continue;
                         const hit = textsOf(t, r).find(([, v]) => v.toLowerCase().includes(q));
-                        if (hit) items.push({ id: r.id, name: r.name || r.id, subHtml: `<i>${esc(hit[0])}:</i> ${snippet(hit[1], q)}`, tag: d.label, icon: d.icon });
+                        if (hit) items.push({ id: r.id, name: r.name || r.id, subHtml: `<i>${esc(hit[0])}:</i> ${snippet(hit[1], q)}`, tag: d.label, icon: d.icon, cls: kindCls(t, r) });
                     }
                 }
             }
             at = Math.min(at, Math.max(0, items.length - 1));
             list.innerHTML = items.map((o, i) => `<div class="qo-i ${i === at ? 'on' : ''}" data-i="${i}">
-                <span class="qo-ic material-symbols-outlined">${esc(o.icon || 'description')}</span>
+                <span class="qo-ic material-symbols-outlined ${o.cls || ''}">${esc(o.icon || 'description')}</span>
                 <span class="qo-txt"><b>${esc(o.name)}</b>${o.subHtml ? `<small class="qo-snip">${o.subHtml}</small>` : o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span>
-                <span class="qo-tag">${esc(o.ws ? 'Workspace' : o.nav ? 'Go to' : o.tag)}</span></div>`).join('') || '<p class="muted qo-none">No match.</p>';
+                <span class="qo-tag ${o.cls || ''}">${esc(o.ws ? 'Workspace' : o.nav ? 'Go to' : o.tag)}</span></div>`).join('') || '<p class="muted qo-none">No match.</p>';
             const on = $('.qo-i.on', list); if (on) on.scrollIntoView({ block: 'nearest' });
         };
         const go = i => {
@@ -4920,6 +4960,7 @@
     });
     document.addEventListener('change', e => {
         const el = e.target;
+        if (el.dataset.tint) el.className = tintCls(el.dataset.tint, el.value);
         if (el.dataset.gridF) { (S.gridF[S.view.key] = S.gridF[S.view.key] || {})[el.dataset.gridF] = el.value; renderGridBody(); $('#grid-scroll').scrollTop = 0; return; }
         if (!el.dataset.path || !holderOf(el)) return;
         // a cell of the grid, on the record open beside it: the form follows

@@ -86,6 +86,10 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .brand-mark{width:42px;height:42px;flex:none}
 .brand h1{font-family:var(--f-title);font-weight:400;font-size:27px;letter-spacing:.03em;color:var(--gold-bright);line-height:1}
 .brand p{margin:3px 0 0;font-family:var(--f-display);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.folio-bar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
+.folio-bar[hidden]{display:none}
+.folio-bar b{color:var(--text);font-weight:500}
+.folio-bar .btn{flex:none}
 .seedbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seedbox label{font-family:var(--f-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .seedbox input#seed{
@@ -410,6 +414,11 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
     <button id="btn-redo" class="icon-btn" type="button" aria-label="Redo" title="Redo"></button>
     <button id="btn-anim" class="icon-btn" type="button" aria-label="Animate turning rings" title="Animate turning rings" aria-pressed="true"></button>
   </div>
+  <!-- only when the dashboard opened this page to edit a folio's circle -->
+  <div class="folio-bar" id="folio-bar" hidden>
+    <span>Editing the circle of <b id="folio-name"></b></span>
+    <button id="btn-folio" class="btn small primary" type="button">Send to the folio</button>
+  </div>
 </header>
 
 <main class="workspace">
@@ -508,7 +517,10 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
             <button class="btn primary" id="btn-png" type="button"></button>
             <button class="btn primary" id="btn-svg" type="button"></button>
           </div>
-          <button class="btn" id="btn-copy" type="button"></button>
+          <div class="btn-pair">
+            <button class="btn" id="btn-share" type="button"></button>
+            <button class="btn" id="btn-copy" type="button"></button>
+          </div>
           <div class="btn-pair">
             <button class="btn" id="btn-recipe" type="button"></button>
             <button class="btn" id="btn-load" type="button"></button>
@@ -527,7 +539,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
             <button class="btn primary" id="btn-book-png" type="button"></button>
           </div>
         </div>
-        <p class="hint">The SVG keeps its letters as text and loads the fonts when opened online; your own alphabets are embedded in it. PNG and PDF have the letters baked in. A recipe file restores every ring exactly, with any of your fonts it uses.</p>
+        <p class="hint">The SVG keeps its letters as text and loads the fonts when opened online; your own alphabets are embedded in it. PNG and PDF have the letters baked in. A recipe file restores every ring exactly, with any of your fonts it uses. A link does the same, without the fonts.</p>
       </div>
     </section>
   </div>
@@ -558,6 +570,7 @@ const IC = {
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/>',
   upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
   scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1h-4M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 9h6M9 13h6M9 17h4"/>'
 };
@@ -602,6 +615,7 @@ const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: r
 let state, selected=null;
 const ui={animate:!reduceMotion, codexSet:'runic', bg:'parchment', size:2048, svgAnim:false, pdfLayout:'spread'};
 const hist={past:[],future:[]};
+let folio=null; // the folio being edited, when the dashboard opened this page
 const snap=()=>JSON.stringify({seed:state.seed,arch:state.arch,inkArch:state.inkArch,purpose:state.purpose,rings:state.rings,inkOverride:state.inkOverride,weight:state.weight,wash:state.wash,book:state.book,flavour:state.flavour,school:state.school});
 let lastSnap=null;
 function commit(){
@@ -612,7 +626,7 @@ function commit(){
 function restore(s){ const o=normalise(JSON.parse(s)); state=o; if(!state.rings.find(r=>r.id===selected)) selected=null; lastSnap=s; persist(); renderAll(); }
 function undo(){ if(!hist.past.length) return; hist.future.push(lastSnap); restore(hist.past.pop()); updateHistBtns(); }
 function redo(){ if(!hist.future.length) return; hist.past.push(lastSnap); restore(hist.future.pop()); updateHistBtns(); }
-function persist(){ try{ localStorage.setItem('sigil-grimoire-v1', lastSnap||snap()); }catch(e){} }
+function persist(){ if(folio) return; /* a folio's circle never replaces your own */ try{ localStorage.setItem('sigil-grimoire-v1', lastSnap||snap()); }catch(e){} }
 
 function regenerate(seed){
   const gen=generate(seed,state.arch,state.purpose);
@@ -830,6 +844,67 @@ const exportMode=()=>ui.bg==='night'?'dark':'light';
 function exportSVGString(){ return `<?xml version="1.0" encoding="UTF-8"?>\n`+sceneSVG(state,{mode:exportMode(),bg:ui.bg,anim:ui.svgAnim,forExport:true}); }
 
 /* =====================================================================
+   RECIPES: file, shared link, folio of the dashboard
+   ===================================================================== */
+function recipe(){ const o=JSON.parse(snap()), fonts=usedUserFonts(state); if(fonts.length) o.fonts=fonts; return o; }
+async function openRecipe(o){
+  if(Array.isArray(o.fonts)){ for(const f of o.fonts){ try{ await registerFont(f); }catch(e){} } if(!folio) saveUserFonts(); renderCodex(); delete o.fonts; }
+  state=normalise(o); selected=null; commit(); renderAll();
+}
+/* Shared link: the recipe itself, compressed, after “#circle=”. Nothing is stored anywhere.
+   Values equal to a ring's defaults are left out, uploaded fonts too (far too big). */
+const pipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function shareURL(){
+  const o=JSON.parse(snap());
+  o.rings=o.rings.map(r=>({type:r.type,...(r.visible?{}:{visible:false}),...(r.locked?{locked:true}:{}),
+    p:Object.fromEntries(Object.entries(r.p).filter(([k,v])=>v!==({spin:'0',period:120,...TYPES[r.type].d})[k]))}));
+  const z=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw'));
+  return location.href.split('#')[0]+'#circle='+abToB64(z).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function copyLink(){
+  const url=shareURL();
+  try{
+    // Safari only copies a text still being made if it is handed over as a promise
+    if(window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/plain':url.then(u=>new Blob([u],{type:'text/plain'}))})]);
+    else await navigator.clipboard.writeText(await url);
+    toast(usedUserFonts(state).length?'Link copied. It leaves out your own fonts: send the recipe file to include them.':'Link copied. It opens this exact circle.');
+  }catch(e){ toast('The link could not be copied. Use Save recipe instead.'); }
+}
+async function openLink(){
+  const m=/^#circle=([\w-]+)$/.exec(location.hash); if(!m) return;
+  history.replaceState(null,'',location.pathname+location.search); // a reload keeps later changes
+  try{
+    const o=JSON.parse(new TextDecoder().decode(await pipe(b64ToAb(m[1].replace(/-/g,'+').replace(/_/g,'/')),new DecompressionStream('deflate-raw'))));
+    o.rings.forEach(r=>{ r.id=uid(); }); delete o.fonts; if(!validState(o)) throw 0;
+    await openRecipe(o); toast('Shared circle opened. Undo brings yours back.');
+  }catch(e){ toast('This link is incomplete, so its circle could not be opened.'); }
+}
+/* Folio: the dashboard opens this page at “#folio”, hands the circle over and gets it back. */
+const sameSite=e=>e.source===window.opener&&(location.protocol==='file:'||e.origin===location.origin);
+const tellDashboard=m=>window.opener.postMessage(m,location.protocol==='file:'?'*':location.origin);
+let sentSnap=null, sendT;
+function openFolio(){
+  addEventListener('message',async e=>{
+    if(!sameSite(e)||!e.data) return;
+    if(e.data.type==='sigil-edit'&&!folio.name){
+      folio.name=e.data.name||'a folio'; $('folio-name').textContent=folio.name; $('folio-bar').hidden=false;
+      if(validState(e.data.recipe)) await openRecipe(e.data.recipe); else regenerate(randomSeed());
+      hist.past=[]; hist.future=[]; updateHistBtns(); sentSnap=e.data.recipe?lastSnap:null;
+    }
+    if(e.data.type==='sigil-saved'){ clearTimeout(sendT);
+      if(e.data.ok){ sentSnap=folio.sending; toast('Sent. Save the folio in the dashboard.'); } else toast('This folio no longer exists in the dashboard.'); }
+  });
+  addEventListener('beforeunload',e=>{ if(folio.name&&sentSnap!==lastSnap){ e.preventDefault(); e.returnValue=''; } });
+  tellDashboard({type:'sigil-ready'});
+}
+function sendToFolio(){
+  clearTimeout(sendT);
+  const fail=()=>toast('The dashboard did not answer. Use Save recipe, then import the file there.');
+  if(!window.opener){ fail(); return; }
+  folio.sending=lastSnap; tellDashboard({type:'sigil-recipe',recipe:recipe()}); sendT=setTimeout(fail,2000);
+}
+
+/* =====================================================================
    EVENTS
    ===================================================================== */
 function bind(){
@@ -838,7 +913,7 @@ function bind(){
   $('btn-anim').innerHTML=icon('turn'); $('btn-anim').setAttribute('aria-pressed',String(ui.animate));
   $('btn-add').innerHTML=`${icon('plus')}Add`;
   $('btn-png').innerHTML=`${icon('download')}PNG`; $('btn-svg').innerHTML=`${icon('download')}SVG`;
-  $('btn-copy').innerHTML=`${icon('copy')}Copy SVG code`;
+  $('btn-copy').innerHTML=`${icon('copy')}Copy SVG`; $('btn-share').innerHTML=`${icon('link')}Copy link`;
   $('btn-recipe').innerHTML=`${icon('scroll')}Save recipe`; $('btn-load').innerHTML=`${icon('upload')}Load recipe`;
   $('btn-book-pdf').innerHTML=`${icon('download')}Book PDF`; $('btn-book-png').innerHTML=`${icon('download')}Book PNG`;
   $('btn-font').innerHTML=`${icon('plus')}Add a font file`;
@@ -936,7 +1011,10 @@ function bind(){
     cv.toBlob(b=>{ if(b) saveFile(`${fileStem()}.png`,b,'image/png'); else toast('The PNG could not be drawn. Try a smaller size.'); },'image/png');
   };
   $('btn-copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(exportSVGString()); toast('SVG code copied.'); }catch(e){ toast('Copying was blocked by the browser.'); } };
-  $('btn-recipe').onclick=()=>{ const o=JSON.parse(snap()); const fonts=usedUserFonts(state); if(fonts.length) o.fonts=fonts; saveFile(`${fileStem()}.json`,JSON.stringify(o,null,1),'application/json'); };
+  $('btn-recipe').onclick=()=>saveFile(`${fileStem()}.json`,JSON.stringify(recipe(),null,1),'application/json');
+  $('btn-share').onclick=copyLink;
+  $('btn-folio').onclick=sendToFolio;
+  addEventListener('hashchange',openLink);
   $('seg-pdf').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ui.pdfLayout=b.dataset.v; renderExport(); });
   $('btn-book-pdf').onclick=()=>exportBookPDF();
   $('btn-book-png').onclick=()=>exportBookPNG();
@@ -963,8 +1041,7 @@ function bind(){
   $('file-recipe').onchange=async e=>{
     const file=e.target.files[0]; e.target.value=''; if(!file) return;
     try{ const o=JSON.parse(await file.text()); if(!validState(o)) throw 0;
-      if(Array.isArray(o.fonts)){ for(const f of o.fonts){ try{ await registerFont(f); }catch(e){} } saveUserFonts(); renderCodex(); delete o.fonts; }
-      state=normalise(o); selected=null; commit(); renderAll(); toast('Recipe loaded.'); }
+      await openRecipe(o); toast('Recipe loaded.'); }
     catch(err){ toast('That file is not a Sigil Grimoire recipe.'); }
   };
 }
@@ -973,6 +1050,7 @@ function bind(){
    START
    ===================================================================== */
 (async function init(){
+  if(location.hash==='#folio'&&window.opener) folio={};
   await loadUserFonts();
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('sigil-grimoire-v1')); }catch(e){}
   if(validState(saved)) state=normalise(saved);
@@ -980,6 +1058,7 @@ function bind(){
   selected=(state.rings.find(r=>r.type==='star')||{}).id||null;
   bind(); commit(); renderAll(); renderCodex(); renderExport();
   getDownloads();
+  if(folio) openFolio(); else openLink();
   // signs are placed by measuring them: draw again when a font arrives
   const redraw=()=>{ renderPlate(); renderArchetypes(true); };
   if(document.fonts){ document.fonts.addEventListener?.('loadingdone',redraw); document.fonts.ready.then(redraw); }

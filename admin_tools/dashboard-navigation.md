@@ -87,3 +87,4 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`.
 - **Circle.** The recipe is imported from the form too (Circle section), not only from the previews panel, which is closed at first beside a grid. Its text is folded.
 - **Preview.** Shows the binding, so the Cover field has a visible effect, and no longer flashes the folio opened before. **Open large** shows the whole spread; a single page scrolls.
 - The signs of the circle are centred on their drawn shape (`inkBox` in `scripts/sigil-engine.js`), on screen and in every export.
+- **Edit the circle** opens it in the Sigil Maker, in a new tab; **Send to the folio** there brings it back (then save as usual). The circle you had in the Sigil Maker is not touched.

@@ -1458,7 +1458,7 @@
                 // a folio's circle: imported, seldom typed; its text stays folded
                 if (key === 'recipe' && S.view.key === 'folio') {
                     const st = folioState(curRecord() || {});
-                    return wrap({ width: 'full' }, `${labelHtml(f, key)}<div class="row wrap"><button type="button" class="btn${st ? '' : ' primary'}" data-action="folio-import">${st ? 'Replace the circle…' : 'Import a recipe…'}</button>
+                    return wrap({ width: 'full' }, `${labelHtml(f, key)}<div class="row wrap">${folioButtons(!!st)}
                         <span class="muted">${st ? `Seed ${esc(st.seed)} · ${st.rings.length} rings` : 'No circle yet.'}</span></div>
                         <details class="recipe-src"><summary>Recipe text</summary><textarea id="${id}" class="mono" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(value ? JSON.stringify(value, null, 2) : '')}</textarea></details>${help}`);
                 }
@@ -2088,13 +2088,14 @@
         const fonts = rec.recipe && Array.isArray(rec.recipe.fonts) ? rec.recipe.fonts : [];
         for (const f of fonts) if (!ATH.sigil.USER_FONTS.find(x => x.id === f.id)) { try { await ATH.sigil.registerFont(f); } catch (e) { /* not a font */ } }
     }
+    const folioButtons = ok => `<button type="button" class="btn${ok ? '' : ' primary'}" data-action="folio-edit">${ok ? 'Edit the circle' : 'Make a circle'}</button><button type="button" class="btn" data-action="folio-import">${ok ? 'Replace from a file…' : 'Import a recipe…'}</button>`;
     function folioPreview(rec) {
         const ok = !!folioState(rec);
         const btn = (what, icon, label) => `<button class="btn" data-action="folio-export" data-what="${what}"${ok ? '' : ' disabled'}>${label}</button>`;
         return `<div class="box"><div class="box-head"><h4>The folio</h4>${ok ? '<button class="btn sm" data-action="folio-big">Open large</button>' : ''}</div>
             ${ok ? `<div class="folio-prev" id="folio-prev">${folioCache.url && folioCache.id === rec.id ? `<img src="${folioCache.url}" alt="The folio">` : '<p class="muted">Drawing the book…</p>'}</div>`
-                : `<p class="muted">No circle yet. Make one in the <a href="../sigil-maker.html" target="_blank">Sigil Maker</a>, click <b>Save recipe</b>, then import that file here.</p>`}
-            <div class="row wrap"><button class="btn${ok ? '' : ' primary'}" data-action="folio-import">${ok ? 'Replace the circle…' : 'Import a recipe…'}</button></div>
+                : `<p class="muted">No circle yet. “Make a circle” opens the Sigil Maker, which sends the circle back here.</p>`}
+            <div class="row wrap">${folioButtons(ok)}</div>
             <p class="hint">Text fields left empty keep the generated text; a single “-” leaves that part blank.</p></div>
             <div class="box"><h4>Export</h4>
             <div class="row wrap">${btn('pdf-spread', 'picture_as_pdf', 'PDF · A3 spread')}${btn('pdf-pages', 'picture_as_pdf', 'PDF · two A4 pages')}</div>
@@ -2119,6 +2120,31 @@
         folioCache.busy = false;
         if (folioCache.again) { folioCache.again = false; const r = curRecord(); if (r && S.view.key === 'folio') drawFolioPreview(r); }
     }
+    function setFolioCircle(rec, recipe) {
+        rec.recipe = recipe;
+        const st = ATH.sigil.normalise(JSON.parse(JSON.stringify(recipe)));
+        if (!rec.name || /^new /i.test(rec.name) || rec.name === rec.id) rec.name = ATH.sigil.buildLore(st).titleLa;
+        folioCache.key = ''; edited(true);
+    }
+    // “Edit the circle”: the Sigil Maker in its own tab. It asks for the circle when it is
+    // ready, and sends it back with “Send to the folio” (sigil-maker.html, openFolio).
+    const folioTabs = new Map();   // tab -> id of its folio
+    function folioEdit(rec) {
+        const tab = window.open('../sigil-maker.html#folio', '_blank');
+        if (tab) folioTabs.set(tab, rec.id); else toast('The browser blocked the new tab.');
+    }
+    window.addEventListener('message', e => {
+        const id = folioTabs.get(e.source), m = e.data, local = location.protocol === 'file:';
+        if (!id || !m || (!local && e.origin !== location.origin)) return;
+        const rec = (S.data.folio || []).find(r => r.id === id);
+        const answer = a => e.source.postMessage(a, local ? '*' : location.origin);
+        if (m.type === 'sigil-ready' && rec) answer({ type: 'sigil-edit', name: rec.name || rec.id, recipe: folioState(rec) ? rec.recipe : null });
+        if (m.type === 'sigil-recipe') {
+            const ok = !!rec && ATH.sigil.validState(m.recipe);
+            if (ok) { setFolioCircle(rec, m.recipe); toast(`Circle of “${rec.name}” updated — not saved yet`); }
+            answer({ type: 'sigil-saved', ok });
+        }
+    });
     function folioImport(rec) {
         const input = document.createElement('input');
         input.type = 'file'; input.accept = '.json,application/json';
@@ -2127,10 +2153,7 @@
             let o;
             try { o = JSON.parse(await file.text()); } catch (e) { toast('That file is not JSON.'); return; }
             if (!ATH.sigil.validState(o)) { toast('That file is not a Sigil Maker recipe.'); return; }
-            rec.recipe = o;
-            const st = ATH.sigil.normalise(JSON.parse(JSON.stringify(o)));
-            if (!rec.name || /^new /i.test(rec.name) || rec.name === rec.id) rec.name = ATH.sigil.buildLore(st).titleLa;
-            folioCache.key = ''; edited(true); toast('Circle imported — not saved yet');
+            setFolioCircle(rec, o); toast('Circle imported — not saved yet');
         };
         input.click();
     }
@@ -4993,6 +5016,7 @@
             case 'potion-import': potionImport(rec); break;
             case 'potion-refill': potionRefill(rec); break;
             case 'potion-clear': delete rec.potion; edited(true); toast('Potion removed (the card’s text is unchanged) — not saved yet'); break;
+            case 'folio-edit': folioEdit(rec); break;
             case 'folio-import': folioImport(rec); break;
             case 'folio-big': folioBig(rec, t.dataset.which || 'spread'); break;
             case 'folio-export': folioExport(rec, t.dataset.what); break;

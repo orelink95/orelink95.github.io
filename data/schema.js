@@ -1823,7 +1823,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 dmOnly: true,
                 sections: ['Left page', 'Right page', 'Book', 'Circle'],
                 fields: {
-                    recipe: { kind: 'json', label: 'Circle (recipe)', section: 'Circle', help: 'Made in the Sigil Maker with “Save recipe”.' },
+                    recipe: { kind: 'json', label: 'Circle (recipe)', section: 'Circle', help: 'Opens in the Sigil Maker, which sends it back here. A file saved there with “Save recipe” can also be imported.' },
                     note: { kind: 'text', label: 'DM note', long: true, section: 'Circle', help: 'For you: never printed.' },
                     folioLeft: { kind: 'text', label: 'Folio number', section: 'Left page', width: 'third', help: 'Top left, in italics.' },
                     chapter: { kind: 'text', label: 'Running head', section: 'Left page', width: 'third', help: 'Top right of the left page.' },

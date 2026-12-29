@@ -564,8 +564,14 @@ const RENDER = {
       if(step*chars.length>356){ step=356/chars.length; size=Math.max(6,rad(step)*p.r/S.adv); }
     }
     const total=step*chars.length;
-    const marks=new Set([S.sep,...Array.from(S.rep)]); // separators are centred on their own; ogham's sit on the stemline
     const start=p.fill==='repeat'?0:-total/2+step/2;
+    if(p.script==='ogham'){ // one unbroken stemline from each opening feather mark to its closing one
+      const at=i=>polar(p.r,p.dir==='in'?180-(start+i*step):start+i*step), n=seq.length;
+      const spans=p.fill==='repeat'?[...Array(chars.length/(n+4))].map((_,k)=>[k*(n+4)-2,k*(n+4)+n+1]):[[0,chars.length-1]];
+      spans.forEach(([a,b])=>{ const [x1,y1]=at(a),[x2,y2]=at(b);
+        it.push({k:'p',d:`M${f2(x1)} ${f2(y1)}A${f2(p.r)} ${f2(p.r)} 0 ${(b-a)*step>180?1:0} ${p.dir==='in'?0:1} ${f2(x2)} ${f2(y2)}`,ink:p.ink,w:size*.04}); });
+    }
+    const marks=new Set([S.sep,...Array.from(S.rep)]); // separators are centred on their own; ogham's sit on the stemline
     chars.forEach((ch,i)=>{
       if(ch===' ') return;
       const a = p.dir==='in' ? 180-(start+i*step) : start+i*step;
@@ -748,6 +754,7 @@ function inkBox(s,font){
 /* Baseline shift that centres the letters of an alphabet, the same for all of them */
 function lineShift(setId){
   const S=SETS[setId], key=`line|${setId}|${S.lower?1:0}`; if(inkCache.has(key)) return inkCache.get(key);
+  if(setId==='ogham'){ const b=inkBox('\u1680',S.font); if(!b) return null; const v=(b.top+b.bottom)/2; inkCache.set(key,v); return v; } // its space is the bare stemline
   const boxes=S.glyphs.map(gl=>inkBox(S.lower?gl.c.toLowerCase():gl.c,S.font));
   if(boxes.some(b=>!b)) return null;
   const mid=a=>a.sort((x,y)=>x-y)[a.length>>1];
@@ -864,6 +871,7 @@ const fontFamilyOf=id=>`SigilUser-${id}`;
 function abToB64(buf){ let s=''; const b=new Uint8Array(buf); for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); }
 function b64ToAb(b64){ const s=atob(b64); const b=new Uint8Array(s.length); for(let i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b.buffer; }
 async function registerFont(f){
+  if(!/^\w+$/.test(f.id)||!Object.values(FONT_MIME).includes(f.mime)) throw new Error('font');
   const ff=new FontFace(fontFamilyOf(f.id), b64ToAb(f.b64)); await ff.load(); document.fonts.add(ff);
   SETS_RAW[`font-${f.id}`]={label:f.name, plural:`${f.name} letters`, lore:`the ${f.name} alphabet`, font:`"${fontFamilyOf(f.id)}", Cinzel, "Noto Sans Symbols 2", serif`,
     alphabet:true, base:'latin', lower:!!f.lower, adv:.82, sep:'·', rep:'✠', glyphs:AZ, user:f.id};
@@ -1400,12 +1408,29 @@ function applyText(L,t){
    RECIPES (a saved circle: the Sigil Maker's "Save recipe" file)
    ===================================================================== */
 function validState(o){ return !!o && typeof o.seed==='string' && Array.isArray(o.rings) && o.rings.every(r=>r&&TYPES[r.type]&&r.p&&typeof r.id==='string'); }
+/* A recipe can come from someone else (a shared link, a file): every value is brought
+   back to the kind its ring type expects before anything is drawn or written in the page. */
+const isHex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+function cleanParams(type,p){
+  const T=TYPES[type], out={}, d={spin:'0',period:120,...T.d};
+  for(const k in d){
+    const v=p[k]===undefined?d[k]:p[k], f=[...T.fields,...COMMON_FIELDS].find(x=>x.key===k);
+    if(typeof d[k]==='number'){ const n=+v; out[k]=Number.isFinite(n)?Math.min(k==='count'||k==='n'?200:1000,Math.max(k==='period'||k==='count'||k==='n'||k==='size'?1:k==='offset'||k==='index'||k==='weight'?0:-1000,n)):d[k]; }
+    else if(typeof d[k]==='boolean') out[k]=!!v;
+    else if(k==='color') out[k]=isHex(v)?v:d[k];
+    else if(k==='set'||k==='script') out[k]=/^[\w-]{1,60}$/.test(v)?String(v):d[k];
+    else if(f&&Array.isArray(f.options)) out[k]=f.options.some(([id])=>id===String(v))?String(v):d[k];
+    else out[k]=String(v).slice(0,400);
+  }
+  return out;
+}
 function normalise(o){
+  o.seed=o.seed.slice(0,60); o.rings=o.rings.slice(0,200);
   o.arch=archById(o.arch).id; o.inkArch=archById(o.inkArch||o.arch).id; o.purpose=purposeById(o.purpose).id;
-  o.inkOverride=o.inkOverride||{}; o.weight=+o.weight||1; o.wash=o.wash!==false;
+  o.inkOverride=Object.fromEntries(Object.entries(o.inkOverride||{}).filter(([k,v])=>['primary','gilt','ink'].includes(k)&&isHex(v))); o.weight=+o.weight||1; o.wash=o.wash!==false;
   o.book={cover:bookColour((o.book||{}).cover).id, initial:bookColour((o.book||{}).initial).id};
   o.flavour=o.flavour==='fantasy'?'fantasy':'historical'; o.school=SCHOOLS.includes(o.school)?o.school:'';
-  o.rings.forEach(r=>{ r.p=Object.assign({spin:'0',period:120},TYPES[r.type].d,r.p); r.visible=r.visible!==false; r.locked=!!r.locked; });
+  o.rings.forEach(r=>{ if(!/^[\w-]{1,40}$/.test(r.id)) r.id=uid(); r.p=cleanParams(r.type,r.p); r.visible=r.visible!==false; r.locked=!!r.locked; });
   return o;
 }
 

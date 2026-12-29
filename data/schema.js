@@ -39,6 +39,8 @@ showIf    { key, is: [values] } | { key, set: true } | { key, empty: true } — 
           sibling field `key` has one of these values / has a value / has none. Hidden fields keep their value.
 lines     list: one item per line in a text box, instead of tags
 color     text: adds a colour picker            icon  text: Material Symbols name, previewed
+short     the heading of its column in a grid (default: the label)
+drawn     text holding an SVG path: its grid shows the drawing, in this viewBox
 suggest   text: offers the values the other records of the type already use in this field
 focus     text: a CSS position ("50% 30%") set with two sliders
 range     number: [min, max] adds a slider       choices  number: [[value, label], …] as a menu
@@ -50,7 +52,7 @@ create    ref: a “New” button beside it makes a record of that type, links i
 workspace  where it sits in the dashboard: 'atlas' (places, one tree) · 'cast' · 'chronicle' · 'codex' ·
            'tables' (pools, edited as a grid) · 'site' (behind the gear). None = 'tables'.
 group      its heading among the tables (and its colour)
-columns    the fields shown as columns of its grid (tables); none = the first short fields
+columns    the fields shown as columns of its grid (tables), the most useful first; none = the first short fields
 
 ※ TYPE OPTIONS ※
 order  { by, desc, within }  store.all(type) returns the records sorted by `by` (descending if `desc`), grouped by `within` if given;
@@ -1507,21 +1509,23 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             menuItem: {
                 label: 'Menu item', plural: 'Tavern menu pool', icon: 'restaurant', group: 'Markets', workspace: 'tables',
                 file: 'data/menu-items.json',
+                columns: ['category', 'desc', 'basePrice', 'minTier', 'maxTier', 'tags'],
                 fields: {
                     category: { kind: 'enum', enum: 'menuCategory', label: 'Category', required: true },
                     desc: { kind: 'text', label: 'Description', width: 'full' },
-                    basePrice: { kind: 'number', label: 'Base price (cp)', required: true, help: '× the tavern’s tier.' },
-                    minTier: { kind: 'enum', enum: 'tavernTier', label: 'From tier', required: true, help: 'The cheapest tavern that serves it.' },
-                    maxTier: { kind: 'enum', enum: 'tavernTier', label: 'Up to tier', required: true, help: 'The finest tavern that serves it.' },
+                    basePrice: { kind: 'number', label: 'Base price (cp)', short: 'Price', required: true, help: '× the tavern’s tier.' },
+                    minTier: { kind: 'enum', enum: 'tavernTier', label: 'From tier', short: 'From', required: true, help: 'The cheapest tavern that serves it.' },
+                    maxTier: { kind: 'enum', enum: 'tavernTier', label: 'Up to tier', short: 'Up to', required: true, help: 'The finest tavern that serves it.' },
                     tags: { kind: 'list', label: 'Tags', help: 'Taverns can require or exclude tags.' },
                 },
             },
             service: {
                 label: 'Tavern service', plural: 'Tavern services', icon: 'bed', group: 'Markets', workspace: 'tables',
                 file: 'data/services.json',
+                columns: ['desc', 'basePrice', 'unit'],
                 fields: {
                     desc: { kind: 'text', label: 'Description', width: 'full' },
-                    basePrice: { kind: 'number', label: 'Base price (cp)', required: true, help: '× the tavern’s tier.' },
+                    basePrice: { kind: 'number', label: 'Base price (cp)', short: 'Price', required: true, help: '× the tavern’s tier.' },
                     unit: { kind: 'text', label: 'Unit', help: 'per night, each…' },
                 },
             },
@@ -1530,13 +1534,14 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             shopGood: {
                 label: 'Shop good', plural: 'Shop goods pool', icon: 'storefront', group: 'Markets', workspace: 'tables',
                 file: 'data/shop-goods.json',
+                columns: ['category', 'desc', 'basePrice', 'unit', 'minTier', 'maxTier', 'tags'],
                 fields: {
                     category: { kind: 'enum', enum: 'shopCategory', label: 'Shelf', required: true },
                     desc: { kind: 'text', label: 'Description', width: 'full' },
-                    basePrice: { kind: 'number', label: 'Base price (cp)', required: true, help: '× the shop’s tier and price level.' },
+                    basePrice: { kind: 'number', label: 'Base price (cp)', short: 'Price', required: true, help: '× the shop’s tier and price level.' },
                     unit: { kind: 'text', label: 'Unit', help: 'each, 50 ft, 20 arrows…' },
-                    minTier: { kind: 'enum', enum: 'tavernTier', label: 'From tier', required: true, help: 'The cheapest shop that stocks it.' },
-                    maxTier: { kind: 'enum', enum: 'tavernTier', label: 'Up to tier', required: true, help: 'The finest shop that stocks it.' },
+                    minTier: { kind: 'enum', enum: 'tavernTier', label: 'From tier', short: 'From', required: true, help: 'The cheapest shop that stocks it.' },
+                    maxTier: { kind: 'enum', enum: 'tavernTier', label: 'Up to tier', short: 'Up to', required: true, help: 'The finest shop that stocks it.' },
                     tags: { kind: 'list', label: 'Tags', help: 'illicit = only fences sell it.' },
                 },
             },
@@ -1574,10 +1579,11 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             templeService: {
                 label: 'Temple service', plural: 'Temple services', icon: 'healing', group: 'Faith', workspace: 'tables',
                 file: 'data/temple-services.json',
+                columns: ['category', 'desc', 'basePrice', 'unit'],
                 fields: {
                     category: { kind: 'enum', enum: 'templeCategory', label: 'Kind', required: true },
                     desc: { kind: 'text', label: 'Description', width: 'full' },
-                    basePrice: { kind: 'number', label: 'Base price (cp)', required: true, help: '× the temple’s wealth.' },
+                    basePrice: { kind: 'number', label: 'Base price (cp)', short: 'Price', required: true, help: '× the temple’s wealth.' },
                     unit: { kind: 'text', label: 'Unit', help: 'per casting, each…' },
                 },
             },
@@ -1585,10 +1591,11 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             blessing: {
                 label: 'Blessing', plural: 'Blessings', icon: 'volunteer_activism', group: 'Faith', workspace: 'tables',
                 file: 'data/blessings.json',
+                columns: ['text', 'effect', 'deities'],
                 fields: {
-                    text: { kind: 'text', label: 'What the worshipper feels or sees', long: true, required: true, help: 'Shown to the player.' },
+                    text: { kind: 'text', label: 'What the worshipper feels or sees', short: 'What it feels like', long: true, required: true, help: 'Shown to the player.' },
                     effect: { kind: 'text', label: 'Effect in play', width: 'full', help: 'Optional; shown under the text.' },
-                    deities: { kind: 'refs', to: ['deity'], label: 'Only at the temples of', help: 'None = any temple.' },
+                    deities: { kind: 'refs', to: ['deity'], label: 'Only at the temples of', short: 'Only at', help: 'None = any temple.' },
                 },
             },
 
@@ -1637,14 +1644,15 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             practice: {
                 label: 'Practice', plural: 'Practices', icon: 'visibility', group: 'Divination', workspace: 'tables',
                 file: 'data/practices.json',
+                columns: ['method', 'desc', 'basePrice', 'unit', 'deck', 'pieceSet', 'spreads'],
                 fields: {
                     method: { kind: 'enum', enum: 'divinationMethod', label: 'Method', required: true },
                     desc: { kind: 'text', label: 'Description', width: 'full', help: 'Under its name on the Readings tab.' },
-                    basePrice: { kind: 'number', label: 'Base price (cp)', help: '× the seer’s wealth. Empty = “Donation”.' },
+                    basePrice: { kind: 'number', label: 'Base price (cp)', short: 'Price', help: '× the seer’s wealth. Empty = “Donation”.' },
                     unit: { kind: 'text', label: 'Unit', help: 'per reading, per question…' },
                     icon: { kind: 'text', label: 'Icon', icon: true, help: 'Material Symbols name, on the omen tile. Empty = visibility.' },
                     deck: { kind: 'ref', to: ['deck'], label: 'Deck', help: 'The cards it draws from.', showIf: { key: 'method', is: ['cards'] } },
-                    spreads: { kind: 'refs', to: ['spread'], label: 'Spreads offered', help: 'The player picks one. None = every spread.', showIf: { key: 'method', is: ['cards'] } },
+                    spreads: { kind: 'refs', to: ['spread'], label: 'Spreads offered', short: 'Spreads', help: 'The player picks one. None = every spread.', showIf: { key: 'method', is: ['cards'] } },
                     /* Cast practices: pieces of a set thrown on a round cloth whose rings say what they speak of */
                     pieceSet: { kind: 'ref', to: ['pieceSet'], label: 'Piece set', help: 'The stones (or bones) it throws.', showIf: { key: 'method', is: ['cast'] } },
                     castCount: { kind: 'number', label: 'Pieces cast', help: 'Taken at random from the set. Empty = the whole set.', showIf: { key: 'method', is: ['cast'] } },
@@ -1666,6 +1674,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             deck: {
                 label: 'Deck', plural: 'Decks', icon: 'style', group: 'Divination', workspace: 'tables',
                 file: 'data/decks.json',
+                columns: ['desc', 'noReversals'],
                 fields: {
                     desc: { kind: 'text', label: 'Description', width: 'full' },
                     back: { kind: 'image', label: 'Back of the cards', help: 'Tarot size, upright (70 × 120). Empty = a plain patterned back.' },
@@ -1675,28 +1684,30 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             fortuneCard: {
                 label: 'Card', plural: 'Cards', icon: 'playing_cards', group: 'Divination', workspace: 'tables',
                 file: 'data/fortune-cards.json',
+                columns: ['deck', 'number', 'keywords', 'upright', 'reversed', 'tone', 'reversedTone'],
                 order: { by: 'number', within: 'deck' },
                 sections: ['Card', 'Meanings', 'In a reading'],
                 fields: {
                     deck: { kind: 'ref', to: ['deck'], label: 'Deck', required: true },
-                    number: { kind: 'number', label: 'Number', help: 'Its place in the deck (0 = The Fool). Shown as a Roman numeral when there is no picture.' },
+                    number: { kind: 'number', label: 'Number', short: 'No.', help: 'Its place in the deck (0 = The Fool). Shown as a Roman numeral when there is no picture.' },
                     image: { kind: 'image', label: 'Picture', help: 'The whole face of the card, tarot size, upright (70 × 120).' },
                     keywords: { kind: 'list', label: 'Keywords', help: 'Shown over its meaning (upright).' },
-                    upright: { kind: 'text', label: 'Upright meaning', long: true, required: true, section: 'Meanings' },
+                    upright: { kind: 'text', label: 'Upright meaning', short: 'Upright', long: true, required: true, section: 'Meanings' },
                     reversedKeywords: { kind: 'list', label: 'Keywords (reversed)', section: 'Meanings' },
-                    reversed: { kind: 'text', label: 'Reversed meaning', long: true, section: 'Meanings', help: 'Empty = the upright meaning, marked reversed.' },
+                    reversed: { kind: 'text', label: 'Reversed meaning', short: 'Reversed', long: true, section: 'Meanings', help: 'Empty = the upright meaning, marked reversed.' },
                     /* The seer's interpretation of the whole spread (scripts/divination.js) */
                     essence: { kind: 'text', label: 'Essence (upright)', long: true, section: 'In a reading', help: 'A phrase the seer slots into each position’s sentences: “a first step taken in the dark”. Starts lower-case, no full stop. Empty = its keywords.' },
                     reversedEssence: { kind: 'text', label: 'Essence (reversed)', long: true, section: 'In a reading', help: 'Empty = its reversed keywords.' },
                     counsel: { kind: 'text', label: 'Counsel (upright)', long: true, section: 'In a reading', help: 'The seer’s advice, a full sentence, when it lies in the spread’s key position.' },
                     reversedCounsel: { kind: 'text', label: 'Counsel (reversed)', long: true, section: 'In a reading' },
-                    tone: { kind: 'enum', enum: 'readingTone', label: 'Tone (upright)', section: 'In a reading', help: 'Sets the closing words of the reading. Empty = neutral.' },
-                    reversedTone: { kind: 'enum', enum: 'readingTone', label: 'Tone (reversed)', section: 'In a reading', help: 'Empty = one step darker than upright.' },
+                    tone: { kind: 'enum', enum: 'readingTone', label: 'Tone (upright)', short: 'Tone', section: 'In a reading', help: 'Sets the closing words of the reading. Empty = neutral.' },
+                    reversedTone: { kind: 'enum', enum: 'readingTone', label: 'Tone (reversed)', short: 'Reversed tone', section: 'In a reading', help: 'Empty = one step darker than upright.' },
                 },
             },
             spread: {
                 label: 'Spread', plural: 'Spreads', icon: 'view_column', group: 'Divination', workspace: 'tables',
                 file: 'data/spreads.json',
+                columns: ['desc', 'layout', 'positions', 'keyPosition'],
                 fields: {
                     desc: { kind: 'text', label: 'Description', width: 'full', help: 'Under the spread’s name in the player’s choice.' },
                     layout: { kind: 'enum', enum: 'spreadLayout', label: 'Layout', help: 'Empty = a row. Free: each position’s Column and Row place it.' },
@@ -1722,7 +1733,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             pieceSet: {
                 label: 'Piece set', plural: 'Piece sets', icon: 'stacks', group: 'Divination', workspace: 'tables',
                 file: 'data/piece-sets.json',
-                columns: ['look', 'pieceColour', 'glyphColour'],
+                columns: ['desc', 'look', 'pieceColour', 'glyphColour', 'glyphGlow', 'noReversals'],
                 fields: {
                     desc: { kind: 'text', label: 'Description', width: 'full' },
                     look: { kind: 'enum', enum: 'pieceLook', label: 'Look', help: 'The shape and shading of the pieces. Empty = rune stones.' },
@@ -1735,18 +1746,19 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             castPiece: {
                 label: 'Piece', plural: 'Pieces', icon: 'hexagon', group: 'Divination', workspace: 'tables',
                 file: 'data/cast-pieces.json',
+                columns: ['pieceSet', 'number', 'glyph', 'keywords', 'meaning', 'reversed', 'tone', 'symmetric'],
                 order: { by: 'number', within: 'pieceSet' },
                 sections: ['Piece', 'Meanings', 'In a reading'],
                 fields: {
                     pieceSet: { kind: 'ref', to: ['pieceSet'], label: 'Set', required: true },
-                    number: { kind: 'number', label: 'Number', help: 'Its order in the set.' },
-                    glyph: { kind: 'text', label: 'Glyph (drawn)', width: 'full', help: 'SVG path in a 10 × 16 box, stroked (M3 0V16M3 5L8 1…). Used when there is no picture.' },
+                    number: { kind: 'number', label: 'Number', short: 'No.', help: 'Its order in the set.' },
+                    glyph: { kind: 'text', label: 'Glyph (drawn)', drawn: '-1 -1 12 18', short: 'Glyph', width: 'full', help: 'SVG path in a 10 × 16 box, stroked (M3 0V16M3 5L8 1…). Used when there is no picture.' },
                     image: { kind: 'image', label: 'Glyph (picture)', help: 'An SVG or PNG, black on transparent: tinted with the set’s glyph colour.' },
                     symmetric: { kind: 'boolean', label: 'No merkstave', help: 'Looks the same upside down: never read reversed.' },
                     keywords: { kind: 'list', label: 'Keywords' },
                     meaning: { kind: 'text', label: 'Meaning', long: true, required: true, section: 'Meanings' },
                     reversedKeywords: { kind: 'list', label: 'Keywords (merkstave)', section: 'Meanings' },
-                    reversed: { kind: 'text', label: 'Meaning (merkstave)', long: true, section: 'Meanings', help: 'Empty = the meaning, marked merkstave.' },
+                    reversed: { kind: 'text', label: 'Meaning (merkstave)', short: 'Merkstave', long: true, section: 'Meanings', help: 'Empty = the meaning, marked merkstave.' },
                     essence: { kind: 'text', label: 'Essence', long: true, section: 'In a reading', help: 'As on cards: a phrase slotted into the rings’ sentences. Empty = its keywords.' },
                     reversedEssence: { kind: 'text', label: 'Essence (merkstave)', long: true, section: 'In a reading' },
                     counsel: { kind: 'text', label: 'Counsel', long: true, section: 'In a reading', help: 'Given when it lies nearest the centre.' },
@@ -1762,13 +1774,13 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             readingRule: {
                 label: 'Reading rule', plural: 'Reading rules', icon: 'psychology_alt', group: 'Divination', workspace: 'tables',
                 file: 'data/reading-rules.json',
-                columns: ['when', 'deck'],
+                columns: ['when', 'texts', 'cards', 'deck', 'position', 'orientation', 'spreads'],
                 fields: {
                     when: { kind: 'enum', enum: 'readingPattern', label: 'When', required: true },
                     deck: { kind: 'ref', to: ['deck', 'pieceSet'], label: 'Deck or set', help: 'Empty = every deck and set. Card rules belong to their cards’ deck.', showIf: { key: 'when', is: ['allReversed', 'mostReversed', 'allUpright', 'rising', 'falling', 'heartEmpty', 'mostDown', 'twoReversed', 'offCloth', 'allDown', 'bright', 'mixed', 'dark'] } },
-                    spreads: { kind: 'refs', to: ['spread'], label: 'Only in the spreads', help: 'Card readings. None = every spread.' },
-                    cards: { kind: 'refs', to: ['fortuneCard', 'castPiece'], label: 'Cards or pieces', help: 'A card rule: any of them. Together: all of them, anywhere in the reading (face up, for pieces).', showIf: { key: 'when', is: ['card', 'together'] } },
-                    position: { kind: 'number', label: 'At position', help: '1 = the first laid (cards) or the first ring (casts). Empty = anywhere.', showIf: { key: 'when', is: ['card'] } },
+                    spreads: { kind: 'refs', to: ['spread'], label: 'Only in the spreads', short: 'Only in', help: 'Card readings. None = every spread.' },
+                    cards: { kind: 'refs', to: ['fortuneCard', 'castPiece'], label: 'Cards or pieces', short: 'Cards', help: 'A card rule: any of them. Together: all of them, anywhere in the reading (face up, for pieces).', showIf: { key: 'when', is: ['card', 'together'] } },
+                    position: { kind: 'number', label: 'At position', short: 'At', help: '1 = the first laid (cards) or the first ring (casts). Empty = anywhere.', showIf: { key: 'when', is: ['card'] } },
                     orientation: { kind: 'enum', enum: 'cardOrientation', label: 'Drawn', help: 'Empty = either way.', showIf: { key: 'when', is: ['card'] } },
                     texts: { kind: 'list', label: 'What the seer says', lines: true, required: true, help: 'One per line; one is chosen. {card} = the card or piece found (card rules); {n} = how many (pieces off the cloth).' },
                     method: { kind: 'enum', enum: 'divinationMethod', label: 'Only for', help: 'Closings: cards or casts. Empty = both.', showIf: { key: 'when', is: ['bright', 'mixed', 'dark'] } },
@@ -1778,6 +1790,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             omen: {
                 label: 'Omen', plural: 'Omens', icon: 'flare', group: 'Divination', workspace: 'tables',
                 file: 'data/omens.json',
+                columns: ['practice', 'text', 'meaning'],
                 fields: {
                     practice: { kind: 'ref', to: ['practice'], label: 'Practice', required: true, help: 'An omen practice (bone casting, tea leaves…).' },
                     text: { kind: 'text', label: 'What the seer sees', long: true, required: true },
@@ -1790,6 +1803,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             prophecy: {
                 label: 'Prophecy', plural: 'Prophecies', icon: 'auto_awesome', group: 'Divination', workspace: 'tables',
                 file: 'data/prophecies.json',
+                columns: ['where', 'campaigns', 'practice', 'spread', 'cards'],
                 sections: ['Prophecy', 'The reading', 'DM only'],
                 fields: {
                     where: { kind: 'ref', to: ['poi'], label: 'Read at', required: true, help: 'A POI with a divination block.' },
@@ -1813,17 +1827,17 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 },
             },
             /* A grimoire folio of the Sigil Maker with the DM's own words. DM only: the whole
-               file is git-ignored, the site never loads it (dmOnly), the dashboard previews and
-               exports it (scripts/sigil-engine.js). Text fields: empty = the generated text,
+               file is git-ignored, the site never loads it (dmOnly). It is edited in the Sigil Maker
+               itself, inside the dashboard (admin_tools/folio-studio.js). Text fields: empty = the generated text,
                a single "-" = leave that part blank. */
             folio: {
                 label: 'Folio', plural: 'Folios', icon: 'import_contacts', group: 'Generators', workspace: 'tables',
                 file: 'data/folios.json',
-                columns: ['title', 'subtitle', 'chapter', 'coverColour', 'initialColour'],
+                columns: ['title', 'subtitle', 'note', 'chapter', 'coverColour', 'initialColour'],
                 dmOnly: true,
                 sections: ['Left page', 'Right page', 'Book', 'Circle'],
                 fields: {
-                    recipe: { kind: 'json', label: 'Circle (recipe)', section: 'Circle', help: 'Opens in the Sigil Maker, which sends it back here. A file saved there with “Save recipe” can also be imported.' },
+                    recipe: { kind: 'json', label: 'Circle (recipe)', section: 'Circle', help: 'Drawn in the folio editor (the Sigil Maker).' },
                     note: { kind: 'text', label: 'DM note', long: true, section: 'Circle', help: 'For you: never printed.' },
                     folioLeft: { kind: 'text', label: 'Folio number', section: 'Left page', width: 'third', help: 'Top left, in italics.' },
                     chapter: { kind: 'text', label: 'Running head', section: 'Left page', width: 'third', help: 'Top right of the left page.' },
@@ -1850,7 +1864,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     flavour: { kind: 'enum', enum: 'loreFlavour', label: 'Flavour', section: 'Book', width: 'half', help: 'The voice of the generated text: Latin grimoire, or arcane tome of the D&D world. Empty = the circle’s own.' },
                     school: { kind: 'enum', enum: 'spellSchool', label: 'School (fantasy)', section: 'Book', width: 'half', help: 'Arcane tome only. Empty = the circle’s own, or picked from its purpose.' },
                     coverColour: { kind: 'enum', enum: 'bookColour', label: 'Cover', section: 'Book', width: 'half', help: 'The leather of the book PNG. Empty = the circle’s own (picked in the Sigil Maker).' },
-                    initialColour: { kind: 'enum', enum: 'bookColour', label: 'Illuminated initial', section: 'Book', width: 'half', help: 'Empty = the circle’s own (picked in the Sigil Maker).' },
+                    initialColour: { kind: 'enum', enum: 'bookColour', label: 'Illuminated initial', short: 'Initial', section: 'Book', width: 'half', help: 'Empty = the circle’s own (picked in the Sigil Maker).' },
                 },
             },
             /*-------------------------------------======= POTION MAKER =======-------------------------------------*/
@@ -1863,6 +1877,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             solvent: {
                 label: 'Solvent', plural: 'Solvents', icon: 'water_drop', group: 'Alchemy', workspace: 'tables',
                 file: 'data/solvents.json',
+                columns: ['tag', 'dcMod', 'viscosity', 'smell', 'taste', 'shelfLife', 'lore'],
                 sections: ['Reagent', 'Senses'],
                 fields: {
                     tag: { kind: 'enum', enum: 'potionTag', label: 'Property', required: true, width: 'half', help: 'Reacts with the active principle’s property.' },
@@ -1870,26 +1885,26 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     shelfLife: { kind: 'text', label: 'Keeps for', section: 'Senses', width: 'third', help: 'e.g. 6 months, indefinite' },
                     smell: { kind: 'text', label: 'Smell', section: 'Senses', help: 'After “exhaling notes of…”' },
                     taste: { kind: 'text', label: 'Taste', section: 'Senses', help: 'After “It tastes of…”' },
-                    dcMod: { kind: 'number', label: 'Craft DC', width: 'half', choices: [[-1, '−1 (forgiving)'], [1, '+1'], [2, '+2'], [3, '+3 (treacherous)']], help: 'Added to the potion’s craft DC. Empty = 0.' },
+                    dcMod: { kind: 'number', label: 'Craft DC', short: 'DC', width: 'half', choices: [[-1, '−1 (forgiving)'], [1, '+1'], [2, '+2'], [3, '+3 (treacherous)']], help: 'Added to the potion’s craft DC. Empty = 0.' },
                     lore: { kind: 'text', label: 'Lore', long: true, help: 'One line players can read: where it comes from.' },
                 },
             },
             principle: {
                 label: 'Active principle', plural: 'Active principles', icon: 'local_florist', group: 'Alchemy', workspace: 'tables',
-                columns: ['epithet', 'code', 'form', 'tag', 'rarity', 'kit', 'dcMod'],
                 file: 'data/principles.json',
+                columns: ['tag', 'effect', 'rarity', 'form', 'epithet', 'kit', 'dcMod', 'code'],
                 sections: ['Reagent', 'Potion', 'Bottle'],
                 fields: {
                     epithet: { kind: 'text', label: 'Title ending', section: 'Potion', width: 'half', help: 'e.g. “of Vital Mending”' },
                     form: { kind: 'enum', enum: 'potionForm', label: 'Form', section: 'Potion', width: 'quarter', help: 'Empty = Draught.' },
-                    code: { kind: 'text', label: 'Index code', section: 'Bottle', width: 'quarter', help: 'On the label, e.g. HEL-01' },
+                    code: { kind: 'text', label: 'Index code', short: 'Code', section: 'Bottle', width: 'quarter', help: 'On the label, e.g. HEL-01' },
                     biome: { kind: 'text', label: 'Found in', width: 'half' },
                     tag: { kind: 'enum', enum: 'potionTag', label: 'Property', required: true, width: 'half', help: 'Reacts with the solvent’s and with the catalyst’s.' },
                     rarity: { kind: 'enum', enum: 'potionRarity', label: 'Rarity', section: 'Potion', width: 'quarter', help: 'Sets the potion’s rarity, value and base craft DC.' },
                     color: { kind: 'text', color: true, label: 'Colour (top of the liquid)', section: 'Bottle', width: 'third' },
                     texture: { kind: 'enum', enum: 'potionTexture', label: 'Liquid', section: 'Bottle', width: 'third' },
                     kit: { kind: 'enum', enum: 'potionKit', label: 'Crafted with', section: 'Potion', width: 'half', help: 'Empty = Alchemist’s Supplies.' },
-                    dcMod: { kind: 'number', label: 'Craft DC', width: 'half', choices: [[1, '+1'], [2, '+2'], [3, '+3 (treacherous)']], help: 'Added to the potion’s craft DC. Empty = 0.' },
+                    dcMod: { kind: 'number', label: 'Craft DC', short: 'DC', width: 'half', choices: [[1, '+1'], [2, '+2'], [3, '+3 (treacherous)']], help: 'Added to the potion’s craft DC. Empty = 0.' },
                     lore: { kind: 'text', label: 'Lore', long: true, help: 'One line players can read: what it is.' },
                     effect: { kind: 'text', label: 'Effect', long: true, section: 'Potion', help: 'What the potion does, in 5.5e wording. DM only: the site never shows it; it goes on an item card when you make one.' },
                 },
@@ -1897,15 +1912,16 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             catalyst: {
                 label: 'Catalyst', plural: 'Catalysts', icon: 'bolt', group: 'Alchemy', workspace: 'tables',
                 file: 'data/catalysts.json',
+                columns: ['tag', 'modifier', 'rarity', 'prefix', 'form', 'stabilizes', 'dcMod'],
                 sections: ['Reagent', 'Potion'],
                 fields: {
                     prefix: { kind: 'text', label: 'Title beginning', section: 'Potion', width: 'half', help: 'e.g. “Void-Touched”' },
-                    form: { kind: 'enum', enum: 'potionForm', label: 'Changes the form to', section: 'Potion', width: 'half', help: 'Empty = keeps the active principle’s form.' },
+                    form: { kind: 'enum', enum: 'potionForm', label: 'Changes the form to', short: 'New form', section: 'Potion', width: 'half', help: 'Empty = keeps the active principle’s form.' },
                     tag: { kind: 'enum', enum: 'potionTag', label: 'Property', required: true, width: 'half', help: 'Reacts with the active principle’s property.' },
                     rarity: { kind: 'enum', enum: 'potionRarity', label: 'Grade', width: 'half', help: 'Raises the value; two grades above the active principle, it also lifts the potion’s rarity one step.' },
                     color: { kind: 'text', color: true, label: 'Colour (bottom of the liquid)', width: 'third' },
-                    dcMod: { kind: 'number', label: 'Craft DC', width: 'third', choices: [[1, '+1'], [2, '+2'], [3, '+3'], [5, '+5 (masterwork)']], help: 'Added to the potion’s craft DC. Empty = 0.' },
-                    stabilizes: { kind: 'boolean', label: 'Stops every reaction', help: 'With this catalyst the reagents never react, whatever their properties.' },
+                    dcMod: { kind: 'number', label: 'Craft DC', short: 'DC', width: 'third', choices: [[1, '+1'], [2, '+2'], [3, '+3'], [5, '+5 (masterwork)']], help: 'Added to the potion’s craft DC. Empty = 0.' },
+                    stabilizes: { kind: 'boolean', label: 'Stops every reaction', short: 'Stops reactions', help: 'With this catalyst the reagents never react, whatever their properties.' },
                     lore: { kind: 'text', label: 'Lore', long: true, help: 'One line players can read: what it is.' },
                     modifier: { kind: 'text', label: 'What it changes', long: true, section: 'Potion', help: 'In 5.5e wording. DM only, like an active principle’s effect.' },
                 },
@@ -1913,10 +1929,11 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             vessel: {
                 label: 'Vessel', plural: 'Vessels', icon: 'science', group: 'Alchemy', workspace: 'tables',
                 file: 'data/vessels.json',
+                columns: ['glass', 'slots', 'faceted'],
                 fields: {
-                    slots: { kind: 'number', label: 'Carrying slots', width: 'third', help: 'Empty = 1.' },
-                    faceted: { kind: 'boolean', label: 'Flat-sided glass', help: 'Straight label and facet lines instead of round shading.' },
-                    glass: { kind: 'text', label: 'Outline (SVG path)', long: true, required: true, help: 'One closed outline in a 200 × 260 box, centred on x = 100, with absolute M L H V C Q Z only. The mouth is the same on every vessel (lip 81–119 at y 54–60, neck 85–115). tools/make-vessels.js writes these from half-profiles.' },
+                    slots: { kind: 'number', label: 'Carrying slots', short: 'Slots', width: 'third', help: 'Empty = 1.' },
+                    faceted: { kind: 'boolean', label: 'Flat-sided glass', short: 'Flat-sided', help: 'Straight label and facet lines instead of round shading.' },
+                    glass: { kind: 'text', label: 'Outline (SVG path)', drawn: '0 0 200 260', short: 'Outline', long: true, required: true, help: 'One closed outline in a 200 × 260 box, centred on x = 100, with absolute M L H V C Q Z only. The mouth is the same on every vessel (lip 81–119 at y 54–60, neck 85–115). tools/make-vessels.js writes these from half-profiles.' },
                 },
             },
             /* What happens when two properties meet. The active principle reacts with the solvent and
@@ -1925,14 +1942,15 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             reaction: {
                 label: 'Reaction', plural: 'Reactions', icon: 'bubble_chart', group: 'Alchemy', workspace: 'tables',
                 file: 'data/reactions.json',
+                columns: ['first', 'second', 'triad', 'kind', 'effect', 'dc', 'value'],
                 fields: {
                     first: { kind: 'enum', enum: 'potionTag', label: 'Property', required: true, width: 'third' },
                     second: { kind: 'enum', enum: 'potionTag', label: 'Meets', required: true, width: 'third', help: 'The same property twice = two reagents that share it.' },
-                    triad: { kind: 'boolean', label: 'Triad: all three reagents share that property' },
+                    triad: { kind: 'boolean', label: 'Triad: all three reagents share that property', short: 'Triad' },
                     kind: { kind: 'enum', enum: 'reactionKind', label: 'Kind', required: true, width: 'third', help: 'A synergy adds 20% to the value and 1 to the craft DC; an adverse reaction takes 20% off and adds 2.' },
                     effect: { kind: 'text', label: 'Effect', long: true, help: 'In 5.5e wording. DM only, like an active principle’s effect.' },
-                    dc: { kind: 'number', label: 'Craft DC (instead)', width: 'third', help: 'Empty = by kind.' },
-                    value: { kind: 'number', label: 'Value × (instead)', width: 'third', help: 'e.g. 1.5. Empty = by kind.' },
+                    dc: { kind: 'number', label: 'Craft DC (instead)', short: 'DC', width: 'third', help: 'Empty = by kind.' },
+                    value: { kind: 'number', label: 'Value × (instead)', short: 'Value ×', width: 'third', help: 'e.g. 1.5. Empty = by kind.' },
                 },
             },
         },

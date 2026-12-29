@@ -186,6 +186,8 @@
         camp: null,        // the campaign the lists show (null: settings.currentCampaign, 'all': every one)
         recent: [],        // [{type, id}] last opened, newest first (home page)
         gridQ: {},         // table -> the grid's filter
+        gridF: {},         // table -> {column: the only value shown}
+        gridOpen: {},      // table -> Set of the groups shown unfolded
         gridSort: {},      // table -> {key, dir}
         assets: {},        // path -> text of a file to write on save (map icon pictures)
         removals: new Set(), // paths of files to delete on save
@@ -331,12 +333,14 @@
             rebuild();
             if (where && where.view && (where.view.kind === 'single' || (TYPES[where.view.key] && (!where.sel || S.data[where.view.key].some(r => r.id === where.sel))))) select(where.view, where.sel);
             else { if (S.view.kind === 'type' && S.sel && !S.data[S.view.key].some(r => r.id === S.sel)) S.sel = null; renderAll(); }
+            if (isBoard() && S.page !== 'home') renderBoard(true);
         } finally { H.mute = false; }
         histButtons();
         draftSchedule();
         toast(`${back ? 'Undone' : 'Redone'}${what.length ? ` (${what.slice(0, 3).join(', ')})` : ''} — Ctrl ${back ? 'Shift Z redoes' : 'Z undoes'}`);
     }
-    const undo = () => histGo(H.at - 1), redo = () => histGo(H.at + 1);
+    const histStep = d => { if (H.timer) histCommit(); histGo(H.at + d); };   // an edit still waiting is a step of its own
+    const undo = () => histStep(-1), redo = () => histStep(1);
     function histButtons() {
         const u = $('#undo-btn'), r = $('#redo-btn');
         if (u) u.disabled = H.at <= 0;
@@ -1191,7 +1195,7 @@
         $('#home').hidden = !home;
         $('#board').hidden = !board;
         $('#editor').hidden = home;
-        if (home) { applySide(); renderHome(); rememberUI(); return; }
+        if (home) { app.classList.remove('folio-open'); applySide(); renderHome(); rememberUI(); return; }
         if (board) renderBoard();
         renderEditor();
         applySide();
@@ -1383,7 +1387,7 @@
     const colOf = (key, sf) => sf.kind === 'number' ? 'minmax(56px,.55fr)'
         : /^(name|title|label)$/.test(key) ? 'minmax(100px,1.4fr)'
             : sf.kind === 'boolean' ? '56px'
-                : /desc|description|text/.test(key) && sf.kind === 'text' ? 'minmax(110px,2fr)'
+                : /desc|description|text|notes|value/.test(key) && sf.kind === 'text' ? 'minmax(110px,2fr)'
                     : 'minmax(72px,1fr)';
 
     function fieldHtml(f, key, value, path, holder) {
@@ -1455,13 +1459,6 @@
                     <p class="help">Written on save from “${esc((curDef().fields[f.from] || {}).label || f.from)}” and “${esc((curDef().fields[f.password] || {}).label || f.password)}”. Players see the secret only after typing the password.</p>`);
             }
             case 'json':
-                // a folio's circle: imported, seldom typed; its text stays folded
-                if (key === 'recipe' && S.view.key === 'folio') {
-                    const st = folioState(curRecord() || {});
-                    return wrap({ width: 'full' }, `${labelHtml(f, key)}<div class="row wrap">${folioButtons(!!st)}
-                        <span class="muted">${st ? `Seed ${esc(st.seed)} · ${st.rings.length} rings` : 'No circle yet.'}</span></div>
-                        <details class="recipe-src"><summary>Recipe text</summary><textarea id="${id}" class="mono" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(value ? JSON.stringify(value, null, 2) : '')}</textarea></details>${help}`);
-                }
                 return wrap({ width: 'full' }, `${labelHtml(f, key, id)}<textarea id="${id}" class="mono auto" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(JSON.stringify(value ?? [], null, 2))}</textarea>${help}`);
             default:
                 return wrap({ width: 'full' }, `${labelHtml(f, key)}<em>Unknown field kind "${esc(f.kind)}"</em>`);
@@ -1563,12 +1560,16 @@
             <button class="btn icon" data-action="move" data-dir="1" data-path="${pathAttr([...path, i])}" title="Move down" ${i === arr.length - 1 ? 'disabled' : ''}><span class="material-symbols-outlined">arrow_downward</span></button>
             <button class="btn icon" data-action="remove" data-path="${pathAttr([...path, i])}" title="Remove"><span class="material-symbols-outlined">close</span></button></span>`;
         if (tableable(f)) {
-            const subs = Object.entries(f.fields);
-            const cols = `grid-template-columns:${subs.map(([k, sf]) => colOf(k, sf)).join(' ')} auto`;
+            const subs = Object.entries(f.fields), label = (k, sf) => `${esc(sf.label || k)}${sf.required ? '<i class="req">*</i>' : ''}`;
+            const long = ([k, sf]) => sf.kind === 'text' && /desc|text|notes|value/.test(k);
+            // texts wrap: nothing is cut
+            const ctl = (sf, v, p) => (sf.kind === 'text' && !sf.icon && !sf.color && !sf.focus && !sf.suggest
+                ? controlHtml({ ...sf, long: true }, v, p, fid(p)).replace('<textarea', '<textarea data-oneline').replace('rows="2"', 'rows="1"') : controlHtml(sf, v, p, fid(p)));
+            const cols = `--cols:${subs.map(([k, sf]) => colOf(k, sf)).join(' ')} 92px`;
             return `<div class="sub">${headOf()}
-                ${arr.length ? `<div class="otable" style="${cols}">
-                    ${subs.map(([k, sf]) => `<div class="oth">${esc(sf.label || k)}${sf.required ? '<i class="req">*</i>' : ''}</div>`).join('')}<div class="oth"></div>
-                    ${arr.map((item, i) => subs.map(([k, sf]) => `<div class="otd">${controlHtml(sf, (item || {})[k], [...path, i, k], fid([...path, i, k]))}</div>`).join('') + `<div class="otd">${acts(i)}</div>`).join('')}
+                ${arr.length ? `<div class="otable ${subs.length > 3 ? 'otable--many' : ''}" style="${cols}">
+                    <div class="oth-row">${subs.map(([k, sf]) => `<div class="oth">${label(k, sf)}</div>`).join('')}</div>
+                    ${arr.map((item, i) => `<div class="otr">${subs.map(([k, sf]) => `<div class="otd ${long([k, sf]) ? 'otd--long' : ['enum', 'ref'].includes(sf.kind) || k === 'name' ? 'otd--main' : ''}"><label class="otl" for="${fid([...path, i, k])}">${label(k, sf)}</label>${ctl(sf, (item || {})[k], [...path, i, k])}</div>`).join('')}${acts(i)}</div>`).join('')}
                 </div>` : ''}
                 ${add}</div>`;
         }
@@ -1783,6 +1784,9 @@
         const def = curDef();
         if (S.view.kind === 'single' && S.view.key === 'mapIcons') { renderIconDetail(); return; }
         const rec = curRecord();
+        const folio = !!rec && S.view.kind === 'type' && S.view.key === 'folio';
+        $('#app').classList.toggle('folio-open', folio);
+        if (folio) { renderFolio(rec); return; }
         if (!rec) {
             const atlas = curWs() === 'atlas';
             ed.innerHTML = isBoard() ? '' : `<div class="empty big"><span class="material-symbols-outlined">${esc(atlas ? 'travel_explore' : def.icon || 'description')}</span>
@@ -1997,7 +2001,6 @@
             if (ATH.fortuneCard && ATH.divination) parts.unshift(...divinationPreview(rec));
             if (['poi', 'creature', 'plane'].includes(S.view.key) && ATH.look && lookOf(rec).look) parts.unshift(lookPreview(rec));
             if (S.view.key === 'creature' && rec.image) parts.unshift(beastFramePreview(rec));
-            if (S.view.key === 'folio' && ATH.sigil) parts.unshift(folioPreview(rec));
         }
         const heavy = parts.filter(Boolean);
         // “To fix” first, then the previews, then the links
@@ -2013,7 +2016,6 @@
         if (S.view.key === 'spell') loadSymbols();
         if (isSingle() && S.view.key === 'homepage') loadThumbs();
         if (S.view.key === 'poi' || S.view.key === 'creature') applyLookPreview(rec);
-        if (S.view.key === 'folio' && ATH.sigil) drawFolioPreview(rec);
     }
 
     /* ---------- page look (POIs, creatures): a small mock of the page ---------- */
@@ -2074,117 +2076,49 @@
         ATH.look.apply(el, look, S.view.key, { url: p => urls.get(p) || '' });
     }
 
-    /* ---------- folios (Sigil Maker, DM only): the book with the DM's own words ----------
-       Drawn by scripts/sigil-engine.js, the Sigil Maker's own engine: what the preview
-       shows is what the PDF and PNG get. The circle is the record's `recipe` (a file
-       saved with “Save recipe” in the Sigil Maker); its uploaded alphabets travel inside it. */
-    const folioCache = { id: '', key: '', url: '', busy: false, again: false };
-    function folioState(rec) {
-        const SG = ATH.sigil;
-        if (!rec.recipe || !SG.validState(rec.recipe)) return null;
-        return SG.normalise(JSON.parse(JSON.stringify(rec.recipe)));
-    }
-    async function folioFonts(rec) {
-        const fonts = rec.recipe && Array.isArray(rec.recipe.fonts) ? rec.recipe.fonts : [];
-        for (const f of fonts) if (!ATH.sigil.USER_FONTS.find(x => x.id === f.id)) { try { await ATH.sigil.registerFont(f); } catch (e) { /* not a font */ } }
-    }
-    const folioButtons = ok => `<button type="button" class="btn${ok ? '' : ' primary'}" data-action="folio-edit">${ok ? 'Edit the circle' : 'Make a circle'}</button><button type="button" class="btn" data-action="folio-import">${ok ? 'Replace from a file…' : 'Import a recipe…'}</button>`;
-    function folioPreview(rec) {
-        const ok = !!folioState(rec);
-        const btn = (what, icon, label) => `<button class="btn" data-action="folio-export" data-what="${what}"${ok ? '' : ' disabled'}>${label}</button>`;
-        return `<div class="box"><div class="box-head"><h4>The folio</h4>${ok ? '<button class="btn sm" data-action="folio-big">Open large</button>' : ''}</div>
-            ${ok ? `<div class="folio-prev" id="folio-prev">${folioCache.url && folioCache.id === rec.id ? `<img src="${folioCache.url}" alt="The folio">` : '<p class="muted">Drawing the book…</p>'}</div>`
-                : `<p class="muted">No circle yet. “Make a circle” opens the Sigil Maker, which sends the circle back here.</p>`}
-            <div class="row wrap">${folioButtons(ok)}</div>
-            <p class="hint">Text fields left empty keep the generated text; a single “-” leaves that part blank.</p></div>
-            <div class="box"><h4>Export</h4>
-            <div class="row wrap">${btn('pdf-spread', 'picture_as_pdf', 'PDF · A3 spread')}${btn('pdf-pages', 'picture_as_pdf', 'PDF · two A4 pages')}</div>
-            <div class="row wrap">${btn('png-book', 'image', 'Book PNG')}${btn('png-plate', 'radio_button_checked', 'Circle PNG')}${btn('recipe', 'download', 'Recipe')}</div>
-            <p class="hint">DM only: <code>data/folios.json</code> is git-ignored and the site never reads it. The PDF library loads from the web.</p></div>`;
-    }
-    async function drawFolioPreview(rec) {
-        const st = folioState(rec);
-        if (!st) return;
-        const key = JSON.stringify(rec);
-        if (key === folioCache.key && folioCache.url) return;
-        if (folioCache.busy) { folioCache.again = true; return; }
-        folioCache.busy = true;
-        try {
-            await folioFonts(rec);
-            const cv = await ATH.sigil.renderBook(st, 0.42, { which: 'spread', cover: true, text: rec });
-            folioCache.id = rec.id; folioCache.key = key; folioCache.url = cv.toDataURL('image/jpeg', 0.85);
-            const box = document.getElementById('folio-prev');
-            const now = curRecord();
-            if (box && now && now.id === rec.id) box.innerHTML = `<img src="${folioCache.url}" alt="The folio">`;
-        } catch (e) { console.error(e); }
-        folioCache.busy = false;
-        if (folioCache.again) { folioCache.again = false; const r = curRecord(); if (r && S.view.key === 'folio') drawFolioPreview(r); }
-    }
-    function setFolioCircle(rec, recipe) {
-        rec.recipe = recipe;
-        const st = ATH.sigil.normalise(JSON.parse(JSON.stringify(recipe)));
-        if (!rec.name || /^new /i.test(rec.name) || rec.name === rec.id) rec.name = ATH.sigil.buildLore(st).titleLa;
-        folioCache.key = ''; edited(true);
-    }
-    // “Edit the circle”: the Sigil Maker in its own tab. It asks for the circle when it is
-    // ready, and sends it back with “Send to the folio” (sigil-maker.html, openFolio).
-    const folioTabs = new Map();   // tab -> id of its folio
-    function folioEdit(rec) {
-        const tab = window.open('../sigil-maker.html#folio', '_blank');
-        if (tab) folioTabs.set(tab, rec.id); else toast('The browser blocked the new tab.');
+    /* ---------- folios (DM only): the Sigil Maker itself, as the editor ----------
+       A folio opens as sigil-maker.html#folio in a frame that takes the whole width:
+       every tool of the Sigil Maker, plus the DM's own words, on the live book
+       (admin_tools/folio-studio.js). The frame asks for the record, then sends each
+       change back at once; undo, save and the unsaved marks are the dashboard's own.
+       The frame is kept while its folio is open: only the header is drawn again. */
+    let folioKnown = '';   // the record as the frame has it
+    const folioFrame = () => $('#folio-frame');
+    const folioTell = m => folioFrame().contentWindow.postMessage(m, location.protocol === 'file:' ? '*' : location.origin);
+    function folioSend(rec) { folioKnown = JSON.stringify(rec); folioTell({ type: 'sigil-edit', folio: JSON.parse(folioKnown) }); }
+    function renderFolio(rec) {
+        const frame = folioFrame();
+        if (!frame || frame.dataset.id !== rec.id) {
+            folioKnown = '';
+            $('#editor').innerHTML = `
+                <div class="ed-head folio-head"><div class="ed-top">
+                    <button class="btn" data-action="close-sel" title="Back to the list of folios">← Folios</button>
+                    <div class="ed-title"><h2><span id="ed-title"></span><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></h2></div>
+                    <div class="ed-actions"><button class="btn icon" data-action="more" title="Rename id, duplicate, delete…" aria-label="More actions"><span class="material-symbols-outlined">more_horiz</span></button></div>
+                </div></div>
+                <iframe id="folio-frame" data-id="${esc(rec.id)}" src="../sigil-maker.html#folio" title="Folio editor"></iframe>`;
+        } else if (folioKnown && folioKnown !== JSON.stringify(rec)) folioSend(rec);   // undone, or changed elsewhere
+        updateHeader();
     }
     window.addEventListener('message', e => {
-        const id = folioTabs.get(e.source), m = e.data, local = location.protocol === 'file:';
-        if (!id || !m || (!local && e.origin !== location.origin)) return;
-        const rec = (S.data.folio || []).find(r => r.id === id);
-        const answer = a => e.source.postMessage(a, local ? '*' : location.origin);
-        if (m.type === 'sigil-ready' && rec) answer({ type: 'sigil-edit', name: rec.name || rec.id, recipe: folioState(rec) ? rec.recipe : null });
-        if (m.type === 'sigil-recipe') {
-            const ok = !!rec && ATH.sigil.validState(m.recipe);
-            if (ok) { setFolioCircle(rec, m.recipe); toast(`Circle of “${rec.name}” updated — not saved yet`); }
-            answer({ type: 'sigil-saved', ok });
+        const frame = folioFrame(), m = e.data;
+        if (!frame || e.source !== frame.contentWindow || !m) return;
+        const rec = (S.data.folio || []).find(r => r.id === frame.dataset.id);
+        if (!rec) return;
+        if (m.type === 'sigil-ready') folioSend(rec);
+        else if (m.type === 'sigil-change') {
+            for (const [k, v] of Object.entries(m.folio)) {
+                if (k !== 'name' && !(k in TYPES.folio.fields)) continue;
+                if (k !== 'name' && (!v || (Array.isArray(v) && !v.length))) delete rec[k]; else rec[k] = v;
+            }
+            folioKnown = JSON.stringify(rec);
+            edited(false);
         }
+        else if (m.type === 'sigil-save') save();
+        else if (m.type === 'sigil-find') { window.focus(); quickOpen(); }
     });
-    function folioImport(rec) {
-        const input = document.createElement('input');
-        input.type = 'file'; input.accept = '.json,application/json';
-        input.onchange = async () => {
-            const file = input.files[0]; if (!file) return;
-            let o;
-            try { o = JSON.parse(await file.text()); } catch (e) { toast('That file is not JSON.'); return; }
-            if (!ATH.sigil.validState(o)) { toast('That file is not a Sigil Maker recipe.'); return; }
-            setFolioCircle(rec, o); toast('Circle imported — not saved yet');
-        };
-        input.click();
-    }
-    async function folioBig(rec, which) {
-        const st = folioState(rec); if (!st) return;
-        const dlg = modal(`<h3>${esc(rec.name || 'Folio')}</h3>
-            <div class="row wrap">${['spread', 'verso', 'recto'].map(w => `<button class="btn sm${w === which ? ' primary' : ''}" data-action="folio-big" data-which="${w}">${{ spread: 'Spread', verso: 'Left page', recto: 'Right page' }[w]}</button>`).join('')}</div>
-            <div class="folio-big${which === 'spread' ? ' fit' : ''}"><p class="muted">Drawing the book…</p></div>
-            <div class="foot"><button class="btn" data-action="close-modal">Close</button></div>`, 'wide folio');
-        await folioFonts(rec);
-        const cv = await ATH.sigil.renderBook(st, which === 'spread' ? 0.9 : 1.2, { which, text: rec });
-        const box = $('.folio-big', dlg); if (!box || !box.isConnected) return;
-        box.innerHTML = `<img src="${cv.toDataURL('image/jpeg', 0.9)}" alt="">`;
-    }
-    function downloadBlob(name, blob) {
-        const url = URL.createObjectURL(blob); const a = document.createElement('a');
-        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-    }
-    async function folioExport(rec, what) {
-        const SG = ATH.sigil, st = folioState(rec); if (!st) return;
-        const stem = slug(rec.name || rec.id) || 'folio';
-        try {
-            await folioFonts(rec);
-            if (what === 'recipe') { downloadBlob(`${stem}.json`, new Blob([JSON.stringify(rec.recipe, null, 1)], { type: 'application/json' })); return; }
-            toast('Drawing…');
-            if (what === 'pdf-spread' || what === 'pdf-pages') downloadBlob(`${stem}.pdf`, await SG.bookPDF(st, { layout: what === 'pdf-spread' ? 'spread' : 'pages', text: rec }));
-            else if (what === 'png-book') downloadBlob(`${stem}-book.png`, await SG.bookPNG(st, { text: rec }));
-            else if (what === 'png-plate') downloadBlob(`${stem}-circle.png`, await SG.platePNG(st, { size: 2048, bg: 'parchment' }));
-        } catch (e) { console.error(e); toast(what.startsWith('pdf') ? 'The PDF could not be made: the PDF library loads from the web.' : 'The image could not be drawn.'); }
-    }
+    // A click inside the frame is not seen here: an open menu closes all the same
+    window.addEventListener('blur', () => { if (document.activeElement === folioFrame()) closeMenu(); });
 
     /* ---------- potions (the Apothecary's Crucible, DM side) ----------
        scripts/alchemy-engine.js brews and draws; the reagents are records like any
@@ -2893,12 +2827,12 @@
                 <td class="num">${esc(sh && sh.level != null ? sh.level : '—')}</td>
                 <td class="muted">${esc((sh && sh.classLine) || (h && h.raceClass) || '')}</td>
                 <td class="num">${esc(st.ac ?? '—')}</td><td class="num">${esc(st.hp ?? '—')}</td>
-                <td class="muted small">${[n('attacks') && `${n('attacks')} attacks`, n('spells') && `${n('spells')} spells`, n('features') && `${n('features')} features`, n('inventory') && `${n('inventory')} carried`].filter(Boolean).join(' · ') || 'empty'}</td>
+                <td class="muted small r-more">${[['attacks', 'attack'], ['spells', 'spell'], ['features', 'feature'], ['inventory', 'carried', 'carried']].filter(([a]) => n(a)).map(([a, one, many]) => `${n(a)} ${n(a) === 1 ? one : many || `${one}s`}`).join(' · ') || 'empty'}</td>
                 <td class="acts-c">${h ? `<button class="btn sm" data-action="sheet-open" data-hero="${esc(h.id)}" data-camp="${esc(c.id)}">Edit</button>` : ''}
                     <button class="btn icon" data-action="sheet-remove" data-i="${i}" title="Delete this sheet"><span class="material-symbols-outlined">delete</span></button></td></tr>`;
         }).join('');
         return `<p class="help">Each sheet is edited on its hero (Cast › Heroes), laid out like a character sheet. A hero of the party with no sheet shows no statistics on the site.</p>
-            ${rows ? `<table class="roster"><thead><tr><th>Hero</th><th>Lv</th><th>Species and class</th><th>AC</th><th>HP</th><th>On the sheet</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No sheet yet.</p>'}
+            ${rows ? `<table class="roster"><thead><tr><th>Hero</th><th class="num">Lv</th><th>Species and class</th><th class="num">AC</th><th class="num">HP</th><th class="r-more">On the sheet</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="muted">No sheet yet.</p>'}
             ${missing.length ? `<div class="row wrap" style="margin-top:12px"><span class="muted">No sheet yet:</span>${missing.map(h => `<button class="btn sm" data-action="sheet-new" data-hero="${esc(h)}" data-camp="${esc(c.id)}">+ ${esc(nameOf(h))}</button>`).join('')}</div>` : ''}`;
     }
 
@@ -3561,40 +3495,108 @@
     }
 
     /* =================================================================
-       BOARDS (1): a table as a grid. Short fields are edited in their cell;
-       a click on a row opens the full form beside the grid.
+       BOARDS (1): a table as a grid. Its cells are text to read; a click (or
+       Tab) turns one into its control, the arrow of a row opens the full form
+       beside the grid. The columns share the width of the window.
        ================================================================= */
+    // The column that says the same thing as the group headings: left out while they show
+    const GROUP_COL = { menuItem: 'category', shopGood: 'category', templeService: 'category', fortuneCard: 'deck', castPiece: 'pieceSet', omen: 'practice', prophecy: 'where' };
     const GRID_KINDS = ['text', 'url', 'number', 'enum', 'ref', 'boolean', 'date', 'time', 'list'];
+    const G = { all: [], cols: [], size: {}, width: 0 };   // the grid on screen: its columns, the ones that fit, their widths
     function gridColumns(type) {
         const def = TYPES[type];
-        const ok = f => f && !f.private && GRID_KINDS.includes(f.kind) && !f.long && !(f.kind === 'list' && (f.enum || f.lines));
-        const keys = def.columns ? def.columns.filter(k => ok(def.fields[k])) : Object.keys(def.fields).filter(k => ok(def.fields[k]) && !def.fields[k].showIf).slice(0, 7);
+        const ok = f => f && GRID_KINDS.includes(f.kind) && !f.long && !f.showIf && !(f.kind === 'list' && (f.enum || f.lines));
+        const keys = (def.columns || Object.keys(def.fields).filter(k => ok(def.fields[k])).slice(0, 7)).filter(k => def.fields[k] && !def.fields[k].private);
         return keys.map(k => {
-            const f = def.fields[k];
-            return { k, f, opts: f.kind === 'enum' ? enumOpts(f) : null, cls: f.kind === 'boolean' ? 'c-chk' : f.kind === 'text' && /desc|text|effect|summary|caption/i.test(k) ? 'c-wide' : '' };
+            const f = def.fields[k], coin = f.kind === 'number' && /\(cp\)/.test(f.label || '');
+            return {
+                k, f, coin, opts: f.kind === 'enum' ? enumOpts(f) : null, label: f.short || (f.label || k).replace(' (cp)', ''),
+                // changed in the full form only
+                fixed: !!f.drawn || !GRID_KINDS.includes(f.kind) || (f.kind === 'list' && !!(f.enum || f.lines)),
+                wide: !f.drawn && (!!f.long || !!f.lines || (f.kind === 'text' && /desc|text|effect|summary|caption/i.test(k))),
+                cls: f.kind === 'boolean' ? 'c-chk' : f.kind === 'number' ? 'c-num' : '',
+            };
         });
     }
-    // What a cell says, for sorting and filtering
+    const NAME_COL = { k: 'name', f: { kind: 'text', label: 'Name' }, label: 'Name', cls: 'c-name' };
+    const colByKey = k => (k === 'name' ? NAME_COL : G.all.find(c => c.k === k));
+    // What a cell says, for reading, sorting and filtering
     function cellText(c, v) {
         if (v === undefined || v === null || v === '') return '';
         if (c.f.kind === 'enum') return ((c.opts || []).find(o => o.id === v) || {}).label || String(v);
         if (c.f.kind === 'ref') return nameOf(v);
-        if (c.f.kind === 'list') return (Array.isArray(v) ? v : []).join(', ');
+        if (c.f.kind === 'refs') return (Array.isArray(v) ? v : []).map(nameOf).join(', ');
+        if (c.f.kind === 'list') return (Array.isArray(v) ? v : []).join(c.f.lines ? ' / ' : ', ');
+        if (c.f.kind === 'objects') return v.length ? String(v.length) : '';
         if (c.f.kind === 'boolean') return v ? 'yes' : '';
+        if (c.coin) return ATH.tavern.formatCoin(v);
+        if (c.f.choices) return v > 0 ? `+${v}` : String(v).replace('-', '−');
         return String(v);
     }
-    function gridCell(c, r) {
-        const { k, f } = c, v = r[k], p = pathAttr([k]);
-        const lab = `aria-label="${esc(`${f.label || k} of ${r.name || r.id}`)}"`;
+    function cellHtml(c, r) {
+        const { k, f } = c, v = r[k];
+        if (f.kind === 'boolean') return `<input type="checkbox" data-path="${pathAttr([k])}" data-kind="boolean" ${v ? 'checked' : ''} aria-label="${esc(`${f.label || k}: ${r.name || r.id}`)}">`;
+        if (f.showIf && !shown(f, r)) return '';
+        const text = cellText(c, v);
+        if (!text) return f.required || c === NAME_COL ? '<span class="c-miss">missing</span>' : '';
+        if (f.drawn) return `<svg class="c-draw" viewBox="${esc(f.drawn)}" role="img" aria-label="${esc(f.label || k)}"><path d="${esc(v)}"/></svg>`;
+        if (f.color) return `<span class="c-sw" style="background:${/^#[0-9a-f]{3,8}$/i.test(v) ? v : 'none'}"></span>${esc(text)}`;
+        const gone = (f.kind === 'ref' && !allIds().has(v)) || (f.kind === 'enum' && !c.opts.some(o => o.id === v));
+        return `<div class="c-t${gone ? ' c-miss' : ''}"${text.length > 90 ? ` title="${esc(text)}"` : ''}>${gone ? '⚠ ' : ''}${esc(text)}</div>`;
+    }
+    // The control a cell turns into
+    function cellControl(c, r) {
+        const { k, f } = c, v = r[k], a = `data-path="${pathAttr([k])}" aria-label="${esc(`${f.label || k}: ${r.name || r.id}`)}"`;
         switch (f.kind) {
-            case 'boolean': return `<input type="checkbox" data-path="${p}" data-kind="boolean" ${v ? 'checked' : ''} ${lab}>`;
-            case 'enum': return `<select data-path="${p}" data-kind="enum" ${lab}><option value="">—</option>${c.opts.map(o => `<option value="${esc(o.id)}" ${o.id === v ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}${v && !c.opts.some(o => o.id === v) ? `<option value="${esc(v)}" selected>⚠ ${esc(v)}</option>` : ''}</select>`;
-            case 'ref': return refSelect(f.to, v, `data-path="${p}" data-kind="ref" ${lab}`);
-            case 'number': return `<input type="number" data-path="${p}" data-kind="number" value="${v ?? ''}" ${lab}>`;
-            case 'list': return `<input data-path="${p}" data-kind="csv" value="${esc((Array.isArray(v) ? v : []).join(', '))}" placeholder="a, b" ${lab}>`;
-            case 'date': case 'time': return `<input type="${f.kind}" data-path="${p}" data-kind="text" value="${esc(v)}" ${lab}>`;
-            default: return `<input data-path="${p}" data-kind="text" value="${esc(v)}" ${lab}>`;
+            case 'enum': return `<select ${a} data-kind="enum"><option value="">—</option>${c.opts.map(o => `<option value="${esc(o.id)}" ${o.id === v ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}${v && !c.opts.some(o => o.id === v) ? `<option value="${esc(v)}" selected>⚠ ${esc(v)}</option>` : ''}</select>`;
+            case 'ref': return refSelect(f.to, v, `${a} data-kind="ref"`);
+            case 'number':
+                if (f.choices) return `<select ${a} data-kind="number-choice"><option value="">—</option>${f.choices.map(([n, l]) => `<option value="${n}" ${n === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+                return `<input type="number" ${a} data-kind="number" value="${v ?? ''}">${c.coin ? '<small>cp</small>' : ''}`;
+            case 'date': case 'time': return `<input type="${f.kind}" ${a} data-kind="text" value="${esc(v)}">`;
+            case 'list': return `<textarea rows="1" class="auto" data-oneline ${a} data-kind="csv" placeholder="a, b">${esc((Array.isArray(v) ? v : []).join(', '))}</textarea>`;
+            default: return `<textarea rows="1" class="auto" ${f.long ? '' : 'data-oneline'} ${a} data-kind="text">${esc(v)}</textarea>`;
         }
+    }
+    function cellTd(c, r) {
+        const locked = c.fixed || c.f.kind === 'boolean' || (c.f.showIf && !shown(c.f, r));
+        return `<td class="${c.cls || ''}" ${locked ? '' : `data-cell="${esc(c.k)}" tabindex="0"`}>${cellHtml(c, r)}</td>`;
+    }
+    let cellMouse = false;
+    document.addEventListener('pointerdown', () => { cellMouse = true; }, true);
+    document.addEventListener('keydown', () => { cellMouse = false; }, true);
+    document.addEventListener('focusin', e => {
+        const td = e.target;
+        if (!td.matches || !td.matches('#grid-body td[data-cell]')) return;
+        const r = holderOf(td), c = colByKey(td.dataset.cell);
+        if (!r || !c) return;
+        td.tabIndex = -1;
+        td.classList.add('c-edit');
+        td.innerHTML = cellControl(c, r);
+        const ctl = td.firstElementChild;
+        ctl._was = r[c.k];
+        ctl.focus();
+        if (ctl.tagName === 'TEXTAREA') autosize(ctl);
+        if (ctl.select) { if (cellMouse && ctl.tagName === 'TEXTAREA') ctl.setSelectionRange(ctl.value.length, ctl.value.length); else ctl.select(); }
+    });
+    function cellClose(td) {
+        const r = holderOf(td), c = colByKey(td.dataset.cell);
+        td.classList.remove('c-edit');
+        td.tabIndex = 0;
+        if (r && c) td.innerHTML = cellHtml(c, r);
+    }
+    document.addEventListener('focusout', e => {
+        const td = e.target.closest && !e.target.matches('td') && e.target.closest('#grid-body td[data-cell]');
+        // (later: the focus has moved by then; it stays in the cell when only the window lost it)
+        if (td) setTimeout(() => { if (td.isConnected && !td.contains(document.activeElement)) cellClose(td); });
+    });
+    function cellCancel(td) {
+        const r = holderOf(td), k = td.dataset.cell, ctl = $('input, select, textarea', td);
+        if (!r || !ctl) return;
+        if (ctl._was === undefined) delete r[k]; else r[k] = ctl._was;
+        $('.open', td.parentElement).focus();
+        edited(false);
+        if (r.id === S.sel) renderEditor();
     }
     const flagsHtml = (type, r) => {
         const bad = recordErrors(type, r.id).length;
@@ -3603,53 +3605,151 @@
     function gridRow(type, r, cols) {
         const on = r.id === S.sel;
         return `<tr class="rw ${on ? 'on' : ''} ${isHiddenId(r.id) ? 'is-hidden' : ''}" data-rec="${esc(r.id)}">
-            <td>${bulkTick(r.id)}<button class="open" data-select="${esc(r.id)}" title="${on ? 'Open beside' : 'Open the full form'}" aria-label="Open ${esc(r.name || r.id)}"><span class="material-symbols-outlined">${on ? 'chevron_right' : 'open_in_full'}</span></button></td>
-            <td class="c-name"><input data-path="${pathAttr(['name'])}" data-kind="text" value="${esc(r.name)}" aria-label="Name"></td>
-            ${cols.map(c => `<td class="${c.cls}">${gridCell(c, r)}</td>`).join('')}
+            <td class="c-open">${bulkTick(r.id)}<button class="open" data-select="${esc(r.id)}" title="Open or close the full form" aria-label="Full form of ${esc(r.name || r.id)}"><span class="material-symbols-outlined">${on ? 'close' : 'chevron_right'}</span></button></td>
+            ${cellTd(NAME_COL, r)}${cols.map(c => cellTd(c, r)).join('')}
             <td class="flags">${flagsHtml(type, r)}</td></tr>`;
     }
+    /* The filters: one choice per column of links, choices or tags that has several values */
+    const NONE = ' none';
+    const cellValues = (c, r) => { const v = r[c.k], a = (Array.isArray(v) ? v : [v]).filter(x => x !== undefined && x !== null && x !== ''); return a.length ? a : [NONE]; };
+    function gridFilters(type) {
+        const recs = S.data[type];
+        if (recs.length < 12) return [];
+        return G.all.filter(c => ['enum', 'ref', 'refs'].includes(c.f.kind) || (c.f.kind === 'list' && !c.f.lines && c.k === 'tags')).map(c => {
+            const n = new Map();
+            recs.forEach(r => cellValues(c, r).forEach(v => n.set(v, (n.get(v) || 0) + 1)));
+            const name = v => (v === NONE ? '(none)' : c.f.kind === 'list' ? v : c.f.kind === 'enum' ? cellText(c, v) : nameOf(v));
+            const rank = v => (v === NONE ? 1e9 : c.opts ? c.opts.findIndex(o => o.id === v) : 0);
+            return { c, opts: [...n].sort((a, b) => rank(a[0]) - rank(b[0]) || name(a[0]).localeCompare(name(b[0]))).map(([v, k]) => ({ v, label: `${name(v)} (${k})` })) };
+        }).filter(x => x.opts.length > 1).slice(0, 4);
+    }
+    const gridActive = type => !!(S.gridSort[type] || (S.gridQ[type] || '').trim() || Object.values(S.gridF[type] || {}).some(Boolean));
     function gridGroups(type, cols) {
         const q = (S.gridQ[type] || '').trim().toLowerCase();
-        const match = r => !q || [r.id, r.name, ...(r.aliases || []), ...cols.map(c => cellText(c, r[c.k])), ...Object.values(r).filter(v => typeof v === 'string')]
-            .some(v => String(v || '').toLowerCase().includes(q));
+        const only = Object.entries(S.gridF[type] || {}).filter(([k, v]) => v && colByKey(k));
+        const match = r => only.every(([k, v]) => cellValues(colByKey(k), r).includes(v))
+            && (!q || [r.id, r.name, ...(r.aliases || []), ...cols.map(c => cellText(c, r[c.k])), ...Object.values(r).filter(v => typeof v === 'string')]
+                .some(v => String(v || '').toLowerCase().includes(q)));
         const sort = S.gridSort[type];
-        const col = sort && (sort.key === 'name' ? { k: 'name', f: { kind: 'text' } } : cols.find(c => c.k === sort.key));
+        const col = sort && colByKey(sort.key);
         if (col) {
-            const val = r => (col.f.kind === 'number' ? (typeof r[col.k] === 'number' ? r[col.k] : Infinity * sort.dir) : cellText(col, r[col.k]).toLowerCase() || '￿');
-            const recs = S.data[type].filter(match).sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
+            // a choice sorts in the order of its list (Squalid, Poor… ; Common, Uncommon…)
+            const val = r => {
+                const v = r[col.k];
+                if (col.f.kind === 'number' || col.f.kind === 'objects') { const n = col.f.kind === 'number' ? v : (v || []).length; return typeof n === 'number' ? n : null; }
+                if (col.opts) { const i = col.opts.findIndex(o => o.id === v); return i < 0 ? null : i; }
+                return cellText(col, v).toLowerCase() || null;
+            };
+            const recs = S.data[type].filter(match).sort((a, b) => {
+                const x = val(a), y = val(b);
+                if (x === null || y === null) return (x === null) - (y === null);   // empty cells last, either way
+                return (typeof x === 'string' ? x.localeCompare(y) : x - y) * sort.dir;
+            });
             return recs.length ? [{ label: '', recs }] : [];
         }
         return orderedRecords(type).map(g => ({ ...g, recs: g.recs.filter(match) })).filter(g => g.recs.length);
     }
+    /* Widths: each column asks for what its texts need, between its longest word and one line;
+       the long texts take what is left, and wrap. With a form open beside, the last columns
+       that don't fit are left out (they are in the form); otherwise the grid scrolls. */
+    const gridPen = document.createElement('canvas').getContext('2d');
+    function gridMeasure(type) {
+        const width = (t, bold) => { gridPen.font = `${bold ? 600 : 400} 14px Manrope, system-ui, sans-serif`; return gridPen.measureText(t).width; };
+        const word = (t, bold) => Math.max(0, ...t.split(/[\s/]+/).map(w => width(w, bold)));
+        G.size = {};
+        for (const c of [NAME_COL, ...G.all]) {
+            const texts = S.data[type].map(r => cellText(c, r[c.k])).filter(Boolean), bold = c === NAME_COL, pad = 22;
+            const head = word(c.label, true) * .86 + pad + 14;
+            if (c.f.drawn || c.f.kind === 'boolean') { G.size[c.k] = [head, head]; continue; }
+            const lens = texts.map(t => width(t, bold)).sort((a, b) => a - b), one = (lens[Math.floor(lens.length * .95)] || 0) + pad + (c.f.color ? 20 : 0);
+            if (c.f.kind === 'number') { const w = Math.max(head, (lens[lens.length - 1] || 0) + pad, c.coin ? 88 : 50); G.size[c.k] = [w, w]; continue; }
+            const min = Math.max(head, Math.min(150, Math.max(0, ...texts.map(t => word(t, bold))) + pad));
+            G.size[c.k] = c.wide ? [Math.max(min, Math.min(one, 160)), Math.max(min, Math.min(one, 420))] : [Math.max(min, bold ? 124 : 0), Math.max(min, bold ? 124 : 0, Math.min(one, 230))];
+        }
+    }
+    function gridFit() {
+        const type = S.view.key, room = $('#board').clientWidth - 12 - (S.bulk.on ? 74 : 46) - 44;
+        let cols = G.all.filter(c => S.gridSort[type] || c.k !== GROUP_COL[type]);
+        const sum = i => [NAME_COL, ...cols].reduce((n, c) => n + G.size[c.k][i], 0);
+        if (S.sel) while (cols.length > 1 && sum(0) > room) cols = cols.slice(0, -1);
+        const min = sum(0), nat = sum(1), part = nat <= room ? 1 : Math.max(0, (room - min) / (nat - min || 1));
+        // (when it scrolls anyway, the long texts are given a readable width)
+        const w = [NAME_COL, ...cols].map(c => (c.wide && min > room ? Math.min(240, G.size[c.k][1]) : G.size[c.k][0]) + (G.size[c.k][1] - G.size[c.k][0]) * part);
+        const wide = cols.filter(c => c.wide), spare = Math.max(0, room - nat);
+        cols.forEach((c, i) => { if (c.wide) w[i + 1] = Math.min(640, w[i + 1] + spare / wide.length); });
+        const same = cols.map(c => c.k).join() === G.cols.map(c => c.k).join();
+        G.cols = cols;
+        G.widths = w.map(Math.round);
+        return same;
+    }
+    function gridWidths() {
+        const open = S.bulk.on ? 74 : 46, need = G.widths.reduce((a, b) => a + b, 0) + open + 44;
+        $('#board .grid-t').style.minWidth = `${need}px`;
+        $('#grid-cols').innerHTML = `<col style="width:${open}px">${G.widths.map(w => `<col style="width:${w}px">`).join('')}<col>`;
+    }
+    // The group headings stick under the column headings, which may take two lines
+    const gridHeadHeight = () => $('#board .grid-t').style.setProperty('--th-h', `${$('#grid-head').offsetHeight}px`);
+    const boardSize = new ResizeObserver(() => {
+        const w = $('#board').clientWidth;
+        if (!w || w === G.width || !$('#grid-body') || !isBoard() || S.view.kind === 'single') return;
+        G.width = w;
+        if (gridFit()) { gridWidths(); gridHeadHeight(); return; }
+        renderGridHead(); renderGridBody();
+        const on = $('#grid-body tr.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+    });
     function renderGrid() {
-        const type = S.view.key, def = TYPES[type], cols = gridColumns(type);
-        const sort = S.gridSort[type] || {};
-        const th = (k, label) => `<th scope="col" ${sort.key === k ? `aria-sort="${sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-action="grid-sort" data-key="${esc(k)}" title="Sort by ${esc(label.toLowerCase())}">${esc(label)}${sort.key === k ? `<span class="material-symbols-outlined">${sort.dir > 0 ? 'arrow_upward' : 'arrow_downward'}</span>` : ''}</button></th>`;
+        const type = S.view.key, def = TYPES[type];
+        G.all = gridColumns(type);
+        gridMeasure(type);
+        G.width = $('#board').clientWidth;
+        gridFit();
+        const f = S.gridF[type] || {}, filters = gridFilters(type);
         const focused = document.activeElement && document.activeElement.id === 'grid-q';
         $('#board').innerHTML = `
             <div class="bd-head">
                 <div class="bd-title">
                     <h2>${esc(def.plural || def.label)}</h2><code>${esc(def.file)}${def.dmOnly ? ' · DM only: never on the site' : ''}</code></div>
-                <div class="search"><span class="material-symbols-outlined">filter_list</span><input id="grid-q" value="${esc(S.gridQ[type] || '')}" placeholder="Filter rows…" aria-label="Filter rows" autocomplete="off"></div>
+                <div class="search"><span class="material-symbols-outlined">search</span><input id="grid-q" value="${esc(S.gridQ[type] || '')}" placeholder="Search the rows…" aria-label="Search the rows" autocomplete="off"></div>
                 <button class="btn ${S.bulk.on ? 'on' : ''}" data-action="bulk-mode" title="Tick rows to change them all at once">Select</button>
                 <button class="btn" data-action="new" title="New ${lc(esc(def.label))}">+ Row</button>
             </div>
+            <div class="bd-filters">${filters.map(({ c, opts }) => `<label>${esc(c.f.label)}
+                <select data-grid-f="${esc(c.k)}"><option value="">All</option>${opts.map(o => `<option value="${esc(o.v)}" ${f[c.k] === o.v ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`).join('')}
+                <button class="btn sm" id="grid-reset" data-action="grid-reset" title="No search, no filter, no sorting">Show all</button>
+                <button class="btn sm" id="grid-foldall" data-action="grid-foldall"></button></div>
             <div class="bd-scroll" id="grid-scroll">
-                <table class="grid-t ${S.bulk.on ? 'bulk' : ''}"><thead><tr><th scope="col" aria-label="Open" style="width:1%"></th>${th('name', 'Name')}${cols.map(c => th(c.k, c.f.label || c.k)).join('')}<th scope="col" aria-label="State" style="width:1%"></th></tr></thead>
-                <tbody id="grid-body"></tbody></table>
+                <table class="grid-t ${S.bulk.on ? 'bulk' : ''}"><colgroup id="grid-cols"></colgroup><thead id="grid-head"></thead><tbody id="grid-body"></tbody></table>
             </div>
             <div class="bd-foot" id="grid-foot"></div>`;
+        renderGridHead();
         renderGridBody();
         if (focused) { const i = $('#grid-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
     }
+    function renderGridHead() {
+        const sort = S.gridSort[S.view.key] || {};
+        gridWidths();
+        $('#grid-head').innerHTML = `<tr><th scope="col" aria-label="Open"></th>${[NAME_COL, ...G.cols].map(c => `<th scope="col" class="${c.cls || ''}" ${sort.key === c.k ? `aria-sort="${sort.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-action="grid-sort" data-key="${esc(c.k)}" title="${esc(c.f.label || c.k)} (click to sort)">${esc(c.label)}${sort.key === c.k ? `<span class="material-symbols-outlined">${sort.dir > 0 ? 'arrow_upward' : 'arrow_downward'}</span>` : ''}</button></th>`).join('')}<th scope="col" aria-label="State"></th></tr>`;
+        gridHeadHeight();
+    }
+    /* A long table with groups (decks, shelves…) opens as the list of its headings; a click unfolds
+       one. A search or a filter shows what it found, unfolded. */
+    const gridFolds = type => S.data[type].length > 30 && !S.gridSort[type] && !!listGroup(type, S.data[type][0]);
+    const gridOpen = type => S.gridOpen[type] || (S.gridOpen[type] = new Set());
+    const groupKey = (type, r) => (listGroup(type, r) || { key: '' }).key;
     function renderGridBody() {
-        const type = S.view.key, cols = gridColumns(type);
-        const groups = gridGroups(type, cols);
-        const shown = groups.reduce((n, g) => n + g.recs.length, 0), total = S.data[type].length;
-        const span = cols.length + 3;
-        $('#grid-body').innerHTML = groups.map(g => `${g.label ? `<tr class="gr"><td colspan="${span}"><span class="gr-l">${esc(g.label)} · ${g.recs.length}</span></td></tr>` : ''}${g.recs.map(r => gridRow(type, r, cols)).join('')}`).join('')
-            || `<tr><td colspan="${span}" class="empty">${(S.gridQ[type] || '').trim() ? 'No match.' : 'Nothing yet: click + Row.'}</td></tr>`;
-        $('#grid-foot').textContent = `${shown === total ? `${total} row${total === 1 ? '' : 's'}` : `${shown} of ${total} rows`} · edit a cell in place, or click a row to open its full form · click a column’s name to sort`;
+        const type = S.view.key, cols = G.cols;
+        const groups = gridGroups(type, G.all), folds = gridFolds(type) && !gridActive(type), open = gridOpen(type);
+        const shut = g => folds && !open.has(g.key);
+        const count = groups.reduce((n, g) => n + g.recs.length, 0), total = S.data[type].length;
+        const span = cols.length + 3, out = G.all.length - cols.length - (GROUP_COL[type] && !S.gridSort[type] ? 1 : 0);
+        $('#grid-body').innerHTML = groups.map(g => `${g.label ? `<tr class="gr"><td colspan="${span}"><span class="gr-l">${folds ? `<button data-action="grid-fold" data-key="${esc(g.key)}" aria-expanded="${!shut(g)}"><span class="material-symbols-outlined">${shut(g) ? 'chevron_right' : 'expand_more'}</span>${esc(g.label)} <small>${g.recs.length}</small></button>` : `${esc(g.label)} <small>${g.recs.length}</small>`}</span></td></tr>` : ''}${shut(g) ? '' : g.recs.map(r => gridRow(type, r, cols)).join('')}`).join('')
+            || `<tr><td colspan="${span}" class="empty">${gridActive(type) && total ? 'No row matches.' : 'Nothing yet: click + Row.'}</td></tr>`;
+        $('#grid-reset').hidden = !gridActive(type);
+        const all = $('#grid-foldall'), some = groups.some(shut);
+        all.hidden = !folds; all.textContent = some ? 'Unfold all' : 'Fold all'; all.dataset.open = some ? '1' : '';
+        $('.bd-filters').hidden = !$('.bd-filters select') && !gridActive(type) && !folds;
+        $$('.bd-filters select').forEach(s => s.classList.toggle('on', !!s.value));
+        $('#grid-foot').textContent = `${count === total ? `${total} row${total === 1 ? '' : 's'}` : `${count} of ${total} rows`} · ${out > 0 && S.sel ? `${out} more column${out === 1 ? '' : 's'} when the form is closed` : 'click a cell to change it, the arrow for the full form, a heading to sort'}`;
     }
     // A board already on screen: only the open record changes (the scroll stays)
     function renderBoard(force) {
@@ -3660,12 +3760,16 @@
         S.boardShown = key;
         const sc2 = $('#board .bd-scroll'); if (sc2) sc2.scrollTop = top;
         boardSelection();
+        if (S.view.kind !== 'single') boardSize.observe($('#board'));
     }
     function boardSelection() {
+        // the open record's group is unfolded
+        const type = S.view.key, r = S.view.kind === 'type' && S.sel && S.data[type].find(x => x.id === S.sel);
+        if (r && $('#grid-body') && gridFolds(type) && !gridOpen(type).has(groupKey(type, r))) { gridOpen(type).add(groupKey(type, r)); renderGridBody(); }
         $$('#board [data-rec]').forEach(tr => {
             const on = tr.dataset.rec === S.sel;
             tr.classList.toggle('on', on);
-            const ic = $('.open .material-symbols-outlined', tr); if (ic) ic.textContent = on ? 'chevron_right' : 'open_in_full';
+            const ic = $('.open .material-symbols-outlined', tr); if (ic) ic.textContent = on ? 'close' : 'chevron_right';
         });
         $$('#board [data-icon]').forEach(t => { t.classList.toggle('on', t.dataset.icon === S.sel); t.setAttribute('aria-pressed', t.dataset.icon === S.sel); });
         const on = $('#board [data-rec].on, #board [data-icon].on'); if (on) on.scrollIntoView({ block: 'nearest' });
@@ -3673,7 +3777,7 @@
     // After an edit: the rows' marks, and the open record's row (edited in the form) unless typing in it
     function syncBoard() {
         if (S.view.kind === 'single') { renderIconGallery(); return; }
-        const type = S.view.key, cols = gridColumns(type);
+        const type = S.view.key, cols = G.cols;
         $$('#grid-body tr.rw').forEach(tr => {
             const r = S.data[type].find(x => x.id === tr.dataset.rec);
             if (!r) return;
@@ -4228,7 +4332,7 @@
         if (S.page === 'home') { newAnyKind(); return; }
         if (curWs() === 'atlas') { const ad = atlasAdd(); newRecord({ parent: ad.parent }, ad.type); return; }
         if (S.view.kind === 'single') { newAnyKind(); return; }
-        if (isBoard()) { gridNewRow(); return; }
+        if (isBoard() && !folioFrame()) { gridNewRow(); return; }
         newRecord();
     }
     // Shift N: pick the kind, then its new-record dialog
@@ -4256,7 +4360,7 @@
         if (!body) return;
         let tr = $('tr.rw-new', body);
         if (!tr) {
-            const span = gridColumns(S.view.key).length + 3;
+            const span = G.cols.length + 3;
             body.insertAdjacentHTML('afterbegin', `<tr class="rw-new"><td><span class="material-symbols-outlined">add</span></td>
                 <td class="c-name" colspan="${span - 1}"><input id="grid-new" placeholder="Name of the new ${esc(lc(TYPES[S.view.key].label))}, then Enter (Esc: cancel)" aria-label="Name of the new row"><span class="err" id="grid-new-err"></span></td></tr>`);
             tr = $('tr.rw-new', body);
@@ -4269,10 +4373,11 @@
                 if (!name) { $('#grid-new-err', tr).textContent = 'Type a name.'; return; }
                 const id = quickCreate(S.view.key, name, `Row “${name}” added — not saved yet. Fill in its cells.`);
                 rebuild();
-                S.gridQ[S.view.key] = '';
+                S.gridQ[S.view.key] = ''; S.gridF[S.view.key] = {};
+                gridOpen(S.view.key).add(groupKey(S.view.key, S.data[S.view.key].find(r => r.id === id)));
                 renderBoard(true); refreshChrome(); renderList();
                 const row = $(`#grid-body tr.rw[data-rec="${CSS.escape(id)}"]`);
-                if (row) { row.scrollIntoView({ block: 'center' }); const c = $('td:nth-child(3) input, td:nth-child(3) select', row) || $('td.c-name input', row); if (c) c.focus(); }
+                if (row) { row.scrollIntoView({ block: 'center' }); const c = $$('[data-cell], td.c-chk input', row); (c[1] || c[0]).focus(); }
             });
         }
         $('#grid-scroll').scrollTop = 0;
@@ -4653,6 +4758,7 @@
             t.dispatchEvent(new Event('input', { bubbles: true })); return;
         }
         if (el.dataset.rangeFor) { const t = document.getElementById(el.dataset.rangeFor); t.value = el.value; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
+        if ('oneline' in el.dataset && /[\r\n]/.test(el.value)) el.value = el.value.replace(/\s*[\r\n]+\s*/g, ' ');   // a pasted line break
         if (el.tagName === 'TEXTAREA') autosize(el);
         const holder = holderOf(el);
         if (!el.dataset.path || !holder) return;
@@ -4689,6 +4795,7 @@
     });
     document.addEventListener('change', e => {
         const el = e.target;
+        if (el.dataset.gridF) { (S.gridF[S.view.key] = S.gridF[S.view.key] || {})[el.dataset.gridF] = el.value; renderGridBody(); $('#grid-scroll').scrollTop = 0; return; }
         if (!el.dataset.path || !holderOf(el)) return;
         // a cell of the grid, on the record open beside it: the form follows
         const row = el.closest('#board [data-rec]');
@@ -4731,13 +4838,22 @@
             }
         }
         const k = e.key.toLowerCase();
-        // the grid: Enter goes to the same cell of the next row (Shift Enter: the one above)
-        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && el.matches && el.matches('#grid-body tr.rw input:not([type=checkbox])')) {
+        // the grid: Enter goes to the same cell of the next row (Shift Enter: the one above), Esc takes the change back
+        const cell = el.closest && !el.matches('td, select') && el.closest('#grid-body td[data-cell]');
+        if (e.key === 'Escape' && el.closest && el.closest('#grid-body td[data-cell]')) { e.preventDefault(); e.stopPropagation(); cellCancel(el.closest('td')); return; }
+        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && cell) {
             e.preventDefault();
-            const td = el.closest('td'), tr = td.parentElement, col = [...tr.children].indexOf(td);
-            const rows = $$('#grid-body tr.rw'), n = rows[rows.indexOf(tr) + (e.shiftKey ? -1 : 1)];
-            const next = n && $('input, select', n.children[col]);
-            if (next) { next.focus(); if (next.select) next.select(); } else el.blur();
+            const tr = cell.parentElement, rows = $$('#grid-body tr.rw'), n = rows[rows.indexOf(tr) + (e.shiftKey ? -1 : 1)];
+            const next = n && $(`td[data-cell="${cell.dataset.cell}"]`, n);
+            if (next) next.focus(); else el.blur();
+            return;
+        }
+        // a small table of a form: the same
+        if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.altKey && el.matches && el.matches('.otr textarea[data-oneline]')) {
+            e.preventDefault();
+            const td = el.closest('.otd'), tr = td.parentElement, n = e.shiftKey ? tr.previousElementSibling : tr.nextElementSibling;
+            const next = n && n.matches('.otr') && $('textarea', n.children[[...tr.children].indexOf(td)]);
+            if (next) { next.focus(); next.select(); }
             return;
         }
         // N: a new record of the list on screen · Shift N: of any kind (not while typing)
@@ -4864,7 +4980,9 @@
         // a row of the grid, outside its cells' controls: open it beside
         if (!t || t.matches('tr')) {
             const tr = e.target.closest('#board tr.rw');
-            if (tr && !e.target.closest('input, select, textarea, button, a')) select(S.view, tr.dataset.rec);
+            const cell = e.target.closest('[data-cell]'), pick = cell && $('select', cell);
+            if (pick && e.target !== pick) { try { pick.showPicker(); } catch (err) { /* it has the focus: Space opens it */ } }
+            if (tr && !cell && !e.target.closest('input, select, textarea, button, a')) select(S.view, tr.dataset.rec);
             if (!t) return;
         }
         if (t.dataset.bulkPick) { e.preventDefault(); e.stopPropagation(); bulkPick([t.dataset.bulkPick], !S.bulk.ids.has(t.dataset.bulkPick)); return; }
@@ -4906,6 +5024,16 @@
                 else delete S.gridSort[S.view.key];
                 renderBoard(true); break;
             }
+            case 'grid-fold': {
+                const open = gridOpen(S.view.key), k = t.dataset.key;
+                if (open.has(k)) open.delete(k); else open.add(k);
+                renderGridBody();
+                const h = $(`#grid-body [data-action="grid-fold"][data-key="${CSS.escape(k)}"]`);
+                if (h) { h.focus({ preventScroll: true }); const sc = $('#grid-scroll'), y = h.closest('tr').offsetTop - $('#grid-head').offsetHeight; if (y < sc.scrollTop) sc.scrollTop = y; }
+                break;
+            }
+            case 'grid-foldall': S.gridOpen[S.view.key] = new Set(t.dataset.open ? S.data[S.view.key].map(r => groupKey(S.view.key, r)) : []); renderGridBody(); break;
+            case 'grid-reset': delete S.gridSort[S.view.key]; S.gridF[S.view.key] = {}; S.gridQ[S.view.key] = ''; renderBoard(true); break;
             case 'sec-add': secAddMenu(t); break;
             case 'obj-add-block': {
                 const key = t.dataset.key, f = curDef().fields[key];
@@ -5016,10 +5144,6 @@
             case 'potion-import': potionImport(rec); break;
             case 'potion-refill': potionRefill(rec); break;
             case 'potion-clear': delete rec.potion; edited(true); toast('Potion removed (the card’s text is unchanged) — not saved yet'); break;
-            case 'folio-edit': folioEdit(rec); break;
-            case 'folio-import': folioImport(rec); break;
-            case 'folio-big': folioBig(rec, t.dataset.which || 'spread'); break;
-            case 'folio-export': folioExport(rec, t.dataset.what); break;
             case 'schedule-sort': scheduleSort(); break;
             case 'schedule-prune': schedulePrune(); break;
             case 'rename': renameRecord(); break;

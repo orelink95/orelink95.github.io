@@ -86,10 +86,6 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .brand-mark{width:42px;height:42px;flex:none}
 .brand h1{font-family:var(--f-title);font-weight:400;font-size:27px;letter-spacing:.03em;color:var(--gold-bright);line-height:1}
 .brand p{margin:3px 0 0;font-family:var(--f-display);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.folio-bar{flex-basis:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted)}
-.folio-bar[hidden]{display:none}
-.folio-bar b{color:var(--text);font-weight:500}
-.folio-bar .btn{flex:none}
 .seedbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seedbox label{font-family:var(--f-display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 .seedbox input#seed{
@@ -255,7 +251,11 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
 .lore-gloss{margin:4px 0 0;font-family:var(--f-book);font-style:italic;font-size:17px;color:#5e4b30}
 .fleuron{display:block;width:120px;height:14px;margin:12px 0 14px;color:#a98228}
 .lore-body{font-family:var(--f-book);font-size:var(--fs);line-height:1.5;margin:0;text-align:justify;hyphens:auto;max-width:65ch}
+.lore-body p{margin:0}
+.lore-body{display:flow-root}
+.lore-body p + p{text-indent:1.4em;margin-top:.25em;clear:left}
 .initial{
+  text-indent:0;
   /* three lines tall, as in the exported book */
   float:left;width:1.4em;height:1.4em;margin:.045em .16em 0 0;display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,var(--cap-a,#2f7a51),var(--cap-b,#1c4c32));
@@ -414,11 +414,6 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
     <button id="btn-redo" class="icon-btn" type="button" aria-label="Redo" title="Redo"></button>
     <button id="btn-anim" class="icon-btn" type="button" aria-label="Animate turning rings" title="Animate turning rings" aria-pressed="true"></button>
   </div>
-  <!-- only when the dashboard opened this page to edit a folio's circle -->
-  <div class="folio-bar" id="folio-bar" hidden>
-    <span>Editing the circle of <b id="folio-name"></b></span>
-    <button id="btn-folio" class="btn small primary" type="button">Send to the folio</button>
-  </div>
 </header>
 
 <main class="workspace">
@@ -445,7 +440,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
             <h2 class="lore-title" id="title-la"></h2>
             <p class="lore-gloss" id="title-en"></p>
             <svg class="fleuron" viewBox="0 0 120 14" aria-hidden="true"><path d="M2 7h44M74 7h44" stroke="currentColor" stroke-width="1"/><path d="M60 1l6 6-6 6-6-6z" fill="currentColor"/><circle cx="49" cy="7" r="1.6" fill="currentColor"/><circle cx="71" cy="7" r="1.6" fill="currentColor"/></svg>
-            <p class="lore-body" id="lore-body"></p>
+            <div class="lore-body" id="lore-body"></div>
             <p class="rubric" id="rubric"></p>
             <dl class="props" id="props"></dl>
           </div>
@@ -599,12 +594,12 @@ const {
 /* ---------- book export (engine: scripts/sigil-engine.js) ---------- */
 async function exportBookPDF(){
   toast('Binding the book…');
-  try{ saveFile(`${fileStem()}-book.pdf`,await bookPDF(state,{layout:ui.pdfLayout}),'application/pdf'); }
+  try{ saveFile(`${fileStem()}-book.pdf`,await bookPDF(state,{layout:ui.pdfLayout,text:bookText()}),'application/pdf'); }
   catch(e){ toast('The PDF could not be made. Check your connection (the PDF library loads from the web).'); }
 }
 async function exportBookPNG(){
   toast('Painting the book…');
-  try{ saveFile(`${fileStem()}-book.png`,await bookPNG(state),'image/png'); }
+  try{ saveFile(`${fileStem()}-book.png`,await bookPNG(state,{text:bookText()}),'image/png'); }
   catch(e){ toast('The book image could not be drawn.'); }
 }
 
@@ -615,8 +610,11 @@ const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: r
 let state, selected=null;
 const ui={animate:!reduceMotion, codexSet:'runic', bg:'parchment', size:2048, svgAnim:false, pdfLayout:'spread'};
 const hist={past:[],future:[]};
-let folio=null; // the folio being edited, when the dashboard opened this page
-const snap=()=>JSON.stringify({seed:state.seed,arch:state.arch,inkArch:state.inkArch,purpose:state.purpose,rings:state.rings,inkOverride:state.inkOverride,weight:state.weight,wash:state.wash,book:state.book,flavour:state.flavour,school:state.school});
+let inDashboard=false; // true when the dashboard shows this page as its folio editor (admin_tools/folio-studio.js)
+const circle=()=>({seed:state.seed,arch:state.arch,inkArch:state.inkArch,purpose:state.purpose,rings:state.rings,inkOverride:state.inkOverride,weight:state.weight,wash:state.wash,book:state.book,flavour:state.flavour,school:state.school});
+/* The folio editor replaces these three: its steps hold the DM's words too, and go to the dashboard */
+function snap(){ return JSON.stringify(circle()); }
+function bookText(){ return null; }
 let lastSnap=null;
 function commit(){
   const s=snap(); if(s===lastSnap) return;
@@ -626,7 +624,7 @@ function commit(){
 function restore(s){ const o=normalise(JSON.parse(s)); state=o; if(!state.rings.find(r=>r.id===selected)) selected=null; lastSnap=s; persist(); renderAll(); }
 function undo(){ if(!hist.past.length) return; hist.future.push(lastSnap); restore(hist.past.pop()); updateHistBtns(); }
 function redo(){ if(!hist.future.length) return; hist.past.push(lastSnap); restore(hist.future.pop()); updateHistBtns(); }
-function persist(){ if(folio) return; /* a folio's circle never replaces your own */ try{ localStorage.setItem('sigil-grimoire-v1', lastSnap||snap()); }catch(e){} }
+function persist(){ try{ localStorage.setItem('sigil-grimoire-v1', lastSnap||snap()); }catch(e){} }
 
 function regenerate(seed){
   const gen=generate(seed,state.arch,state.purpose);
@@ -647,13 +645,14 @@ function renderPlate(){
   const svg=$('plate').querySelector('svg'); if(t&&svg.setCurrentTime) svg.setCurrentTime(t); // turning rings carry on where they were
 }
 function renderLore(){
-  const L=buildLore(state);
+  const L=loreOf(state,bookText());
   $('title-la').textContent=L.titleLa; $('title-en').textContent=L.titleEn;
   $('chapter').textContent=L.chapter; $('folio-v').textContent=L.folioV; $('folio-r').textContent=L.folioR;
   $('tabula').textContent=L.tabula; $('marginal').textContent=L.marginal;
-  $('lore-body').innerHTML=`<span class="initial" aria-hidden="true">${L.initial}</span><span class="sr">${L.initial}</span>${L.body}`;
+  const initial=L.initial?`<span class="initial" aria-hidden="true">${esc(L.initial)}</span><span class="sr">${esc(L.initial)}</span>`:'';
+  $('lore-body').innerHTML=(bookText()?L.bodyHTML:[L.body]).map((p,i)=>`<p>${i?'':initial}${p}</p>`).join('');
   $('rubric').innerHTML=L.rubric;
-  $('props').innerHTML=L.props.map(([k,v])=>`<div><dt>${k}</dt><span class="lead"></span><dd>${esc(v)}</dd></div>`).join('');
+  $('props').innerHTML=L.props.map(([k,v])=>`<div><dt>${esc(k)}</dt><span class="lead"></span><dd>${esc(v)}</dd></div>`).join('');
   $('cap-la').textContent=L.capTitle; $('cap-meta').innerHTML=L.capMeta.split(' · ').map((s,i,a)=>`<span>${esc(s)}${i<a.length-1?' ·':''}</span>`).join(' ');
   $('arch-now').textContent=`${archById(state.arch).name} · ${purposeById(state.purpose).name}`;
 }
@@ -839,23 +838,23 @@ async function saveFile(name,data,mime){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
   toast(`Downloading ${name}`);
 }
-function fileStem(){ const L=buildLore(state); return (L.titleLa+'-'+state.seed).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+function fileStem(){ const L=loreOf(state,bookText()); return ((L.titleLa||L.capTitle||'folio')+'-'+state.seed).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
 const exportMode=()=>ui.bg==='night'?'dark':'light';
 function exportSVGString(){ return `<?xml version="1.0" encoding="UTF-8"?>\n`+sceneSVG(state,{mode:exportMode(),bg:ui.bg,anim:ui.svgAnim,forExport:true}); }
 
 /* =====================================================================
-   RECIPES: file, shared link, folio of the dashboard
+   RECIPES: file, shared link
    ===================================================================== */
-function recipe(){ const o=JSON.parse(snap()), fonts=usedUserFonts(state); if(fonts.length) o.fonts=fonts; return o; }
+function recipe(){ const o=JSON.parse(JSON.stringify(circle())), fonts=usedUserFonts(state); if(fonts.length) o.fonts=fonts; return o; }
 async function openRecipe(o){
-  if(Array.isArray(o.fonts)){ for(const f of o.fonts){ try{ await registerFont(f); }catch(e){} } if(!folio) saveUserFonts(); renderCodex(); delete o.fonts; }
+  if(Array.isArray(o.fonts)){ for(const f of o.fonts){ try{ await registerFont(f); }catch(e){} } saveUserFonts(); renderCodex(); delete o.fonts; }
   state=normalise(o); selected=null; commit(); renderAll();
 }
 /* Shared link: the recipe itself, compressed, after “#circle=”. Nothing is stored anywhere.
    Values equal to a ring's defaults are left out, uploaded fonts too (far too big). */
 const pipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 async function shareURL(){
-  const o=JSON.parse(snap());
+  const o=JSON.parse(JSON.stringify(circle()));
   o.rings=o.rings.map(r=>({type:r.type,...(r.visible?{}:{visible:false}),...(r.locked?{locked:true}:{}),
     p:Object.fromEntries(Object.entries(r.p).filter(([k,v])=>v!==({spin:'0',period:120,...TYPES[r.type].d})[k]))}));
   const z=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw'));
@@ -879,31 +878,6 @@ async function openLink(){
     await openRecipe(o); toast('Shared circle opened. Undo brings yours back.');
   }catch(e){ toast('This link is incomplete, so its circle could not be opened.'); }
 }
-/* Folio: the dashboard opens this page at “#folio”, hands the circle over and gets it back. */
-const sameSite=e=>e.source===window.opener&&(location.protocol==='file:'||e.origin===location.origin);
-const tellDashboard=m=>window.opener.postMessage(m,location.protocol==='file:'?'*':location.origin);
-let sentSnap=null, sendT;
-function openFolio(){
-  addEventListener('message',async e=>{
-    if(!sameSite(e)||!e.data) return;
-    if(e.data.type==='sigil-edit'&&!folio.name){
-      folio.name=e.data.name||'a folio'; $('folio-name').textContent=folio.name; $('folio-bar').hidden=false;
-      if(validState(e.data.recipe)) await openRecipe(e.data.recipe); else regenerate(randomSeed());
-      hist.past=[]; hist.future=[]; updateHistBtns(); sentSnap=e.data.recipe?lastSnap:null;
-    }
-    if(e.data.type==='sigil-saved'){ clearTimeout(sendT);
-      if(e.data.ok){ sentSnap=folio.sending; toast('Sent. Save the folio in the dashboard.'); } else toast('This folio no longer exists in the dashboard.'); }
-  });
-  addEventListener('beforeunload',e=>{ if(folio.name&&sentSnap!==lastSnap){ e.preventDefault(); e.returnValue=''; } });
-  tellDashboard({type:'sigil-ready'});
-}
-function sendToFolio(){
-  clearTimeout(sendT);
-  const fail=()=>toast('The dashboard did not answer. Use Save recipe, then import the file there.');
-  if(!window.opener){ fail(); return; }
-  folio.sending=lastSnap; tellDashboard({type:'sigil-recipe',recipe:recipe()}); sendT=setTimeout(fail,2000);
-}
-
 /* =====================================================================
    EVENTS
    ===================================================================== */
@@ -1013,7 +987,6 @@ function bind(){
   $('btn-copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(exportSVGString()); toast('SVG code copied.'); }catch(e){ toast('Copying was blocked by the browser.'); } };
   $('btn-recipe').onclick=()=>saveFile(`${fileStem()}.json`,JSON.stringify(recipe(),null,1),'application/json');
   $('btn-share').onclick=copyLink;
-  $('btn-folio').onclick=sendToFolio;
   addEventListener('hashchange',openLink);
   $('seg-pdf').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ui.pdfLayout=b.dataset.v; renderExport(); });
   $('btn-book-pdf').onclick=()=>exportBookPDF();
@@ -1050,15 +1023,16 @@ function bind(){
    START
    ===================================================================== */
 (async function init(){
-  if(location.hash==='#folio'&&window.opener) folio={};
+  inDashboard=location.hash==='#folio'&&window.parent!==window;
+  if(inDashboard) await new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='admin_tools/folio-studio.js'; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
   await loadUserFonts();
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('sigil-grimoire-v1')); }catch(e){}
-  if(validState(saved)) state=normalise(saved);
+  if(!inDashboard&&validState(saved)) state=normalise(saved);
   else { state={seed:'VERDANT-7A3F',arch:'verdant',inkArch:'verdant',purpose:'summoning',rings:[],inkOverride:{},weight:1,wash:true,book:{cover:'verdigris',initial:'verdigris'},flavour:'historical',school:''}; state.rings=generate(state.seed,state.arch,state.purpose); }
   selected=(state.rings.find(r=>r.type==='star')||{}).id||null;
   bind(); commit(); renderAll(); renderCodex(); renderExport();
   getDownloads();
-  if(folio) openFolio(); else openLink();
+  if(inDashboard) startStudio(); else openLink();
   // signs are placed by measuring them: draw again when a font arrives
   const redraw=()=>{ renderPlate(); renderArchetypes(true); };
   if(document.fonts){ document.fonts.addEventListener?.('loadingdone',redraw); document.fonts.ready.then(redraw); }

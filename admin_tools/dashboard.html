@@ -17,7 +17,7 @@
     <link href="../styles/deity-card.css" rel="stylesheet" />
     <link href="../styles/fortune-card.css" rel="stylesheet" />
     <link href="../styles/looks.css" rel="stylesheet" />
-    <!-- folios: the Sigil Maker's book and circle fonts -->
+    <!-- fonts of the page looks -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturMaguntia&family=MedievalSharp&family=Uncial+Antiqua&family=Metamorphous&family=Noto+Sans+Runic&family=Noto+Sans+Ogham&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Noto+Sans+Glagolitic&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&display=swap"
         rel="stylesheet" />
@@ -969,6 +969,49 @@
             display: none;
         }
 
+        /* A folio: the Sigil Maker takes the whole width */
+        #app.tables-mode.folio-open {
+            --list-w: 0px;
+        }
+
+        #app.folio-open #list {
+            visibility: hidden;
+        }
+
+        #app.board-mode.folio-open #board {
+            display: none;
+        }
+
+        #app.board-mode.folio-open:not(.no-sel) #editor {
+            flex: 1;
+            width: auto;
+            border: 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #app.board-mode .folio-head {
+            position: static;
+            padding: 10px 20px;
+        }
+
+        .folio-head .ed-top {
+            align-items: center;
+        }
+
+        .folio-head .ed-title {
+            flex: 1;
+        }
+
+        #folio-frame {
+            flex: 1;
+            width: 100%;
+            min-height: 0;
+            border: 0;
+            border-top: 1px solid var(--line);
+        }
+
         /* =============================================================
            BUTTONS & INPUTS
            ============================================================= */
@@ -1116,6 +1159,7 @@
         }
 
         input[type=checkbox] {
+            color-scheme: dark;
             accent-color: var(--gold);
             width: 16px;
             height: 16px;
@@ -2029,27 +2073,114 @@
             font-size: 17px;
         }
 
-        /* small lists of objects: a table */
+        /* small lists of objects: a table. Texts wrap; a narrow form gives each entry its own block */
         .otable {
-            overflow-x: auto;
+            border-top: 1px solid var(--line-2);
+        }
+
+        .oth-row,
+        .otr {
             display: grid;
-            gap: 6px 8px;
-            align-items: center;
+            grid-template-columns: var(--cols);
+            gap: 4px 6px;
+            align-items: start;
+            padding: 5px 0;
+            border-bottom: 1px solid var(--line);
         }
 
         .oth {
             font-size: var(--fs-s);
             font-weight: 600;
             color: var(--ink-faint);
-            padding: 0 2px;
+            padding: 0 9px;
         }
 
         .otd {
             min-width: 0;
         }
 
+        .otl {
+            display: none;
+        }
+
+        .otr .acts {
+            padding-top: 3px;
+        }
+
+        #editor .otd textarea,
+        #editor .otd select,
+        #editor .otd input:not([type=checkbox]) {
+            min-height: 34px;
+            height: 34px;
+            padding: 6px 8px !important;
+            border-color: transparent;
+            background: none;
+            font: var(--fs)/1.45 'Manrope', system-ui, sans-serif;
+            resize: none;
+        }
+
+        #editor .otd select {
+            padding: 0 2px 0 4px !important;
+        }
+
+        #editor .otd select option {
+            background: var(--field);
+        }
+
+        #editor .otr:hover textarea,
+        #editor .otr:hover select,
+        #editor .otr:hover input:not([type=checkbox]),
+        #editor .otr:focus-within textarea,
+        #editor .otr:focus-within select,
+        #editor .otr:focus-within input:not([type=checkbox]) {
+            border-color: var(--line-2);
+            background: var(--field);
+        }
+
         .otd input[type=checkbox] {
-            margin-left: 8px;
+            margin: 9px 0 0 8px;
+        }
+
+        @container (max-width: 620px) {
+            .otable--many .oth-row {
+                display: none;
+            }
+
+            .otable--many .otr {
+                position: relative;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 6px 10px;
+                padding: 34px 0 12px;
+            }
+
+            .otable--many .otr .acts {
+                position: absolute;
+                top: 4px;
+                right: 0;
+                padding: 0;
+            }
+
+            .otable--many .otd--main {
+                grid-column: span 2;
+            }
+
+            .otable--many .otd--long {
+                grid-column: span 3;
+            }
+
+            .otable--many .otl {
+                display: block;
+                margin: 0 0 2px;
+                font-size: var(--fs-s);
+                color: var(--ink-faint);
+            }
+
+            #editor .otable--many .otd textarea,
+            #editor .otable--many .otd select,
+            #editor .otable--many .otd input:not([type=checkbox]) {
+                border-color: var(--line-2);
+                background: var(--field);
+            }
         }
 
         /* ---- a hero's sheet (on the hero's form; stored in the campaign) ---- */
@@ -2277,6 +2408,16 @@
             vertical-align: middle;
         }
 
+        .roster .acts-c .btn {
+            vertical-align: middle;
+        }
+
+        @container (max-width: 640px) {
+            .roster .r-more {
+                display: none;
+            }
+        }
+
         .roster .num {
             text-align: center;
             font-variant-numeric: tabular-nums;
@@ -2400,33 +2541,22 @@
         .grid-t th:nth-child(1) {
             position: sticky;
             left: 0;
-            width: 46px;
-            min-width: 46px;
-            background: var(--bg, #0d0f0d);
+            background: var(--bg);
             z-index: 1;
         }
 
         .grid-t tr:not(.gr) td:nth-child(2),
         .grid-t th:nth-child(2) {
             position: sticky;
-            left: 46px;
-            background: var(--bg, #0d0f0d);
+            left: var(--open-w);
+            background: var(--bg);
             z-index: 1;
-            box-shadow: inset -1px 0 0 var(--line);
         }
 
         .grid-t th:nth-child(1),
         .grid-t th:nth-child(2) {
-            z-index: 3;
-            background: var(--panel);
-        }
-
-        .grid-t tr.rw:hover td:nth-child(-n+2) {
-            background: var(--bg);
-        }
-
-        .grid-t tr.rw.on td:nth-child(-n+2) {
-            background: #1d1b14;
+            z-index: 4;
+            background: var(--panel-2);
         }
 
         .grid-t tr.gr .gr-l {
@@ -2574,16 +2704,8 @@
             border-color: var(--gold);
         }
 
-        .grid-t.bulk tr:not(.gr) td:nth-child(1),
-        .grid-t.bulk th:nth-child(1) {
-            width: 74px;
-            min-width: 74px;
-            white-space: nowrap;
-        }
-
-        .grid-t.bulk tr:not(.gr) td:nth-child(2),
-        .grid-t.bulk th:nth-child(2) {
-            left: 74px;
+        .grid-t.bulk {
+            --open-w: 74px;
         }
 
         body:has(#bulk-bar:not([hidden])) #toast {
@@ -2757,43 +2879,6 @@
 
         .box-head h4 {
             margin: 0;
-        }
-
-        .folio-prev img,
-        .folio-big img {
-            display: block;
-            width: 100%;
-            height: auto;
-            border-radius: var(--r);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
-        }
-
-        .folio-prev {
-            margin: 6px 0 10px;
-        }
-
-        .folio-big {
-            margin-top: 12px;
-            max-height: calc(86vh - 190px);
-            overflow: auto;
-        }
-
-        .recipe-src summary {
-            margin: 8px 0;
-            cursor: pointer;
-            color: var(--muted);
-        }
-
-        /* the spread is shown whole; a single page scrolls at full width */
-        .folio-big.fit {
-            overflow: visible;
-        }
-
-        .folio-big.fit img {
-            width: auto;
-            max-width: 100%;
-            max-height: calc(86vh - 190px);
-            margin: 0 auto;
         }
 
         .box input {
@@ -3866,10 +3951,6 @@
             width: min(820px, 100%);
         }
 
-        #modal .dlg.wide.folio {
-            width: min(1240px, 100%);
-        }
-
         /* ---------- potions (scripts/alchemy-engine.js): the item's panel and the brewer ---------- */
         .potion-sum {
             display: flex;
@@ -4616,25 +4697,96 @@
             color: var(--ink-faint);
         }
 
+        /* a small window: the form takes the place of the list of tables, not of the grid */
+        @media (max-width: 1100px) {
+            #app.tables-mode.board-mode:not(.no-sel) {
+                --list-w: 0px;
+            }
+        }
+
+        #board {
+            container-type: inline-size;
+        }
+
+        /* a form open beside: the title on a line of its own */
+        @container (max-width: 640px) {
+            .bd-title {
+                flex-basis: 100%;
+            }
+
+            .bd-head .search {
+                flex: 1;
+                width: auto;
+            }
+
+            .bd-filters {
+                gap: 6px 12px;
+            }
+
+            .bd-filters select {
+                max-width: 130px;
+            }
+        }
+
+        .bd-filters {
+            flex: none;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 18px;
+            padding: 9px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .bd-filters label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: var(--fs-s);
+            font-weight: 600;
+            color: var(--ink-faint);
+        }
+
+        .bd-filters select {
+            width: auto;
+            max-width: 190px;
+            height: 30px;
+            padding: 0 4px 0 8px;
+            font-weight: 400;
+            color: var(--ink);
+        }
+
+        .bd-filters select.on {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .bd-filters option {
+            color: var(--ink);
+        }
+
         table.grid-t {
+            --open-w: 46px;
+            table-layout: fixed;
             border-collapse: separate;
             border-spacing: 0;
-            width: max-content;
-            min-width: 100%;
+            width: 100%;
             font-size: var(--fs);
         }
 
         .grid-t th {
             position: sticky;
             top: 0;
-            z-index: 2;
-            background: var(--panel);
+            z-index: 3;
+            height: 38px;
+            background: var(--panel-2);
             text-align: left;
-            white-space: nowrap;
+            vertical-align: bottom;
             font-size: var(--fs-s);
+            line-height: 1.3;
             font-weight: 600;
             color: var(--ink-dim);
-            padding: 9px 8px;
+            padding: 9px 10px;
             border-bottom: 1px solid var(--line-2);
         }
 
@@ -4643,104 +4795,201 @@
             background: none;
             color: inherit;
             font: inherit;
+            text-align: inherit;
             cursor: pointer;
             padding: 0;
-            display: inline-flex;
-            align-items: center;
-            gap: 2px;
         }
 
-        .grid-t th button:hover {
-            color: var(--ink);
-        }
-
-        .grid-t th .material-symbols-outlined {
-            font-size: 15px;
+        .grid-t th button:hover,
+        .grid-t th[aria-sort] button {
             color: var(--gold);
         }
 
+        .grid-t th .material-symbols-outlined {
+            font-size: 14px;
+            margin-left: 2px;
+        }
+
         .grid-t td {
-            padding: 3px 4px;
+            padding: 8px 10px;
             border-bottom: 1px solid var(--line);
-            vertical-align: middle;
+            vertical-align: top;
+            line-height: 1.45;
+            color: var(--ink-dim);
+            overflow-wrap: break-word;
         }
 
-        .grid-t td:first-child,
-        .grid-t th:first-child {
-            padding-left: 14px;
+        .grid-t td.c-name {
+            font-weight: 600;
+            color: var(--ink);
         }
 
-        .grid-t td:last-child,
-        .grid-t th:last-child {
-            padding-right: 14px;
+        .grid-t td.c-num,
+        .grid-t th.c-num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .grid-t td.c-chk,
+        .grid-t th.c-chk {
+            text-align: center;
+        }
+
+        .grid-t td.c-chk input {
+            color-scheme: dark;
+            vertical-align: -3px;
+        }
+
+        .c-t {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 6;
+            overflow: hidden;
+        }
+
+        .c-miss {
+            color: var(--red);
+        }
+
+        .c-sw {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            margin-right: 6px;
+            vertical-align: -2px;
+            border: 1px solid var(--line-2);
+            border-radius: var(--r);
+        }
+
+        .c-draw {
+            display: block;
+            height: 28px;
+            max-width: 100%;
+            margin: -3px 0;
+            fill: none;
+            stroke: var(--ink);
+            overflow: visible;
+        }
+
+        .c-draw path {
+            stroke-width: 1.5px;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .grid-t td[data-cell] {
+            cursor: text;
+        }
+
+        .grid-t td[data-cell]:hover {
+            box-shadow: inset 0 0 0 1px var(--line-2);
         }
 
         .grid-t tr.gr td {
             position: sticky;
-            top: 35px;
-            z-index: 1;
+            top: var(--th-h, 38px);
+            z-index: 2;
             background: var(--bg);
-            padding: 12px 14px 5px;
+            padding: 20px 14px 7px;
+            border-bottom: 1px solid var(--line-2);
+            font: 700 var(--fs-l)/1.2 'Noto Serif', serif;
+            color: var(--ink);
+        }
+
+        .grid-t tr.gr td:has(button) {
+            padding: 0;
+        }
+
+        .grid-t tr.gr button {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 14px 10px 10px;
             border: 0;
-            font-size: var(--fs-s);
-            font-weight: 600;
+            background: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .grid-t tr.gr button:hover {
+            color: var(--gold);
+        }
+
+        .grid-t tr.gr td:has(button) .gr-l {
+            display: inline-block;
+            left: 0;
+        }
+
+        .grid-t tr.gr small {
+            margin-left: 4px;
+            font: 400 var(--fs-s) 'Manrope', sans-serif;
             color: var(--ink-faint);
         }
 
         .grid-t tr.rw:hover td {
-            background: #ffffff05;
+            background: var(--field);
         }
 
         .grid-t tr.rw.on td {
-            background: #e9c17612;
+            background: #1d1b14;
         }
 
         .grid-t tr.rw.on td:first-child {
             box-shadow: inset 3px 0 0 var(--gold);
         }
 
-        .grid-t input:not([type=checkbox]),
-        .grid-t select {
-            height: 30px !important;
-            padding: 0 8px !important;
-            border-color: transparent !important;
-            background: transparent !important;
-            width: 100%;
-            min-width: 120px;
-        }
-
-        .grid-t select {
-            min-width: 140px;
-        }
-
-        .grid-t input:not([type=checkbox]):hover,
-        .grid-t select:hover {
-            border-color: var(--line-2) !important;
+        /* the cell being changed: its control fills it, the text doesn't move */
+        .grid-t td.c-edit,
+        .grid-t td.c-edit:hover {
+            position: relative;
+            box-shadow: inset 0 0 0 1px var(--gold);
             background: var(--field) !important;
         }
 
-        .grid-t input:not([type=checkbox]):focus,
-        .grid-t select:focus {
-            border-color: var(--gold) !important;
-            background: var(--field) !important;
+        .grid-t td.c-edit textarea,
+        .grid-t td.c-edit input,
+        .grid-t td.c-edit select {
+            display: block;
+            width: calc(100% + 20px) !important;
+            height: 37px;
+            min-height: 37px;
+            margin: -8px -10px;
+            padding: 8px 10px !important;
+            border: 0 !important;
+            background: none !important;
+            font: inherit;
+            line-height: 1.45;
+            text-align: inherit;
+            resize: none;
         }
 
-        .grid-t input[type=number] {
-            width: 96px;
-            min-width: 96px;
+        .grid-t td.c-edit select {
+            padding: 0 4px 0 6px !important;
         }
 
-        .grid-t td.c-name input {
-            font-weight: 600;
-            min-width: 190px;
+        .grid-t td.c-edit option,
+        .grid-t td.c-edit optgroup {
+            background: var(--field);
         }
 
-        .grid-t td.c-wide input {
-            min-width: 280px;
+        .grid-t td.c-edit input[type=number] {
+            appearance: textfield;
         }
 
-        .grid-t td.c-chk {
-            text-align: center;
+        .grid-t td.c-edit input::-webkit-inner-spin-button {
+            display: none;
+        }
+
+        .grid-t td.c-edit small {
+            position: absolute;
+            left: 8px;
+            top: 10px;
+            color: var(--ink-faint);
+        }
+
+        .grid-t td.c-open {
+            padding: 4px 0 4px 9px;
+            white-space: nowrap;
         }
 
         .grid-t .open {
@@ -4763,12 +5012,11 @@
         }
 
         .grid-t .open .material-symbols-outlined {
-            font-size: 18px;
+            font-size: 20px;
         }
 
         .grid-t .flags {
             white-space: nowrap;
-            width: 1%;
         }
 
         .grid-t .flags .bad {
@@ -5199,7 +5447,6 @@
     <script src="../scripts/deity-card.js"></script>
     <script src="../scripts/upcoming-sessions.js"></script>
     <script src="../scripts/latest-updates.js"></script>
-    <script src="../scripts/sigil-engine.js"></script>
 </head>
 
 <body>

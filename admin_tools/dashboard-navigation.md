@@ -84,7 +84,21 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`.
 
 # Folios — 29 Dec 2026
 
-- **Circle.** The recipe is imported from the form too (Circle section), not only from the previews panel, which is closed at first beside a grid. Its text is folded.
-- **Preview.** Shows the binding, so the Cover field has a visible effect, and no longer flashes the folio opened before. **Open large** shows the whole spread; a single page scrolls.
-- The signs of the circle are centred on their drawn shape (`inkBox` in `scripts/sigil-engine.js`), on screen and in every export.
-- **Edit the circle** opens it in the Sigil Maker, in a new tab; **Send to the folio** there brings it back (then save as usual). The circle you had in the Sigil Maker is not touched.
+- **A folio opens as the Sigil Maker itself**, across the whole width (`sigil-maker.html#folio` in a frame, `renderFolio` in `dashboard.js`). The book stays in view beside four tabs: **Words**, **Rings**, **Style**, **Export**; the glyph codex is under the book.
+- **Words** holds every text of the two pages, the table, the folio's name and your DM note. It shows on the book as you type, and in every export. Empty = the generated text (in grey), `-` = blank. **Start from the generated text** and **Edit the generated table** fill the field for you to change. A click on a text of the book goes to its field.
+- **No sending back.** Each change goes into the folio at once; Save, Ctrl S, undo and the unsaved marks are the dashboard's own. The two arrows inside the editor undo its own steps.
+- An empty folio shows a circle drawn from its id; it is only stored once you change something. The Sigil Maker's own circle in your browser is left alone.
+- The old form, previews panel, “Edit the circle”, “Send to the folio” and “Open large” are gone.
+- Undo pressed right after an edit used to go back two steps, everywhere in the dashboard; it now goes back one.
+
+# Tables — 29 Dec 2026
+
+- **Grids read as text.** A cell is plain, wrapped text; a click or Tab turns it into its control. Enter: same cell of the next row; Shift Enter: up; Esc: takes the change back. The arrow of a row opens the full form, the cross closes it.
+- **Columns** share the width of the window (`gridMeasure`, `gridFit`). The long texts (effects, meanings, what the seer says) are now columns; links, lists of lines and drawings are read there and changed in the form. With a form open beside, the last columns that don't fit are left out.
+- **Prices** read in coins (`1 gp 5 sp`), typed in cp. Glyphs and vessel outlines are drawn. A required cell left empty says *missing*.
+- **Filters** by shelf, tier, property, tag…, with counts, on tables of 12 rows or more; **Show all** clears search, filters and sorting. The column that repeats the group headings is hidden, and comes back when a column is sorted.
+- **Folding.** A table of more than 30 rows with groups (cards by deck, goods by shelf, pieces by set, menu by category) opens as the list of its headings; a click unfolds one, and what is unfolded is remembered while the dashboard is open. A search, a filter or a sort shows its rows unfolded.
+- **Sorting** follows the order of a list of choices (Squalid, Poor, Modest…), empty cells last.
+- **Small tables in the forms** (attacks, signature items, traits…): texts wrap, Enter goes to the next row; in a narrow form each entry becomes a labelled block.
+- **Small window** (1100 px or less): an open row's form takes the place of the list of tables.
+- Undo now also redraws the grid.

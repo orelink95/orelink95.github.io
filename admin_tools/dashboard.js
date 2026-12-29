@@ -1455,6 +1455,13 @@
                     <p class="help">Written on save from “${esc((curDef().fields[f.from] || {}).label || f.from)}” and “${esc((curDef().fields[f.password] || {}).label || f.password)}”. Players see the secret only after typing the password.</p>`);
             }
             case 'json':
+                // a folio's circle: imported, seldom typed; its text stays folded
+                if (key === 'recipe' && S.view.key === 'folio') {
+                    const st = folioState(curRecord() || {});
+                    return wrap({ width: 'full' }, `${labelHtml(f, key)}<div class="row wrap"><button type="button" class="btn${st ? '' : ' primary'}" data-action="folio-import">${st ? 'Replace the circle…' : 'Import a recipe…'}</button>
+                        <span class="muted">${st ? `Seed ${esc(st.seed)} · ${st.rings.length} rings` : 'No circle yet.'}</span></div>
+                        <details class="recipe-src"><summary>Recipe text</summary><textarea id="${id}" class="mono" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(value ? JSON.stringify(value, null, 2) : '')}</textarea></details>${help}`);
+                }
                 return wrap({ width: 'full' }, `${labelHtml(f, key, id)}<textarea id="${id}" class="mono auto" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(JSON.stringify(value ?? [], null, 2))}</textarea>${help}`);
             default:
                 return wrap({ width: 'full' }, `${labelHtml(f, key)}<em>Unknown field kind "${esc(f.kind)}"</em>`);
@@ -2071,7 +2078,7 @@
        Drawn by scripts/sigil-engine.js, the Sigil Maker's own engine: what the preview
        shows is what the PDF and PNG get. The circle is the record's `recipe` (a file
        saved with “Save recipe” in the Sigil Maker); its uploaded alphabets travel inside it. */
-    const folioCache = { key: '', url: '', busy: false, again: false };
+    const folioCache = { id: '', key: '', url: '', busy: false, again: false };
     function folioState(rec) {
         const SG = ATH.sigil;
         if (!rec.recipe || !SG.validState(rec.recipe)) return null;
@@ -2085,8 +2092,8 @@
         const ok = !!folioState(rec);
         const btn = (what, icon, label) => `<button class="btn" data-action="folio-export" data-what="${what}"${ok ? '' : ' disabled'}>${label}</button>`;
         return `<div class="box"><div class="box-head"><h4>The folio</h4>${ok ? '<button class="btn sm" data-action="folio-big">Open large</button>' : ''}</div>
-            ${ok ? `<div class="folio-prev" id="folio-prev">${folioCache.url ? `<img src="${folioCache.url}" alt="The folio">` : '<p class="muted">Drawing the book…</p>'}</div>`
-                : `<p class="muted">No circle yet. Make one in the Sigil Maker (<code>sigil-maker.html</code>), click <b>Save recipe</b>, then import that file here.</p>`}
+            ${ok ? `<div class="folio-prev" id="folio-prev">${folioCache.url && folioCache.id === rec.id ? `<img src="${folioCache.url}" alt="The folio">` : '<p class="muted">Drawing the book…</p>'}</div>`
+                : `<p class="muted">No circle yet. Make one in the <a href="../sigil-maker.html" target="_blank">Sigil Maker</a>, click <b>Save recipe</b>, then import that file here.</p>`}
             <div class="row wrap"><button class="btn${ok ? '' : ' primary'}" data-action="folio-import">${ok ? 'Replace the circle…' : 'Import a recipe…'}</button></div>
             <p class="hint">Text fields left empty keep the generated text; a single “-” leaves that part blank.</p></div>
             <div class="box"><h4>Export</h4>
@@ -2103,10 +2110,11 @@
         folioCache.busy = true;
         try {
             await folioFonts(rec);
-            const cv = await ATH.sigil.renderBook(st, 0.42, { which: 'spread', text: rec });
-            folioCache.key = key; folioCache.url = cv.toDataURL('image/jpeg', 0.85);
+            const cv = await ATH.sigil.renderBook(st, 0.42, { which: 'spread', cover: true, text: rec });
+            folioCache.id = rec.id; folioCache.key = key; folioCache.url = cv.toDataURL('image/jpeg', 0.85);
             const box = document.getElementById('folio-prev');
-            if (box) box.innerHTML = `<img src="${folioCache.url}" alt="The folio">`;
+            const now = curRecord();
+            if (box && now && now.id === rec.id) box.innerHTML = `<img src="${folioCache.url}" alt="The folio">`;
         } catch (e) { console.error(e); }
         folioCache.busy = false;
         if (folioCache.again) { folioCache.again = false; const r = curRecord(); if (r && S.view.key === 'folio') drawFolioPreview(r); }
@@ -2130,7 +2138,7 @@
         const st = folioState(rec); if (!st) return;
         const dlg = modal(`<h3>${esc(rec.name || 'Folio')}</h3>
             <div class="row wrap">${['spread', 'verso', 'recto'].map(w => `<button class="btn sm${w === which ? ' primary' : ''}" data-action="folio-big" data-which="${w}">${{ spread: 'Spread', verso: 'Left page', recto: 'Right page' }[w]}</button>`).join('')}</div>
-            <div class="folio-big"><p class="muted">Drawing the book…</p></div>
+            <div class="folio-big${which === 'spread' ? ' fit' : ''}"><p class="muted">Drawing the book…</p></div>
             <div class="foot"><button class="btn" data-action="close-modal">Close</button></div>`, 'wide folio');
         await folioFonts(rec);
         const cv = await ATH.sigil.renderBook(st, which === 'spread' ? 0.9 : 1.2, { which, text: rec });
@@ -4594,6 +4602,7 @@
         if (kind === 'lines') return el.value.split('\n');
         if (kind === 'csv') return el.value.split(',').map(v => v.trim()).filter(Boolean);
         if (kind === 'json') {
+            if (!el.value.trim()) { el.classList.remove('invalid'); return undefined; }
             try { const v = JSON.parse(el.value); el.classList.remove('invalid'); return v; }
             catch (e) { el.classList.add('invalid'); return Symbol.for('invalid'); }
         }

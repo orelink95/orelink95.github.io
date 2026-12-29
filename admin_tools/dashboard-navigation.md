@@ -81,3 +81,9 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`.
 - **Two colours.** A pattern (16: halves, quarters, stripes, chequered, border…) divides the field; picking one shows the *Second colour* field. The symbol gets a thin edge so it reads on both colours.
 - The drawings are in `scripts/crest.js`, the lists in `data/schema.js` (`crestShape`, `crestSymbol`, `crestPattern`). A new one goes in both.
 - The other faction fields have the names used on the Factions page (Seat, Reach, Work, Resources, Current orders…); the keys in the file are unchanged.
+
+# Folios — 29 Dec 2026
+
+- **Circle.** The recipe is imported from the form too (Circle section), not only from the previews panel, which is closed at first beside a grid. Its text is folded.
+- **Preview.** Shows the binding, so the Cover field has a visible effect, and no longer flashes the folio opened before. **Open large** shows the whole spread; a single page scrolls.
+- The signs of the circle are centred on their drawn shape (`inkBox` in `scripts/sigil-engine.js`), on screen and in every export.

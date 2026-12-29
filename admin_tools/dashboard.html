@@ -2774,8 +2774,26 @@
 
         .folio-big {
             margin-top: 12px;
-            max-height: 75vh;
+            max-height: calc(86vh - 190px);
             overflow: auto;
+        }
+
+        .recipe-src summary {
+            margin: 8px 0;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        /* the spread is shown whole; a single page scrolls at full width */
+        .folio-big.fit {
+            overflow: visible;
+        }
+
+        .folio-big.fit img {
+            width: auto;
+            max-width: 100%;
+            max-height: calc(86vh - 190px);
+            margin: 0 auto;
         }
 
         .box input {

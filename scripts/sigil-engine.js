@@ -786,17 +786,36 @@ function itemSVG(it,pal,W,hit){
   }
   return '';
 }
+/* Half the width of the picture: 500, or more when a ring reaches past that, so that
+   nothing is cut off at the edge (the circle is then drawn a little smaller). */
+const REACH={
+  circle:p=>p.r, core:p=>p.size+Math.max(0,p.frames-1)*11,
+  inscription:p=>p.r+p.size*.74, glyphs:p=>p.r+p.size*(p.band||p.frame!=='none'?1:.8),
+  star:p=>{
+    if(p.shape==='cross') return Math.hypot(p.r,p.r*p.width/100*.55);  // the corners of its arms
+    if(p.shape==='foil'){ // wide lobes cross the centre and come out on the other side
+      const r=p.r, phi=Math.PI/Math.max(3,Math.round(p.n)), sp=Math.sin(phi), rho=Math.min(r*.95,r*sp/(1+sp)*(1+p.width/180)), dd=r-rho;
+      return r+2*Math.cos(phi)*Math.max(0,Math.sqrt(Math.max(0,rho*rho-dd*dd*sp*sp))-dd*Math.cos(phi)); }
+    return p.r+(p.nodes&&p.shape==='star'?Math.max(3,p.weight*3.2):0);
+  },
+  spokes:p=>Math.max(p.r1,p.r2)+(p.style==='double'?p.weight:0), ticks:p=>p.r+(p.dir==='out'?p.len*1.8:p.dir==='both'?p.len*.9:0),
+  petals:p=>p.r+p.size, orbits:p=>p.r+p.size
+};
+function halfWidth(st){
+  return Math.max(500,...st.rings.filter(r=>r.visible).map(r=>Math.ceil(REACH[r.type](r.p)+r.p.weight*(st.weight||1)/2+10)));
+}
 /* hit: also draws wide invisible strokes, so that thin lines are easy to click */
 const HIT=26;
 function sceneSVG(st,{mode='light',bg='none',anim=false,forExport=false,selected=null,thumb=false,hit=false}={}){
   const pal=palette(st,mode,bg); const W=st.weight||1; const washId=thumb?`wash-${st.inkArch}`:'wash';
-  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000"${forExport?' width="1000" height="1000"':''}>`;
+  const H=halfWidth(st), box=`x="${-H}" y="${-H}" width="${2*H}" height="${2*H}"`;
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-H} ${-H} ${2*H} ${2*H}"${forExport?' width="1000" height="1000"':''}>`;
   if(forExport) o+=`<style>@import url('${FONT_CSS_URL}');${usedUserFonts(st).map(f=>`@font-face{font-family:"${fontFamilyOf(f.id)}";src:url(data:${f.mime};base64,${f.b64});}`).join('')}</style>`;
   o+=`<defs><radialGradient id="${washId}" r="0.5"><stop offset="0" stop-color="${pal.wash}" stop-opacity="${mode==='light'?.16:.22}"/><stop offset=".75" stop-color="${pal.wash}" stop-opacity="${mode==='light'?.05:.06}"/><stop offset="1" stop-color="${pal.wash}" stop-opacity="0"/></radialGradient>`;
   if(bg==='parchment') o+=`<radialGradient id="parch" r="0.71"><stop offset="0" stop-color="${PAPER.light}"/><stop offset=".68" stop-color="${PAPER.light}"/><stop offset="1" stop-color="#d4bc89"/></radialGradient>`;
   o+='</defs>';
-  if(bg==='parchment') o+=`<rect x="-500" y="-500" width="1000" height="1000" fill="url(#parch)"/>`;
-  if(bg==='night') o+=`<rect x="-500" y="-500" width="1000" height="1000" fill="${PAPER.dark}"/>`;
+  if(bg==='parchment') o+=`<rect ${box} fill="url(#parch)"/>`;
+  if(bg==='night') o+=`<rect ${box} fill="${PAPER.dark}"/>`;
   if(st.wash!==false) o+=`<circle r="480" fill="url(#${washId})"/>`;
   for(const ring of st.rings){
     if(!ring.visible) continue;
@@ -823,10 +842,10 @@ async function ensureFonts(st){
 }
 function drawCanvas(st,size,{mode,bg}){
   const cv=document.createElement('canvas'); cv.width=size; cv.height=size;
-  const c=cv.getContext('2d'); const pal=palette(st,mode,bg); const W=st.weight||1;
-  c.setTransform(size/1000,0,0,size/1000,size/2,size/2);
-  if(bg==='parchment'){ const gr=c.createRadialGradient(0,0,0,0,0,707); gr.addColorStop(0,PAPER.light); gr.addColorStop(.68,PAPER.light); gr.addColorStop(1,'#d4bc89'); c.fillStyle=gr; c.fillRect(-500,-500,1000,1000); }
-  if(bg==='night'){ c.fillStyle=PAPER.dark; c.fillRect(-500,-500,1000,1000); }
+  const c=cv.getContext('2d'); const pal=palette(st,mode,bg); const W=st.weight||1; const H=halfWidth(st);
+  c.setTransform(size/(2*H),0,0,size/(2*H),size/2,size/2);
+  if(bg==='parchment'){ const gr=c.createRadialGradient(0,0,0,0,0,H*1.414); gr.addColorStop(0,PAPER.light); gr.addColorStop(.68,PAPER.light); gr.addColorStop(1,'#d4bc89'); c.fillStyle=gr; c.fillRect(-H,-H,2*H,2*H); }
+  if(bg==='night'){ c.fillStyle=PAPER.dark; c.fillRect(-H,-H,2*H,2*H); }
   if(st.wash!==false){ const gr=c.createRadialGradient(0,0,0,0,0,480); const a=mode==='light'?.16:.22;
     const rgba=(hex,al)=>`rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${al})`;
     gr.addColorStop(0,rgba(pal.wash,a)); gr.addColorStop(.75,rgba(pal.wash,mode==='light'?.05:.06)); gr.addColorStop(1,rgba(pal.wash,0));

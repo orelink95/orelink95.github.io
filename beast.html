@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>Codex Entry — The Athenaeum Vault</title>
+    <title>The Elder Tarot — The Athenaeum Vault</title>
     <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
@@ -60,7 +60,7 @@
             </div>
 
             <div class="beast-summary">
-                <p class="beast-summary__specimen">Specimen No. <span
+                <p class="beast-summary__specimen">Entry no. <span
                         id="b-specimen" class="beast-summary__specimen-no"></span></p>
                 <h1 id="b-name" class="beast-summary__name">
                 </h1>
@@ -68,15 +68,14 @@
                 <div class="beast-stats">
                     <div class="beast-stats__head">
                         <span class="beast-stats__icon material-symbols-outlined">analytics</span>
-                        <h3 class="beast-stats__title"> Threat
-                            Assessment</h3>
+                        <h3 class="beast-stats__title">Threat</h3>
                         <span id="b-threat" class="beast-stats__threat"></span>
                     </div>
                     <div id="b-stats" class="beast-stats__bars"></div>
                 </div>
 
                 <div class="beast-habitats">
-                    <p class="beast-habitats__label">Known Habitats</p>
+                    <p class="beast-habitats__label">Haunts</p>
                     <div id="b-habitats" class="beast-habitats__list"></div>
                 </div>
             </div>
@@ -98,13 +97,11 @@
 
                 <div class="beast-traits">
                     <div class="beast-traits__panel">
-                        <h3 class="beast-traits__title">Observed
-                            Behaviors</h3>
+                        <h3 class="beast-traits__title">Habits</h3>
                         <ul id="b-behaviors" class="beast-traits__list"></ul>
                     </div>
                     <div class="beast-traits__panel">
-                        <h3 class="beast-traits__title beast-traits__title--weaknesses">Known
-                            Weaknesses</h3>
+                        <h3 class="beast-traits__title beast-traits__title--weaknesses">Weaknesses</h3>
                         <ul id="b-weaknesses" class="beast-traits__list"></ul>
                     </div>
                 </div>
@@ -145,7 +142,7 @@
             if (beast && store.typeOf(beast) !== 'creature') beast = null;
 
             if (!beast) {
-                document.getElementById('b-name').textContent = "Record Not Found";
+                document.getElementById('b-name').textContent = "No Such Creature";
                 return;
             }
 
@@ -153,9 +150,9 @@
             Athenaeum.look.apply(document.body, beast.look, 'creature');
             // Populate Basic Info
             document.getElementById('b-image').src = beast.image;
-            document.getElementById('b-specimen').textContent = beast.specimenNo || "UNKNOWN";
+            document.getElementById('b-specimen').textContent = beast.specimenNo || "unknown";
             document.getElementById('b-name').textContent = beast.name;
-            document.getElementById('b-lore-title').textContent = beast.loreTitle || "Archival Record";
+            document.getElementById('b-lore-title').textContent = beast.loreTitle || "Lore";
             document.getElementById('b-lore-body').innerHTML = store.autolink(store.md(beast.body, { dropCap: true }), { exclude: beast.id });
 
             // Short description: the lede of the lore box (alone if no lore yet)
@@ -174,7 +171,7 @@
                 ).join('');
             }
 
-            // Threat pill, opposite the "Threat Assessment" title
+            // Threat pill, opposite the "Threat" title
             if (beast.threat) {
                 document.getElementById('b-threat').innerHTML = creatureThreatPill(beast.threat);
             }

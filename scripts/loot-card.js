@@ -58,6 +58,19 @@
         </${tag}>`;
     }
 
+    // A field of the printed card, on one line at its usual size. A longer text
+    // shrinks a little, then takes two lines, so that all of it shows in the box.
+    // Sizes are in cqw (see loot-card.css): `width` is the room inside the box,
+    // `em` a generous average width of a letter.
+    const TWO_LINES = 3.6;   // the largest size at which two lines fit the height of a box
+    function field(name, text, { tag = 'p', width, size, em }) {
+        const length = String(text ?? '').length * em;
+        if (length * size > width) size = Math.max(width / length, Math.min(TWO_LINES, 1.45 * width / length));
+        return `<${tag} class="item-sheet__value item-sheet__${name}" style="font-size: ${size.toFixed(2)}cqw">${esc(text)}</${tag}>`;
+    }
+    const NAME = { tag: 'h2', width: 71.5, size: 5.2, em: 0.63 };
+    const HALF = { width: 32.4, size: 4.1, em: 0.52 };   // the four half-width boxes
+
     function sheet(item, store, options = {}) {
         const hero = item.attunedBy && store.get(item.attunedBy);
         const text = item.body ? store.md(item.body)
@@ -66,11 +79,11 @@
         const linked = options.autolink === false ? text : store.autolink(text, { exclude: item.id });
         return `
         <article class="item-sheet ${rarityClass(item.rarity)}">
-            <h2 class="item-sheet__value item-sheet__name">${esc(item.name)}</h2>
-            <p class="item-sheet__value item-sheet__type">${esc(item.type)}</p>
-            <p class="item-sheet__value item-sheet__rarity">${esc(item.rarity)}</p>
-            <p class="item-sheet__value item-sheet__cost">${esc(item.cost)}</p>
-            <p class="item-sheet__value item-sheet__weight">${esc(item.weight)}</p>
+            ${field('name', item.name, NAME)}
+            ${field('type', item.type, HALF)}
+            ${field('rarity', item.rarity, HALF)}
+            ${field('cost', item.cost, HALF)}
+            ${field('weight', item.weight, HALF)}
             <span class="item-sheet__dot item-sheet__dot--required${item.attunement ? ' is-on' : ''}" title="${item.attunement ? 'Requires attunement' : 'No attunement needed'}"></span>
             <span class="item-sheet__dot item-sheet__dot--attuned${hero ? ' is-on' : ''}" title="${hero ? `Attuned to ${esc(hero.name)}` : 'Not attuned'}"></span>
             <div class="item-sheet__text custom-scrollbar">${linked}</div>

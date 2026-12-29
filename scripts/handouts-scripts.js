@@ -1,5 +1,6 @@
-// scripts/handouts-scripts.js — the evidence locker (data/handouts.json)
+// scripts/handouts-scripts.js — the party's handouts (data/handouts.json)
 document.addEventListener("DOMContentLoaded", async () => {
+    Athenaeum.sky(document.getElementById('sky'));
     const store = await Athenaeum.ready;
     const handoutsData = store.all('handout').filter(h => !h.draft);
     const campaignName = id => (store.get(id) || {}).name || id;
@@ -13,7 +14,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // --- 1. DYNAMIC CATEGORY FILTERS ---
     function renderFilters() {
         // Automatically extract all unique categories from your data!
-        const categories = ['All', ...new Set(handoutsData.map(h => h.category))].filter(Boolean).sort();
+        const categories = ['All', ...[...new Set(handoutsData.map(h => h.category))].filter(Boolean).sort()];
 
         // The chosen category is marked .is-active (see pages/handouts.css)
         filtersContainer.innerHTML = categories.map(cat =>
@@ -34,14 +35,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         const campaigns = [...new Set(handouts.map(h => h.campaign).filter(Boolean))]
             .sort((a, b) => campaignName(a).localeCompare(campaignName(b)));
         
-        campaignFilter.innerHTML = `<option value="all">All Campaigns</option>` +
+        campaignFilter.innerHTML = `<option value="all">All campaigns</option>` +
             campaigns.map(c => `<option value="${c}">${campaignName(c)}</option>`).join('');
     }
 
     // --- 2. RENDER THE HANDOUT GRID ---
     function renderGrid(handouts) {
         if (handouts.length === 0) {
-            grid.innerHTML = `<p class="handout-grid__empty">No evidence matches your search.</p>`;
+            grid.innerHTML = `<p class="handout-grid__empty">No handout matches.</p>`;
             return;
         }
 

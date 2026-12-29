@@ -1,6 +1,7 @@
 // scripts/tomes-scripts.js — the shelf of tomes (data/tomes.json)
 
 document.addEventListener("DOMContentLoaded", async () => {
+    Athenaeum.sky(document.getElementById('sky'));
     const store = await Athenaeum.ready;
     const tomesData = store.all('tome').filter(t => !t.draft);
     liftOutOfBody(document.getElementById('tome-modal'));   // stays on screen when the page is scrolled
@@ -17,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const titleSize = name => name.length > 35 ? 'tome-title--xs' : name.length > 20 ? 'tome-title--s' : name.length > 15 ? 'tome-title--m' : '';
 
     function renderFilters() {
-        const categories = ['All', ...new Set(tomesData.map(t => t.category))].filter(Boolean).sort();
+        const categories = ['All', ...[...new Set(tomesData.map(t => t.category))].filter(Boolean).sort()];
         filtersContainer.innerHTML = categories.map(cat =>
             `<button class="tome-filter${cat === currentCategory ? ' is-active' : ''}" onclick="setTomeCategory('${cat}')">${cat}</button>`
         ).join('');
@@ -31,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function renderGrid(tomes) {
         if (tomes.length === 0) {
-            grid.innerHTML = `<p class="tome-grid__empty">No records found.</p>`;
+            grid.innerHTML = `<p class="tome-grid__empty">No book on the shelf matches.</p>`;
             return;
         }
 

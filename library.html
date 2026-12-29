@@ -7,7 +7,7 @@
     <title>The Black Archive — The Athenaeum Vault</title>
     <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet" />
@@ -15,15 +15,17 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
+    <link href="styles/archive.css" rel="stylesheet" />
     <link href="styles/pages/library.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
     <script src="scripts/general-scripts.js"></script>
+    <script src="scripts/core/sky.js"></script>
 </head>
 
-<body data-section="archive"
-    class="page mystical-bg">
+<body data-section="archive" class="page">
 
-    <div id="dust-container" class="dust-layer"></div>
+    <!-- The night sky behind the page (scripts/core/sky.js) -->
+    <canvas id="sky" class="archive-sky" aria-hidden="true"></canvas>
 
     <div id="header-placeholder" class="header-slot"></div>
 
@@ -41,11 +43,7 @@
                     class="archive-hero__title">
                     The Black Archive
                 </h1>
-                <div class="archive-hero__ornament">
-                    <div class="archive-hero__rule-left"></div>
-                    <span class="archive-hero__ornament-icon material-symbols-outlined">auto_awesome</span>
-                    <div class="archive-hero__rule-right"></div>
-                </div>
+                <div class="archive-ornament" aria-hidden="true"><span></span></div>
             </header>
 
             <!-- Two wings. The heavens: what is above the world and around it (the gods, the planes,
@@ -306,54 +304,39 @@
             <section class="archive-wing" aria-labelledby="wing-holdings">
                 <h2 id="wing-holdings" class="archive-wing__title"><span>The holdings</span></h2>
                 <div class="holdings">
-                    <a href="bestiary.html" class="gateway-card holding">
-                        <div class="gateway-card__face">
-                            <span class="gateway-card__icon card-icon material-symbols-outlined" aria-hidden="true">temp_preferences_custom</span>
+                    <a href="bestiary.html" style="animation-delay: 0s;" class="gateway-card holding">
+                        <svg class="holding__art" viewBox="30 20 140 150" aria-hidden="true" focusable="false"><g transform="rotate(-14 100 190) translate(0 0)"><rect x="62" y="34" width="76" height="124" rx="7" fill="#1b1030" stroke="#e9c176" stroke-width="2"/><rect x="68" y="40" width="64" height="112" rx="4" fill="none" stroke="#e9c176" opacity=".6"/></g><g transform="rotate(14 100 190) translate(0 0)"><rect x="62" y="34" width="76" height="124" rx="7" fill="#1b1030" stroke="#e9c176" stroke-width="2"/><rect x="68" y="40" width="64" height="112" rx="4" fill="none" stroke="#e9c176" opacity=".6"/></g><g transform="rotate(0 100 190) translate(0 0)"><rect x="62" y="34" width="76" height="124" rx="7" fill="#2a1646" stroke="#e9c176" stroke-width="2"/><rect x="68" y="40" width="64" height="112" rx="4" fill="none" stroke="#e9c176" opacity=".6"/><path d="M74 96Q100 68 126 96Q100 124 74 96Z" stroke="#e9c176" fill="none" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="96" r="11" fill="#7c4fd0" stroke="#e9c176" stroke-width="2"/><circle cx="100" cy="96" r="4" fill="#0a0612"/><path d="M100 50v12M100 130v12M82 58l5 9M118 58l-5 9M82 134l5-9M118 134l-5-9" stroke="#e9c176" fill="none" stroke-width="2" stroke-linejoin="round"/></g></svg>
+                        <div class="holding__body">
                             <h3 class="gateway-card__title">Elder Tarot</h3>
-                        </div>
-                        <div class="gateway-card__reveal">
-                            <p class="gateway-card__text">Entities and cosmic horrors, bound within the Major Arcana.</p>
-                            <span class="gateway-card__cta">Draw a Card <span class="gateway-card__cta-icon material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+                            <p class="holding__text">Entities and cosmic horrors, bound within the Major Arcana.</p>
                         </div>
                     </a>
                     <a href="tomes.html" style="animation-delay: -3.4s;" class="gateway-card holding">
-                        <div class="gateway-card__face">
-                            <span class="gateway-card__icon card-icon material-symbols-outlined" aria-hidden="true">menu_book</span>
+                        <svg class="holding__art" viewBox="30 20 140 150" aria-hidden="true" focusable="false"><g stroke="#e9c176" stroke-width="2"><rect x="42" y="132" width="118" height="27" rx="4" fill="#5b2320"/><rect x="50" y="105" width="104" height="27" rx="4" fill="#1d4038"/><rect x="38" y="78" width="112" height="27" rx="4" fill="#2b2a5c"/></g><path d="M56 132v27M146 132v27M64 105v27M140 105v27M52 78v27M136 78v27" stroke="#e9c176" fill="none" stroke-width="3" stroke-linejoin="round"/><path d="M58 74Q80 58 100 70Q120 58 142 74V40Q120 26 100 38Q80 26 58 40Z" fill="#efe0bd" stroke="#8d6a34" stroke-width="2"/><path d="M100 38v32M68 46q12-6 24 0M68 54q12-6 24 0M108 46q12-6 24 0M108 54q12-6 24 0" stroke="#8d6a34" fill="none" stroke-width="1.6"/></svg>
+                        <div class="holding__body">
                             <h3 class="gateway-card__title">Tomes of Reference</h3>
-                        </div>
-                        <div class="gateway-card__reveal">
-                            <p class="gateway-card__text">The grand bibliography of historical events and forbidden art.</p>
-                            <span class="gateway-card__cta">Study the Source <span class="gateway-card__cta-icon material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+                            <p class="holding__text">The grand bibliography of historical events and forbidden art.</p>
                         </div>
                     </a>
                     <a href="spellbook.html" style="animation-delay: -4.5s;" class="gateway-card holding">
-                        <div class="gateway-card__face">
-                            <span class="gateway-card__icon card-icon material-symbols-outlined" aria-hidden="true">auto_fix_high</span>
+                        <svg class="holding__art" viewBox="30 20 140 150" aria-hidden="true" focusable="false"><rect x="50" y="30" width="104" height="132" rx="6" fill="#170d2a" stroke="#e9c176" stroke-width="2"/><rect x="50" y="30" width="16" height="132" rx="4" fill="#2a1646" stroke="#e9c176" stroke-width="1.5"/><g stroke="#e9c176" fill="none" stroke-width="2" stroke-linejoin="round"><circle cx="110" cy="92" r="33"/><circle cx="110" cy="92" r="27" stroke-width="1"/></g><path d="M118 74a20 20 0 1 0 8 30a16 16 0 1 1-8-30Z" fill="#b79cf5"/><circle cx="122" cy="90" r="3.5" fill="#e9c176"/><path d="M154 84h10v18h-10" stroke="#e9c176" fill="none" stroke-width="2" stroke-linejoin="round"/><g fill="#e9c176"><circle cx="74" cy="40" r="3"/><circle cx="146" cy="40" r="3"/><circle cx="74" cy="152" r="3"/><circle cx="146" cy="152" r="3"/></g></svg>
+                        <div class="holding__body">
                             <h3 class="gateway-card__title">Tome of Shadows</h3>
-                        </div>
-                        <div class="gateway-card__reveal">
-                            <p class="gateway-card__text">The spells each hero carries, campaign by campaign.</p>
-                            <span class="gateway-card__cta">Open the Tome <span class="gateway-card__cta-icon material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+                            <p class="holding__text">The spells each hero carries, campaign by campaign.</p>
                         </div>
                     </a>
                     <a href="vault.html" style="animation-delay: -1.5s;" class="gateway-card holding">
-                        <div class="gateway-card__face">
-                            <span class="gateway-card__icon card-icon material-symbols-outlined" aria-hidden="true">diamond</span>
+                        <svg class="holding__art" viewBox="30 20 140 150" aria-hidden="true" focusable="false"><path d="M44 88Q44 44 100 44Q156 44 156 88Z" fill="#4a2a1c" stroke="#e9c176" stroke-width="2"/><path d="M50 96L100 62L150 96Z" fill="#7cc4c9" opacity=".35"/><path d="M82 82l10-12h16l10 12-18 20Z" fill="#4da7ad" stroke="#c9f3f5" stroke-width="1.500"/><path d="M82 82h36M92 70l8 12 8-12M100 82v20" stroke="#c9f3f5" fill="none"/><rect x="40" y="96" width="120" height="62" rx="4" fill="#5b3422" stroke="#e9c176" stroke-width="2"/><path d="M58 96v62M142 96v62" stroke="#e9c176" fill="none" stroke-width="5" stroke-linejoin="round"/><rect x="88" y="108" width="24" height="28" rx="4" fill="#e9c176"/><circle cx="100" cy="119" r="4" fill="#2a1409"/><path d="M100 120v9" stroke="#2a1409" stroke-width="3"/></svg>
+                        <div class="holding__body">
                             <h3 class="gateway-card__title">The Artifact Vault</h3>
-                        </div>
-                        <div class="gateway-card__reveal">
-                            <p class="gateway-card__text">Relics and curios carried out of the dark, card by card.</p>
-                            <span class="gateway-card__cta">Turn a Card <span class="gateway-card__cta-icon material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+                            <p class="holding__text">Relics and curios carried out of the dark, card by card.</p>
                         </div>
                     </a>
                     <a href="handouts.html" style="animation-delay: -3s;" class="gateway-card holding">
-                        <div class="gateway-card__face">
-                            <span class="gateway-card__icon card-icon material-symbols-outlined" aria-hidden="true">history_edu</span>
+                        <svg class="holding__art" viewBox="30 20 140 150" aria-hidden="true" focusable="false"><g transform="rotate(-7 100 96)"><path d="M54 32h92v124l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-10-5Z" fill="#e6d3a8" stroke="#8d6a34" stroke-width="2"/><path d="M68 52h50M68 64h64M68 76h58M68 88h64M68 100h40" stroke="#7a5a35" stroke-width="2.500"/></g><circle cx="126" cy="126" r="20" fill="#8f1f22" stroke="#c34a45" stroke-width="2"/><circle cx="126" cy="126" r="13" fill="none" stroke="#d98078" stroke-width="1.500"/><path d="M126 116l3 7h7l-6 5 2 7-6-4-6 4 2-7-6-5h7Z" fill="#d98078"/></svg>
+                        <div class="holding__body">
                             <h3 class="gateway-card__title">Archival Handouts</h3>
-                        </div>
-                        <div class="gateway-card__reveal">
-                            <p class="gateway-card__text">Physical evidence, decrypted letters, and field maps.</p>
-                            <span class="gateway-card__cta">Examine Evidence <span class="gateway-card__cta-icon material-symbols-outlined" aria-hidden="true">arrow_forward</span></span>
+                            <p class="holding__text">Letters, maps and curious objects found along the way.</p>
                         </div>
                     </a>
                 </div>
@@ -364,6 +347,7 @@
 
     <div id="footer-placeholder"></div>
 
+    <script>Athenaeum.sky(document.getElementById('sky'));</script>
 </body>
 
 </html>

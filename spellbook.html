@@ -7,7 +7,7 @@
     <title>Tome of Shadows — The Athenaeum Vault</title>
     <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet" />
@@ -16,10 +16,12 @@
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
     <link href="styles/spell-card.css" rel="stylesheet" />
+    <link href="styles/archive.css" rel="stylesheet" />
     <link href="styles/pages/spellbook.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
 
     <script src="scripts/general-scripts.js"></script>
+    <script src="scripts/core/sky.js"></script>
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
     <script src="scripts/core/store.js"></script>
@@ -27,29 +29,31 @@
     <script src="scripts/spellbook-scripts.js"></script>
 </head>
 
-<body data-section="archive" class="page mystical-bg">
+<body data-section="archive" class="page">
 
-    <div id="dust-container" class="dust-layer"></div>
+    <!-- The night sky behind the page (scripts/core/sky.js) -->
+    <canvas id="sky" class="archive-sky" aria-hidden="true"></canvas>
     <div id="header-placeholder" class="header-slot"></div>
     <nav class="section-tabs" data-section="archive"></nav>
 
     <main class="spellbook-main">
 
-        <div class="spellbook-head">
-            <div class="spellbook-head__intro">
-                <h1 class="spellbook-head__title">Tome of Shadows</h1>
-                <p class="spellbook-head__lede">The spells each hero carries, campaign by campaign. New spells lie
-                    face down: turn them over. Hover a marked M to read what the spell consumes.</p>
+        <header class="archive-head">
+            <h1 class="archive-head__title">Tome of Shadows</h1>
+            <div class="archive-ornament" aria-hidden="true"><span></span></div>
+            <p class="archive-head__lede">The spells each hero carries, campaign by campaign. New spells lie face down: turn them over. Hover a marked M to read what the spell consumes.</p>
+            <div class="archive-tools">
+                <!-- Campaign first, then hero: the cards appear once both are chosen -->
+                <label class="archive-field archive-field--pick">
+                    <span class="archive-field__name">Campaign</span>
+                    <select id="spellbook-campaign"></select>
+                </label>
+                <label class="archive-field archive-field--pick">
+                    <span class="archive-field__name">Hero</span>
+                    <select id="spellbook-hero" disabled></select>
+                </label>
             </div>
-
-            <!-- Campaign first, then hero: the cards appear once both are chosen -->
-            <div class="spellbook-pick">
-                <label class="spellbook-pick__label" for="spellbook-campaign">Campaign</label>
-                <select id="spellbook-campaign" class="spellbook-pick__select"></select>
-                <label class="spellbook-pick__label" for="spellbook-hero">Hero</label>
-                <select id="spellbook-hero" class="spellbook-pick__select" disabled></select>
-            </div>
-        </div>
+        </header>
 
         <div id="spellbook-cards"></div>
     </main>

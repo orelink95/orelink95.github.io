@@ -1,51 +1,29 @@
 
 
-// scripts/bestiary-scripts.js — the codex of creatures (data/creatures.json)
+// scripts/bestiary-scripts.js — the Elder Tarot, one card per creature (data/creatures.json)
 // Threat tone + icon: creatureThreatTone() / creatureThreatPill() in scripts/core/threat.js
 
 document.addEventListener("DOMContentLoaded", async () => {
+    Athenaeum.sky(document.getElementById('sky'));
     const store = await Athenaeum.ready;
     const bestiaryData = store.all('creature');
     liftOutOfBody(document.getElementById('bestiary-modal'));   // stays on screen when the page is scrolled
     const grid = document.getElementById('bestiary-grid');
     const searchInput = document.getElementById('bestiary-search');
-    const realmFilter = document.getElementById('filter-realm');
-    const phylogenyFilter = document.getElementById('filter-phylogeny');
-    const threatFilter = document.getElementById('filter-threat'); // NEW
 
-    let currentRealm = 'All Realms';
-    let currentPhylogeny = 'All';
-    let currentThreat = 'All'; // NEW
-
-    // --- 1. RENDER PILL FILTERS ---
-    function renderFilters() {
-        const realms = ['All Realms', ...new Set(bestiaryData.map(b => b.realm))].filter(Boolean).sort();
-        const phylogenies = ['All', ...new Set(bestiaryData.map(b => b.phylogeny))].filter(Boolean).sort();
-
-        // NEW: Extract unique threat levels
-        const threats = ['All', ...new Set(bestiaryData.map(b => b.threat))].filter(Boolean).sort();
-
-        const createPills = (arr, container, currentVal, clickHandler) => {
-            // The chosen value is marked .is-active (see pages/bestiary.css)
-            container.innerHTML = arr.map(val =>
-                `<button class="bestiary-pill${val === currentVal ? ' is-active' : ''}" onclick="${clickHandler}('${val}')">${val}</button>`
-            ).join('');
-        };
-
-        window.setRealm = (val) => { currentRealm = val; applyFilters(); renderFilters(); };
-        window.setPhylogeny = (val) => { currentPhylogeny = val; applyFilters(); renderFilters(); };
-        window.setThreat = (val) => { currentThreat = val; applyFilters(); renderFilters(); }; // NEW
-
-        createPills(realms, realmFilter, currentRealm, 'setRealm');
-        createPills(phylogenies, phylogenyFilter, currentPhylogeny, 'setPhylogeny');
-        createPills(threats, threatFilter, currentThreat, 'setThreat'); // NEW
-    }
-
+    // --- 1. THE THREE DROP-DOWNS (realm, kind, threat): "All" first, then the values in use ---
+    const filters = [['filter-realm', 'realm'], ['filter-kind', 'phylogeny'], ['filter-threat', 'threat']].map(([id, field]) => {
+        const select = document.getElementById(id);
+        const values = [...new Set(bestiaryData.map(b => b[field]))].filter(Boolean).sort();
+        select.innerHTML = '<option value="">All</option>' + values.map(v => `<option>${v}</option>`).join('');
+        select.addEventListener('change', applyFilters);
+        return { select, field };
+    });
 
     // --- 2. RENDER THE TAROT GRID ---
     function renderGrid(beasts) {
         if (beasts.length === 0) {
-            grid.innerHTML = `<p class="bestiary-grid__empty">No records found within the Codex.</p>`;
+            grid.innerHTML = `<p class="bestiary-grid__empty">No card in the deck matches.</p>`;
             return;
         }
 
@@ -92,11 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const filtered = bestiaryData.filter(b => {
             const matchSearch = b.name.toLowerCase().includes(query) || (b.location || '').toLowerCase().includes(query);
-            const matchRealm = currentRealm === 'All Realms' || b.realm === currentRealm;
-            const matchPhylogeny = currentPhylogeny === 'All' || b.phylogeny === currentPhylogeny;
-            const matchThreat = currentThreat === 'All' || b.threat === currentThreat;
-
-            return matchSearch && matchRealm && matchPhylogeny && matchThreat;
+            return matchSearch && filters.every(f => !f.select.value || b[f.field] === f.select.value);
         });
 
         renderGrid(filtered);
@@ -146,6 +120,5 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.closeBestiaryModal = () => document.getElementById('bestiary-modal').classList.add('hidden');
 
     // INITIALIZE
-    renderFilters();
     renderGrid(bestiaryData);
 });

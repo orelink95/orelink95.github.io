@@ -7,7 +7,7 @@
     <title>The Elder Tarot — The Athenaeum Vault</title>
     <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet" />
@@ -15,10 +15,12 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
+    <link href="styles/archive.css" rel="stylesheet" />
     <link href="styles/pages/bestiary.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
 
     <script src="scripts/general-scripts.js"></script>
+    <script src="scripts/core/sky.js"></script>
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
     <script src="scripts/core/store.js"></script>
@@ -26,60 +28,39 @@
     <script src="scripts/bestiary-scripts.js"></script>
 </head>
 
-<body data-section="archive" class="page mystical-bg">
+<body data-section="archive" class="page">
 
-    <div id="dust-container" class="dust-layer"></div>
+    <!-- The night sky behind the page (scripts/core/sky.js) -->
+    <canvas id="sky" class="archive-sky" aria-hidden="true"></canvas>
 
     <div id="header-placeholder" class="header-slot"></div>
     <nav class="section-tabs" data-section="archive"></nav>
 
     <main class="bestiary-main">
 
-        <div class="bestiary-head">
-            <div class="bestiary-head__intro">
-                <h1 class="bestiary-head__title">
-                    The Elder Tarot</h1>
-                <p class="bestiary-head__lede">An illuminated compilation
-                    of the strange and dangerous entities haunting the known worlds.</p>
+        <header class="archive-head">
+            <h1 class="archive-head__title">The Elder Tarot</h1>
+            <div class="archive-ornament" aria-hidden="true"><span></span></div>
+            <p class="archive-head__lede">The strange and dangerous things that haunt the known worlds.</p>
+            <div class="archive-tools archive-tools--filters">
+                <label class="archive-field archive-field--pick">
+                    <span class="archive-field__name">Realm</span>
+                    <select id="filter-realm"></select>
+                </label>
+                <label class="archive-field archive-field--pick">
+                    <span class="archive-field__name">Kind</span>
+                    <select id="filter-kind"></select>
+                </label>
+                <label class="archive-field archive-field--pick">
+                    <span class="archive-field__name">Threat</span>
+                    <select id="filter-threat"></select>
+                </label>
+                <label class="archive-field archive-field--search">
+                    <span class="archive-field__icon material-symbols-outlined" aria-hidden="true">search</span>
+                    <input type="text" id="bestiary-search" placeholder="Search by name or place" aria-label="Search by name or place">
+                </label>
             </div>
-
-            <div class="bestiary-search">
-                <label class="bestiary-search__label">Search
-                    Records</label>
-                <div class="bestiary-search__field">
-                    <span class="bestiary-search__icon material-symbols-outlined">search</span>
-                    <input type="text" id="bestiary-search" placeholder="Enter by name or location..."
-                        class="bestiary-search__input">
-                </div>
-            </div>
-        </div>
-
-        <div class="bestiary-filters">
-            <div class="bestiary-filters__groups">
-
-                <div>
-                    <span class="bestiary-filters__label">By
-                        Realm</span>
-                    <div id="filter-realm" class="bestiary-filters__pills">
-                    </div>
-                </div>
-
-                <div>
-                    <span class="bestiary-filters__label">By
-                        Phylogeny</span>
-                    <div id="filter-phylogeny" class="bestiary-filters__pills">
-                    </div>
-                </div>
-
-                <div>
-                    <span class="bestiary-filters__label">By
-                        Threat</span>
-                    <div id="filter-threat" class="bestiary-filters__pills">
-                    </div>
-                </div>
-
-            </div>
-        </div>
+        </header>
 
         <div id="bestiary-grid" class="bestiary-grid">
         </div>
@@ -110,12 +91,12 @@
                     </span>
                     <div class="beast-modal__divider"></div>
                     <div>
-                        <p class="beast-modal__fact-label">Phylogeny</p>
+                        <p class="beast-modal__fact-label">Kind</p>
                         <p id="modal-beast-phylogeny" class="beast-modal__fact-value"></p>
                     </div>
                     <div class="beast-modal__divider"></div>
                     <div>
-                        <p class="beast-modal__fact-label">Known Realm</p>
+                        <p class="beast-modal__fact-label">Realm</p>
                         <p id="modal-beast-realm" class="beast-modal__fact-value"></p>
                     </div>
                 </div>
@@ -127,7 +108,7 @@
 
                 <div class="beast-modal__foot">
                     <a id="modal-beast-link" href="#" class="beast-modal__link">
-                        Study Full Record <span
+                        Read the full entry <span
                             class="beast-modal__link-icon material-symbols-outlined">arrow_forward</span>
                     </a>
                 </div>

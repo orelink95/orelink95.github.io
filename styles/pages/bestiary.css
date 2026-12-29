@@ -14,14 +14,6 @@
     color: var(--color-secondary);
 }
 
-.dust-layer {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-}
-
 .header-slot {
     position: relative;
     z-index: 50;
@@ -41,21 +33,6 @@
     .bestiary-main {
         padding-left: 2rem;
         padding-right: 2rem;
-    }
-}
-
-.bestiary-head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 2rem;
-    margin-bottom: 4rem;
-}
-@media (min-width: 768px) {
-    .bestiary-head {
-        flex-direction: row;
-        align-items: flex-end;
     }
 }
 
@@ -92,24 +69,12 @@
     }
 }
 
-.bestiary-search {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    width: 100%;
-}
-@media (min-width: 768px) {
-    .bestiary-search {
-        width: 20rem;
-    }
-}
-
 .bestiary-search__label {
     padding-left: 0.5rem;
     font-family: var(--font-label);
-    font-size: 9px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.12em;
     color: rgb(255 255 255 / 0.4);
 }
 
@@ -150,24 +115,6 @@
     border-color: var(--color-secondary);
 }
 
-.bestiary-filters {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 2rem;
-    margin-bottom: 4rem;
-    padding-top: 2rem;
-    border-top-width: 1px;
-    border-color: rgb(255 255 255 / 0.05);
-}
-@media (min-width: 1280px) {
-    .bestiary-filters {
-        flex-direction: row;
-        align-items: center;
-    }
-}
-
 .bestiary-filters__groups {
     display: flex;
     flex-direction: column;
@@ -189,9 +136,9 @@
     display: block;
     margin-bottom: 0.75rem;
     font-family: var(--font-label);
-    font-size: 9px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.3em;
+    letter-spacing: 0.12em;
     color: rgb(255 255 255 / 0.4);
 }
 
@@ -344,9 +291,9 @@
 .beast-modal__arcana {
     margin-bottom: 0.5rem;
     font-family: var(--font-label);
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.4em;
+    letter-spacing: 0.12em;
     color: var(--color-secondary);
 }
 
@@ -400,7 +347,7 @@
 .beast-modal__fact-label {
     margin-bottom: 0.25rem;
     font-family: var(--font-label);
-    font-size: 8px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: rgb(255 255 255 / 0.4);
@@ -461,9 +408,9 @@
     border-color: color-mix(in srgb, var(--color-secondary) 30%, transparent);
     background-color: color-mix(in srgb, var(--color-secondary) 10%, transparent);
     font-family: var(--font-label);
-    font-size: 10px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.12em;
     color: var(--color-secondary);
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
     transition-timing-function: var(--ease);
@@ -475,39 +422,6 @@
 
 .beast-modal__link-icon {
     font-size: 14px;
-}
-
-
-/* Filter pills (bestiary-scripts.js marks the chosen ones .is-active) */
-
-.bestiary-pill {
-    padding: 0.375rem 1rem;
-    border-radius: 0.75rem;
-    border-width: 1px;
-    border-color: rgb(255 255 255 / 0.1);
-    background-color: rgb(0 0 0 / 0.4);
-    font-family: var(--font-label);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgb(255 255 255 / 0.5);
-    transition: all 300ms var(--ease);
-    cursor: pointer;
-}
-.bestiary-pill:hover {
-    border-color: rgb(255 255 255 / 0.3);
-    color: #fff;
-}
-
-.bestiary-pill.is-active {
-    border-color: color-mix(in srgb, var(--color-secondary) 50%, transparent);
-    background-color: color-mix(in srgb, var(--color-secondary) 20%, transparent);
-    color: var(--color-secondary);
-    box-shadow: 0 0 10px rgba(233,193,118,0.2);
-}
-.bestiary-pill.is-active:hover {
-    border-color: color-mix(in srgb, var(--color-secondary) 50%, transparent);
-    color: var(--color-secondary);
 }
 
 /* Modal: shown by removing .hidden */
@@ -552,8 +466,8 @@
     height: 100%;
     width: 100%;
     object-fit: cover;
-    opacity: 0.8;
-    filter: grayscale(40%);
+    opacity: 0.95;
+    filter: brightness(1.1) grayscale(15%);
     transition: all 1000ms cubic-bezier(0, 0, 0.2, 1);
 }
 .beast-card:hover .beast-card__img {
@@ -664,7 +578,7 @@
 }
 
 .beast-card__threat .threat-pill__label {
-    font-size: 8px;
+    font-size: 12px;
 }
 
 .beast-card__bottom {
@@ -703,10 +617,10 @@
 
 .beast-card__phylogeny {
     font-family: var(--font-label);
-    font-size: 9px;
+    font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.3em;
-    color: color-mix(in srgb, var(--color-secondary) 50%, transparent);
+    letter-spacing: 0.12em;
+    color: color-mix(in srgb, var(--color-secondary) 80%, transparent);
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
     transition-timing-function: var(--ease);
     transition-duration: 150ms;
@@ -804,11 +718,11 @@
     }
 
     .beast-modal__fact-label {
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .beast-modal__threat .threat-pill__label {
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .beast-modal__fact-value {

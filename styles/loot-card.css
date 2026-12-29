@@ -114,7 +114,7 @@
 .loot-card__name {
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     overflow: hidden;
     font-family: var(--font-headline);
     font-size: 7.6cqw;
@@ -172,7 +172,8 @@
 }
 
 /* The physical card, filled in: values sit in the boxes of item-front.webp
-   (positions measured on the artwork, in % of the card) */
+   (positions measured on the artwork, in % of the card).
+   Their font sizes are set by loot-card.js, from the length of the text. */
 .item-sheet {
     position: relative;
     width: min(380px, 88vw);
@@ -190,10 +191,9 @@
     align-items: center;
     padding: 0 2.5cqw;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
     font-family: var(--font-body);
-    font-size: 4.1cqw;
+    line-height: 1.1;
     color: #3d2a25;
 }
 
@@ -202,7 +202,6 @@
     left: 11.58%;
     width: 76.5%;
     font-family: var(--font-headline);
-    font-size: 5.2cqw;
     font-weight: 700;
     color: #6b3730;
 }

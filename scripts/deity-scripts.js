@@ -9,6 +9,7 @@
    shows only a sealed card. Styles: styles/pages/deity.css.
    ===================================================================== */
 document.addEventListener('DOMContentLoaded', async () => {
+    Athenaeum.sky(document.getElementById('sky'));
     const store = await Athenaeum.ready;
     const Card = Athenaeum.deityCard;
     const $ = id => document.getElementById(id);
@@ -21,7 +22,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const back = '<a class="deity-back" href="pantheon.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Back to the Pantheon</a>';
 
     if (!d) {
-        layout.innerHTML = `<div class="deity-missing"><h1 class="deity-entry__name">Record Not Found</h1>
+        layout.innerHTML = `<div class="deity-missing"><h1 class="deity-entry__name">No Such God</h1>
             <p>No god of that name is kept in the archive.</p>${back}</div>`;
         return;
     }

@@ -9,6 +9,7 @@
 //       ?spell=<id>               opens that card, whatever is picked (auto-links)
 
 document.addEventListener('DOMContentLoaded', async () => {
+    Athenaeum.sky(document.getElementById('sky'));
     const store = await Athenaeum.ready;
     const SC = Athenaeum.spellCard;
     const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

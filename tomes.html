@@ -7,7 +7,7 @@
     <title>Tomes of Reference — The Athenaeum Vault</title>
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet" />
@@ -15,35 +15,33 @@
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
+    <link href="styles/archive.css" rel="stylesheet" />
     <link href="styles/pages/tomes.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
     <script src="scripts/general-scripts.js"></script>
+    <script src="scripts/core/sky.js"></script>
 </head>
 
-<body data-section="archive" class="page mystical-bg">
+<body data-section="archive" class="page">
 
-    <div id="dust-container" class="dust-layer"></div>
+    <!-- The night sky behind the page (scripts/core/sky.js) -->
+    <canvas id="sky" class="archive-sky" aria-hidden="true"></canvas>
     <div id="header-placeholder" class="header-slot"></div>
     <nav class="section-tabs" data-section="archive"></nav>
 
     <main class="tomes-main">
 
-        <div class="tomes-head">
-            <div class="tomes-head__intro">
-                <h1 class="tomes-head__title">Tomes of Reference</h1>
-                <p class="tomes-head__lede">The grand bibliography of historical events, forbidden art, and codified
-                    knowledge.</p>
+        <header class="archive-head">
+            <h1 class="archive-head__title">Tomes of Reference</h1>
+            <div class="archive-ornament" aria-hidden="true"><span></span></div>
+            <p class="archive-head__lede">The grand bibliography of historical events, forbidden art, and codified knowledge.</p>
+            <div class="archive-tools">
+                <label class="archive-field archive-field--search">
+                    <span class="archive-field__icon material-symbols-outlined" aria-hidden="true">search</span>
+                    <input type="text" id="tome-search" placeholder="Search by title or author" aria-label="Search by title or author">
+                </label>
             </div>
-
-            <div class="tome-search">
-                <label class="tome-search__label">Search Library</label>
-                <div class="tome-search__field">
-                    <span class="tome-search__icon material-symbols-outlined">search</span>
-                    <input type="text" id="tome-search" placeholder="Enter title or subject..."
-                        class="tome-search__input">
-                </div>
-            </div>
-        </div>
+        </header>
 
         <div class="tome-filters" id="tome-filters">
         </div>

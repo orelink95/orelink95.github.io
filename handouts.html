@@ -6,51 +6,47 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
     <title>Archival Handouts — The Athenaeum Vault</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
     <link href="styles/tokens.css" rel="stylesheet" />
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
+    <link href="styles/archive.css" rel="stylesheet" />
     <link href="styles/pages/handouts.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
     
     <script src="scripts/general-scripts.js"></script>
+    <script src="scripts/core/sky.js"></script>
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
     <script src="scripts/core/store.js"></script>
     <script src="scripts/handouts-scripts.js"></script>
 </head>
 
-<body data-section="archive" class="page mystical-bg">
+<body data-section="archive" class="page">
 
-    <div id="dust-container" class="dust-layer"></div>
+    <!-- The night sky behind the page (scripts/core/sky.js) -->
+    <canvas id="sky" class="archive-sky" aria-hidden="true"></canvas>
     <div id="header-placeholder" class="header-slot"></div>
     <nav class="section-tabs" data-section="archive"></nav>
 
     <main class="handouts-main">
         
-        <div class="handouts-head">
-            <div class="handouts-head__intro">
-                <h1 class="handouts-head__title">Archival Handouts</h1>
-                <p class="handouts-head__lede">Physical evidence, decrypted letters, and field maps recovered by Athenaeum agents.</p>
+        <header class="archive-head">
+            <h1 class="archive-head__title">Archival Handouts</h1>
+            <div class="archive-ornament" aria-hidden="true"><span></span></div>
+            <p class="archive-head__lede">Letters, maps and curious objects the party has laid hands on.</p>
+            <div class="archive-tools">
+                <label class="archive-field archive-field--pick">
+                    <select id="filter-campaign" aria-label="Campaign"><option value="all">All campaigns</option></select>
+                </label>
+                <label class="archive-field archive-field--search">
+                    <span class="archive-field__icon material-symbols-outlined" aria-hidden="true">search</span>
+                    <input type="text" id="handout-search" placeholder="Search by name or place" aria-label="Search by name or place">
+                </label>
             </div>
-            
-            <div class="handout-search">
-                <label class="handout-search__label">Search Evidence</label>
-                
-                <div class="handout-search__fields">
-                <div class="handout-search__field">
-                    <span class="handout-search__icon material-symbols-outlined">search</span>
-                    <input type="text" id="handout-search" placeholder="Enter keyword..." class="handout-search__input">
-                </div>
-                
-                <select id="filter-campaign" class="handout-search__campaign">
-                    <option value="all">All Campaigns</option>
-                </select>
-            </div>
-            </div>
-        </div>
+        </header>
 
         <div class="handout-filters" id="handout-filters">
             </div>

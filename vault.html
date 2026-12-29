@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
 
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet" />
@@ -17,10 +17,12 @@
     <link href="styles/base.css" rel="stylesheet" />
     <link href="styles/components.css" rel="stylesheet" />
     <link href="styles/loot-card.css" rel="stylesheet" />
+    <link href="styles/archive.css" rel="stylesheet" />
     <link href="styles/pages/vault.css" rel="stylesheet" />
     <link href="styles/main-style.css" rel="stylesheet" />
 
     <script src="scripts/general-scripts.js"></script>
+    <script src="scripts/core/sky.js"></script>
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
     <script src="scripts/core/store.js"></script>
@@ -29,31 +31,29 @@
     <script src="scripts/vault-scripts.js"></script>
 </head>
 
-<body data-section="archive" class="page mystical-bg">
+<body data-section="archive" class="page">
 
-    <div id="dust-container" class="dust-layer"></div>
+    <!-- The night sky behind the page (scripts/core/sky.js) -->
+    <canvas id="sky" class="archive-sky" aria-hidden="true"></canvas>
     <div id="header-placeholder" class="header-slot"></div>
     <nav class="section-tabs" data-section="archive"></nav>
 
     <main class="vault-main">
 
-        <div class="vault-head">
-            <div class="vault-head__intro">
-                <h1 class="vault-head__title">The Artifact Vault</h1>
-                <p class="vault-head__lede">Every relic the party has carried out of the dark, card by card. New finds
-                    lie face down: turn them over.</p>
+        <header class="archive-head">
+            <h1 class="archive-head__title">The Artifact Vault</h1>
+            <div class="archive-ornament" aria-hidden="true"><span></span></div>
+            <p class="archive-head__lede">Every relic the party has carried out of the dark. New finds lie face down: turn them over.</p>
+            <div class="archive-tools">
+                <label class="archive-field archive-field--pick hidden">
+                    <select id="vault-campaign" aria-label="Campaign"></select>
+                </label>
+                <label class="archive-field archive-field--search">
+                    <span class="archive-field__icon material-symbols-outlined" aria-hidden="true">search</span>
+                    <input type="text" id="vault-search" placeholder="Search by name, type or rarity" aria-label="Search by name, type or rarity">
+                </label>
             </div>
-
-            <div class="vault-tools">
-                <label class="vault-tools__label" for="vault-search">Search the Vault</label>
-                <div class="vault-tools__field">
-                    <span class="vault-tools__icon material-symbols-outlined">search</span>
-                    <input type="text" id="vault-search" placeholder="Name, type or rarity..."
-                        class="vault-tools__input">
-                </div>
-                <select id="vault-campaign" class="vault-tools__campaign hidden" aria-label="Campaign"></select>
-            </div>
-        </div>
+        </header>
 
         <div id="vault-grid" class="vault-grid"></div>
     </main>

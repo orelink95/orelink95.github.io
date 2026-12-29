@@ -41,12 +41,12 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 |---|---|
 | Home | `index.css` (upcoming sessions cards, Today in Eraldom, gateways) |
 | Grand Atlas | `continent.css`, `settlement.css`; the rest is in `atlas.css` and `poi-style.css` (see below) |
-| Black Archive | `library.css` (the doors), `pantheon.css`, `deity.css`, `planes.css` (the orrery), `plane.css` (a plane's page), `timeline.css` (the Book of Days), `bestiary.css`, `beast.css`, `tomes.css`, `spellbook.css` (Tome of Shadows), `vault.css`, `handouts.css` |
+| Black Archive | `archive.css` (one level up: the night sky, the shared page head and its fields), `library.css` (the doors), `pantheon.css`, `deity.css`, `planes.css` (the orrery), `plane.css` (a plane's page), `timeline.css` (the Book of Days), `bestiary.css`, `beast.css`, `tomes.css`, `spellbook.css` (Tome of Shadows), `vault.css`, `handouts.css` |
 | Dramatis Personae | `npc.css`, `heroes.css` (the party and a hero's sheet, `hero.html`), `factions.css` (with `personae.css`) |
 | Scriptorium | `scriptorium.css` (with `personae.css`) |
 | Other | `404.css` |
 
-- **The Book of Days** (`pages/timeline.css`): its two tabs, the Calendar tab (“cal-”: month grid, moons drawn as lit discs with an inset shadow, the chosen day's panel; dots on phones; script `scripts/astrolabe-calendar.js`) and the timeline (look “astral manuscript”: the line of gold stars, glass panels alternating sides, the year now and its sessions, major events, the seal of an age, sealed pages; one side of the line on phones). The night sky behind it is a canvas drawn by `scripts/core/sky.js`, also used by the Pantheon and the planes.
+- **The Book of Days** (`pages/timeline.css`): its two tabs, the Calendar tab (“cal-”: month grid, moons drawn as lit discs with an inset shadow, the chosen day's panel; dots on phones; script `scripts/astrolabe-calendar.js`) and the timeline (look “astral manuscript”: the line of gold stars, glass panels alternating sides, the year now and its sessions, major events, the seal of an age, sealed pages; one side of the line on phones). The night sky behind it is a canvas drawn by `scripts/core/sky.js`, also used by every other Archive page but `beast.html`.
 - **The orrery** (`pages/planes.css`): the Book of Days' sky and glass panels, an engraved gold plate, flat medallions in each plane's colour. Positions and sizes are set by `scripts/planes-scripts.js` (inline styles and `--in` / `--out` / `--c`); the sheet holds the look and the motion.
 - **A plane's page** (`pages/plane.css`): the shared layout; each plane's own colours and fonts are its theme in `looks.css` (`.look--plane-<id>`), and what the theme draws around the page is in `scripts/plane-themes.js`.
 

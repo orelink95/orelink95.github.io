@@ -7,6 +7,7 @@
 // which ones it has turned.
 
 document.addEventListener("DOMContentLoaded", async () => {
+    Athenaeum.sky(document.getElementById('sky'));
     const store = await Athenaeum.ready;
     const grid = document.getElementById('vault-grid');
     const search = document.getElementById('vault-search');
@@ -41,7 +42,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (campaigns.length > 1) {
         picker.innerHTML = campaigns.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
         picker.value = campaign.id;
-        picker.classList.remove('hidden');
+        picker.parentElement.classList.remove('hidden');
         picker.addEventListener('change', () => {
             campaign = campaigns.find(c => c.id === picker.value);
             history.replaceState(null, '', `?campaign=${campaign.id}`);

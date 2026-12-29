@@ -44,13 +44,14 @@
     margin: 0 auto;
     padding: 6rem 1rem 6rem;
     box-sizing: border-box;
+    overflow-x: clip;   /* the turning rings never widen the page */
 }
 
 /* ---------- shared pieces ---------- */
 .pl-label {
     margin: 0;
     font-family: var(--font-label);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.24em;
     text-transform: uppercase;

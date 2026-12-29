@@ -1,0 +1,197 @@
+/* =====================================================================
+   THE BLACK ARCHIVE  —  what its pages share: the night sky behind them
+   and, on the holdings (the Elder Tarot, Tomes of Reference, the Tome of
+   Shadows, the Vault, the Handouts), the page head: engraved title, ornament,
+   an italic line, then one row of fields (search, drop-downs).
+   Loaded by library.html, deity.html and the five holdings.
+   The Pantheon, the planes and the Book of Days have the same head in their
+   own sheets.
+   ===================================================================== */
+
+.page {
+    background: #020203;
+}
+
+/* The night sky (canvas #sky, scripts/core/sky.js), fixed behind the page */
+.archive-sky {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* ---------- Page head ---------- */
+
+.archive-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 3rem;
+    text-align: center;
+}
+
+.archive-head__title {
+    margin: 0;
+    font-family: "Cinzel", var(--font-headline), serif;
+    font-size: clamp(2.1rem, 6vw, 3.75rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.06em;
+    color: #fff;
+}
+
+.archive-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 0.9rem;
+}
+.archive-ornament::before,
+.archive-ornament::after {
+    content: "";
+    width: 70px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(233, 193, 118, 0.6));
+}
+.archive-ornament::after {
+    transform: scaleX(-1);
+}
+.archive-ornament span {
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--color-secondary);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--color-secondary);
+}
+
+.archive-head__lede {
+    max-width: 46rem;
+    margin: 0.9rem 0 0;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--color-on-surface-variant);
+}
+
+/* ---------- Fields: search and drop-downs, on one row ---------- */
+
+.archive-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.6rem;
+}
+
+.archive-field {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid rgb(233 193 118 / 0.3);
+    border-radius: 0.5rem;
+    background-color: rgb(8 7 14 / 0.75);
+    font-family: var(--font-label);
+    font-size: 0.875rem;
+    color: var(--color-on-surface);
+    transition: border-color 150ms var(--ease);
+}
+.archive-field:hover,
+.archive-field:focus-within {
+    border-color: var(--color-secondary);
+}
+.archive-field:has(:disabled) {
+    opacity: 0.5;
+}
+
+.archive-field__name {
+    color: #a9a4b5;
+}
+.archive-field__icon {
+    font-size: 18px;
+    color: var(--color-secondary);
+}
+
+.archive-field input,
+.archive-field select {
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    box-shadow: none;
+    background-color: transparent;
+    font: inherit;
+    color: inherit;
+}
+.archive-field input {
+    width: 17rem;
+}
+.archive-field input::placeholder {
+    color: #a9aca7;
+}
+.archive-field select {
+    padding-right: 1.75rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23e9c176' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: 16px;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    appearance: none;
+    field-sizing: content;   /* as wide as the chosen value, where browsers know it */
+}
+.archive-field select:disabled {
+    cursor: not-allowed;
+}
+.archive-field option {
+    background-color: var(--color-surface-container);
+}
+
+@media (max-width: 767.98px) {
+    .archive-head {
+        margin-bottom: 2rem;
+    }
+    .archive-head__lede {
+        font-size: 1.05rem;
+    }
+    .archive-tools {
+        align-self: stretch;
+        flex-direction: column;
+    }
+    .archive-field {
+        font-size: 1rem;   /* 16px: below that, iPhones zoom the page on focus */
+    }
+    .archive-field input,
+    .archive-field select {
+        flex: 1;
+        width: 100%;
+    }
+
+    /* Filters (the Elder Tarot): side by side, each name above its value */
+    .archive-tools--filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.625rem;
+    }
+    .archive-tools--filters .archive-field--search {
+        grid-column: 1 / -1;
+    }
+    .archive-tools--filters .archive-field--pick {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        height: 3.5rem;
+        padding: 0.4rem 0.625rem;
+        text-align: left;
+    }
+    .archive-tools--filters .archive-field__name {
+        font-size: 0.75rem;
+        line-height: 1rem;
+    }
+    .archive-tools--filters select {
+        padding-right: 1.1rem;
+    }
+}

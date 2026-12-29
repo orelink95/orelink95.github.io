@@ -2670,6 +2670,46 @@
             color: var(--red);
         }
 
+        .pub-row {
+            cursor: pointer;
+            overflow-wrap: anywhere;
+        }
+
+        .pub-all {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .pub-note {
+            margin: 6px 0;
+            color: var(--amber);
+        }
+
+        .pub-msg {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .pub-msg input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .pub-detail {
+            max-height: 30vh;
+            overflow: auto;
+            padding: 10px;
+            border: 1px solid var(--line);
+            font-size: var(--fs-s);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
         .dlg .foot .grow {
             flex: 1;
         }
@@ -5460,7 +5500,7 @@
             <button id="link-btn" class="btn">Link the project folder</button>
         </div>
         <p id="gate-error" class="err" hidden></p>
-        <p class="muted small">Chrome, Edge or Brave (File System Access API).</p>
+        <p class="muted small">Chrome, Edge, Brave or Vivaldi (File System Access API).</p>
     </div>
 
     <div id="app" hidden>
@@ -5487,6 +5527,7 @@
             <button id="reload-btn" class="btn icon" title="Reload from disk (drops unsaved changes)"
                 aria-label="Reload from disk"><span class="material-symbols-outlined">refresh</span></button>
             <button id="save-btn" class="btn" title="Ctrl S">Save</button>
+            <button id="publish-btn" class="btn" hidden>Publish</button>
         </header>
         <nav id="nav" aria-label="Workspaces">
             <div id="nav-items"></div>

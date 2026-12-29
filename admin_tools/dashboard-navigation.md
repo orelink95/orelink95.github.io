@@ -102,3 +102,11 @@ Files: `admin_tools/dashboard.html`, `admin_tools/dashboard.js`.
 - **Small tables in the forms** (attacks, signature items, traits…): texts wrap, Enter goes to the next row; in a narrow form each entry becomes a labelled block.
 - **Small window** (1100 px or less): an open row's form takes the place of the list of tables.
 - Undo now also redraws the grid.
+
+# App on the PC and Publish — 29 Dec 2026
+
+- **App.** `admin_tools/app/athenaeum.js` (Node, no packages) serves the site to this PC only and opens `dashboard.html?app` in a Vivaldi window of its own. Reading and writing go through it (`appIO`), so no folder has to be linked. Setup: `admin_tools/app/README.md`.
+- **Publish** (only in the app): lists the files that differ from the last commit. Content and the pictures it shows are ticked, other files are not; only ticked files go out, in one commit. Commits already made on this PC go out too, and are named.
+- **It stops rather than guess**: a conflict, a broken data file, a DM-only file, a refused push. It never forces and never discards; the message says what happened and what to do.
+- Newer changes from GitHub are merged first, and the dashboard reloads them.
+- Opened without the app, the dashboard works as before.

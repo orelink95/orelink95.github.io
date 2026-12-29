@@ -15,6 +15,8 @@
    Files are read and written through the linked project folder (File
    System Access API), so the page also works opened straight from disk.
    ?test reads the served repo over HTTP and keeps writes in memory.
+   ?app is the app on the PC (admin_tools/app/athenaeum.js): that small
+   program serves the site, does the reading and writing, and publishes.
    ===================================================================== */
 (() => {
     'use strict';
@@ -25,6 +27,7 @@
     const PRIVATE_FILE = 'data/private.json';
     const BASE_KEYS = ['id', 'name', 'aliases', 'parent', 'hidden'];
     const TEST = new URLSearchParams(location.search).has('test');
+    const APP = !TEST && new URLSearchParams(location.search).has('app');
 
     const $ = (sel, root = document) => root.querySelector(sel);
     const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -99,7 +102,42 @@
         async pick() { return null; },
         name: () => 'test mode (writes kept in memory)',
     };
-    let io = TEST ? testIO : folderIO;
+    // The app on the PC. An error it reports: {title, message, detail}
+    async function appCall(method, what, body) {
+        let res;
+        try { res = await fetch(`/api/${what}`, { method, body, headers: { 'X-Athenaeum': '1' } }); }
+        catch (e) { throw new Error('The app no longer answers. Start it again from its desktop shortcut, then try again here: this window keeps your edits.'); }
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw Object.assign(new Error(out.message || `Error ${res.status}`), out);
+        return out;
+    }
+    const sitePath = path => '../' + path.split('/').map(encodeURIComponent).join('/');
+    const appIO = {
+        async read(path) {
+            const res = await fetch(sitePath(path), { cache: 'no-store' });
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error(`${path} could not be read (${res.status})`);
+            return res.text();
+        },
+        write: (path, text) => appCall('PUT', `file?path=${encodeURIComponent(path)}`, text),
+        remove: path => appCall('DELETE', `file?path=${encodeURIComponent(path)}`),
+        url: async path => `${sitePath(path)}?v=${Date.now()}`,   // a replaced picture shows at once
+        list: dir => appCall('GET', `list?dir=${encodeURIComponent(dir)}`),
+        // The browser doesn't say where a picked file is: the app finds it in the site by name and content
+        async pick(accept) {
+            const file = await new Promise((resolve, reject) => {
+                const inp = document.createElement('input');
+                inp.type = 'file';
+                if (accept) inp.accept = Object.values(accept).flat().join(',');
+                inp.onchange = () => resolve(inp.files[0]);
+                inp.oncancel = () => reject(new DOMException('', 'AbortError'));
+                inp.click();
+            });
+            return (await appCall('POST', `locate?name=${encodeURIComponent(file.name)}`, file)).path;
+        },
+        name: () => 'app on this PC',
+    };
+    let io = TEST ? testIO : APP ? appIO : folderIO;
 
     // The linked folder and the layout are remembered between visits (IndexedDB).
     const kv = {
@@ -594,12 +632,99 @@
             snapshotRecords(files.map(([p]) => typeOfFile[p]).filter(Boolean));
             draftWrite();
             await listIcons();
+            publishCount();
             toast(`Saved ${files.map(([p, t]) => (t === null ? 'deleted ' : '') + p.split('/').pop()).join(', ')}`);
         } catch (e) {
             alertBox('Saving failed', `<p>${esc(e.message)}</p><p>Files written before the error are saved; the rest are not.</p>`);
         }
         renderNav(); renderList(); refreshChrome(); updateHeader(); if (S.page === 'home') renderHome(); else if (isBoard()) syncBoard();
     }
+
+    /* ---------- publish (the app on the PC only) ----------
+       Lists the files that differ from the last commit. Content (what the dashboard
+       writes) and the pictures it shows are ticked, the rest is not; only ticked files go out. The app does the
+       Git work and stops, changing nothing, at the first doubt. */
+    let publishing = false;
+    const isContent = path => /^images\/atlas_icons\//.test(path) || [...Object.values(TYPES), ...Object.values(SINGLES)].some(d => d.file === path);
+    const contentName = path => { const d = [...Object.values(TYPES), ...Object.values(SINGLES)].find(x => x.file === path); return d ? d.plural || d.label : 'Map icon'; };
+    async function publishCount() {
+        if (!APP) return;
+        const b = $('#publish-btn');
+        b.hidden = false;
+        try {
+            const st = await appCall('GET', 'status'), n = st.files.length;
+            b.textContent = n || st.ahead ? `Publish · ${n || st.ahead}` : 'Publish';
+            b.title = n ? `${n} file${n === 1 ? ' differs' : 's differ'} from what is published` : st.ahead ? 'Committed on this PC, not sent yet' : 'Everything is published';
+        } catch (e) { b.textContent = 'Publish'; b.title = e.message; }
+    }
+    function publishError(e) {
+        modal(`<h3>${esc(e.title || 'Not published')}</h3><p>${esc(e.message)}</p>
+            ${e.detail ? `<pre class="pub-detail">${esc(e.detail.trim())}</pre>` : ''}
+            <div class="foot"><button class="btn primary" data-action="close-modal">OK</button></div>`);
+    }
+    async function publish() {
+        if (publishing) return;
+        let st;
+        try { st = await appCall('GET', 'status'); } catch (e) { publishError(e); return; }
+        const unsaved = dirtyFiles().length;
+        const KIND = { added: ['add_circle', 'New'], changed: ['edit', 'Changed'], deleted: ['delete', 'Deleted'] };
+        const row = (f, on) => `<label class="rv-row pub-row"><input type="checkbox" data-pub="${esc(f.path)}" ${on ? 'checked' : ''}>
+            <span class="material-symbols-outlined rv-k rv-${f.kind}" title="${KIND[f.kind][1]}">${KIND[f.kind][0]}</span>
+            <span class="rv-t">${isContent(f.path) ? `<b>${esc(contentName(f.path))}</b><small>${esc(f.path)}</small>` : esc(f.path)}</span></label>`;
+        // a new picture your public content shows goes with it
+        const text = Object.entries(serializeAll()).filter(([p]) => p !== PRIVATE_FILE && !Object.values(TYPES).some(d => d.dmOnly && d.file === p)).map(([, t]) => t).join('');
+        const used = f => f.path.startsWith('images/') && f.kind !== 'deleted' && text.includes(f.path);
+        const group = (title, note, files, on) => files.length ? `<section class="rv-file"><h4><label class="pub-all"><input type="checkbox" ${on ? 'checked' : ''}>${title} (${files.length})</label><span class="muted">${note}</span></h4>${files.map(f => row(f, on || used(f))).join('')}</section>` : '';
+        const content = st.files.filter(f => isContent(f.path)), rest = st.files.filter(f => !isContent(f.path));
+        const dlg = modal(`<h3>Publish to the site</h3>
+            ${unsaved ? `<p class="pub-note">${unsaved} file${unsaved === 1 ? ' has' : 's have'} edits you have not saved: they are not part of this. <button class="btn sm" id="pub-save">Save first</button></p>` : ''}
+            ${st.branch && st.branch !== 'main' ? `<p class="pub-note">The folder is on the branch “${esc(st.branch)}”: this goes there, not to the live site (main).</p>` : ''}
+            ${st.ahead ? `<p class="pub-note">Also sent: ${st.ahead} commit${st.ahead === 1 ? '' : 's'} already made on this PC (${st.commits.map(c => `“${esc(c)}”`).join(', ')}).</p>` : ''}
+            <div class="rv-list">${group('Content', 'what you edit here', content, true)}${group('Other files', 'pages, scripts, pictures… changed in the folder outside the dashboard', rest, false)}
+                ${st.files.length ? '' : `<p class="muted">${st.ahead ? 'No other change.' : 'Everything is published.'}</p>`}</div>
+            ${st.files.length ? '<label class="pub-msg">Note for the history <input id="pub-msg" type="text" autocomplete="off"></label>' : ''}
+            <div class="foot"><span class="muted small grow" id="pub-sum"></span>
+                <button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="pub-ok">Publish</button></div>`, 'wide');
+        const ok = $('#pub-ok', dlg), msg = $('#pub-msg', dlg), boxes = $$('[data-pub]', dlg);
+        let typed = false;
+        const picked = () => boxes.filter(b => b.checked).map(b => b.dataset.pub);
+        const refresh = () => {
+            const p = picked();
+            ok.disabled = !p.length && !st.ahead;
+            $('#pub-sum', dlg).textContent = p.length ? `${p.length} of ${boxes.length} files go public` : '';
+            if (msg && !typed) { const names = p.map(x => (isContent(x) ? contentName(x) : x.split('/').pop())); const u = [...new Set(names)]; msg.value = p.length ? `Update ${u.slice(0, 4).join(', ')}${u.length > 4 ? '…' : ''}` : ''; }
+            $$('.pub-all input', dlg).forEach(a => { const own = $$('[data-pub]', a.closest('section')), n = own.filter(b => b.checked).length; a.checked = n === own.length; a.indeterminate = n > 0 && n < own.length; });
+        };
+        dlg.addEventListener('change', e => {
+            if (e.target.closest('.pub-all')) $$('[data-pub]', e.target.closest('section')).forEach(b => { b.checked = e.target.checked; });
+            refresh();
+        });
+        if (msg) msg.addEventListener('input', () => { typed = true; });
+        if (unsaved) $('#pub-save', dlg).addEventListener('click', () => { closeModal(); save(); });
+        ok.addEventListener('click', async () => {
+            const paths = picked();
+            publishing = true;
+            modal('<h3>Publishing…</h3><p class="muted">If a GitHub sign-in window opens, complete it there.</p>');
+            let out, err;
+            try { out = await appCall('POST', 'publish', JSON.stringify({ paths, message: msg ? msg.value : '', unsaved: !!dirtyFiles().length })); }
+            catch (e) { err = e; }
+            publishing = false;
+            closeModal();
+            // GitHub's newer changes are now in the folder: show them, or the next save would undo them
+            const merged = (out || err).merged || [];
+            if (merged.length) await reloadDisk().catch(e => { err = err || e; });
+            if (err) publishError(err);
+            else modal(`<h3>Published</h3><p>${out.branch === 'main' ? 'The site updates in a minute or two.' : `Sent to the branch “${esc(out.branch)}”.`}</p>
+                ${merged.length ? `<p>Newer changes from GitHub were brought into your folder:</p><pre class="pub-detail">${esc(merged.join('\n'))}</pre>` : ''}
+                <div class="foot"><button class="btn primary" data-action="close-modal">OK</button></div>`);
+            const b = $('#modal .foot .btn'); if (b) b.focus();
+            publishCount();
+        });
+        refresh();
+        if (!ok.disabled) ok.focus();
+    }
+    // Nothing may change under a publish
+    document.addEventListener('keydown', e => { if (publishing) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
     /* =================================================================
        HELPERS
@@ -5169,6 +5294,7 @@
     $('#new-more').addEventListener('click', e => atlasAddMenu(e.currentTarget));
     $('#camp-btn').addEventListener('click', e => campMenu(e.currentTarget));
     $('#save-btn').addEventListener('click', save);
+    $('#publish-btn').addEventListener('click', publish);
     $('#qo-btn').addEventListener('click', quickOpen);
     $('#issues-pill').addEventListener('click', () => showIssues(false));
     $('#collapse-btn').addEventListener('click', () => {
@@ -5186,17 +5312,21 @@
     $('#editor').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card-fold')) { e.preventDefault(); e.target.click(); } });
     $('#reload-btn').addEventListener('click', async () => {
         if (dirtyFiles().length && !confirm('Reload from disk and lose the unsaved changes?')) return;
+        await reloadDisk();
+        publishCount();
+        toast('Reloaded from disk');
+    });
+    async function reloadDisk() {
         kv.set(DRAFT_KEY, null);
         S.thumbs.clear(); S.assets = {}; S.removals.clear();
         await loadAll(); await listIcons(); S.loadedIcons = new Set(iconList().map(i => i && i.id));
         if (!isSingle() && S.sel && !S.data[S.view.key].some(r => r.id === S.sel)) S.sel = null;
         S.boardShown = null;
         renderAll();
-        toast('Reloaded from disk');
-    });
+    }
     const fitHead = () => { const ed = $('#editor'), h = $('.ed-head'); if (h) ed.style.setProperty('--head-h', `${h.offsetHeight}px`); };
     window.addEventListener('resize', fitHead);
-    window.addEventListener('beforeunload', e => { if (rootHandle || TEST) { if (dirtyFiles().length) { e.preventDefault(); e.returnValue = ''; } } });
+    window.addEventListener('beforeunload', e => { if (rootHandle || TEST || APP) { if (dirtyFiles().length) { e.preventDefault(); e.returnValue = ''; } } });
 
     /* =================================================================
        START
@@ -5221,6 +5351,7 @@
         const active = $('#list-items .li.active');
         if (active) active.scrollIntoView({ block: 'nearest' });
         draftOffer();
+        publishCount();
     }
     function gateError(msg) {
         const el = $('#gate-error');
@@ -5239,6 +5370,11 @@
     }
     async function boot() {
         if (TEST) { start(); return; }
+        if (APP) {
+            new EventSource('/api/alive');   // held open: the app stops once this window is closed
+            $('#link-btn').hidden = true;
+            await start(); return;
+        }
         if (!window.showDirectoryPicker) {
             gateError('This browser cannot open local folders. Use Chrome, Edge or Brave.');
             $('#link-btn').disabled = true;

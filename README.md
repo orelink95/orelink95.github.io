@@ -11,9 +11,9 @@ A static site with no server and no build step. Every page is a plain HTML file 
 ## Working on it
 
 - **View the site locally** through a local server (VS Code *Live Server*): the pages fetch their data and components, which browsers refuse from `file://`.
-- **Edit the content** with the dashboard: open `admin_tools/dashboard.html` in Chrome, Edge or Brave (double-click works), link the site's root folder, edit, then **Save** (Ctrl+S).
+- **Edit the content** with the dashboard: open `admin_tools/dashboard.html` in Chrome, Edge or Brave (double-click works), link the site's root folder, edit, then **Save** (Ctrl+S). On Windows it can also run as an app with a **Publish** button: see [admin_tools/app/README.md](admin_tools/app/README.md).
 - **Check the data**: `node tools/validate.js`.
-- **Publish**: commit and push to `main`.
+- **Publish**: the app's Publish button, or commit and push to `main`.
 
 `data/private.json` (DM-only fields) and `data/folios.json` are git-ignored: they stay on your machine.
 

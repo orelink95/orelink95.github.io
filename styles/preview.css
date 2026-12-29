@@ -343,15 +343,20 @@
     bottom: 0;
     max-height: 85vh;
     overflow-y: auto;
+    overscroll-behavior: contain;
     border-top: 2px solid var(--color-outline-variant);
     border-radius: 18px 18px 0 0;
     background: var(--color-surface-container-low);
-    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.6);
+    /* the first shadow fills the gap below when the sheet is pulled up */
+    box-shadow: 0 80px 0 var(--color-surface-container-low), 0 -12px 40px rgb(0 0 0 / 0.6);
     transform: translateY(100%);
     transition: transform 200ms var(--ease);
 }
 .pv-sheet.is-open .pv-sheet__panel { transform: none; }
 .pv-sheet__panel:focus { outline: none; }
+/* Swiped (preview.js): it follows the finger; armed = letting go opens the page */
+.pv-sheet__panel.is-dragged { transition: none; }
+.pv-sheet__panel.is-armed .pv-sheet__handle { background: var(--color-secondary); }
 .pv-sheet__handle {
     display: block;
     width: 40px;
@@ -370,7 +375,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 48px;
+    min-height: 40px;
     border-radius: 10px;
     font-family: var(--font-label);
     font-size: 14px;

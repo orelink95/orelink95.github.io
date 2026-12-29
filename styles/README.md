@@ -18,7 +18,7 @@ Every page loads `tokens.css`, `base.css` and `components.css` first (most also 
 
 | File | What it holds | Loaded by | Markup / script |
 |---|---|---|---|
-| `preview.css` | The preview cards over linked names: the hover card (mouse, keyboard) and the bottom sheet (touch), one colour per kind of record, the same as the links. | every page that loads the store (added by `general-scripts.js`) | `scripts/core/preview.js` |
+| `preview.css` | The preview cards over linked names: the hover card (mouse, keyboard) and the bottom sheet (touch; swipe down closes it, swipe up opens the page), one colour per kind of record, the same as the links. | every page that loads the store (added by `general-scripts.js`) | `scripts/core/preview.js` |
 | `looks.css` | The look of ONE page: themes, textures, frames and banner of a POI, a creature or a plane, set per record in the dashboard (card **Look**, `record.look`). Its header lists the `--look-*` variables and how to add a theme. Loaded last. | `poi.html`, `beast.html`, `plane.html` | `scripts/core/look.js`; plane decorations `scripts/plane-themes.js` |
 | `atlas-style.css` | Leaflet popups, the small country/settlement pins, the popup button and the "Read the lore" link of narrow screens. | Atlas pages, `plane.html`, `npc.html`, `404.html` | `scripts/atlas-common.js` |
 | `atlas.css` | The look the nine Atlas pages share: title and filters, the one rounded panel (`.atlas-panel`), map beside text (`.atlas-split`, `.map-frame`, `.lore-panel`), lists of names (`.atlas-rows`), pills, and the list pages (`.place-*`). | the nine Atlas pages | `scripts/atlas-common.js`, `scripts/atlas-index-scripts.js` |

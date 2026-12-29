@@ -11,6 +11,7 @@
    - Keyboard: Tab onto a name opens its card at once.
    - Touch: a tap on a name opens the card as a sheet at the bottom of the
      screen, with an "Open page" button; a tap outside or Close shuts it.
+     Swiping the sheet down closes it, swiping it up opens the page if there is one.
    One card per kind of record: people, factions, places (continent to POI),
    creatures, items, spells, gods, glossary terms and handouts (the Scriptorium
    links those itself, with data-kw too; their card opens the handout's file). Cards show only public
@@ -29,6 +30,9 @@
     const SWITCH_DELAY = 60;    // … when another card is already open
     const CLOSE_DELAY = 180;    // ms after the pointer leaves
     const GAP = 8;              // px between the name and its card
+    const SWIPE = 70;           // px the sheet is dragged before letting go acts …
+    const FLICK = 0.4;          // … or px/ms, for a short quick swipe
+    const SLIDE = 200;          // ms, the sheet's transition (preview.css)
 
     let store = null;
     let pop = null, sheet = null;           // the hover card, the touch sheet
@@ -36,6 +40,7 @@
     let openTimer = 0, closeTimer = 0;
     let lastPointer = 'mouse';      // the last input: 'mouse', 'pen', 'touch' or 'keyboard'
     let sheetOpener = null;
+    let slideTimer = 0;             // the swiped sheet sliding out
 
     const preview = ATH.preview = { card, close: closeAll };
     const loreAction = () => ATH.loreAction || null;
@@ -382,7 +387,61 @@
                 loreAction().run(id);
             }
         });
+        wireSwipe(sheet.querySelector('.pv-sheet__panel'));
         return sheet;
+    }
+
+    /* Swipe down: close. Swipe up: open the page (nothing without one). A card
+       taller than its sheet scrolls first; a swipe acts from its top or bottom. */
+    function wireSwipe(panel) {
+        let drag = null;        // { x, y, t, dy, on }: on = the sheet follows the finger
+        const openLink = () => panel.querySelector('a.pv-sheet__open');
+        const settle = () => {
+            drag = null;
+            panel.classList.remove('is-dragged', 'is-armed');
+            panel.style.transform = '';
+        };
+
+        panel.addEventListener('touchstart', e => {
+            if (drag) settle();
+            if (e.touches.length > 1 || slideTimer) return;
+            const t = e.touches[0];
+            drag = { x: t.clientX, y: t.clientY, t: e.timeStamp, dy: 0, on: false };
+        }, { passive: true });
+
+        panel.addEventListener('touchmove', e => {
+            if (!drag) return;
+            const dx = e.touches[0].clientX - drag.x, dy = e.touches[0].clientY - drag.y;
+            if (!drag.on) {
+                if (!dx && !dy) return;
+                const canScroll = dy > 0 ? panel.scrollTop > 0
+                    : panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1;
+                if (Math.abs(dx) > Math.abs(dy) || canScroll || !e.cancelable) { drag = null; return; }
+                drag.on = true;
+                panel.classList.add('is-dragged');
+            }
+            e.preventDefault();
+            drag.dy = dy;
+            // Down it follows the finger; up it resists, more so without a page
+            const y = dy > 0 ? dy : Math.max(dy * (openLink() ? 0.5 : 0.15), -80);
+            panel.style.transform = `translateY(${y}px)`;
+            panel.classList.toggle('is-armed', dy <= -SWIPE && !!openLink());
+        }, { passive: false });
+
+        panel.addEventListener('touchend', e => {
+            if (!drag) return;
+            const { on, dy, t } = drag;
+            const far = Math.abs(dy) >= SWIPE || (Math.abs(dy) > 24 && Math.abs(dy) / (e.timeStamp - t) > FLICK);
+            settle();
+            if (!on || !far) return;
+            if (dy > 0) {
+                panel.style.transform = 'translateY(100%)';
+                slideTimer = setTimeout(closeSheet, SLIDE);
+            } else if (openLink()) {
+                openLink().click();
+            }
+        });
+        panel.addEventListener('touchcancel', settle);
     }
 
     function openSheet(link) {
@@ -402,6 +461,7 @@
         sheetOpener = link;
         attach(el, link);
         el.hidden = false;
+        el.querySelector('.pv-sheet__panel').scrollTop = 0;
         document.documentElement.classList.add('pv-locked');
         requestAnimationFrame(() => el.classList.add('is-open'));
         el.querySelector('.pv-sheet__panel').focus({ preventScroll: true });
@@ -411,6 +471,9 @@
 
     function closeSheet() {
         if (!sheet || sheet.hidden) return;
+        clearTimeout(slideTimer);
+        slideTimer = 0;
+        sheet.querySelector('.pv-sheet__panel').style.transform = '';
         sheet.classList.remove('is-open');
         sheet.hidden = true;
         document.documentElement.classList.remove('pv-locked');

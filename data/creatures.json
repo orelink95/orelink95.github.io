@@ -376,14 +376,69 @@
     "specimenNo": "099",
     "location": "The Wildlands",
     "image": "images/Befouled Weird.webp",
+    "imageFocus": "30% 38%",
     "threat": "Moderate",
     "realm": "Material Plane",
     "phylogeny": "Elemental",
+    "shortDesc": "A serpent of foul water, thick with algae, silt and pale squirming worms. The stench of rot and stagnation comes before it, and what looks out from behind its white eyes is no longer the elemental it once was.",
+    "stats": [
+      {
+        "label": "Drowning Grip",
+        "value": 78
+      },
+      {
+        "label": "Infection",
+        "value": 88
+      },
+      {
+        "label": "Swiftness in Water",
+        "value": 80
+      },
+      {
+        "label": "Intellect",
+        "value": 15
+      }
+    ],
     "tags": [
       "ELEMENTAL",
       "AQUEOUS",
       "Wildlands"
-    ]
+    ],
+    "habitats": [
+      "Swamp",
+      "Stagnant Water"
+    ],
+    "loreTitle": "The Tainted Current",
+    "body": "A befouled water weird begins as something clean: an elemental of living water. Then the parasites get in. They multiply in its current, smother its will and steer what is left of it like a stolen boat. The elemental becomes both their shelter and their means of travel, and its new masters want only one thing, which is to spread.\n\nIt is drawn to warm, still, marshy water, where its passengers thrive. Pure water elementals fear it above most things, because its touch can turn them too, and they drive it out of the Elemental Plane of Water whenever they find it. Those that survive the hunt end up in our world, coiled at the bottom of some pool no one should drink from.\n\nMortals fare little better. The parasites that enter a wound or a lung make their way to the brain. The sickness gnaws at the mind a little more with each night's rest, until the victim has forgotten words, then faces, then how to stay alive. Healing magic can still drive it out, if someone notices in time.",
+    "behaviors": [
+      "Slips through gaps no wider than a finger.",
+      "Engulfs its prey and drowns it in filth.",
+      "Infects whatever it touches, water elementals included.",
+      "Leaves the water to hunt, though it is far slower on land."
+    ],
+    "weaknesses": [
+      "Cold partly freezes it and slows it down",
+      "Restorative magic burns it and halts the infection for a while",
+      "A strong ally can pull a victim out of it",
+      "Dull mind"
+    ],
+    "drops": [
+      {
+        "name": "Befouled Water",
+        "type": "Alchemical Compound",
+        "icon": "water_drop"
+      },
+      {
+        "name": "Parasite Cluster",
+        "type": "Alchemy Ingredient",
+        "icon": "pest_control"
+      }
+    ],
+    "scholarQuote": "Boil it, strain it, bless it if you must. But if the pond is warm, the frogs are silent and the water leans towards you, go thirsty.",
+    "scholarName": "Alkalily Neir",
+    "look": {
+      "theme": "blighted"
+    }
   },
   {
     "id": "bloated-hive",
@@ -397,6 +452,24 @@
     "realm": "Material Plane",
     "phylogeny": "Monstrosity",
     "shortDesc": "Dripping with sweet smelling pus and mucus, the creature shuffles about on spindly limbs like a gangly ape. It has long gnarled fingers and an emaciated whip-cord thin frame. Where there should be a head there is instead a mass of pulsing flesh covered in gaping pores that extend down its neck and across its shoulders. Its body writhes with thousands of bugs crawling beneath its skin and swarming around its head. They burrow in and out of open wounds and sores and buzz in and out of its pores. It smells faintly of honey and sweat, and gurgles painfully amidst the chorus of buzzing and clicking of insects, as if the thing is painfully aware of its wretched state.",
+    "stats": [
+      {
+        "label": "Agility",
+        "value": 66
+      },
+      {
+        "label": "Resilience",
+        "value": 64
+      },
+      {
+        "label": "Swarm",
+        "value": 90
+      },
+      {
+        "label": "Sentience",
+        "value": 22
+      }
+    ],
     "tags": [
       "UNDEAD",
       "Predator",
@@ -406,8 +479,42 @@
       "Grave",
       "Ruins"
     ],
-    "body": "The Bloated {Hive} is a product of contamination that seems to have turned people or beasts into walking {hives} of insects. Their upper torso and head are now a writhing mass of open pores like a beehive, with bugs swarming in and out. They lumber around the ruins looking for nesting places where their hive can thrive. Many Bloated {Hives} operate alone, but sometimes a much more horrifying event occurs, where a single colony begins to occupy multiple Bloated {Hives}, forming a horrifying network.\n\nThe Bloated Hive tends to hide itself in the dark corners of ruins, often seeking the most damp and warm locations in the city. Many {hives}have been found in the weeks that followed the Ophrasian War, hiding in the rubbles. Whenever traversing into dark and damp areas in the wildlands, be on the lookout for their wretched smell, an increase in insect activity and the sound of buzzing.\n\nA Bloated Hive cannot speak, and acts on the whims of its occupants more so than its own free thought. Its mind is now a broken thing, connected inherently to the hive mind of a swarm of insects, but within that is a tortured creature struggling for sentience. \n",
+    "loreTitle": "The Walking Nest",
+    "body": "The Bloated {Hive} is a product of contamination that seems to have turned people or beasts into walking {hives} of insects. Their upper torso and head are now a writhing mass of open pores like a beehive, with bugs swarming in and out. They lumber around the ruins looking for nesting places where their hive can thrive. Many Bloated {Hives} operate alone, but sometimes a much more horrifying event occurs, where a single colony begins to occupy multiple Bloated {Hives}, forming a horrifying network.\n\nThe Bloated Hive tends to hide itself in the dark corners of ruins, often seeking the most damp and warm locations in the city. Many {hives} have been found in the weeks that followed the Ophrasian War, hiding in the rubbles. Whenever traversing into dark and damp areas in the wildlands, be on the lookout for their wretched smell, an increase in insect activity and the sound of buzzing.\n\nA Bloated Hive cannot speak, and acts on the whims of its occupants more so than its own free thought. Its mind is now a broken thing, connected inherently to the hive mind of a swarm of insects, but within that is a tortured creature struggling for sentience. \n",
+    "behaviors": [
+      "Surrounded by a cloud of biting insects that wounds anyone who stays close.",
+      "Sends its insects into the face of its prey, then strikes with its claws.",
+      "Births new swarms in the middle of a fight.",
+      "Feels the slightest tremor in the ground, so silence alone will not hide you.",
+      "Bursts into one last swarm when it dies."
+    ],
+    "weaknesses": [
+      "Kind words, familiar music or keepsakes from its former life",
+      "Fragile swarms, easily scattered",
+      "Can be charmed, though never frightened or blinded",
+      "Keeping your distance from the cloud"
+    ],
+    "drops": [
+      {
+        "name": "Tainted Honey",
+        "type": "Alchemy Ingredient",
+        "icon": "hive"
+      },
+      {
+        "name": "Hive Mucus",
+        "type": "Alchemical Compound",
+        "icon": "water_drop"
+      },
+      {
+        "name": "Gnarled Claw",
+        "type": "Trophy & Crafting",
+        "icon": "humerus"
+      }
+    ],
     "scholarQuote": "Some Bloated Hives have been known to respond to kind words, trinkets of their former selves, or music they recognize. Though these moments of subtle sentience are fleeting, as the hive reacts quickly to the feeling of an unwanted psyche struggling for dominance within the hive mind and could trigger a frenzied tantrum if not handled delicately.",
-    "scholarName": "Ellias Barton"
+    "scholarName": "Ellias Barton",
+    "look": {
+      "theme": "blighted"
+    }
   }
 ]

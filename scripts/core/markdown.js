@@ -7,6 +7,8 @@
      > quote           blockquote; a line "> — Name" becomes its attribution
      - item / 1. item  lists
      ---               horizontal rule
+     [circle: Name]    on a line of its own: the place of a magic circle
+                       (an empty <figure>, drawn by book-covers.js in a tome)
      **bold**  *italic*  _italic_  `code`  [text](url)
      {text}            shown without the braces and never turned into an
                        automatic link (store.autolink): {Caeraotrom}
@@ -35,6 +37,8 @@
         return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
     }
 
+    const CIRCLE = /^\s*\[circle:\s*([^\]\n]+?)\s*\]\s*$/i;
+
     function md(text, options = {}) {
         if (!text) return '';
         const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
@@ -43,7 +47,7 @@
 
         const isBlank = l => /^\s*$/.test(l);
         const isList = l => /^\s*([-*]|\d+\.)\s+/.test(l);
-        const startsBlock = l => /^(#{1,3}\s|>|---\s*$)/.test(l) || isList(l);
+        const startsBlock = l => /^(#{1,3}\s|>|---\s*$)/.test(l) || isList(l) || CIRCLE.test(l);
 
         while (i < lines.length) {
             const line = lines[i];
@@ -55,6 +59,7 @@
                 out.push(`<h${level}>${inline(m[2])}</h${level}>`);
                 i++; continue;
             }
+            if ((m = CIRCLE.exec(line))) { out.push(`<figure class="book-circle" data-circle="${m[1].replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"></figure>`); i++; continue; }
             if (/^---\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
 
             if (line.startsWith('>')) {
@@ -101,6 +106,7 @@
         if (!text) return '';
         return String(text)
             .replace(/<[^>]+>/g, '')
+            .replace(/^\s*\[circle:[^\]\n]*\]\s*$/gim, '')
             .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
             .replace(/[*_`>#]/g, '')
             .replace(/\s+/g, ' ')

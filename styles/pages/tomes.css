@@ -303,6 +303,54 @@
     margin: 0.8em auto;
 }
 /* A chapter of a scroll: it has no pages */
+/* A magic circle in the text (book-covers.js): in the text, on a page of its own, or small with the text round it */
+.book-circle {
+    width: 74%;
+    margin: 1.2em auto;
+    break-inside: avoid;
+    text-align: center;
+    hyphens: none;
+}
+.book-circle > div {
+    aspect-ratio: 1;
+}
+.book-circle svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.book-circle figcaption {
+    margin-top: 0.5em;
+    font-style: italic;
+    font-size: 0.92em;
+    line-height: 1.35;
+    text-wrap: balance;
+}
+.book-circle--small {
+    float: right;
+    width: 46%;
+    margin: 0.2em 0 0.4em 1em;
+    shape-outside: circle(52% at 54% 50%);
+}
+.book-circle--small:has(figcaption) {
+    shape-outside: none;
+}
+.book-circle--full {
+    width: 100%;
+    margin: 0 auto;
+}
+.open-book__pages .book-circle--full {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    justify-content: center;
+    break-before: column;
+    break-after: column;
+}
+.book-circle + p {
+    text-indent: 0 !important;
+}
+
 .open-scroll__text h2:not(#tome-modal-title) {
     margin: 2em 0 0.8em;
     font-family: 'Cinzel', serif;

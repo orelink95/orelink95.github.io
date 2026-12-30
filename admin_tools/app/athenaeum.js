@@ -84,7 +84,7 @@ function openWindow(done) {
 function privateFiles() {
     const out = new Set(['data/private.json', 'data/folios.json']);
     try { for (const t of Object.values(require('../../tools/lib/core.js').loadCore().schema.types)) if (t.dmOnly) out.add(t.file); } catch (e) { /* the two above */ }
-    return out;
+    return { has: f => out.has(f) || f.startsWith('data/backups/') };
 }
 let gitExe = null;
 function findGit() {
@@ -222,7 +222,7 @@ const MIME = {
     woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', mp3: 'audio/mpeg', mp4: 'video/mp4', pdf: 'application/pdf',
 };
 // The only files the dashboard writes or deletes
-const WRITABLE = /^(data\/[\w-]+\.json|images\/atlas_icons\/[\w-]+\.svg|images\/bookcovers\/[\w-]+\.(webp|png))$/;
+const WRITABLE = /^(data\/(backups\/)?[\w-]+\.json|images\/atlas_icons\/[\w-]+\.svg|images\/(?:bookcovers|handouts)\/[\w-]+\.(webp|png))$/;
 let busy = false;        // a publish is running
 let windows = 0, idle = null;
 

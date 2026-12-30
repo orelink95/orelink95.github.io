@@ -177,6 +177,8 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
 .field{display:grid;gap:3px}
 .field-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .field-val{font-variant-numeric:tabular-nums;color:var(--gold-bright);font-size:15px}
+.own-pic{width:132px;margin:2px auto 4px}.own-pic svg{display:block;width:100%;background:#efe2c0;border-radius:6px}
+.field.toggle[hidden]{display:none}
 .field.toggle{display:flex;align-items:center;gap:10px;cursor:pointer}
 .field.toggle .label{color:var(--text)}
 .fields{display:grid;gap:13px}
@@ -274,7 +276,9 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
 .plate-wrap{margin:auto 0}
 .plate{position:relative;width:100%;aspect-ratio:1;margin:0 auto}
 .plate svg{display:block;width:100%;height:100%;overflow:visible}
+.plate{user-select:none;-webkit-user-select:none}
 .plate g[data-ring]{cursor:pointer}
+.plate.dragging,.plate.dragging g[data-ring]{cursor:grabbing}
 .plate g[data-ring]:hover{filter:drop-shadow(0 0 2.5px rgba(201,162,74,.95))}
 .plate g[data-ring].sel{filter:drop-shadow(0 0 3px rgba(40,140,85,.6))}
 .caption{text-align:center;margin-top:14px}
@@ -381,6 +385,25 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
 .btn-col{display:grid;gap:8px}
 .btn-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sigil-note{margin:0;padding:6px clamp(16px,3vw,32px) 28px;color:var(--faint);font-size:15px;text-align:center}
+/* ---------- states and the reveal ---------- */
+.states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.state{display:grid;gap:5px;padding:6px;border-radius:4px;cursor:pointer;text-align:center;background:#0f1813;border:1px solid var(--line)}
+.state:hover{border-color:var(--gold)}
+.state canvas{display:block;width:100%;aspect-ratio:1;border-radius:2px;background:radial-gradient(circle,#77746b,#55534d)}
+.state[data-bg="night"] canvas,.state[data-bg="parchment"] canvas{background:none}
+.state span{font-family:var(--f-display);font-size:11.5px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.state:disabled{cursor:wait;opacity:.6}
+#reveal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#0e1511;color:var(--muted);cursor:pointer;overflow:hidden}
+#reveal>div{position:relative;width:min(100vw,100vh);aspect-ratio:1;transform:scale(.86)}
+#reveal>div>*{position:absolute;inset:0;width:100%;height:100%;transition:opacity 1.6s ease}
+#reveal canvas{inset:-9%;width:118%;height:118%;pointer-events:none}   /* the pictures of the states have that much more room round the circle */
+#reveal .glow{mix-blend-mode:screen}
+#reveal .out{opacity:0}
+#reveal .glow:not(.out){animation:breathe 5s 1.6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.72}}
+#reveal p{position:absolute;bottom:5vh;margin:0;padding:0 20px;font-size:18px;text-align:center;transition:opacity .5s}
+#reveal button{position:absolute;top:14px;right:14px;opacity:0;transition:opacity .2s}
+#reveal:hover button.near,#reveal button:focus-visible{opacity:1}
 #toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
   padding:10px 18px;border-radius:4px;background:#1a281f;border:1px solid var(--gold);color:var(--text);
@@ -412,6 +435,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
   <div class="tools">
     <button id="btn-undo" class="icon-btn" type="button" aria-label="Undo" title="Undo"></button>
     <button id="btn-redo" class="icon-btn" type="button" aria-label="Redo" title="Redo"></button>
+    <button id="btn-reveal" class="btn small" type="button" title="Full screen: the circle draws itself, ring by ring"></button>
     <button id="btn-anim" class="icon-btn" type="button" aria-label="Animate turning rings" title="Animate turning rings" aria-pressed="true"></button>
   </div>
 </header>
@@ -425,6 +449,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
       <select id="add-type"></select>
       <button class="btn small" id="btn-add" type="button"></button>
     </div>
+    <div class="field" style="margin-top:12px"><label class="label" for="all-back">Behind all the signs</label><select id="all-back"></select></div>
     <p class="hint">Rings lower in the list are drawn on top. Locked rings survive a new circle.</p>
   </section>
 
@@ -456,7 +481,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
         </article>
       </div>
     </div>
-    <div class="book-foot"><span>Click a ring on the plate to edit it.</span><span id="arch-now"></span></div>
+    <div class="book-foot"><span>Click a ring on the plate to edit it. Drag it to resize it, or to move it if it is off-centre.</span><span id="arch-now"></span></div>
     <div class="binding" id="binding" role="group" aria-label="The book: flavour and colours"></div>
   </div>
 
@@ -500,6 +525,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
           <div class="seg" id="seg-bg" role="group" aria-labelledby="lbl-bg">
             <button type="button" data-v="parchment">Parchment</button><button type="button" data-v="transparent">Transparent</button><button type="button" data-v="night">Night</button>
           </div>
+          <label class="field toggle" id="light-row" for="light-inks" style="margin-top:8px" hidden><input type="checkbox" id="light-inks"><span class="label">Light inks, for dark maps</span></label>
         </div>
         <div class="field"><span class="label" id="lbl-size">PNG size</span>
           <div class="seg" id="seg-size" role="group" aria-labelledby="lbl-size">
@@ -507,6 +533,9 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
           </div>
         </div>
         <label class="field toggle" for="svg-anim"><input type="checkbox" id="svg-anim"><span class="label">Keep ring animation in the SVG</span></label>
+        <label class="field toggle" for="svg-trace"><input type="checkbox" id="svg-trace"><span class="label">The SVG draws itself when opened</span></label>
+        <div class="field"><div class="field-top"><label class="label" for="trace-time">Drawing time (SVG and Reveal)</label><span class="field-val" id="trace-time-v"></span></div>
+          <input type="range" id="trace-time" min="3" max="40" step="1"></div>
         <div class="btn-col">
           <div class="btn-pair">
             <button class="btn primary" id="btn-png" type="button"></button>
@@ -521,6 +550,13 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
             <button class="btn" id="btn-load" type="button"></button>
           </div>
           <input type="file" id="file-recipe" accept=".json,application/json" class="sr" tabindex="-1">
+          <input type="file" id="file-own" accept=".json,application/json" class="sr" tabindex="-1" aria-label="Recipe of an inner circle">
+        </div>
+        <div class="export-sub">
+          <span class="label sub-title">For a battle map</span>
+          <div class="states" id="states"></div>
+          <button class="btn" id="btn-states" type="button"></button>
+          <p class="hint" style="margin:0">Click a state to save it. The three PNG have the same size (2048 at most) and frame, so one can take the place of another.</p>
         </div>
         <div class="export-sub">
           <span class="label sub-title">The whole book</span>
@@ -534,7 +570,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
             <button class="btn primary" id="btn-book-png" type="button"></button>
           </div>
         </div>
-        <p class="hint">The SVG keeps its letters as text and loads the fonts when opened online; your own alphabets are embedded in it. PNG and PDF have the letters baked in. A recipe file restores every ring exactly, with any of your fonts it uses. A link does the same, without the fonts.</p>
+        <p class="hint">The SVG keeps its letters as text, with the fonts inside the file. PNG and PDF have the letters baked in. A recipe file restores every ring exactly, with any of your fonts it uses. A link does the same, without the fonts.</p>
       </div>
     </section>
   </div>
@@ -565,6 +601,8 @@ const IC = {
   trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
   download:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  play:'<path d="M7 4.5v15l12-7.5z"/>',
+  close:'<path d="M6 6l12 12M18 6 6 18"/>',
   link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/>',
   upload:'<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
   scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1h-4M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 9h6M9 13h6M9 17h4"/>'
@@ -580,7 +618,11 @@ const TYPE_ICON = {
   ticks:'<circle cx="12" cy="12" r="9"/><path d="M12 3v3M21 12h-3M12 21v-3M3 12h3M18.4 5.6l-1.4 1.4M5.6 18.4 7 17M18.4 18.4 17 17M5.6 5.6 7 7"/>',
   petals:'<path d="M12 3c2 2.5 2 5.5 0 8-2-2.5-2-5.5 0-8zM12 13c2 2.5 2 5.5 0 8-2-2.5-2-5.5 0-8zM3 12c2.5-2 5.5-2 8 0-2.5 2-5.5 2-8 0zM13 12c2.5-2 5.5-2 8 0-2.5 2-5.5 2-8 0z"/>',
   orbits:'<circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/><circle cx="12" cy="5" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="5" cy="12" r="2.6"/><circle cx="19" cy="12" r="2.6"/>',
-  core:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><path d="M12 9v6M9.5 12h5"/>'
+  core:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><path d="M12 9v6M9.5 12h5"/>',
+  wear:'<path d="M12 3.5c3 4 5.5 7 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.5 9 7.5 12 3.5z"/><circle cx="19.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="8" r=".9" fill="currentColor"/>',
+  inner:'<circle cx="12" cy="12" r="9" opacity=".5"/><circle cx="8.6" cy="9.6" r="3.6"/><circle cx="8.6" cy="9.6" r="1" fill="currentColor"/><circle cx="15.4" cy="15" r="3.2"/><circle cx="15.4" cy="15" r="1" fill="currentColor"/>',
+  symbol:'<circle cx="12" cy="12" r="9" opacity=".5"/><path d="M17.5 3.5l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="currentColor"/>',
+  line:'<path d="M9.3 3.9A8.5 8.5 0 0 0 5.6 17.6M14.7 20.1A8.5 8.5 0 0 0 18.4 6.4"/><path d="M4 20l7-7-1.5-1.5L20 4"/>'
 };
 const typeIcon = t => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TYPE_ICON[t]}</svg>`;
 
@@ -588,18 +630,19 @@ const typeIcon = t => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
    ENGINE (scripts/sigil-engine.js)
    ===================================================================== */
 const {
-  hashStr, makeRng, SEED_WORDS, randomSeed, FONTS, g, AZ, SETS_RAW, SETS, alphabets, symbolSets, glyphChar, glyphName, TRANS, translitWord, translitSeq, MOTTO, ARCH, archById, PURPOSES, purposeById, INK_OPTS, FIXED_INKS, F, fInk, fColor, fW, setOpts, allSetOpts, SHAPES_LIST, SHAPE_COUNT_LABEL, FILL_OPTS, PETAL_OPTS, PETAL_PLURAL, TYPES, COMMON_FIELDS, TYPE_ORDER, mk, NUMW, starName, figureName, generate, rerollRing, rad, polar, f2, circlePath, gcd, FIGURES, RENDER, hexMix, PAPER, palette, ringPal, esc, DASH, FONT_CSS_URL, usedUserFonts, itemSVG, sceneSVG, ensureFonts, drawCanvas, USER_FONTS, fontFamilyOf, abToB64, b64ToAb, registerFont, saveUserFonts, loadUserFonts, FONT_MIME, PG, BOOKF, BINK, ensureBookFonts, setLS, pageBackground, runHead, layoutRuns, drawLines, drawVerso, layoutVerso, drawRecto, renderBook, loadJsPDF, bookPDF, canvasBlob, bookPNG, platePNG, HEADS, GENS, SURFACES, RITES, ZOD_GEN, HOURS, roman, cap, parseInline, parseParas, splitInitial, parasHTML, buildLore, finishLore, TEXT_KEYS, applyText, uid, validState, normalise, BOOK_COLOURS, bookColour, bookColours, FLAVOURS, SCHOOLS, schoolOf, buildLoreFantasy, loreOf, analyseCircle
+  hashStr, makeRng, SEED_WORDS, randomSeed, FONTS, g, AZ, SETS_RAW, SETS, alphabets, symbolSets, glyphChar, glyphName, TRANS, translitWord, translitSeq, MOTTO, mottoOf, mottoGroups, setMotto, ARCH, archById, PURPOSES, purposeById, INK_OPTS, FIXED_INKS, F, fInk, fColor, fW, setOpts, allSetOpts, SHAPES_LIST, SHAPE_COUNT_LABEL, FILL_OPTS, PETAL_OPTS, PETAL_PLURAL, TYPES, PAPERED, BACKS, COMMON_FIELDS, TYPE_ORDER, mk, NUMW, starName, figureName, generate, rerollRing, rad, polar, f2, circlePath, gcd, FIGURES, RENDER, hexMix, PAPER, palette, ringPal, esc, DASH, FONT_CSS_URL, usedUserFonts, itemSVG, OFF_CENTRE, spotsOf, angleOf, sceneSVG, svgFonts, ensureFonts, drawCanvas, USER_FONTS, fontFamilyOf, abToB64, b64ToAb, registerFont, saveUserFonts, loadUserFonts, FONT_MIME, PG, BOOKF, BINK, ensureBookFonts, setLS, pageBackground, runHead, layoutRuns, drawLines, drawVerso, layoutVerso, drawRecto, renderBook, loadJsPDF, bookPDF, canvasBlob, bookPNG, platePNG, HEADS, GENS, SURFACES, RITES, ZOD_GEN, HOURS, roman, cap, parseInline, parseParas, splitInitial, parasHTML, buildLore, finishLore, TEXT_KEYS, applyText, uid, validState, normalise, BOOK_COLOURS, bookColour, bookColours, FLAVOURS, SCHOOLS, schoolOf, buildLoreFantasy, loreOf, analyseCircle
+, innerOf, BLANKS, signsOf, signSpots, playersCopy, traceTime, STATES, stateCanvas, PLATE, halfWidth
 } = Athenaeum.sigil;
 
 /* ---------- book export (engine: scripts/sigil-engine.js) ---------- */
 async function exportBookPDF(){
   toast('Binding the book…');
-  try{ saveFile(`${fileStem()}-book.pdf`,await bookPDF(state,{layout:ui.pdfLayout,text:bookText()}),'application/pdf'); }
+  try{ saveFile(`${fileStem()}-book.pdf`,await bookPDF(shown(),{layout:ui.pdfLayout,text:bookText()}),'application/pdf'); }
   catch(e){ toast('The PDF could not be made. Check your connection (the PDF library loads from the web).'); }
 }
 async function exportBookPNG(){
   toast('Painting the book…');
-  try{ saveFile(`${fileStem()}-book.png`,await bookPNG(state,{text:bookText()}),'image/png'); }
+  try{ saveFile(`${fileStem()}-book.png`,await bookPNG(shown(),{text:bookText()}),'image/png'); }
   catch(e){ toast('The book image could not be drawn.'); }
 }
 
@@ -608,26 +651,30 @@ async function exportBookPNG(){
    ===================================================================== */
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 let state, selected=null;
-const ui={animate:!reduceMotion, codexSet:'runic', bg:'parchment', size:2048, svgAnim:false, pdfLayout:'spread'};
+const ui={lightInks:false, animate:!reduceMotion, codexSet:'runic', bg:'parchment', size:2048, svgAnim:false, svgTrace:false, traceTime:0, pdfLayout:'spread'};
 const hist={past:[],future:[]};
 let inDashboard=false; // true when the dashboard shows this page as its folio editor (admin_tools/folio-studio.js)
-const circle=()=>({seed:state.seed,arch:state.arch,inkArch:state.inkArch,purpose:state.purpose,rings:state.rings,inkOverride:state.inkOverride,weight:state.weight,wash:state.wash,book:state.book,flavour:state.flavour,school:state.school});
-/* The folio editor replaces these three: its steps hold the DM's words too, and go to the dashboard */
+const circle=(st=state)=>({seed:st.seed,arch:st.arch,inkArch:st.inkArch,purpose:st.purpose,rings:st.rings,inkOverride:st.inkOverride,weight:st.weight,wash:st.wash,book:st.book,flavour:st.flavour,school:st.school});
+function shown(){ return state; } // the circle that is exported; the folio editor can show the players' copy instead
+/* The folio editor replaces these (and shown, above): its steps hold the DM's words too, and go to the dashboard */
 function snap(){ return JSON.stringify(circle()); }
 function bookText(){ return null; }
 let lastSnap=null;
 function commit(){
   const s=snap(); if(s===lastSnap) return;
   if(lastSnap) hist.past.push(lastSnap); if(hist.past.length>80) hist.past.shift();
-  hist.future=[]; lastSnap=s; persist(); updateHistBtns();
+  hist.future=[]; lastSnap=s; persist(); updateHistBtns(); renderStates();
 }
-function restore(s){ const o=normalise(JSON.parse(s)); state=o; if(!state.rings.find(r=>r.id===selected)) selected=null; lastSnap=s; persist(); renderAll(); }
+function restore(s){ const o=normalise(JSON.parse(s)); state=o; if(!state.rings.find(r=>r.id===selected)) selected=null; lastSnap=s; persist(); renderAll(); renderStates(); }
 function undo(){ if(!hist.past.length) return; hist.future.push(lastSnap); restore(hist.past.pop()); updateHistBtns(); }
 function redo(){ if(!hist.future.length) return; hist.past.push(lastSnap); restore(hist.future.pop()); updateHistBtns(); }
 function persist(){ try{ localStorage.setItem('sigil-grimoire-v1', lastSnap||snap()); }catch(e){} }
 
+const papered=(rings=state.rings)=>rings.filter(r=>PAPERED.includes(r.type));   // the rings whose signs may have paper behind them
+const backNow=()=>{ const all=[...new Set(papered().map(r=>r.p.back||'paper'))]; return all.length===1?all[0]:''; };   // '': not the same everywhere
 function regenerate(seed){
   const gen=generate(seed,state.arch,state.purpose);
+  const back=backNow(); if(back) papered(gen).forEach(r=>{ r.p.back=back; });   // no paper in this circle: none in the next one
   const locked=state.rings.map((r,i)=>[r,i]).filter(([r])=>r.locked);
   locked.forEach(([r,i])=>gen.splice(Math.min(i,gen.length),0,r));
   state.seed=seed; state.rings=gen;
@@ -671,9 +718,13 @@ function renderStack(){
       </span>
     </li>`).join('');
   const locked=state.rings.filter(r=>r.locked).length;
+  const back=backNow(); $('all-back').innerHTML=[...(back?[]:[['','Not the same everywhere']]),...BACKS].map(([v,l])=>`<option value="${v}"${v===back?' selected':''}>${l}</option>`).join(''); $('all-back').disabled=!papered().length;
   $('stack-meta').textContent=`${state.rings.length} ring${state.rings.length===1?'':'s'}${locked?` · ${locked} locked`:''}`;
 }
 function fmtVal(f,v,p){ if(f.fmt) return f.fmt(v,p); const n=+v; return (Number.isInteger(n)?n:n.toFixed(1))+(f.unit||''); }
+// under the picker: what the chosen words mean, and where they come from
+function mottoNote(t){ const m=mottoOf(t), gloss=MOTTO[String(t).toUpperCase().trim()];
+  return m||gloss?`<p class="hint" style="margin:4px 0 0">${gloss?`“${esc(gloss)}”`:''}${gloss&&m?' · ':''}${m?esc(m.source):''}</p>`:''; }
 function renderEditor(){
   const box=$('editor'); const ring=state.rings.find(r=>r.id===selected);
   if(!ring){ box.innerHTML=`<p class="empty">Select a ring in the stack, or click one on the plate.</p>`; $('editor-meta').textContent=''; return; }
@@ -695,9 +746,9 @@ function renderEditor(){
     if(f.kind==='toggle') return `<label class="field toggle" for="${id}"><input type="checkbox" id="${id}" data-key="${f.key}"${p[f.key]?' checked':''}><span class="label">${esc(label)}</span></label>`;
     if(f.kind==='color') return `<label class="field ink-custom" for="${id}"><input type="color" id="${id}" data-key="${f.key}" value="${esc(p[f.key]||'#2f7d55')}"><span class="label">${esc(label)}</span></label>`;
     if(f.kind==='text') return `<div class="field"><label class="label" for="${id}">${f.label}</label><input type="text" id="${id}" data-key="${f.key}" value="${esc(p[f.key])}" spellcheck="false"></div>`;
+    if(f.kind==='own') return ownField(f,p,id);
     if(f.kind==='motto'){
-      const all=[...new Set([...A.phrases,...Object.keys(MOTTO)])];
-      return `<div class="field"><label class="label" for="${id}">${f.label}</label><select id="${id}" data-motto="1"><option value="">${esc(archById(state.arch).name)} mottoes and more…</option>${all.map(m=>`<option value="${esc(m)}">${esc(m.length>34?m.slice(0,34)+'…':m)}</option>`).join('')}</select></div>`;
+      return `<div class="field"><label class="label" for="${id}">${f.label}</label><select id="${id}" data-motto="1"><option value="">Choose…</option>${[[A.name,A.phrases],...mottoGroups()].map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(m=>`<option value="${esc(m)}">${esc(m.length>46?m.slice(0,45)+'…':m)}</option>`).join('')}</optgroup>`).join('')}</select>${mottoNote(p.text)}</div>`;
     }
     return '';
   }).join('');
@@ -710,7 +761,7 @@ function renderEditor(){
       <button class="icon-btn sm" type="button" data-ed="down" aria-label="Move ring down the list (drawn later)" title="Draw later"${idx===state.rings.length-1?' disabled':''}>${icon('down')}</button>
       <button class="icon-btn sm" type="button" data-ed="del" aria-label="Delete ring" title="Delete ring">${icon('trash')}</button>
     </div>
-    <div class="fields">${fieldHTML}</div>`;
+    <div class="fields">${fieldHTML}</div>${ring.type==='line'||ring.type==='wear'?`<p class="hint">Changes only what is above it in the ring stack.</p>`:''}`;
 }
 /* The pictures only depend on the purpose and the fonts: drawn once, then only the choice is marked */
 let archKey='';
@@ -763,7 +814,9 @@ function renderFonts(){
 function renderCodexTarget(){
   const ring=state.rings.find(r=>r.id===selected); const S=SETS[ui.codexSet];
   let msg, tl='';
-  if(!ring) msg='Select a glyph ring, satellites, an inscription or the centre sign, then click a glyph to use it.';
+  if(!ring) msg='Select a glyph ring, satellites, an inscription, a figure or the centre sign, then click a glyph to use it.';
+  else if(ring.type==='star') msg=`<b>Star or figure</b> · click a glyph to draw it in place of the figure.`;
+  else if(ring.type==='symbol') msg=`<b>Floating sign</b> · click a glyph to draw it there.`;
   else if(ring.type==='core') msg=`<b>Centre sign</b> · click a glyph to set it at the heart of the circle.`;
   else if(ring.type==='glyphs'||ring.type==='orbits') msg=`<b>${esc(TYPES[ring.type].label)}</b> · click a glyph to start the ring from it, in the ${esc(S.label)} set.`;
   else if(ring.type==='inscription'){
@@ -771,13 +824,16 @@ function renderCodexTarget(){
       tl=`Your words in ${esc(S.label)}: <span class="tl" style="font-family:${esc(S.font)}">${esc(translitSeq(ring.p.text,ui.codexSet,ring.p.classical).join(''))}</span>`; }
     else msg=`<b>Inscription</b> · inscriptions need an alphabet. Pick one from the Alphabets row.`;
   }
-  else msg=`<b>${esc(TYPES[ring.type].label)}</b> carries no glyphs. Select a glyph ring, satellites, an inscription or the centre sign.`;
+  else msg=`<b>${esc(TYPES[ring.type].label)}</b> carries no glyphs. Select a glyph ring, satellites, an inscription, a figure or the centre sign.`;
   $('codex-target').innerHTML=msg; $('translit').innerHTML=tl;
 }
 function renderExport(){
   $('seg-bg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===ui.bg)));
   $('seg-size').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===ui.size)));
-  $('svg-anim').checked=ui.svgAnim;
+  $('light-row').hidden=ui.bg!=='transparent'; $('light-inks').checked=ui.lightInks;
+  $('svg-anim').checked=ui.svgAnim; $('svg-trace').checked=ui.svgTrace;
+  $('trace-time').value=traceLength(); $('trace-time-v').textContent=`${traceLength()} s`;
+  renderStates();
   $('seg-pdf').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===ui.pdfLayout)));
   $('export-meta').textContent=`${ui.size} px`;
 }
@@ -838,46 +894,178 @@ async function saveFile(name,data,mime){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
   toast(`Downloading ${name}`);
 }
-function fileStem(){ const L=loreOf(state,bookText()); return ((L.titleLa||L.capTitle||'folio')+'-'+state.seed).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
-const exportMode=()=>ui.bg==='night'?'dark':'light';
-function exportSVGString(){ return `<?xml version="1.0" encoding="UTF-8"?>\n`+sceneSVG(state,{mode:exportMode(),bg:ui.bg,anim:ui.svgAnim,forExport:true}); }
+function fileStem(){ const st=shown(), L=loreOf(st,bookText()); return ((L.titleLa||L.capTitle||'folio')+'-'+(st.seed||'players')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+const exportMode=()=>ui.bg==='night'||(ui.bg==='transparent'&&ui.lightInks)?'dark':'light';
+/* With the fonts inside; offline, a file that asks the web for them, as before */
+async function exportSVGString(){
+  let fontCSS=''; try{ fontCSS=await svgFonts(shown()); }catch(e){ toast('The fonts could not be put in the file: its letters need a connection.'); }
+  return `<?xml version="1.0" encoding="UTF-8"?>\n`+sceneSVG(shown(),{mode:exportMode(),bg:ui.bg,anim:ui.svgAnim,trace:ui.svgTrace?traceLength():0,forExport:true,fontCSS});
+}
+
+/* =====================================================================
+   STATES (dormant, active, spent) AND THE REVEAL
+   ===================================================================== */
+const stateLook=()=>({mode:exportMode(),bg:ui.bg});
+let statesSeen=false, statesT=0;
+/* The three pictures of the Export panel: drawn small, when the panel is in view and the circle has stopped changing */
+function renderStates(){ clearTimeout(statesT); if(!statesSeen) return;
+  statesT=setTimeout(async()=>{ await ensureFonts(shown());
+    STATES.forEach(([id])=>{ const b=$('states').querySelector(`[data-state="${id}"]`), cv=stateCanvas(shown(),260,{state:id,...stateLook()}); b.dataset.bg=ui.bg; cv.setAttribute('aria-hidden','true'); b.querySelector('canvas').replaceWith(cv); }); },500); }
+async function saveState(id){
+  await ensureFonts(shown()); const cv=stateCanvas(shown(),Math.min(ui.size,2048),{state:id,...stateLook()});
+  await saveFile(`${fileStem()}-${id}.png`,await canvasBlob(cv),'image/png');
+}
+async function saveStates(ids){
+  const all=[...$('states').children,$('btn-states')]; all.forEach(b=>{ b.disabled=true; }); toast(ids.length>1?'Drawing the three states…':'Drawing the plate…');
+  try{ for(const id of ids){ await new Promise(r=>setTimeout(r,60)); await saveState(id); if(ids.length>1) await new Promise(r=>setTimeout(r,500)); } }   // browsers drop downloads that come all at once
+  catch(e){ toast('The PNG could not be drawn. Try a smaller size.'); }
+  all.forEach(b=>{ b.disabled=false; });
+}
+const traceLength=()=>ui.traceTime||traceTime(shown());
+/* Full screen, for the table: a dark page; a click draws the circle, which lights up; a click puts it out; a click starts again */
+async function reveal(){
+  if($('reveal')) return;
+  const st=shown(), T=traceLength(), box=document.createElement('div'), back=document.activeElement; let stage=0, timers=[];
+  box.id='reveal'; box.tabIndex=-1; box.setAttribute('role','dialog'); box.setAttribute('aria-label','The circle draws itself');
+  box.innerHTML=`<div></div><p>${matchMedia('(hover:none)').matches?'Tap: the circle draws itself. Tap again: it burns out.':'Click, or press Space: the circle draws itself. Again: it burns out. Esc closes.'}</p><button class="icon-btn near" type="button" aria-label="Close" title="Close (Esc)">${icon('close')}</button>`;
+  document.body.append(box); box.focus(); box.requestFullscreen?.().catch(()=>{});
+  const [stageBox,hint,shut]=box.children, layer=(state,cls,lightOnly)=>{ const cv=stateCanvas(st,1100,{state,mode:'dark',bg:'transparent',lightOnly}); cv.className=`${cls} out`; return cv; };
+  const svg=(o)=>sceneSVG(st,{mode:'dark',bg:'none',anim:true,key:'reveal',...o});
+  const after=(s,fn)=>timers.push(setTimeout(fn,s*1000)), show=el=>{ el.getBoundingClientRect(); el.classList.remove('out'); };
+  const ready=ensureFonts(st).then(()=>[layer('active','glow',true),layer('spent','spent')]);
+  const next=async()=>{
+    if(stage===1) return;   // it is drawing
+    if(stage===2){ stage=0; const [glow,spent]=await ready; if(!box.isConnected) return; show(spent); glow.classList.add('out'); stageBox.querySelector('svg').classList.add('out'); return; }
+    stage=1; hint.style.opacity=0; const [glow,spent]=await ready; if(!box.isConnected) return;
+    timers.forEach(clearTimeout); timers=[]; glow.classList.add('out'); spent.classList.add('out');
+    stageBox.innerHTML=svg({trace:T}); stageBox.append(glow,spent); stageBox.querySelector('svg').setCurrentTime?.(0);
+    after(T,()=>{ show(glow); stage=2; });
+    after(T+.4,()=>{ const was=stageBox.querySelector('svg'), t=was.getCurrentTime?.()||0; was.outerHTML=svg({}); if(stage!==2){ stageBox.querySelector('svg').classList.add('out'); } stageBox.querySelector('svg').setCurrentTime?.(t); });   // drawn: the masks can go
+  };
+  const close=()=>{ if(!box.isConnected) return; timers.forEach(clearTimeout); removeEventListener('keydown',keys,true); document.removeEventListener('fullscreenchange',left); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); box.remove(); back?.focus?.({preventScroll:true}); };
+  const left=()=>{ if(!document.fullscreenElement) close(); };
+  const keys=e=>{ if(e.key==='Escape'){ e.preventDefault(); close(); } else if(e.key===' '||e.key==='Enter'){ if(document.activeElement===shut) return; e.preventDefault(); if(!e.repeat) next(); } else if(e.key==='Tab'){ e.preventDefault(); shut.focus(); } e.stopPropagation(); };
+  addEventListener('keydown',keys,true); document.addEventListener('fullscreenchange',left);
+  shut.onclick=e=>{ e.stopPropagation(); close(); }; box.onclick=next;
+}
 
 /* =====================================================================
    RECIPES: file, shared link
    ===================================================================== */
-function recipe(){ const o=JSON.parse(JSON.stringify(circle())), fonts=usedUserFonts(state); if(fonts.length) o.fonts=fonts; return o; }
+function recipe(st=shown()){ const o=JSON.parse(JSON.stringify(circle(st))), fonts=usedUserFonts(st); if(fonts.length) o.fonts=fonts; return o; }
+async function takeFonts(o){ if(Array.isArray(o.fonts)){ for(const f of o.fonts){ try{ await registerFont(f); }catch(e){} } saveUserFonts(); renderCodex(); } delete o.fonts; }
+/* One of your own circles as an inner circle: from a recipe file, a link or (in the folio editor) a folio */
+let ownFolios=[], pickFolio=()=>{}, ownLink='';   // ownLink: the ring that waits for a link
+async function takeInner(o,id=selected){
+  const ring=state.rings.find(r=>r.id===id); if(!ring||ring.type!=='inner') return;
+  if(!validState(o)) throw 0;
+  await takeFonts(o); const own=innerOf(normalise(o)); if(!own){ toast('That circle has no visible ring.'); return; }
+  if(!ring.p.own) ring.p.r=Math.max(ring.p.r,180);   // (a whole circle needs more room than a small one drawn for its size)
+  ring.p.own=own; ownLink=''; commit(); renderAll();
+}
+const ownField=(f,p,id)=>`<div class="field"><label class="label" for="${id}">${f.label}</label>
+  ${p.own?`<div class="own-pic">${sceneSVG({rings:[mk('inner',{...p,count:1,dist:0,r:480,weight:3,spin:'0'})],inkArch:state.inkArch,inkOverride:state.inkOverride,wash:false},{thumb:true})}</div>`:''}
+  <select id="${id}" data-own="pick"><option value="seed">Drawn from a seed</option>${p.own?'<option value="own" selected>One of yours</option>':''}
+    <optgroup label="${p.own?'Another of yours':'One of yours'}"><option value="file">From a recipe file…</option><option value="link"${ownLink===selected?' selected':''}>From a link…</option></optgroup>
+    ${ownFolios.length?`<optgroup label="Folios">${ownFolios.map(r=>`<option value="folio ${esc(r.id)}">${esc(r.name)}</option>`).join('')}</optgroup>`:''}</select>
+  ${ownLink===selected?`<input type="text" data-own="link" placeholder="Paste a link made with Copy link" aria-label="Link of the circle" spellcheck="false">`:''}
+  ${p.own?'<p class="hint" style="margin:4px 0 0">A copy: later changes to the other circle do not show here. Its hidden rings and its faded or smeared areas are left out.</p>':''}</div>`;
+async function ownPicked(el,ring){
+  const v=el.value, id=ring.id, no=()=>toast('That is not a circle of the Sigil Maker.');
+  if(el.dataset.own==='link'){ if(v.trim()) try{ await takeInner(await fromLink(v),id); }catch(e){ no(); } return; }
+  ownLink=v==='link'?id:'';
+  if(v==='seed'){ ring.p.own=null; commit(); renderAll(); return; }
+  renderEditor();
+  if(ownLink) $('editor').querySelector('[data-own="link"]').focus();
+  else if(v==='file'){ const input=$('file-own'); input.onchange=async()=>{ const file=input.files[0]; if(!file) return; const text=await file.text(); input.value=''; try{ await takeInner(JSON.parse(text),id); }catch(e){ no(); } }; input.click(); }
+  else if(v.startsWith('folio ')) pickFolio(v.slice(6));
+}
 async function openRecipe(o){
-  if(Array.isArray(o.fonts)){ for(const f of o.fonts){ try{ await registerFont(f); }catch(e){} } saveUserFonts(); renderCodex(); delete o.fonts; }
+  await takeFonts(o);
   state=normalise(o); selected=null; commit(); renderAll();
 }
 /* Shared link: the recipe itself, compressed, after “#circle=”. Nothing is stored anywhere.
    Values equal to a ring's defaults are left out, uploaded fonts too (far too big). */
 const pipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 async function shareURL(){
-  const o=JSON.parse(JSON.stringify(circle()));
-  o.rings=o.rings.map(r=>({type:r.type,...(r.visible?{}:{visible:false}),...(r.locked?{locked:true}:{}),
-    p:Object.fromEntries(Object.entries(r.p).filter(([k,v])=>v!==({spin:'0',period:120,...TYPES[r.type].d})[k]))}));
+  const o=JSON.parse(JSON.stringify(circle(shown())));
+  const brief=r=>({type:r.type,...(r.visible===false?{visible:false}:{}),...(r.locked?{locked:true}:{}),
+    p:Object.fromEntries(Object.entries(r.p).filter(([k,v])=>v!==({spin:'0',period:120,...TYPES[r.type].d})[k]).map(([k,v])=>[k,k==='own'?{...v,rings:v.rings.map(brief)}:v]))});
+  o.rings=o.rings.map(brief);
   const z=await pipe(new TextEncoder().encode(JSON.stringify(o)),new CompressionStream('deflate-raw'));
   return location.href.split('#')[0]+'#circle='+abToB64(z).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
+// text: a promise. Safari only copies a text still being made if it is handed over as one
+async function copyText(text){
+  if(window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/plain':text.then(u=>new Blob([u],{type:'text/plain'}))})]);
+  else await navigator.clipboard.writeText(await text);
+}
 async function copyLink(){
-  const url=shareURL();
   try{
-    // Safari only copies a text still being made if it is handed over as a promise
-    if(window.ClipboardItem) await navigator.clipboard.write([new ClipboardItem({'text/plain':url.then(u=>new Blob([u],{type:'text/plain'}))})]);
-    else await navigator.clipboard.writeText(await url);
-    toast(usedUserFonts(state).length?'Link copied. It leaves out your own fonts: send the recipe file to include them.':'Link copied. It opens this exact circle.');
+    await copyText(shareURL());
+    toast(usedUserFonts(shown()).length?'Link copied. It leaves out your own fonts: send the recipe file to include them.':'Link copied. It opens this exact circle.');
   }catch(e){ toast('The link could not be copied. Use Save recipe instead.'); }
 }
+async function fromLink(text){ // the circle of a link; throws when there is none
+  const o=JSON.parse(new TextDecoder().decode(await pipe(b64ToAb(/#circle=([\w-]+)/.exec(text)[1].replace(/-/g,'+').replace(/_/g,'/')),new DecompressionStream('deflate-raw'))));
+  o.rings.forEach(r=>{ r.id=uid(); }); delete o.fonts; if(!validState(o)) throw 0;
+  return o;
+}
 async function openLink(){
-  const m=/^#circle=([\w-]+)$/.exec(location.hash); if(!m) return;
+  const link=location.hash; if(!/^#circle=[\w-]+$/.test(link)) return;
   history.replaceState(null,'',location.pathname+location.search); // a reload keeps later changes
   try{
-    const o=JSON.parse(new TextDecoder().decode(await pipe(b64ToAb(m[1].replace(/-/g,'+').replace(/_/g,'/')),new DecompressionStream('deflate-raw'))));
-    o.rings.forEach(r=>{ r.id=uid(); }); delete o.fonts; if(!validState(o)) throw 0;
-    await openRecipe(o); toast('Shared circle opened. Undo brings yours back.');
+    await openRecipe(await fromLink(link)); toast('Shared circle opened. Undo brings yours back.');
   }catch(e){ toast('This link is incomplete, so its circle could not be opened.'); }
 }
+/* Dragging a ring on the plate changes its radius (a finger scrolls the page instead: phones keep the slider) */
+let plateDragged=false;
+function bindPlateDrag(){
+  const plate=$('plate'); let d=null;
+  const here=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(d.toPlate);
+  const at=e=>{ const q=here(e); return Math.hypot(q.x,q.y); };
+  // a turning element stands still while it is moved (hold), under the pointer
+  const hold=()=>{ const svg=plate.querySelector('svg'), p=d.ring.p; svg.pauseAnimations?.();
+    if(d.turned===undefined) d.turned=ui.animate&&+p.spin?p.spin*360*(svg.getCurrentTime()/p.period%1):0; };
+  const show=(key,v)=>{ const el=$(`f-${key}`); if(el){ el.value=v; $(`f-${key}-v`).textContent=fmtVal(TYPES[d.ring.type].fields.find(f=>f.key===key),v,d.ring.p); } };
+  plate.addEventListener('pointerdown',e=>{
+    plateDragged=false;
+    const g=e.target.closest('[data-ring]'), ring=g&&state.rings.find(r=>r.id===g.dataset.ring);
+    if(!ring||e.button||e.pointerType==='touch') return;
+    // the scale of the plate as the drag starts, kept to its end: it shrinks when a ring outgrows it
+    d={ring,x:e.clientX,y:e.clientY,on:false,toPlate:plate.querySelector('svg').getScreenCTM().inverse()};
+    const p=ring.p;
+    if(OFF_CENTRE.includes(ring.type)){ // held by the nearest of its circles; the others keep their places around the centre
+      const q=here(e), near=spotsOf(ring.type,p).sort((a,b)=>Math.hypot(a[0]-q.x,a[1]-q.y)-Math.hypot(b[0]-q.x,b[1]-q.y))[0];
+      d.move={q,near,ang:p.ang,at:p.dist?angleOf(near):p.ang}; hold(); return;
+    }
+    d.from=at(e); d.key=ring.type==='core'?'size':ring.type==='spokes'?(Math.abs(d.from-p.r1)<Math.abs(d.from-p.r2)?'r1':'r2'):'r';
+    d.start=p[d.key]; d.f=TYPES[ring.type].fields.find(f=>f.key===d.key);
+  });
+  plate.addEventListener('pointermove',e=>{
+    if(!d) return;
+    if(!d.on){
+      if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5) return;
+      d.on=true; plate.setPointerCapture(e.pointerId); plate.classList.add('dragging'); if(selected!==d.ring.id) select(d.ring.id);
+    }
+    if(d.move){
+      const {q,near,ang}=d.move, w=here(e), t=-d.turned*Math.PI/180, dx=w.x-q.x, dy=w.y-q.y, p=d.ring.p;
+      const to=[near[0]+dx*Math.cos(t)-dy*Math.sin(t),near[1]+dx*Math.sin(t)+dy*Math.cos(t)];
+      p.dist=Math.round(Math.min(460,Math.hypot(...to))); if(p.dist) p.ang=(Math.round(ang+angleOf(to)-d.move.at)%360+360)%360;
+      renderLight(); hold(); show('dist',p.dist); show('ang',p.ang); return;
+    }
+    const now=at(e), p=d.ring.p;
+    // a star is held by a side or a point: it grows in proportion; the others by as much as the pointer moved
+    let v=d.ring.type==='star'&&d.from>20?d.start*now/d.from:d.start+now-d.from;
+    let lo=d.f.min, hi=d.f.max; if(d.key==='r1') hi=Math.min(hi,p.r2-10); if(d.key==='r2') lo=Math.max(lo,p.r1+10);
+    v=Math.round(Math.max(lo,Math.min(hi,v))); if(v===p[d.key]) return;
+    p[d.key]=v; renderLight();
+    show(d.key,v);
+  });
+  const end=()=>{ if(!d) return; const on=d.on, moved=d.move; d=null; if(moved) plate.querySelector('svg').unpauseAnimations?.(); if(!on) return; plate.classList.remove('dragging'); plateDragged=true; commit(); };
+  plate.addEventListener('pointerup',end); plate.addEventListener('pointercancel',end); addEventListener('pointerup',end);
+}
+
 /* =====================================================================
    EVENTS
    ===================================================================== */
@@ -885,17 +1073,20 @@ function bind(){
   $('btn-new').innerHTML=`${icon('dice')}New circle`;
   $('btn-undo').innerHTML=icon('undo'); $('btn-redo').innerHTML=icon('redo');
   $('btn-anim').innerHTML=icon('turn'); $('btn-anim').setAttribute('aria-pressed',String(ui.animate));
-  $('btn-add').innerHTML=`${icon('plus')}Add`;
+  $('btn-add').innerHTML=`${icon('plus')}Add`; $('btn-reveal').innerHTML=`${icon('play')}Reveal`; $('btn-states').innerHTML=`${icon('download')}Save the three`;
+  $('states').innerHTML=STATES.map(([id,l])=>`<button type="button" class="state" data-state="${id}" title="Save it as a PNG"><canvas width="1" height="1"></canvas><span>${l}</span></button>`).join('');
   $('btn-png').innerHTML=`${icon('download')}PNG`; $('btn-svg').innerHTML=`${icon('download')}SVG`;
   $('btn-copy').innerHTML=`${icon('copy')}Copy SVG`; $('btn-share').innerHTML=`${icon('link')}Copy link`;
   $('btn-recipe').innerHTML=`${icon('scroll')}Save recipe`; $('btn-load').innerHTML=`${icon('upload')}Load recipe`;
   $('btn-book-pdf').innerHTML=`${icon('download')}Book PDF`; $('btn-book-png').innerHTML=`${icon('download')}Book PNG`;
   $('btn-font').innerHTML=`${icon('plus')}Add a font file`;
-  $('add-type').innerHTML=TYPE_ORDER.map(t=>`<option value="${t}">${TYPES[t].label}</option>`).join('');
+  { const opts=off=>TYPE_ORDER.filter(t=>OFF_CENTRE.includes(t)===off).map(t=>`<option value="${t}">${TYPES[t].label}</option>`).join('');
+    $('add-type').innerHTML=`<optgroup label="Around the centre">${opts(false)}</optgroup><optgroup label="Off-centre">${opts(true)}</optgroup>`; }
 
   $('btn-new').onclick=()=>regenerate(randomSeed());
   $('seed').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const v=$('seed').value.trim(); if(v) regenerate(v); }});
   $('seed').addEventListener('change',()=>{ const v=$('seed').value.trim(); if(v&&v!==state.seed) regenerate(v); });
+  $('all-back').onchange=e=>{ if(!e.target.value) return; papered().forEach(r=>{ r.p.back=e.target.value; }); commit(); renderAll(); };
   $('btn-undo').onclick=undo; $('btn-redo').onclick=redo;
   $('btn-anim').onclick=()=>{ ui.animate=!ui.animate; $('btn-anim').setAttribute('aria-pressed',String(ui.animate)); renderPlate(); };
   document.addEventListener('keydown',e=>{
@@ -913,19 +1104,21 @@ function bind(){
   });
   $('btn-add').onclick=()=>{
     const t=$('add-type').value; const A=archById(state.arch);
-    const extra = t==='inscription'?{text:A.phrases[0],script:A.script}: t==='glyphs'||t==='orbits'?{set:A.sets[0]}: t==='core'?{set:A.core[0]}:{};
+    const extra = t==='inscription'?{text:A.phrases[0],script:A.script}: t==='glyphs'||t==='orbits'?{set:A.sets[0]}: t==='core'?{set:A.core[0]}:
+      t==='inner'?{seed:randomSeed(),style:A.id}: t==='symbol'?{set:A.core[0]}: t==='line'||t==='wear'?{seed:randomSeed()}:{};
     const ring=mk(t,extra); state.rings.push(ring); selected=ring.id; commit(); renderAll();
   };
-  $('plate').addEventListener('click',e=>{ const g=e.target.closest('[data-ring]'); if(g) select(g.dataset.ring); });
+  bindPlateDrag();
+  $('plate').addEventListener('click',e=>{ if(plateDragged){ plateDragged=false; return; } const g=e.target.closest('[data-ring]'); if(g) select(g.dataset.ring); });
 
   const ed=$('editor');
   ed.addEventListener('input',e=>{
     const el=e.target; const ring=state.rings.find(r=>r.id===selected); if(!ring) return;
-    if(el.dataset.motto) return;
+    if(el.dataset.motto||el.dataset.own) return;
     const key=el.dataset.key; if(!key) return;
     const f=[...TYPES[ring.type].fields,...COMMON_FIELDS].find(x=>x.key===key);
     let v = el.type==='checkbox'?el.checked : el.type==='range'?+el.value : el.value;
-    ring.p[key]=v;
+    ring.p[key]=v; if('signs' in ring.p&&(key==='set'||key==='offset')) ring.p.signs=''; if('asDrawn' in ring.p&&(key==='text'||key==='script')) ring.p.asDrawn=false; if(ring.p.blank&&(key==='set'||key==='index')) ring.p.blank=false;   // (a players’ copy opened here)
     if(ring.type==='star'&&key==='n'){ const mx=Math.max(1,Math.floor((ring.p.n-1)/2)); if(ring.p.k>mx) ring.p.k=mx; const kEl=$('f-k'); if(kEl){ kEl.max=mx; kEl.value=ring.p.k; $('f-k-v').textContent=ring.p.k; } }
     if(el.type==='range'){ const vEl=$(el.id+'-v'); if(vEl) vEl.textContent=fmtVal(f,v,ring.p); }
     renderLight();
@@ -933,7 +1126,8 @@ function bind(){
   });
   ed.addEventListener('change',e=>{
     const el=e.target; const ring=state.rings.find(r=>r.id===selected); if(!ring) return;
-    if(el.dataset.motto){ if(el.value){ ring.p.text=el.value; if(/[Α-Ω]/.test(el.value)) ring.p.script='greek'; commit(); renderLight(); renderEditor(); } return; }
+    if(el.dataset.own){ ownPicked(el,ring); return; }
+    if(el.dataset.motto){ if(el.value){ setMotto(ring.p,el.value); commit(); renderLight(); renderEditor(); } return; }
     if(el.type==='range'||el.type==='text'||el.type==='color') commit();
   });
   ed.addEventListener('click',e=>{
@@ -968,23 +1162,31 @@ function bind(){
     const b=e.target.closest('.glyph'); if(!b) return; const i=+b.dataset.i; const ring=state.rings.find(r=>r.id===selected);
     const S=SETS[ui.codexSet];
     if(!ring){ toast('Select a ring first.'); return; }
-    if(ring.type==='core'){ ring.p.set=ui.codexSet; ring.p.index=i; }
-    else if(ring.type==='glyphs'||ring.type==='orbits'){ ring.p.set=ui.codexSet; ring.p.offset=i; }
-    else if(ring.type==='inscription'&&S.alphabet){ ring.p.script=ui.codexSet; }
+    if(ring.type==='core'||ring.type==='symbol'){ ring.p.set=ui.codexSet; ring.p.index=i; ring.p.blank=false; if(ring.type==='symbol') ring.p.what='sign'; }
+    else if(ring.type==='star'){ ring.p.shape='sign'; ring.p.set=ui.codexSet; ring.p.index=i; ring.p.blank=false; }
+    else if(ring.type==='glyphs'||ring.type==='orbits'){ ring.p.set=ui.codexSet; ring.p.offset=i; ring.p.signs=''; }
+    else if(ring.type==='inscription'&&S.alphabet){ ring.p.script=ui.codexSet; ring.p.asDrawn=false; }
     else { toast('This ring cannot hold glyphs.'); return; }
     commit(); renderLight(); renderEditor(); toast(`${S.glyphs[i].n} · ${TYPES[ring.type].label.toLowerCase()} updated`);
   });
 
   $('seg-bg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ui.bg=b.dataset.v; renderExport(); });
   $('seg-size').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; ui.size=+b.dataset.v; renderExport(); });
+  $('light-inks').onchange=e=>{ ui.lightInks=e.target.checked; renderStates(); };
   $('svg-anim').onchange=e=>{ ui.svgAnim=e.target.checked; };
-  $('btn-svg').onclick=()=>saveFile(`${fileStem()}.svg`,exportSVGString(),'image/svg+xml');
+  $('svg-trace').onchange=e=>{ ui.svgTrace=e.target.checked; };
+  $('trace-time').oninput=e=>{ ui.traceTime=+e.target.value; $('trace-time-v').textContent=`${ui.traceTime} s`; };
+  $('btn-reveal').onclick=reveal;
+  $('states').onclick=e=>{ const b=e.target.closest('[data-state]'); if(b) saveStates([b.dataset.state]); };
+  $('btn-states').onclick=()=>saveStates(STATES.map(([id])=>id));
+  if(window.IntersectionObserver) new IntersectionObserver(es=>{ const on=es.some(x=>x.isIntersecting); if(on!==statesSeen){ statesSeen=on; renderStates(); } }).observe($('states')); else { statesSeen=true; }
+  $('btn-svg').onclick=async()=>saveFile(`${fileStem()}.svg`,await exportSVGString(),'image/svg+xml');
   $('btn-png').onclick=async()=>{
-    toast('Drawing the plate…'); await ensureFonts(state);
-    const cv=drawCanvas(state,ui.size,{mode:exportMode(),bg:ui.bg});
+    toast('Drawing the plate…'); await ensureFonts(shown());
+    const cv=drawCanvas(shown(),ui.size,{mode:exportMode(),bg:ui.bg});
     cv.toBlob(b=>{ if(b) saveFile(`${fileStem()}.png`,b,'image/png'); else toast('The PNG could not be drawn. Try a smaller size.'); },'image/png');
   };
-  $('btn-copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(exportSVGString()); toast('SVG code copied.'); }catch(e){ toast('Copying was blocked by the browser.'); } };
+  $('btn-copy').onclick=async()=>{ try{ await copyText(exportSVGString()); toast('SVG code copied.'); }catch(e){ toast('Copying was blocked by the browser.'); } };
   $('btn-recipe').onclick=()=>saveFile(`${fileStem()}.json`,JSON.stringify(recipe(),null,1),'application/json');
   $('btn-share').onclick=copyLink;
   addEventListener('hashchange',openLink);
@@ -1004,11 +1206,11 @@ function bind(){
   };
   $('font-list').addEventListener('change',e=>{
     const li=e.target.closest('[data-font]'); if(!li||!e.target.dataset.fcase) return; const f=USER_FONTS.find(x=>x.id===li.dataset.font); if(!f) return;
-    f.lower=e.target.value==='lower'; SETS_RAW[`font-${f.id}`].lower=f.lower; saveUserFonts(); renderCodex(); renderLight();
+    f.lower=e.target.value==='lower'; SETS_RAW[`font-${f.id}`].lower=f.lower; saveUserFonts(); persist(); renderCodex(); renderLight();
   });
   $('font-list').addEventListener('click',e=>{
     if(!e.target.closest('[data-fdel]')) return; const li=e.target.closest('[data-font]'); const i=USER_FONTS.findIndex(x=>x.id===li.dataset.font); if(i<0) return;
-    const f=USER_FONTS.splice(i,1)[0]; delete SETS_RAW[`font-${f.id}`]; saveUserFonts(); renderCodex(); renderEditor(); renderLight(); toast(`${f.name} removed. Rings that used it fall back to Roman capitals.`);
+    const f=USER_FONTS.splice(i,1)[0]; delete SETS_RAW[`font-${f.id}`]; saveUserFonts(); persist(); renderCodex(); renderEditor(); renderLight(); toast(`${f.name} removed. Rings that used it fall back to Roman capitals.`);
   });
   $('btn-load').onclick=()=>$('file-recipe').click();
   $('file-recipe').onchange=async e=>{
@@ -1024,7 +1226,7 @@ function bind(){
    ===================================================================== */
 (async function init(){
   inDashboard=location.hash==='#folio'&&window.parent!==window;
-  if(inDashboard) await new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src='admin_tools/folio-studio.js'; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
+  if(inDashboard) for(const file of ['folio-marks','folio-studio']) await new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=`admin_tools/${file}.js`; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
   await loadUserFonts();
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('sigil-grimoire-v1')); }catch(e){}
   if(!inDashboard&&validState(saved)) state=normalise(saved);

@@ -158,3 +158,27 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 
 - **Brew a potion** › Look of the bottle: two new lists, **Mount on the glass** and **Label shape**, and more stoppers, necks, stamps, waxes, papers, glass and liquids, under the potion maker's names.
 - An active principle's liquid has four new values: Molten ember, Coiling smoke, Mother-of-pearl, Grown crystals.
+
+# Safer saves — 30 Dec 2026
+
+- **Changed outside this window**: before writing, a save checks that the files are still as this window read them (`onDisk`). If another dashboard window or a pull changed one, nothing is written until you choose. It matters most for `data/folios.json`, which has no copy on GitHub.
+- **Folios**: a ring that can't be read is left out with a message, instead of the whole circle being replaced. Switching an uploaded font between capitals and small letters is now saved with the folio.
+
+# Folio backups and handouts — 30 Dec 2026
+
+- **Backups** (Tables › Folios): each save keeps a dated copy of `folios.json` in `data/backups/` (git-ignored, the last 20). The button lists what each copy holds; **Bring back** restores one folio, to be saved as usual.
+- **Make a handout** (on an open folio): the open book becomes a picture in `images/handouts/` and a handout that opens it. Doing it again updates that handout.
+- **Sigil Maker**: drag a ring on the plate to resize it (mouse or pen); light inks on a transparent background; SVG files hold their fonts.
+- **Off-centre elements** (Sigil Maker and folios): **Inner circle** (one to six small circles, each with its own centre), **Floating sign** and **Breaking line** (straight, curved or a crack), at the end of the ring types. Drag them into place. A Circle also has an **Opening**. Existing seeds draw as before.
+- **Ink effect** (same list): a bloodstain, a smudge or faded ink, placed like the others. It changes only what is above it in the ring stack. **Eight more shapes** (key, hand, serpent, chain, dagger, tree, skull, hourglass) for Star or figure and Floating sign.
+- **A sign from the codex** is now also a shape of Star or figure: any letter or sign, at any size, outlined or solid. Select the figure and click the sign in the codex.
+
+# Folios in the whole window, notes, damage, puzzles; circles in books — 30 Dec 2026
+
+- **A folio takes the whole window**: the dashboard's bar, rail and list step aside until **← Folios**. **Both / Left / Right** shows the two pages fitted to the window, or one alone and larger; **Hide tools** gives the book the whole width.
+- The book in the editor is now painted by the same code as the PDF, the PNG and the handout: what a tear hides on screen is hidden in all of them.
+- **Page**: drag over words to underline them, cross them out, ring them or write a note in the margin. Notes have a hand, an ink, a tilt, and an arrow or a ring. Damage: torn corner, burnt edge, missing strip, burn hole, water stain, spilt ink. Drag any of them.
+- **Puzzle**: click signs and letters to take them out, or whole rings; choose what stands in their place. **See the players' copy** shows it and puts it in every export; the folio keeps the full circle as the solution. The generated text does not name what is missing, and a warning tells you when your own text does. **Handout** proposes the players' copy first.
+- **Sigil Maker and folios**: **Behind the signs** (paper, nothing with the lines stopping at the edge, or nothing with the lines running on), for one ring or for all; three **states for a battle map** (dormant, active, spent); **Reveal**, full screen, and an SVG that draws itself; 52 more mottoes, by language, with their meaning and source. **New circle** draws them too, by lot: an old seed typed in again gives the same circle, but often with other words (a saved circle keeps its own).
+- **Magic circles** of a tome (Text): add one, pick a folio or its players' copy, **Put it in the text**. The preview shows them.
+- **Inner circle → Circle**: a small circle drawn from a seed, or one of your own, from a recipe file, a link or (in a folio) another folio. It is a copy, with its own inks or those of the circle around it, without its hidden rings, faded or smeared areas. A circle of yours that holds another works too, two levels deep.

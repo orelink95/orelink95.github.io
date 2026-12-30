@@ -311,7 +311,7 @@ for (const [id, s] of Object.entries(Scrolls.SHAPES)) P[id] = { label: s.label, 
 function scrollRecord(t, id) {
     const set = t.symbols || HANDS[hash(t.id) % HANDS.length], words = s => String(s || '').normalize('NFD').replace(/[^A-Za-z ]+/g, '').replace(/\s+/g, ' ').trim();
     const write = (n, s) => ATH.sigil ? signs(set, n, rng(t.seed + n), words(s)).filter(g => String(g).trim()) : [];
-    return { ...t, shape: id, face: Scrolls.FONTS[t.font] ? t.font : Scrolls.SHAPES[id].font, signs: write(700, t.word || String(t.body || '').replace(/\{[^}]*\}|\([^)]*\)/g, '').slice(0, 1500) || t.name), nameSigns: write(60, t.word || t.name), signFont: ATH.sigil ? setFont(set) : '' };
+    return { ...t, shape: id, face: Scrolls.FONTS[t.font] ? t.font : Scrolls.SHAPES[id].font, signs: write(700, t.word || String(t.body || '').replace(/^\s*\[circle:[^\]\n]*\]\s*$/gim, '').replace(/\{[^}]*\}|\([^)]*\)/g, '').slice(0, 1500) || t.name), nameSigns: write(60, t.word || t.name), signFont: ATH.sigil ? setFont(set) : '' };
 }
 
 /* ---------- What each design can show ----------
@@ -394,6 +394,36 @@ async function engine() {
     await load('link', { rel: 'stylesheet', href: ATH.sigil.FONT_CSS_URL.replace(/&amp;/g, '&') });
     await Promise.all(Object.values(ATH.sigil.SETS_RAW).map(s => document.fonts.load(`20px ${s.font}`, s.glyphs[0].c).catch(() => { })));
 }
+/* ---------- Magic circles in the text of a tome ----------
+   `circles` of the tome: [{name, size, caption, draws, recipe}]. The text places one with a line
+   [circle: Name] (core/markdown.js makes a <figure> of it); those it does not name come at its end.
+   dark: on dark paper. inks: {primary, gilt, ink} in place of its own. missing: say so where a name fits no circle (the dashboard), else the figure goes. */
+let circleN = 0;
+const placed = (t, name) => new RegExp(`^\\s*\\[circle:\\s*${String(name || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\]\\s*$`, 'im').test(t.body || '');
+const withCircles = t => [t.body || '', ...(t.circles || []).filter(c => c.recipe && !placed(t, c.name)).map(c => `[circle: ${c.name}]`)].filter(Boolean).join('\n\n');
+function circles(root, t, { dark = false, inks = null, missing = false } = {}) {
+    const key = s => String(s || '').trim().toLowerCase(), figures = [];
+    root.querySelectorAll('.book-circle[data-circle]').forEach(fig => {
+        const c = (t.circles || []).find(x => key(x.name) === key(fig.dataset.circle));
+        if (!c || !c.recipe) { if (missing) fig.innerHTML = `<figcaption>${c ? 'This circle is still empty' : 'No circle has this name'}: ${esc(fig.dataset.circle)}</figcaption>`; else fig.remove(); return; }
+        fig.classList.add(`book-circle--${['full', 'small'].includes(c.size) ? c.size : 'text'}`);
+        fig.innerHTML = `<div role="img" aria-label="${esc(c.caption || 'A magic circle')}"></div>${c.caption ? `<figcaption>${esc(c.caption)}</figcaption>` : ''}`;
+        figures.push([fig, c]);
+    });
+    if (!figures.length) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    once('engine', engine).then(() => {
+        const S = ATH.sigil; if (!S) return;
+        const seen = new IntersectionObserver(list => list.forEach(e => {
+            if (!e.isIntersecting) return; seen.unobserve(e.target);
+            const c = figures.find(([f]) => f === e.target)[1], rec = JSON.parse(JSON.stringify(c.recipe));
+            if (!S.validState(rec)) return;
+            S.normalise(rec); if (inks) rec.inkOverride = inks;
+            e.target.firstElementChild.innerHTML = S.sceneSVG(rec, { mode: dark ? 'dark' : 'light', bg: 'transparent', key: `b${++circleN}`, trace: c.draws && !still ? S.traceTime(rec) : 0 });
+        }), { threshold: .35 });
+        figures.forEach(([f]) => seen.observe(f));
+    });
+}
 function prepare(tomes) {
     const jobs = [];
     for (const id of new Set(tomes.map(designOf))) if (FONTS[id]) jobs.push(once(id, () => fontsOf(FONTS[id])));
@@ -455,5 +485,5 @@ async function board(t, url = src => src) {
     catch (e) { return ''; }   // (a picture this page may not read)
 }
 
-ATH.bookCovers = { board, ornament: (a, b) => svg(Scrolls.fleuron(0, 0, 1, a, b), '', '-46 -10 92 20'), FONTS: Scrolls.FONTS, FADES: Scrolls.FADES, reader, DESIGNS, EMBLEMS: Object.keys(SYM), WEAR: Art.WEAR, emblem: (id, colour) => svg(sym(id, 0, 0, 1, colour, 1.5), '', '-19 -19 38 38'), html, prepare, paint: paintAll, designOf, colourOf, artOf };
+ATH.bookCovers = { circles, withCircles, placed, board, ornament: (a, b) => svg(Scrolls.fleuron(0, 0, 1, a, b), '', '-46 -10 92 20'), FONTS: Scrolls.FONTS, FADES: Scrolls.FADES, reader, DESIGNS, EMBLEMS: Object.keys(SYM), WEAR: Art.WEAR, emblem: (id, colour) => svg(sym(id, 0, 0, 1, colour, 1.5), '', '-19 -19 38 38'), html, prepare, paint: paintAll, designOf, colourOf, artOf };
 })(window.Athenaeum);

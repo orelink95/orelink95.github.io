@@ -71,7 +71,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const found = item && store.backrefs(item).some(r => !['deity', 'tome'].includes(store.typeOf(r)));
         return found ? `<a class="tome-vault" href="vault.html?item=${esc(item.id)}"><span class="material-symbols-outlined" aria-hidden="true">playing_cards</span><u>See its card in the Vault</u></a>` : '';
     }
-    const textOf = (tome, blank) => tome.body ? store.autolink(store.md(tome.body, { dropCap: tome.kind !== 'Scroll' }), { exclude: tome.id }) : `<p class="tome-blank">${blank}</p>`;
+    const textOf = (tome, blank) => tome.body || tome.circles ? store.autolink(store.md(covers.withCircles(tome), { dropCap: tome.kind !== 'Scroll' }), { exclude: tome.id }) : `<p class="tome-blank">${blank}</p>`;
 
     async function openScroll(tome) {
         await covers.prepare([tome]);
@@ -89,6 +89,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             </div>${look.roller}`;
         for (const [k, v] of Object.entries(look.style)) opened.style.setProperty(k, v);
         opened.classList.toggle('is-light', look.light);
+        // on coloured paper a circle takes the inks of the writing: its own might not show
+        const hue = el => { const m = getComputedStyle(el).color.match(/[\d.]+/g); return '#' + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join(''); };
+        const ink = hue(opened.querySelector('.open-scroll__text')), second = hue(opened.querySelector('.open-scroll__author'));
+        const bright = parseInt(ink.slice(1, 3), 16) * .3 + parseInt(ink.slice(3, 5), 16) * .59 + parseInt(ink.slice(5), 16) * .11 > 128;
+        covers.circles(opened, tome, look.light ? {} : { dark: bright, inks: { primary: ink, gilt: second, ink } });
     }
 
     // A chapter ("# " in the text) starts a page and has its own drop cap; with two or more, a table of contents
@@ -134,6 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 <button class="open-book__turn open-book__turn--on" aria-label="Next page"><span class="material-symbols-outlined">chevron_right</span></button>
             </div>${CLOSE}`;
         const $ = s => opened.querySelector(s), pages = $('.open-book__pages'), leaf = $('.open-book__leaf'), frame = $('.open-book__window');
+        covers.circles(pages, tome);
         const heads = chapters(pages), toContents = $('.open-book__turn--contents');
         let at = 0, busy = false;
         // The text runs through columns, one per page; a turn slides it by what is shown at once

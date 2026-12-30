@@ -41,6 +41,7 @@
        FILES
        ================================================================= */
     let rootHandle = null;
+    const BACKUPS = 'data/backups', BACKUPS_KEPT = 20;   // dated copies of the DM-only files (see backUp)
     async function dirOf(path, create) {
         let dir = rootHandle;
         for (const part of path.split('/').slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create });
@@ -99,7 +100,7 @@
             if (typeof this.writes[path] === 'string') return URL.createObjectURL(new Blob([this.writes[path]], { type: path.endsWith('.svg') ? 'image/svg+xml' : 'text/plain' }));
             return '../' + path;
         },
-        async list() { return null; },
+        async list(dir) { return dir === BACKUPS ? Object.keys(this.writes).filter(p => p.startsWith(dir + '/') && this.writes[p] !== null).map(p => p.split('/').pop()).sort() : null; },
         async pick() { return null; },
         name: () => 'test mode (writes kept in memory)',
     };
@@ -301,7 +302,7 @@
         files[PRIVATE_FILE] = JSON.stringify(privateOverlay(), null, 2) + '\n';
         for (const [p, t] of Object.entries(S.assets)) {
             // (a picture uploaded for a book, then taken off it: not written)
-            if (t instanceof Blob && !S.data.tome.some(r => r.cover === p)) continue;
+            if (t instanceof Blob && !S.data.tome.some(r => r.cover === p) && !S.data.handout.some(r => r.file === p || r.thumbnail === p)) continue;
             files[p] = t;
         }
         return files;
@@ -438,8 +439,9 @@
     /* =================================================================
        LOAD / REBUILD / SAVE
        ================================================================= */
+    const onDisk = {};   // file path -> its text as last read or written here (see writeFiles)
     async function readJSON(path, fallback) {
-        const text = await io.read(path);
+        const text = onDisk[path] = await io.read(path);
         if (text === null) return fallback;
         try { return JSON.parse(text); }
         catch (e) { throw new Error(`${path} is not valid JSON: ${e.message}`); }
@@ -621,14 +623,84 @@
         dlg.addEventListener('keydown', e => { if ((e.key === 'Enter' && !e.target.closest('a, button:not(#rv-ok)')) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's')) { e.preventDefault(); e.stopPropagation(); if (!ok.disabled) ok.click(); } });
         if (!ok.disabled) ok.focus();
     }
-    async function writeFiles(files) {
+    /* A DM-only file is on no other computer: each save also keeps a dated copy of it in
+       data/backups/ (git-ignored too). What was on disk is copied first, if no copy holds it yet. */
+    const backupName = path => path.split('/').pop().replace(/\.json$/, '');
+    async function backupList(path) {
+        let names = null;
+        try { names = await io.list(BACKUPS); } catch (e) { /* no folder yet */ }
+        return (names || []).filter(n => new RegExp(`^${backupName(path)}-\\d{4}-\\d\\d-\\d\\d-\\d{6}(-before)?\\.json$`).test(n)).sort();
+    }
+    async function backUp(path, text, before = false) {
+        if (!text || !text.trim() || text.trim() === '[]') return;
+        const old = await backupList(path);
+        if (old.length && await io.read(`${BACKUPS}/${old[old.length - 1]}`) === text) return;
+        const d = new Date(), two = n => String(n).padStart(2, '0');
+        const stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`;
+        await io.write(`${BACKUPS}/${backupName(path)}-${stamp}${before ? '-before' : ''}.json`, text);
+        for (const n of old.slice(0, Math.max(0, old.length + 1 - BACKUPS_KEPT))) await io.remove(`${BACKUPS}/${n}`);
+    }
+    // The dated copies of a DM-only list, and what each one holds
+    async function showBackups(type = S.view.key) {
+        const def = TYPES[type], names = (await backupList(def.file)).reverse();
+        if (!names.length) { alertBox('No backup yet', `<p>A dated copy of your ${lc(esc(def.plural))} is kept on this PC each time you save them, in <code>${BACKUPS}</code>. The last ${BACKUPS_KEPT} are kept.</p>`); return; }
+        const when = n => { const m = /(\d{4})-(\d\d)-(\d\d)-(\d\d)(\d\d)(\d\d)/.exec(n); return new Date(m[1], m[2] - 1, m[3], m[4], m[5], m[6]).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) + (n.includes('-before') ? ' (before that save)' : ''); };
+        const dlg = modal(`<h3>Backups of your ${lc(esc(def.plural))}</h3>
+            <p>One copy per save, on this PC only. Bringing one back changes nothing on disk until you save, and Ctrl Z undoes it.</p>
+            <div class="fld"><label for="bk-pick">Copy of</label><select id="bk-pick">${names.map(n => `<option value="${esc(n)}">${esc(when(n))}</option>`).join('')}</select></div>
+            <div class="rv-list" id="bk-list"></div>
+            <div class="foot"><button class="btn" data-action="close-modal">Close</button></div>`, 'wide');
+        let recs = [];
+        const draw = () => {
+            $('#bk-list', dlg).innerHTML = recs.map((r, i) => {
+                const now = S.data[type].find(x => x.id === r.id), same = now && recSnap(type, now) === recSnap(type, r);
+                return `<div class="rv-row"><span class="rv-t"><b>${esc(r.name || r.id)}</b><small>${same ? 'the same as now' : now ? 'changed since' : 'no longer in your list'}</small></span>
+                    ${same ? '' : `<button class="btn sm" data-bk="${i}">${now ? 'Put this version back' : 'Bring back'}</button>`}</div>`;
+            }).join('') || '<p class="muted">Empty.</p>';
+        };
+        const load = async () => {
+            try { recs = JSON.parse(await io.read(`${BACKUPS}/${$('#bk-pick', dlg).value}`)) || []; }
+            catch (e) { recs = []; toast('That copy could not be read.'); }
+            draw();
+        };
+        $('#bk-pick', dlg).addEventListener('change', load);
+        $('#bk-list', dlg).addEventListener('click', e => {
+            const b = e.target.closest('[data-bk]'); if (!b) return;
+            const r = JSON.parse(JSON.stringify(recs[+b.dataset.bk])), i = S.data[type].findIndex(x => x.id === r.id);
+            if (i >= 0) S.data[type][i] = r; else S.data[type].push(r);
+            edited(true); histCommit(); draw();
+            toast(`“${r.name || r.id}” is back. Save to keep it.`);
+        });
+        await load();
+    }
+    async function writeFiles(files, force = false) {
+        // Changed since this window read it (another dashboard window, a pull): saving would wipe that out
+        if (!force) {
+            try {
+                const moved = [];
+                for (const [p] of files) if (p in onDisk && await io.read(p) !== onDisk[p]) moved.push(p);
+                if (moved.length) {
+                    const dlg = modal(`<h3>Changed outside this window</h3>
+                        <p>Since you opened or last saved here, something else changed ${moved.map(p => `<code>${esc(p)}</code>`).join(', ')}: another dashboard window, or an update of the site’s files.</p>
+                        <p>Saving now replaces ${moved.length === 1 ? 'that file' : 'those files'} with what this window holds, and what was added elsewhere is lost. To keep it, cancel, then use “Reload from disk” (your unsaved changes here are then lost).</p>
+                        <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn danger" id="mv-ok">Replace anyway</button></div>`);
+                    $('#mv-ok', dlg).addEventListener('click', () => { closeModal(); writeFiles(files, true); });
+                    $('[data-action="close-modal"]', dlg).focus();
+                    return;
+                }
+            } catch (e) { alertBox('Saving failed', `<p>${esc(e.message)}</p><p>Nothing was written.</p>`); return; }
+        }
         const typeOfFile = Object.fromEntries(Object.entries(TYPES).map(([t, d]) => [d.file, t]));
         const singleOfFile = Object.fromEntries(Object.entries(SINGLES).map(([n, d]) => [d.file, n]));
+        let noCopy = '';
         try {
             for (const [path, text] of files) {
                 const icon = path.match(/^images\/atlas_icons\/(.+)\.svg$/);
                 if (text === null) { await io.remove(path); S.removals.delete(path); delete S.base[path]; if (icon) S.loadedIcons.delete(icon[1]); continue; }
+                const mine = TYPES[typeOfFile[path]] && TYPES[typeOfFile[path]].dmOnly;
+                if (mine) try { await backUp(path, await io.read(path), true); } catch (e) { noCopy = e.message; }
                 await io.write(path, text); S.base[path] = text;
+                if (mine) try { await backUp(path, text); } catch (e) { noCopy = e.message; } if (path in onDisk) onDisk[path] = text;
                 if (icon) S.loadedIcons.add(icon[1]);
                 // what is on disk now, for the undo history's draft
                 const cur = H.stack[H.at] && H.stack[H.at].state;
@@ -640,6 +712,7 @@
             await listIcons();
             publishCount();
             toast(`Saved ${files.map(([p, t]) => (t === null ? 'deleted ' : '') + p.split('/').pop()).join(', ')}`);
+            if (noCopy) alertBox('Saved, but without a backup', `<p>Your files are saved. The dated copy of the DM-only file could not be made:</p><p>${esc(noCopy)}</p>${APP ? '<p>If you just updated the dashboard, close it and start it again from its shortcut.</p>' : ''}`);
         } catch (e) {
             alertBox('Saving failed', `<p>${esc(e.message)}</p><p>Files written before the error are saved; the rest are not.</p>`);
         }
@@ -1554,41 +1627,68 @@
             <input type="radio" name="cover-${esc(f.coverPick)}" data-path="${p}" data-kind="enum" value="${esc(id)}" aria-label="${esc(label)}" ${id === on ? 'checked' : ''}>
             <span class="cover-pick__pic" ${['design', 'art', 'wear', 'fade'].includes(f.coverPick) ? `data-cover="${esc(f.coverPick)}" data-cover-id="${esc(id)}"` : ''}>${pic(id)}</span>${['emblem', 'colour'].includes(f.coverPick) ? '' : `<span>${esc(label)}</span>`}</label>`).join('')}</div>`;
     }
-    // The sigil: copied from a folio, a recipe file or a shared circle
-    function sigilPick(value) {
-        const folios = (S.data.folio || []).filter(r => r.recipe && r.recipe.seed);
-        return `<div class="row sigil-pick">
-            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span><button class="btn" data-action="sigil-clear">Remove</button>` : ''}
-            ${folios.length ? `<select data-sigil-folio aria-label="From a folio"><option value="">From a folio…</option>${folios.map(r => `<option value="${esc(r.id)}">${esc(r.name || r.id)}</option>`).join('')}</select>` : ''}
+    // The sigil: copied from a folio, a recipe file or a shared circle. A folio with parts taken out
+    // (its Puzzle tab) also offers its players' copy, named first
+    const inText = path => path[0] === 'circles';
+    function sigilPick(value, path) {
+        const folios = (S.data.folio || []).filter(r => r.recipe && r.recipe.rings).flatMap(r => [...(r.gaps ? [[`${r.id}|players`, `${r.name || r.id}, players’ copy`]] : []), [r.id, `${r.name || r.id}${r.gaps ? ', nothing missing' : ''}`]]);
+        return `<div class="row sigil-pick" data-sigil="${pathAttr(path)}">
+            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span>${inText(path) ? '<button class="btn" data-action="circle-insert">Put it in the text</button>' : ''}<button class="btn" data-action="sigil-clear">Remove</button>` : ''}
+            ${folios.length ? `<select data-sigil-folio aria-label="From a folio"><option value="">From a folio…</option>${folios.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>` : ''}
             <button class="btn" data-action="sigil-file">Load a recipe…</button>
             <input data-sigil-link placeholder="or paste a circle’s link" aria-label="A circle’s link" autocomplete="off">
             <a class="btn" href="../sigil-maker.html" target="_blank" rel="noopener" title="Draw a circle there, then “Copy link”">Sigil Maker</a></div>`;
     }
-    function takeSigil(o) {
+    const sigilPath = el => JSON.parse(el.closest('[data-sigil]').dataset.sigil);
+    function takeSigil(o, path) {
         const G = ATH.sigil, rec = curRecord();
         o = o && JSON.parse(JSON.stringify(o));
         if (o && Array.isArray(o.rings) && G) o.rings.forEach(r => { if (r) r.id = r.id || G.uid(); });
         if (!rec || !G || !G.validState(o)) { toast('That is not a circle of the Sigil Maker.'); return; }
+        const fonts = (o.fonts || []).length;
         delete o.fonts;   // (a font of one's own would weigh more than the site)
-        rec.coverSigil = G.normalise(o);
+        o = G.normalise(o);
+        const own = fonts || G.allRings(o.rings).some(r => /^font-/.test(r.p.script || r.p.set || ''));
+        if (inText(path)) {   // players can read data/tomes.json: only what is drawn goes in it
+            const { full, ...only } = G.playersCopy(o, null); o = only;
+            o.rings.forEach(r => { r.id = G.uid(); });
+        }
+        setAt(rec, path, o);
         edited(true);
+        if (own) toast('This circle uses an alphabet of your own, which the site does not have: it is drawn in Roman capitals.');
     }
-    async function sigilFromLink(text) {
+    function sigilFromFolio(value, path) {
+        const [id, players] = value.split('|'), r = S.data.folio.find(x => x.id === id);
+        if (!r) return;
+        if (!players) { takeSigil(r.recipe, path); return; }
+        const { full, ...o } = ATH.sigil.playersCopy(ATH.sigil.normalise(JSON.parse(JSON.stringify(r.recipe))), r.gaps);
+        takeSigil(o, path);
+    }
+    // [circle: Name] on a line of its own, where the cursor last was in the text
+    function circleInsert(i) {
+        const rec = curRecord(), c = rec.circles[i], ta = $('#editor textarea[data-kind="markdown"]');
+        if (COVERS.placed(rec, c.name)) { toast('It is in the text already.'); return; }
+        const at = ta && ta.selectionStart ? ta.selectionStart : (rec.body || '').length, text = rec.body || '';
+        const a = text.slice(0, at).replace(/\s+$/, ''), b = text.slice(at).replace(/^\s+/, '');
+        rec.body = `${a}${a ? '\n\n' : ''}[circle: ${c.name}]${b ? `\n\n${b}` : ''}`;
+        edited(true); toast(`Written in the text: [circle: ${c.name}]`);
+    }
+    async function sigilFromLink(text, path) {
         const m = /#circle=([\w-]+)/.exec(text);
         let o = null;
         try {
             const bytes = ATH.sigil.b64ToAb(m[1].replace(/-/g, '+').replace(/_/g, '/'));
             o = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
         } catch (e) { toast('That link holds no circle. In the Sigil Maker: Copy link.'); return; }
-        takeSigil(o);
+        takeSigil(o, path);
     }
-    function sigilFile() {
+    function sigilFile(path) {
         const input = document.createElement('input');
         input.type = 'file'; input.accept = '.json,application/json';
         input.onchange = async () => {
             let o = null;
             try { o = JSON.parse(await input.files[0].text()); } catch (e) { /* said by takeSigil */ }
-            takeSigil(o);
+            takeSigil(o, path);
         };
         input.click();
     }
@@ -1608,10 +1708,11 @@
             };
             $$('[data-cover]').forEach(el => {
                 const pick = el.dataset.cover, G = ATH.sigil;
-                if (pick === 'sigil') el.innerHTML = G ? G.sceneSVG(G.normalise(JSON.parse(JSON.stringify(rec.coverSigil))), { mode: 'light', bg: 'none', thumb: true }) : '';
+                if (pick === 'sigil') el.innerHTML = G ? G.sceneSVG(G.normalise(JSON.parse(JSON.stringify(getAt(rec, sigilPath(el))))), { mode: 'light', bg: 'none', thumb: true }) : '';
                 else if (pick === 'preview') el.innerHTML = COVERS.html(rec, { picture });
                 else el.innerHTML = COVERS.html(variant[pick](el.dataset.coverId), { picture, thumb: true });
             });
+            drawPreviewCircles();
             loadThumbs($('#editor'));
             COVERS.paint($('#editor'), { url: thumbUrl });
         });
@@ -1798,7 +1899,7 @@
                     <p class="help">Written on save from “${esc((curDef().fields[f.from] || {}).label || f.from)}” and “${esc((curDef().fields[f.password] || {}).label || f.password)}”. Players see the secret only after typing the password.</p>`);
             }
             case 'json':
-                if (f.coverPick && COVERS) return wrap({ width: 'full' }, `${labelHtml(f, key)}${sigilPick(value)}${help}`);
+                if ((f.coverPick || f.circlePick) && COVERS) return wrap({ width: 'full' }, `${labelHtml(f, key)}${sigilPick(value, path)}${help}`);
                 return wrap({ width: 'full' }, `${labelHtml(f, key, id)}<textarea id="${id}" class="mono auto" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(JSON.stringify(value ?? [], null, 2))}</textarea>${help}`);
             default:
                 return wrap({ width: 'full' }, `${labelHtml(f, key)}<em>Unknown field kind "${esc(f.kind)}"</em>`);
@@ -1984,6 +2085,7 @@
             <span class="t ${value ? '' : 'none'}">${value ? esc(iconName(value)) + (bad ? ' — no such icon' : '') : 'Choose an icon…'}</span>
             <span class="material-symbols-outlined">expand_more</span></button>`;
     }
+    const drawPreviewCircles = () => { const rec = curRecord(); if (COVERS && rec) $$('#editor .md-preview').forEach(el => COVERS.circles(el, rec, { dark: true, missing: true })); };
     function renderMd(text) {
         const id = isSingle() ? null : S.sel;
         return S.store.autolink(S.store.md(text || '', { dropCap: true }), { exclude: id }) || `<em class="muted">Nothing yet.</em><p class="muted small">${esc(MD_HELP)}</p>`;
@@ -2259,6 +2361,7 @@
         else if (!isSingle()) { t.textContent = rec.name || '(no name)'; const l = $('#ed-lead'); if (l) l.textContent = leadLine(S.view.key, rec); }
         const d = $('#ed-dirty');
         if (d) d.hidden = isSingle() ? !isDirtySingle(S.view.key) : !isDirtyRec(S.view.key, rec);
+        const fs = $('#folio-save'); if (fs) fs.classList.toggle('primary', !!dirtyFiles().length);
     }
     // The section index follows the scroll: the last section whose top has passed under the header
     let secObserver = null;
@@ -2429,18 +2532,26 @@
     let folioKnown = '';   // the record as the frame has it
     const folioFrame = () => $('#folio-frame');
     const folioTell = m => folioFrame().contentWindow.postMessage(m, location.protocol === 'file:' ? '*' : location.origin);
-    function folioSend(rec) { folioKnown = JSON.stringify(rec); folioTell({ type: 'sigil-edit', folio: JSON.parse(folioKnown) }); }
+    function folioSend(rec) {
+        folioTell({ type: 'sigil-folios', list: S.data.folio.filter(r => r !== rec && r.recipe).map(r => ({ id: r.id, name: r.name || r.id })) });
+        folioKnown = JSON.stringify(rec); folioTell({ type: 'sigil-edit', folio: JSON.parse(folioKnown) });
+    }
+    // The frame keeps the two ends of its bar free for our buttons
+    function folioRoom() { const [a, b] = $$('.folio-head').map(h => h.offsetWidth); if (folioKnown && a) folioTell({ type: 'sigil-room', left: a, right: b }); }
     function renderFolio(rec) {
         const frame = folioFrame();
         if (!frame || frame.dataset.id !== rec.id) {
             folioKnown = '';
             $('#editor').innerHTML = `
-                <div class="ed-head folio-head"><div class="ed-top">
-                    <button class="btn" data-action="close-sel" title="Back to the list of folios">← Folios</button>
-                    <div class="ed-title"><h2><span id="ed-title"></span><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></h2></div>
-                    <div class="ed-actions"><button class="btn icon" data-action="more" title="Rename id, duplicate, delete…" aria-label="More actions"><span class="material-symbols-outlined">more_horiz</span></button></div>
-                </div></div>
-                <iframe id="folio-frame" data-id="${esc(rec.id)}" src="../sigil-maker.html#folio" title="Folio editor"></iframe>`;
+                <div class="folio-head">
+                    <button class="btn" data-action="close-sel" title="Back to the dashboard and the list of folios">← Folios</button>
+                    <h2 id="ed-title"></h2><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></div>
+                <iframe id="folio-frame" data-id="${esc(rec.id)}" src="../sigil-maker.html#folio" title="Folio editor"></iframe>
+                <div class="folio-head folio-head--end">
+                    <button class="btn" data-action="folio-handout" title="Put the open book on the Handouts page">Handout</button>
+                    <button class="btn icon" data-action="more" title="Rename id, duplicate, delete…" aria-label="More actions"><span class="material-symbols-outlined">more_horiz</span></button>
+                    <button class="btn" id="folio-save" data-action="save" title="Ctrl S">Save</button></div>`;
+            const seen = new ResizeObserver(folioRoom); $$('.folio-head').forEach(h => seen.observe(h));
         } else if (folioKnown && folioKnown !== JSON.stringify(rec)) folioSend(rec);   // undone, or changed elsewhere
         updateHeader();
     }
@@ -2449,7 +2560,7 @@
         if (!frame || e.source !== frame.contentWindow || !m) return;
         const rec = (S.data.folio || []).find(r => r.id === frame.dataset.id);
         if (!rec) return;
-        if (m.type === 'sigil-ready') folioSend(rec);
+        if (m.type === 'sigil-ready') { folioSend(rec); folioRoom(); }
         else if (m.type === 'sigil-change') {
             for (const [k, v] of Object.entries(m.folio)) {
                 if (k !== 'name' && !(k in TYPES.folio.fields)) continue;
@@ -2458,9 +2569,61 @@
             folioKnown = JSON.stringify(rec);
             edited(false);
         }
+        else if (m.type === 'sigil-picture') { if (folioPicture) folioPicture(m); }
+        else if (m.type === 'sigil-borrow') { const r = S.data.folio.find(x => x.id === m.id); if (r) folioTell({ type: 'sigil-circle', ring: m.ring, recipe: JSON.parse(JSON.stringify(r.recipe)) }); }
         else if (m.type === 'sigil-save') save();
         else if (m.type === 'sigil-find') { window.focus(); quickOpen(); }
     });
+    /* A folio as a handout: the open book, as the editor shows it, becomes a picture in
+       images/handouts/, and a handout opens it. The folio remembers which one: doing it again updates it. */
+    let folioPicture = null;   // waiting for the picture: called with the frame's answer
+    async function folioHandout() {
+        const rec = curRecord(); if (!rec || !folioFrame() || folioPicture) return;
+        toast('Painting the book…');
+        const m = await new Promise(res => { folioPicture = res; folioTell({ type: 'sigil-picture' }); setTimeout(() => res({}), 20000); });
+        folioPicture = null;
+        if (!m.blob) { toast('The picture of the book could not be made.'); return; }
+        if (curRecord() !== rec) return;
+        const old = S.data.handout.find(h => h.id === rec.handout), h = old || { name: m.title || rec.name, category: 'Folio', campaign: curCampaign() || '' };
+        let pic0 = m.players || m.blob;   // with parts missing in the Puzzle tab, players get that copy unless told otherwise
+        const url = URL.createObjectURL(pic0);
+        const field = (k, label, v, extra = '') => `<div class="fld w-12"><label for="fh-${k}">${label}</label><input id="fh-${k}" value="${esc(v || '')}" ${extra}></div>`;
+        const dlg = modal(`<h3>${old ? 'Update the handout' : 'Make a handout'}</h3>
+            <p>${old ? 'Its picture is replaced by the book as it is now.' : 'Players see the open book on the Handouts page once you save and publish.'} Your DM note is not in the picture.</p>
+            ${m.players ? `<div class="fld"><label for="fh-copy">Which copy</label><select id="fh-copy"><option value="players">Players’ copy, with the parts missing</option><option value="blob">The full page, with nothing missing</option></select></div>` : ''}
+            <img src="${url}" id="fh-pic" alt="The open book" style="display:block;width:100%;max-height:34vh;object-fit:contain;margin:0 0 12px">
+            <div class="grid">
+                ${field('name', 'Name', h.name)}
+                <div class="fld w-12"><label for="fh-campaign">Campaign</label>${refSelect(['campaign'], h.campaign || '', 'id="fh-campaign"')}</div>
+                ${field('category', 'Category', h.category, 'list="fh-cats"')}<datalist id="fh-cats">${[...new Set(S.data.handout.map(x => x.category).filter(Boolean))].sort().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+                ${field('foundAt', 'Where it was found', h.foundAt)}
+                <div class="fld w-12"><label for="fh-description">Description</label><textarea id="fh-description" rows="3">${esc(h.description || '')}</textarea></div>
+                <label class="chk w-12" for="fh-draft"><input id="fh-draft" type="checkbox" ${h.draft ? 'checked' : ''}><span><b>Draft</b><small>Not shown on the site yet.</small></span></label>
+                <p id="fh-err" class="err w-12"></p>
+            </div>
+            <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="fh-ok">${old ? 'Update' : 'Make the handout'}</button></div>`);
+        const copy = $('#fh-copy', dlg); if (copy) copy.addEventListener('change', () => { pic0 = m[copy.value]; $('#fh-pic', dlg).src = URL.createObjectURL(pic0); });
+        $('#fh-ok', dlg).addEventListener('click', () => {
+            const val = k => $(`#fh-${k}`, dlg).value.trim();
+            if (!val('name')) { $('#fh-err', dlg).textContent = 'Give it a name.'; return; }
+            let out = old;
+            if (!out) {
+                const base = slug(val('name')) || 'folio'; let id = base, n = 2;
+                while (allIds().has(id)) id = `${base}-${n++}`;
+                out = { id, icon: 'auto_stories' };
+                S.data.handout.push(out);
+            }
+            for (const k of ['name', 'campaign', 'category', 'foundAt', 'description']) { if (val(k)) out[k] = val(k); else delete out[k]; }
+            if ($('#fh-draft', dlg).checked) out.draft = true; else delete out.draft;
+            const ext = pic0.type === 'image/webp' ? 'webp' : 'png', was = out.file, pic = `images/handouts/${out.id}.${ext}`;
+            if (!out.thumbnail || out.thumbnail === was) out.thumbnail = pic;   // a card image of your own stays
+            out.file = pic;
+            S.assets[pic] = pic0; S.thumbs.delete(pic); S.thumbUrls.delete(pic);
+            rec.handout = out.id; folioKnown = JSON.stringify(rec);
+            closeModal(); edited(true);
+            toast(`${old ? 'Handout updated' : 'Handout made'}. Save, then publish, to put it on the site.`);
+        });
+    }
     // A click inside the frame is not seen here: an open menu closes all the same
     window.addEventListener('blur', () => { if (document.activeElement === folioFrame()) closeMenu(); });
 
@@ -3991,6 +4154,7 @@
                 <div class="bd-title">
                     <h2 title="${esc(def.file)}">${esc(def.plural || def.label)}</h2>${def.dmOnly ? '<p class="lead">DM only: never on the site</p>' : ''}</div>
                 <div class="search"><span class="material-symbols-outlined">search</span><input id="grid-q" value="${esc(S.gridQ[type] || '')}" placeholder="Search the rows…" aria-label="Search the rows" autocomplete="off"></div>
+                ${def.dmOnly ? '<button class="btn" data-action="backups" title="The dated copies kept on this PC at each save">Backups</button>' : ''}
                 <button class="btn ${S.bulk.on ? 'on' : ''}" data-action="bulk-mode" title="Tick rows to change them all at once">Select</button>
                 <button class="btn" data-action="new" title="New ${lc(esc(def.label))}">+ Row</button>
             </div>
@@ -5056,7 +5220,7 @@
         if (path[path.length - 1] === 'cardIcon') { const cp = $('[data-card-prev]'); if (cp) cp.textContent = el.value.trim() || 'location_on'; }
         if (el.dataset.kind === 'markdown') {
             const prev = document.querySelector(`[data-preview="${CSS.escape(JSON.stringify(path))}"]`);
-            if (prev) { clearTimeout(S.pt); S.pt = setTimeout(() => { prev.innerHTML = renderMd(el.value); }, 200); }
+            if (prev) { clearTimeout(S.pt); S.pt = setTimeout(() => { prev.innerHTML = renderMd(el.value); drawPreviewCircles(); }, 200); }
         }
         const row = el.closest('.row');
         if (row) {
@@ -5082,8 +5246,8 @@
         const el = e.target;
         if (el.dataset.tint) el.className = tintCls(el.dataset.tint, el.value);
         if (el.dataset.gridF) { (S.gridF[S.view.key] = S.gridF[S.view.key] || {})[el.dataset.gridF] = el.value; renderGridBody(); $('#grid-scroll').scrollTop = 0; return; }
-        if ('sigilFolio' in el.dataset) { const r = S.data.folio.find(x => x.id === el.value); if (r) takeSigil(r.recipe); return; }
-        if ('sigilLink' in el.dataset) { if (el.value.trim()) sigilFromLink(el.value); return; }
+        if ('sigilFolio' in el.dataset) { sigilFromFolio(el.value, sigilPath(el)); return; }
+        if ('sigilLink' in el.dataset) { if (el.value.trim()) sigilFromLink(el.value, sigilPath(el)); return; }
         if (!el.dataset.path || !holderOf(el)) return;
         // a cell of the grid, on the record open beside it: the form follows
         const row = el.closest('#board [data-rec]');
@@ -5305,6 +5469,8 @@
             case 'show-issues': showIssues(false); break;
             case 'save': save(); break;
             case 'close-sel': closeSel(); break;
+            case 'backups': showBackups(); break;
+            case 'folio-handout': folioHandout(); break;
             case 'grid-sort': {
                 const k = t.dataset.key, cur = S.gridSort[S.view.key];
                 if (!cur || cur.key !== k) S.gridSort[S.view.key] = { key: k, dir: 1 };
@@ -5399,6 +5565,10 @@
                 if (isSingle() && S.view.key === 'schedule' && path.join('.') === 'sessions' && ATH.upcoming) { scheduleAdd(); break; }
                 const arr = getAt(rec, path);
                 const item = t.dataset.object ? {} : '';
+                if (S.view.key === 'tome' && path[0] === 'circles') {   // a name that says nothing of the folio it comes from
+                    const names = (rec.circles || []).map(c => c.name); let n = names.length + 1; while (names.includes(`Circle ${n}`)) n++;
+                    item.name = `Circle ${n}`;
+                }
                 if (Array.isArray(arr)) arr.push(item); else setAt(rec, path, [item]);
                 S.cards.set(cardKey([...path, getAt(rec, path).length - 1]), false);
                 edited(true); break;
@@ -5422,8 +5592,9 @@
             case 'place': placeOnMap(path); break;
             case 'pick-image': pickImage(path); break;
             case 'upload-image': uploadPicture(path, t.dataset.dir); break;
-            case 'sigil-file': sigilFile(); break;
-            case 'sigil-clear': delete rec.coverSigil; edited(true); break;
+            case 'sigil-file': sigilFile(sigilPath(t)); break;
+            case 'circle-insert': circleInsert(sigilPath(t)[1]); break;
+            case 'sigil-clear': { const p = sigilPath(t); delete getAt(rec, p.slice(0, -1))[p[p.length - 1]]; edited(true); break; }
             case 'read-size': readSize(path); break;
             case 'move-record': moveRecord(Number(t.dataset.dir)); break;
             case 'schedule-add': scheduleAdd(); break;

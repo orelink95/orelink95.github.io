@@ -14,6 +14,9 @@
        S.applyText(lore, folio.text)              -> with the DM's own words
        S.renderBook(state, scale, {which, cover, text}) -> canvas of the open book
        S.bookPDF(state, {layout, text}) / S.bookPNG(state, {text}) / S.platePNG(state) -> Blob
+       S.playersCopy(state, gaps)                 -> the circle with chosen signs and rings missing, and nothing in it that tells which
+       S.stateCanvas(state, size, {state, mode, bg}) -> canvas of the circle dormant | active | spent
+       S.sceneSVG(state, {trace: seconds})        -> the circle draws itself, ring by ring
        S.registerFont({id, name, b64, mime, lower})  -> an uploaded alphabet
        S.BOOK_COLOURS / S.bookColours(state, folio)  -> the 12 colours of the binding and the initial
    ===================================================================== */
@@ -111,6 +114,7 @@ const TRANS = {
   olditalic:{di:{TH:'𐌈',PH:'𐌘',KH:'𐌙',CH:'𐌙',SH:'𐌑'},m:{A:'𐌀',B:'𐌁',C:'𐌂',D:'𐌃',E:'𐌄',V:'𐌅',W:'𐌅',Z:'𐌆',H:'𐌇',I:'𐌉',J:'𐌉',Y:'𐌉',K:'𐌊',L:'𐌋',M:'𐌌',N:'𐌍',O:'𐌏',P:'𐌐',Q:'𐌒',R:'𐌓',S:'𐌔',T:'𐌕',U:'𐌖',X:'𐌗',F:'𐌚'}}
 };
 function translitWord(w, script, classical){
+  if(w.includes('_')) return w.split('_').flatMap((x,i)=>[...(i?['_']:[]),...(x?translitWord(x,script,classical):[])]);   // "_": a place left blank
   const S=SETS[script];
   const W=w.normalize('NFD').replace(/[̀-ͯ]/g,'');
   if(S.base==='latin'){
@@ -175,6 +179,70 @@ const MOTTO = {
   'NEC PLURIBUS IMPAR':'not unequal to many',
   'SEMPER FIDELIS':'always faithful'
 };
+/* More mottoes, offered in the ring editor by language: words, gloss (none in English), source, and
+   the archetypes that may draw them, beside their own phrases. Adding one there changes the words that
+   existing seeds draw (never those of a saved circle: it keeps its rings). */
+const MOTTOES = [
+  ['la','FACILIS DESCENSUS AVERNO','easy is the way down to Avernus','Virgil, Aeneid 6.126',['infernal','inkwork']],
+  ['la','IBANT OBSCURI SOLA SUB NOCTE PER UMBRAM','they went dark, under the lonely night, through the shadow','Virgil, Aeneid 6.268',['infernal','inkwork','tidal']],
+  ['la','QUISQUE SUOS PATIMUR MANES','each of us suffers their own ghosts','Virgil, Aeneid 6.743',['infernal','inkwork']],
+  ['la','NOX EST PERPETUA UNA DORMIENDA','one unending night is left to sleep','Catullus 5.6',['celestial','inkwork']],
+  ['la','OMNES UNA MANET NOX','one night awaits us all','Horace, Odes 1.28.15',['celestial','heraldic']],
+  ['la','PULVIS ET UMBRA SUMUS','we are dust and shadow','Horace, Odes 4.7.16',['druidic','inkwork']],
+  ['la','ERITIS SICUT DII','you shall be as gods','Genesis 3:5, Vulgate',['verdant','infernal']],
+  ['la','ABYSSUS ABYSSUM INVOCAT','the deep calls to the deep','Psalm 41:8, Vulgate',['tidal','infernal']],
+  ['la','DE PROFUNDIS CLAMAVI','out of the depths I have cried','Psalm 129:1, Vulgate',['tidal','inkwork']],
+  ['la','LUX IN TENEBRIS LUCET','the light shines in the darkness','John 1:5, Vulgate',['celestial','verdant']],
+  ['la','MEDIA VITA IN MORTE SUMUS','in the midst of life we are in death','Medieval antiphon',['druidic','inkwork']],
+  ['la','TIMOR MORTIS CONTURBAT ME','the fear of death troubles me','Office of the Dead',['infernal','heraldic']],
+  ['la','VULNERANT OMNES ULTIMA NECAT','every hour wounds, the last one kills','Sundial inscription',['celestial','heraldic']],
+  ['la','VOCATUS ATQUE NON VOCATUS DEUS ADERIT','called or not called, the god will be there','Erasmus, Adagia',['celestial','heraldic']],
+  ['la','NIGRUM NIGRIUS NIGRO','a black blacker than black','Alchemical name of the first stage of the Work',['verdant','inkwork']],
+  ['la','OBSCURUM PER OBSCURIUS IGNOTUM PER IGNOTIUS','the dark by the darker, the unknown by the more unknown','Alchemical maxim',['verdant','inkwork']],
+  ['la','AURUM NOSTRUM NON EST AURUM VULGI','our gold is not the gold of the crowd','Alchemical maxim (Rosarium philosophorum)',['verdant']],
+  ['la','IN GIRUM IMUS NOCTE ET CONSUMIMUR IGNI','we go round in the night and are consumed by fire','Medieval palindrome',['infernal','celestial']],
+  ['la','SATOR AREPO TENET OPERA ROTAS','Arepo the sower holds the wheels at work','Magic square known from Pompeii; its meaning is disputed',['druidic','inkwork']],
+  ['el','ΣΚΙΑΣ ΟΝΑΡ ΑΝΘΡΩΠΟΣ','man is a shadow’s dream','Pindar, Pythian 8.95',['amethyst']],
+  ['el','ΦΥΣΙΣ ΚΡΥΠΤΕΣΘΑΙ ΦΙΛΕΙ','nature loves to hide','Heraclitus, fr. B123 DK',['amethyst']],
+  ['el','ΟΔΟΣ ΑΝΩ ΚΑΤΩ ΜΙΑ ΚΑΙ ΩΥΤΗ','the way up and the way down are one and the same','Heraclitus, fr. B60 DK',['amethyst']],
+  ['el','ΤΑ ΔΕ ΠΑΝΤΑ ΟΙΑΚΙΖΕΙ ΚΕΡΑΥΝΟΣ','the thunderbolt steers all things','Heraclitus, fr. B64 DK',['amethyst']],
+  ['el','ΑΘΑΝΑΤΟΙ ΘΝΗΤΟΙ ΘΝΗΤΟΙ ΑΘΑΝΑΤΟΙ','immortals are mortal, mortals immortal','Heraclitus, fr. B62 DK',['amethyst']],
+  ['el','ΣΩΜΑ ΣΗΜΑ','the body, a tomb','After Plato, Gorgias 493a',['amethyst']],
+  ['el','ΜΕΛΕΤΗ ΘΑΝΑΤΟΥ','a rehearsal of death','Plato, Phaedo 81a',['amethyst']],
+  ['el','ΓΗΣ ΠΑΙΣ ΕΙΜΙ ΚΑΙ ΟΥΡΑΝΟΥ ΑΣΤΕΡΟΕΝΤΟΣ','I am a child of Earth and of starry Heaven','Orphic gold tablet from Petelia',['amethyst']],
+  ['el','ΘΥΡΑΣ ΕΠΙΘΕΣΘΕ ΒΕΒΗΛΟΙ','close the doors, you profane','Orphic formula',['amethyst']],
+  ['el','ΣΙΓΗ ΣΥΜΒΟΛΟΝ ΘΕΟΥ ΖΩΝΤΟΣ ΑΦΘΑΡΤΟΥ','silence, symbol of the living, undying god','Greek Magical Papyri IV.558–560',['amethyst']],
+  ['el','ΑΒΛΑΝΑΘΑΝΑΛΒΑ','a magic name that reads the same both ways','Greek Magical Papyri and amulets',['amethyst']],
+  ['el','ΑΣΚΙΟΝ ΚΑΤΑΣΚΙΟΝ ΛΙΞ ΤΕΤΡΑΞ ΔΑΜΝΑΜΕΝΕΥΣ ΑΙΣΙΑ','the Ephesian letters, a charm without meaning','Clement of Alexandria, Stromata 5.8.45',['amethyst']],
+  ['fr','LA MORT N’Y MORD','death has no bite here','Device of Clément Marot',['heraldic','inkwork']],
+  ['fr','JE MEURS OÙ JE M’ATTACHE','I die where I cling','Traditional device of the ivy',['druidic','heraldic']],
+  ['fr','SAVOIR OSER VOULOIR SE TAIRE','to know, to dare, to will, to keep silent','Éliphas Lévi, Dogme et rituel de la haute magie',['verdant','heraldic']],
+  ['fr','LE SILENCE ÉTERNEL DE CES ESPACES INFINIS M’EFFRAIE','the eternal silence of these infinite spaces frightens me','Pascal, Pensées',['celestial']],
+  ['fr','JE SUIS LE TÉNÉBREUX LE VEUF L’INCONSOLÉ','I am the dark one, the widower, the unconsoled','Nerval, El Desdichado',['heraldic','inkwork']],
+  ['fr','LE SOLEIL NOIR DE LA MÉLANCOLIE','the black sun of melancholy','Nerval, El Desdichado',['celestial','infernal']],
+  ['fr','CRAINS DANS LE MUR AVEUGLE UN REGARD QUI T’ÉPIE','fear, in the blind wall, a gaze that watches you','Nerval, Vers dorés',['druidic','inkwork']],
+  ['fr','HORLOGE DIEU SINISTRE EFFRAYANT IMPASSIBLE','clock, sinister god, frightful, unmoved','Baudelaire, L’Horloge',['celestial','heraldic']],
+  ['fr','PLONGER AU FOND DU GOUFFRE ENFER OU CIEL QU’IMPORTE','to plunge to the bottom of the gulf, Hell or Heaven, what matter','Baudelaire, Le Voyage',['tidal','infernal']],
+  ['fr','Ô MORT VIEUX CAPITAINE IL EST TEMPS LEVONS L’ANCRE','O Death, old captain, it is time, let us weigh anchor','Baudelaire, Le Voyage',['tidal']],
+  ['en','AS ABOVE SO BELOW','','Hermetic maxim, after the Emerald Tablet',['verdant','celestial','amethyst']],
+  ['en','WEAVE A CIRCLE ROUND HIM THRICE','','Coleridge, Kubla Khan',['druidic','runic']],
+  ['en','BY THE PRICKING OF MY THUMBS SOMETHING WICKED THIS WAY COMES','','Shakespeare, Macbeth IV.i',['infernal','druidic']],
+  ['en','FULL FATHOM FIVE THY FATHER LIES','','Shakespeare, The Tempest I.ii',['tidal']],
+  ['en','WHY THIS IS HELL NOR AM I OUT OF IT','','Marlowe, Doctor Faustus',['infernal']],
+  ['en','NO LIGHT BUT RATHER DARKNESS VISIBLE','','Milton, Paradise Lost 1.63',['infernal','inkwork']],
+  ['en','WHICH WAY I FLY IS HELL MYSELF AM HELL','','Milton, Paradise Lost 4.75',['infernal']],
+  ['en','MY NAME IS LEGION FOR WE ARE MANY','','Mark 5:9, King James Version',['infernal','runic']],
+  ['en','ALL THAT WE SEE OR SEEM IS BUT A DREAM WITHIN A DREAM','','Poe, A Dream Within a Dream',['amethyst','tidal']],
+  ['en','THE CENTRE CANNOT HOLD','','Yeats, The Second Coming',['celestial','runic']],
+  ['en','THAT IS NOT DEAD WHICH CAN ETERNAL LIE','','Lovecraft, The Nameless City',['tidal','runic']]
+].map(([lang,text,gloss,source,arch])=>({lang,text,gloss,source,arch}));
+MOTTOES.forEach(m=>{ if(m.gloss) MOTTO[m.text]=m.gloss; });
+const mottoOf = t=>MOTTOES.find(m=>m.text===String(t||'').toUpperCase().trim());
+/* every motto by language: [label, [words…]] */
+const mottoGroups = ()=>{ const old=Object.keys(MOTTO).filter(t=>!mottoOf(t)), runes=archById('runic').phrases, lang=t=>runes.includes(t)?'ru':/[Α-Ω]/.test(t)?'el':t.startsWith('HONI')?'fr':'la';
+  return [['la','Latin'],['el','Greek'],['fr','French'],['en','English'],['ru','Runic charms']].map(([l,label])=>[label,[...old.filter(t=>lang(t)===l),...MOTTOES.filter(m=>m.lang===l).map(m=>m.text)].sort((a,b)=>a.localeCompare(b))]); };
+/* the words of an inscription: Greek asks for Greek letters, and only Latin is carved with V for U */
+const setMotto = (p,t)=>{ p.text=t; p.asDrawn=false; if(/[Α-Ω]/.test(t)) p.script='greek'; const m=mottoOf(t); p.classical=!(m&&(m.lang==='fr'||m.lang==='en')); };
 
 /* =====================================================================
    ARCHETYPES & PURPOSES
@@ -262,43 +330,50 @@ const fColor=F('color','Custom colour','color',{show:p=>p.ink==='custom'});
 const fW=F('weight','Line weight','range',{min:.5,max:8,step:.5});
 const setOpts=(ids)=>ids.map(id=>[id,SETS[id].label]);
 const allSetOpts=()=>setOpts([...alphabets(),...symbolSets()]);
+const fAng=F('ang','Direction','range',{min:0,max:360,unit:'°'});
 const lastSign=p=>SETS[p.set].glyphs.length-1;
-const SHAPES_LIST=[['star','Star or polygon'],['cross','Cross'],['sun','Sunburst'],['crescent','Crescent moon'],['eye','Eye'],['vesica','Vesica piscis'],['rosette','Rosette of circles'],['leaves','Knot of leaves'],['foil','Gothic foil'],['spiral','Spiral']];
-const SHAPE_COUNT_LABEL={star:'Points',cross:'Arms',sun:'Rays',rosette:'Circles',leaves:'Leaves',foil:'Lobes',spiral:'Half-turns'};
+const SHAPES_LIST=[['star','Star or polygon'],['cross','Cross'],['sun','Sunburst'],['crescent','Crescent moon'],['eye','Eye'],['vesica','Vesica piscis'],['rosette','Rosette of circles'],['leaves','Knot of leaves'],['foil','Gothic foil'],['spiral','Spiral'],
+  ['key','Key'],['hand','Hand'],['serpent','Serpent biting its tail'],['chain','Chain'],['dagger','Dagger'],['tree','Tree'],['skull','Skull'],['hourglass','Hourglass']];
+const SHAPE_COUNT_LABEL={star:'Points',cross:'Arms',sun:'Rays',rosette:'Circles',leaves:'Leaves',foil:'Lobes',spiral:'Half-turns',chain:'Links'};
 const FILL_OPTS=[['none','Open'],['paper','Parchment (hides lines beneath)'],['solid','Solid ink']];
 const PETAL_OPTS=[['vesica','Petals'],['crescent','Crescents'],['scallop','Scallops'],['loops','Interlaced rings'],['beads','Beads'],['thorns','Thorns'],['waves','Waves'],['flames','Flames'],['chain','Chain links']];
 const PETAL_PLURAL={vesica:'petals',crescent:'crescents',scallop:'scallops',loops:'interlaced rings',beads:'beads',thorns:'thorns',waves:'waves',flames:'flames',chain:'chain links'};
 
+/* the ring types whose signs lie on paper of their own, and what can take its place: `back` */
+const PAPERED=['inscription','glyphs','orbits','core','symbol'], BACKS=[['paper','Paper'],['cut','Nothing, the lines stop at the edge'],['none','Nothing, the lines run on']],
+  fBack=show=>F('back','Behind the signs','select',{options:BACKS,...(show?{show}:{})});
 const TYPES = {
-  circle:{label:'Circle', d:{r:300,weight:2,double:false,gap:8,dash:'none',ink:'primary',color:'#2f7d55'},
+  circle:{label:'Circle', d:{r:300,weight:2,double:false,gap:8,open:0,openAt:0,dash:'none',ink:'primary',color:'#2f7d55'},
     fields:[F('r','Radius','range',{min:10,max:495}),fW,F('double','Double line','toggle'),F('gap','Gap between lines','range',{min:3,max:30,show:p=>p.double}),
+      F('open','Opening','range',{min:0,max:180,fmt:v=>+v?`${v}°`:'closed'}),F('openAt','Opening at','range',{min:0,max:360,unit:'°',show:p=>p.open>0}),
       F('dash','Line style','select',{options:[['none','Solid'],['dot','Dotted'],['dash','Dashed']]}),fInk,fColor],
-    sum:p=>`Radius ${p.r}${p.double?' · double':''}${p.dash==='dot'?' · dotted':p.dash==='dash'?' · dashed':''}`},
-  inscription:{label:'Inscription', d:{r:430,size:26,text:'FIAT LUX',script:'latin',classical:true,fill:'repeat',dir:'out',frame:true,weight:1.5,ink:'gilt',color:'#2f7d55'},
+    sum:p=>`Radius ${p.r}${p.open>0?' · open':''}${p.double?' · double':''}${p.dash==='dot'?' · dotted':p.dash==='dash'?' · dashed':''}`},
+  inscription:{label:'Inscription', d:{r:430,size:26,text:'FIAT LUX',script:'latin',classical:true,fill:'repeat',dir:'out',frame:true,weight:1.5,ink:'gilt',color:'#2f7d55',asDrawn:false,blankAs:'dots',back:'paper'},
     fields:[F('text','Words','text'),F('motto','Choose a motto','motto'),F('script','Script','select',{options:()=>setOpts(alphabets())}),
       F('classical','Carve U as V','toggle',{show:p=>SETS[p.script].base==='latin'&&!SETS[p.script].bookCase}),
       F('r','Radius','range',{min:40,max:485}),F('size','Letter size','range',{min:10,max:48}),
       F('fill','Spacing','select',{options:[['repeat','Repeat around the ring'],['once','Write once, from the top']]}),
       F('dir','Facing','select',{options:[['out','Read from outside'],['in','Read from inside']]}),
-      F('frame','Ruled band','toggle'),fW,fInk,fColor],
+      F('frame','Ruled band','toggle'),fBack(p=>p.frame),fW,fInk,fColor],
     sum:p=>`“${String(p.text).slice(0,22)}${String(p.text).length>22?'…':''}” · ${SETS[p.script].label}`},
-  star:{label:'Star or figure', d:{shape:'star',r:380,n:7,k:2,rot:0,width:40,fillMode:'none',weight:2,nodes:false,inner:false,ink:'primary',color:'#2f7d55'},
-    fields:[F('shape','Shape','select',{options:SHAPES_LIST}),
+  star:{label:'Star or figure', d:{shape:'star',set:'runic',index:0,r:380,n:7,k:2,rot:0,width:40,fillMode:'none',weight:2,nodes:false,inner:false,ink:'primary',color:'#2f7d55',blank:false,blankAs:'dots'},
+    fields:[F('shape','Shape','select',{options:[...SHAPES_LIST,['sign','A sign from the codex']]}),
+      F('set','Glyphs','select',{options:allSetOpts,show:p=>p.shape==='sign'}),F('index','Sign','range',{min:0,maxOf:lastSign,wrap:true,show:p=>p.shape==='sign',fmt:(v,p)=>glyphName(p.set,v)}),
       F('n',p=>SHAPE_COUNT_LABEL[p.shape]||'Count','range',{min:2,max:12,show:p=>p.shape in SHAPE_COUNT_LABEL}),
       F('k','Step','range',{min:1,max:5,maxOf:p=>Math.max(1,Math.floor((p.n-1)/2)),show:p=>p.shape==='star'}),
       F('r','Radius','range',{min:20,max:495}),F('rot','Rotation','range',{min:0,max:360,unit:'°'}),
       F('width',p=>({cross:'Arm width',sun:'Disc size',crescent:'Thinness',eye:'Opening',leaves:'Leaf width',foil:'Lobe size'})[p.shape]||'Width','range',{min:10,max:90,unit:'%',show:p=>['cross','sun','crescent','eye','leaves','foil'].includes(p.shape)}),
-      F('fillMode','Fill','select',{options:FILL_OPTS,show:p=>p.shape!=='spiral'}),
+      F('fillMode','Fill','select',{options:FILL_OPTS,show:p=>!['spiral','tree'].includes(p.shape)}),
       F('nodes','Mark the points','toggle',{show:p=>p.shape==='star'}),
-      F('inner',p=>p.shape==='star'?'Inscribed circle':'Encircle','toggle',{show:p=>['star','leaves','foil','rosette','cross'].includes(p.shape)}),
+      F('inner',p=>p.shape==='star'?'Inscribed circle':'Encircle','toggle',{show:p=>['star','leaves','foil','rosette','cross','sign'].includes(p.shape)}),
       fW,fInk,fColor],
     sum:p=>`${figureName(p)} · radius ${p.r}`},
-  glyphs:{label:'Glyph ring', d:{r:250,count:12,set:'zodiac',size:24,offset:0,band:true,frame:'none',orient:'radial',weight:1.2,ink:'ink',color:'#2f7d55'},
+  glyphs:{label:'Glyph ring', d:{r:250,count:12,set:'zodiac',size:24,offset:0,band:true,frame:'none',orient:'radial',weight:1.2,ink:'ink',color:'#2f7d55',signs:'',blankAs:'dots',back:'paper'},
     fields:[F('set','Glyphs','select',{options:allSetOpts}),F('count','Count','range',{min:2,max:40}),
       F('offset','First glyph','range',{min:0,maxOf:lastSign,wrap:true,fmt:(v,p)=>glyphName(p.set,v)}),
       F('r','Radius','range',{min:30,max:485}),F('size','Glyph size','range',{min:8,max:60}),
       F('band','Ruled band','toggle'),F('frame','Frame each glyph','select',{options:[['none','No frame'],['circle','Circle'],['diamond','Lozenge'],['square','Square'],['shield','Shield']]}),
-      F('orient','Orientation','select',{options:[['radial','Turned with the ring'],['upright','Upright']]}),fW,fInk,fColor],
+      fBack(p=>p.band||p.frame!=='none'),F('orient','Orientation','select',{options:[['radial','Turned with the ring'],['upright','Upright']]}),fW,fInk,fColor],
     sum:p=>`${p.count} ${SETS[p.set].plural}`},
   spokes:{label:'Spokes', d:{r1:100,r2:300,count:8,rot:0,style:'line',weight:1.5,ink:'gilt',color:'#2f7d55'},
     fields:[F('count','Count','range',{min:2,max:48}),F('r1','Inner radius','range',{min:0,max:480}),F('r2','Outer radius','range',{min:10,max:495}),
@@ -313,19 +388,55 @@ const TYPES = {
       F('count','Count','range',{min:3,max:60}),F('r','Radius','range',{min:20,max:490}),F('size','Size','range',{min:3,max:70}),
       F('rot','Rotation','range',{min:0,max:360,unit:'°'}),fW,fInk,fColor],
     sum:p=>`${p.count} ${PETAL_PLURAL[p.style]||p.style}`},
-  orbits:{label:'Satellites', d:{r:300,count:6,size:24,rot:0,set:'planets',offset:0,track:true,double:false,weight:1.5,ink:'primary',color:'#2f7d55'},
+  orbits:{label:'Satellites', d:{r:300,count:6,size:24,rot:0,set:'planets',offset:0,track:true,double:false,weight:1.5,ink:'primary',color:'#2f7d55',signs:'',blankAs:'dots',back:'paper'},
     fields:[F('count','Count','range',{min:2,max:16}),F('r','Orbit radius','range',{min:20,max:490}),F('size','Size','range',{min:6,max:70}),
       F('rot','Rotation','range',{min:0,max:360,unit:'°'}),F('set','Glyphs inside','select',{options:()=>[['none','None'],...allSetOpts()]}),
       F('offset','First glyph','range',{min:0,maxOf:lastSign,wrap:true,show:p=>p.set!=='none',fmt:(v,p)=>p.set==='none'?v:glyphName(p.set,v)}),
-      F('track','Draw the orbit','toggle'),F('double','Double rim','toggle'),fW,fInk,fColor],
+      F('track','Draw the orbit','toggle'),F('double','Double rim','toggle'),fBack(),fW,fInk,fColor],
     sum:p=>`${p.count} satellites · radius ${p.r}`},
-  core:{label:'Centre sign', d:{size:60,set:'planets',index:0,frames:2,weight:2,ink:'primary',color:'#2f7d55'},
+  core:{label:'Centre sign', d:{size:60,set:'planets',index:0,frames:2,weight:2,ink:'primary',color:'#2f7d55',blank:false,blankAs:'dots',back:'paper'},
     fields:[F('set','Glyphs','select',{options:allSetOpts}),F('index','Sign','range',{min:0,maxOf:lastSign,wrap:true,fmt:(v,p)=>glyphName(p.set,v)}),
-      F('size','Size','range',{min:16,max:200}),F('frames','Frames','range',{min:0,max:4}),fW,fInk,fColor],
-    sum:p=>`${glyphName(p.set,p.index)} · ${SETS[p.set].label}`}
+      F('size','Size','range',{min:16,max:200}),F('frames','Frames','range',{min:0,max:4}),fBack(),fW,fInk,fColor],
+    sum:p=>p.blank?'left blank':`${glyphName(p.set,p.index)} · ${SETS[p.set].label}`},
+  /* Off-centre elements: `dist` and `ang` place them (0° = top, clockwise) */
+  inner:{label:'Inner circle', d:{count:1,dist:200,ang:0,r:120,own:null,ownInks:true,rot:0,seed:'INNER-1',alike:false,style:'verdant',text:'',link:'none',hide:true,weight:1.5,ink:'primary',color:'#2f7d55'},
+    fields:[F('count','How many','range',{min:1,max:6}),F('dist','Distance from the centre','range',{min:0,max:460}),fAng,F('r','Size','range',{min:40,max:440}),F('own','Circle','own'),
+      F('rot','Turned by','range',{min:0,max:359,unit:'°',show:p=>!!p.own}),F('ownInks','In its own inks','toggle',{show:p=>!!p.own}),
+      F('seed','Seed','text',{show:p=>!p.own}),F('alike','All drawn alike','toggle',{show:p=>!p.own&&p.count>1}),F('style','Style','select',{options:ARCH.map(a=>[a.id,a.name]),show:p=>!p.own}),
+      F('text','Words around it (empty: from the seed)','text',{show:p=>!p.own}),
+      F('link','Linked by','select',{options:[['none','Nothing'],['line','Lines between them'],['centre','Lines to the centre'],['ring','A circle through them']],show:p=>p.count>1||p.dist>0}),
+      F('hide','Hide the lines beneath','toggle'),fW,fInk,fColor],
+    sum:p=>`${p.own?'Your own · ':''}${p.count>1?`${p.count} circles`:'One circle'} · size ${p.r}`},
+  symbol:{label:'Floating sign', d:{what:'sign',set:'planets',index:1,shape:'crescent',n:5,width:40,fillMode:'none',outline:false,dist:300,ang:45,size:34,rot:0,frame:'none',hide:true,back:'paper',weight:1.8,ink:'vermilion',color:'#2f7d55',blank:false,blankAs:'dots'},
+    fields:[F('what','Draw','select',{options:[['sign','A sign'],['shape','A shape']]}),
+      F('set','Glyphs','select',{options:allSetOpts,show:p=>p.what==='sign'}),F('index','Sign','range',{min:0,maxOf:lastSign,wrap:true,show:p=>p.what==='sign',fmt:(v,p)=>glyphName(p.set,v)}),
+      F('shape','Shape','select',{options:SHAPES_LIST,show:p=>p.what==='shape'}),
+      F('n',p=>SHAPE_COUNT_LABEL[p.shape]||'Count','range',{min:2,max:12,show:p=>p.what==='shape'&&p.shape in SHAPE_COUNT_LABEL}),
+      F('fillMode','Fill','select',{options:[['none','Open'],['solid','Solid ink']],show:p=>p.what==='shape'&&!['spiral','tree'].includes(p.shape)}),
+      F('outline','Outline only','toggle',{show:p=>p.what==='sign'}),
+      F('dist','Distance from the centre','range',{min:0,max:460}),fAng,F('size','Size','range',{min:8,max:160}),F('rot','Tilt','range',{min:0,max:360,unit:'°'}),
+      F('frame','Frame','select',{options:[['none','No frame'],['circle','Circle'],['double','Double circle'],['diamond','Lozenge']]}),
+      fBack(),fW,fInk,fColor],
+    sum:p=>p.what==='shape'?figureName(symbolShape(p)):p.blank?'left blank':`${glyphName(p.set,p.index)} · ${SETS[p.set].label}`},
+  line:{label:'Breaking line', d:{shape:'straight',dist:0,ang:0,rot:60,len:900,bend:30,seed:'CRACK-1',gap:14,draw:true,ends:'none',weight:2,ink:'ink',color:'#2f7d55'},
+    fields:[F('shape','Line','select',{options:[['straight','Straight'],['arc','Curved'],['crack','Crack']]}),
+      F('rot','Tilt','range',{min:0,max:360,unit:'°'}),F('len','Length','range',{min:40,max:980}),
+      F('bend',p=>p.shape==='crack'?'Roughness':'Bend','range',{min:5,max:100,unit:'%',show:p=>p.shape!=='straight'}),F('seed','Seed of the crack','text',{show:p=>p.shape==='crack'}),
+      F('dist','Distance from the centre','range',{min:0,max:460}),fAng,
+      F('gap','Gap cut in the lines beneath','range',{min:0,max:60}),F('draw','Draw the line itself','toggle'),
+      F('ends','Ends','select',{options:[['none','Plain'],['dots','Dots'],['arrows','Arrowheads']],show:p=>p.draw}),fW,fInk,fColor],
+    sum:p=>`${({straight:'Straight',arc:'Curved',crack:'Crack'})[p.shape]} · length ${p.len}`},
+  wear:{label:'Ink effect', d:{kind:'blood',size:130,force:60,rot:60,dist:200,ang:120,seed:'STAIN-1'},
+    fields:[F('kind','Effect','select',{options:[['blood','Bloodstain'],['smudge','Smudged ink'],['fade','Faded ink']]}),
+      F('size','Size','range',{min:20,max:500}),F('force','Strength','range',{min:10,max:100,unit:'%'}),
+      F('rot',p=>p.kind==='blood'?'Spatter towards':'Smudged towards','range',{min:0,max:360,unit:'°',show:p=>p.kind!=='fade'}),
+      F('dist','Distance from the centre','range',{min:0,max:460}),fAng,F('seed','Seed','text')],
+    sum:p=>`${({blood:'Bloodstain',smudge:'Smudged',fade:'Faded'})[p.kind]} · size ${p.size}`}
 };
 const COMMON_FIELDS=[F('spin','Turning','select',{options:[['0','Still'],['1','Sunwise'],['-1','Widdershins']]}),F('period','Turn time','range',{min:20,max:300,unit:' s',show:p=>+p.spin!==0})];
-const TYPE_ORDER=['circle','inscription','star','glyphs','spokes','ticks','petals','orbits','core'];
+const TYPE_ORDER=['circle','inscription','star','glyphs','spokes','ticks','petals','orbits','core','inner','symbol','line','wear'];
+const OFF_CENTRE=['inner','symbol','line','wear'];
+const symbolShape=p=>({shape:p.shape,n:p.n,k:p.n===6||p.n<5?1:2,r:p.size,rot:0,width:p.width,weight:p.weight,ink:p.ink,inner:false,nodes:false,fillMode:p.fillMode});
 
 let uidN=0; const uid=()=>`r${Date.now().toString(36)}${(uidN++).toString(36)}`;
 function mk(type,p={}){return {id:uid(),type,locked:false,visible:true,p:Object.assign({spin:'0',period:120},TYPES[type].d,p)};}
@@ -349,6 +460,11 @@ function figureName(p){
     case 'leaves': return n===3?'triquetra':`knot of ${w} leaves`;
     case 'foil': return ({3:'trefoil',4:'quatrefoil',5:'cinquefoil',6:'sexfoil'})[n]||`${w}-lobed foil`;
     case 'spiral': return 'spiral';
+    case 'key': case 'dagger': case 'tree': case 'skull': case 'hourglass': return p.shape;
+    case 'hand': return 'open hand';
+    case 'sign': return p.blank?'lost sign':`sign of ${glyphName(p.set,p.index)}`;
+    case 'serpent': return 'serpent biting its tail';
+    case 'chain': return `chain of ${w} links`;
   }
   return 'figure';
 }
@@ -364,14 +480,14 @@ function generate(seed, archId, purposeId){
   const per=()=>R.int(80,200);
   const set=()=>R.pick(A.sets);
   const [n,k]=R.pick(A.stars);
-  const phrase=()=>R.pick(A.phrases);
+  const words=[...A.phrases,...MOTTOES.filter(m=>m.arch.includes(A.id)).map(m=>m.text)], phrase=()=>{ const p={script:A.script}; setMotto(p,R.pick(words)); return p; };
   const figure=(r,o={})=>{ const shape=R.pick(A.figures);
     const n={cross:R.pick([4,4,6,8]),sun:R.pick([8,12,16]),rosette:6,leaves:R.pick([3,3,4]),foil:R.pick([3,4,4,5,6]),spiral:R.pick([4,6])}[shape]||5;
     return {shape,r,n,k:1,rot:0,width:R.int(30,55),fillMode:shape==='eye'||shape==='crescent'?'paper':'none',inner:R.chance(.5),weight:2,ink:'gilt',...o}; };
 
   if(P.id==='summoning'){
     add('circle',{r:470,weight:3,double:true,gap:R.int(8,12),ink:'primary'});
-    add('inscription',{r:432,size:R.int(24,30),text:phrase(),script:A.script,ink:'gilt',spin:spin(),period:per()});
+    add('inscription',{r:432,size:R.int(24,30),...phrase(),ink:'gilt',spin:spin(),period:per()});
     add('circle',{r:398,weight:2,ink:'primary'});
     add('star',{r:398,n,k,weight:2.5,ink:'primary',inner:R.chance(.4)});
     if(R.chance(.6)) add('petals',{r:310,count:n*R.pick([1,2]),size:R.int(14,22),style:R.pick(A.petals),rot:180/n,ink:'gilt'});
@@ -390,7 +506,7 @@ function generate(seed, archId, purposeId){
     add('circle',{r:388,weight:2,ink:'primary'});
     add('star',{r:388,n:8,k:1,rot:22.5,weight:2,ink:'gilt'});
     add('star',{r:388,n:8,k:3,weight:2,ink:'primary',nodes:true});
-    add('inscription',{r:270,size:R.int(18,22),text:phrase(),script:A.script,ink:'gilt',spin:spin(),period:per()});
+    add('inscription',{r:270,size:R.int(18,22),...phrase(),ink:'gilt',spin:spin(),period:per()});
     const n2=R.pick([4,6,8]);
     add('star',{r:244,n:n2,k:n2===4?1:2,rot:n2===4?45:0,weight:1.6,ink:'primary'});
     add('circle',{r:150,weight:1.6,double:true,gap:6,ink:'primary'});
@@ -411,7 +527,7 @@ function generate(seed, archId, purposeId){
     add('core',{size:R.int(58,70),set:R.pick(A.core),index:R.int(0,20),frames:2,ink:'primary'});
   } else if(P.id==='transmutation'){
     add('circle',{r:470,weight:3,double:true,gap:10,ink:'primary'});
-    add('inscription',{r:434,size:R.int(22,27),text:phrase(),script:A.script,ink:'gilt',spin:spin(),period:per()});
+    add('inscription',{r:434,size:R.int(22,27),...phrase(),ink:'gilt',spin:spin(),period:per()});
     add('circle',{r:404,weight:2,ink:'primary'});
     // points and satellites inside the band, clear of its letters; 186 = half of 373, so the circle touches the triangles
     add('star',{r:373,n:3,k:1,rot:0,weight:2.5,ink:'primary'});
@@ -429,7 +545,7 @@ function generate(seed, archId, purposeId){
     while(steps-- > 0 && r>170){
       const t=R.pick(['inscription','glyphs','ticks','petals','star','orbits','star','figure']);
       if(t==='figure'){ add('star',figure(r-6,{ink:R.pick(['primary','gilt']),fillMode:'none'})); r=Math.round(r*.55); continue; }
-      if(t==='inscription'){const s=R.int(16,26);add('inscription',{r:r-s*.85,size:s,text:phrase(),script:A.script,ink:R.pick(['gilt','primary']),spin:spin(),period:per()});r-=s*1.7+10;}
+      if(t==='inscription'){const s=R.int(16,26);add('inscription',{r:r-s*.85,size:s,...phrase(),ink:R.pick(['gilt','primary']),spin:spin(),period:per()});r-=s*1.7+10;}
       else if(t==='glyphs'){const s=R.int(18,28);const gs=set();add('glyphs',{r:r-s,count:R.int(6,18),set:gs,size:s,offset:R.int(0,20),ink:'ink',spin:spin(),period:per()});r-=s*2+10;}
       else if(t==='ticks'){add('ticks',{r,count:R.pick([36,60,72,90]),len:R.int(6,14),major:R.pick([0,3,5,6]),dir:'in',ink:'ink'});r-=22;}
       else if(t==='petals'){const s=R.int(10,22);add('petals',{r:r-s,count:R.int(8,24),size:s,style:R.pick(A.petals),ink:'gilt'});r-=s*2+8;}
@@ -444,11 +560,13 @@ function generate(seed, archId, purposeId){
 
 function rerollRing(ring, A){
   const R=makeRng(Math.random()+'x'); const p=ring.p;
+  if('signs' in p) p.signs=''; if('blank' in p) p.blank=false; if('asDrawn' in p) p.asDrawn=false;
   switch(ring.type){
     case 'circle': p.double=R.chance(.5); p.dash=R.pick(['none','none','dot','dash']); p.weight=R.pick([1,1.5,2,2.5,3]); break;
-    case 'inscription': { const ph=A.phrases.filter(x=>x!==p.text); p.text=R.pick(ph.length?ph:A.phrases); break; }
+    case 'inscription': { const ph=[...A.phrases,...MOTTOES.filter(m=>m.arch.includes(A.id)).map(m=>m.text)].filter(x=>x!==p.text); setMotto(p,R.pick(ph)); break; }
     case 'star': {
       if((p.shape||'star')==='star'){ const [n,k]=R.pick(A.stars.concat([[5,2],[7,3],[8,3],[9,4],[6,1],[12,5]])); p.n=n;p.k=k; p.nodes=R.chance(.4); }
+      else if(p.shape==='sign'){ p.set=R.pick(A.sets); p.index=R.int(0,SETS[p.set].glyphs.length-1); }
       else { p.n=R.int(3,8); p.width=R.int(25,65); p.inner=R.chance(.5); }
       break; }
     case 'glyphs': p.set=R.pick(A.sets); p.count=R.pick([6,7,8,12,16,24]); p.offset=R.int(0,20); p.frame=R.pick(['none','none','circle','diamond']); break;
@@ -457,12 +575,16 @@ function rerollRing(ring, A){
     case 'petals': p.style=R.pick(PETAL_OPTS.map(o=>o[0])); p.count=R.pick([6,8,12,16,24]); break;
     case 'orbits': p.count=R.pick([3,4,5,6,7,8]); p.set=R.pick(A.sets.concat(['none'])); p.offset=R.int(0,20); p.double=R.chance(.5); break;
     case 'core': p.set=R.pick(A.core); p.index=R.int(0,30); p.frames=R.int(1,3); break;
+    case 'inner': if(p.own) p.rot=R.int(0,359); else p.seed=randomSeed(); break;
+    case 'symbol': if(p.what==='shape'){ p.shape=R.pick(SHAPES_LIST)[0]; p.n=R.int(3,8); } else { p.set=R.pick(A.sets); p.index=R.int(0,30); } p.ang=R.int(0,359); break;
+    case 'line': p.rot=R.int(0,359); p.seed=randomSeed(); break;
+    case 'wear': p.seed=randomSeed(); break;
   }
 }
 
 /* =====================================================================
    GEOMETRY → DRAWING ITEMS (shared by SVG and canvas)
-   item kinds: c (circle), p (path), t (text)
+   item kinds: c (circle), p (path), t (text; `open`: stroked with ink and filled with `fill`)
    ===================================================================== */
 const rad=d=>d*Math.PI/180;
 const polar=(r,deg)=>[r*Math.sin(rad(deg)), -r*Math.cos(rad(deg))];
@@ -530,18 +652,97 @@ const FIGURES = {
     const turns=Math.max(1,Math.round(p.n))/2; const steps=Math.round(120*turns); let d='';
     for(let i=0;i<=steps;i++){ const t=i/steps; const [x,y]=polar(p.r*t,p.rot+t*turns*360); d+=`${i?'L':'M'}${f2(x)} ${f2(y)}`; }
     return [{k:'p',d,ink:p.ink,w:p.weight}];
-  }
+  },
+  sign(p,fill){ // one letter or sign, as large as the circle around it
+    if(p.blank) return [...(p.inner?[{k:'c',r:p.r,ink:p.ink,w:p.weight*.8}]:[]),...blankItems(p,0,0,p.r*1.6)];
+    const s=glyphChar(p.set,p.index), font=SETS[p.set].font, b=inkBox(s,font);
+    const it=[{k:'t',s,x:0,y:0,a:p.rot,size:b?2*p.r/Math.max(.2,Math.hypot(b.w,b.top-b.bottom)):p.r*2,font,ink:p.ink,open:true,w:p.weight,fill,sign:0}];
+    if(p.inner) it.unshift({k:'c',r:p.r,ink:p.ink,w:p.weight*.8});
+    return it;
+  },
+  key:(p,fill)=>art(p,fill,[['M-6 -26L-6 96L6 96L6 91L34 91L34 75L22 75L22 66L34 66L34 50L6 50L6 -26Z','body'],['M-13 -27L13 -27L13 -16L-13 -16Z','body'],
+    [0,-57,30,'body'],[0,-57,18,'paper'],[-36,-57,6,'body'],[36,-57,6,'body'],[0,-93,6,'body']]),
+  hand:(p,fill)=>art(p,fill,[['M-30 94C-30 72 -45 58 -45 28L-45 -50C-45 -63 -26 -63 -26 -50L-26 -12Q-24 -8 -22 -12L-22 -76C-22 -89 -2 -89 -2 -76L-2 -14Q0 -10 2 -14L2 -82C2 -95 22 -95 22 -82L22 -12Q24 -8 26 -12L26 -62C26 -75 45 -75 45 -62L45 12C54 10 62 2 70 -10C79 -23 94 -15 88 -2C78 22 62 50 44 66C36 74 32 82 32 94Z','body'],
+    ['M-25 32Q0 8 25 32Q0 56 -25 32Z','line'],[0,32,7,'mark']]),
+  serpent(p,fill){ // the body thickens from the tail, at the top, clockwise to the head, which closes on it
+    const mid=82, at=(rr,a)=>polar(rr,a), h=a=>1.2+9.8*Math.min(1,(a-4)/190), out=[], inn=[];
+    for(let a=4;a<=338;a+=6){ out.push(at(mid+h(a),a)); inn.push(at(mid-h(a),a)); }
+    const path=a=>'M'+a.map(([x,y])=>`${f2(x)} ${f2(y)}`).join('L');
+    let scales=''; for(let a=64;a<=322;a+=9){ const t=h(a)*.62; scales+=path([at(mid+t,a-3),at(mid,a+2),at(mid-t,a-3)]); }
+    const head=path([[334,11],[340,15],[346,16],[351,13],[358,8.5],[363,5.5],[363,-5.5],[358,-8.5],[351,-13],[346,-16],[340,-15],[334,-11]].map(([a,t])=>at(mid+t,a)));
+    const [ex,ey]=at(mid+7,349);
+    return art(p,fill,[[path([...out,...inn.reverse()])+'Z','body'],[scales,'line',.6],[head+'Z',fill?'body':'paper'],[path([at(mid,363),at(mid-1,356),at(mid-3,350)]),'line',.8],[ex,ey,2.6,'mark']]);
+  },
+  chain(p,fill){ // links seen from the front and from the side in turn
+    const n=Math.max(2,Math.round(p.n)), L=200/(n*.72+.28), step=L*.72, face=[], side=[];
+    const link=(y,w,l)=>{ const b=Math.min(w,l/2); return `M${f2(-w)} ${f2(y-l/2+b)}C${f2(-w)} ${f2(y-l/2-b*.33)} ${f2(w)} ${f2(y-l/2-b*.33)} ${f2(w)} ${f2(y-l/2+b)}L${f2(w)} ${f2(y+l/2-b)}C${f2(w)} ${f2(y+l/2+b*.33)} ${f2(-w)} ${f2(y+l/2+b*.33)} ${f2(-w)} ${f2(y+l/2-b)}Z`; };
+    for(let i=0;i<n;i++){ const y=-100+L/2+i*step, w=L*.3, t=L*.11;
+      if(i%2) side.push([link(y,t*.62,L),fill?'body':'paper']); else face.push([link(y,w,L)+link(y,w-t,L-2*t),'body',1,'evenodd']); }
+    return art(p,fill,[...face,...side]);
+  },
+  dagger:(p,fill)=>art(p,fill,[['M-10 -30L-10 58L0 99L10 58L10 -30Z','body'],['M0 -26L0 80','line',.6],['M-5 -80L5 -80L6 -38L-6 -38Z','body'],['M-5 -70L5 -66M-5 -60L5 -56M-6 -50L6 -46','line',.7],
+    ['M-38 -42C-20 -34 20 -34 38 -42L38 -31C20 -24 -20 -24 -38 -31Z','body'],[0,-89,10,'body']]),
+  tree(p){
+    const tw=['','',''], tips=[];
+    const grow=(x,y,l,a,lv,down)=>{ const [dx,dy]=polar(l,a), X=x+dx, Y=y+dy, b=polar(l*.18,a+90); tw[lv]+=`M${f2(x)} ${f2(y)}Q${f2(x+dx/2+b[0])} ${f2(y+dy/2+b[1])} ${f2(X)} ${f2(Y)}`;
+      if(lv<2) (lv||down?[-24,24]:[-30,0,30]).forEach(t=>grow(X,Y,l*(down?.72:.74),a+t,lv+1,down)); else if(!down) tips.push([X,Y,4.5,'mark']); };
+    [-52,-18,18,52].forEach(a=>grow(0,-8,40*(Math.abs(a)>30?.95:1),a,0,false)); [130,162,198,230].forEach(a=>grow(0,48,24,a,0,true));
+    return art(p,null,[['M-5 -10C-4 12 -6 34 -12 50M5 -10C4 12 6 34 12 50M0 -8L0 46','line',1.2],[tw[0],'line',1.3],[tw[1],'line',.9],[tw[2],'line',.6],...tips]);
+  },
+  skull:(p,fill)=>art(p,fill,[['M0 -90C46 -90 72 -58 68 -18C66 2 55 10 49 22C47 34 44 40 32 44L30 78C18 87 -18 87 -30 78L-32 44C-44 40 -47 34 -49 22C-55 10 -66 2 -68 -18C-72 -58 -46 -90 0 -90Z','body'],
+    ['M12 -8C14 -27 44 -29 49 -10C51 8 37 18 25 14C14 12 10 4 12 -8Z','mark'],['M-12 -8C-14 -27 -44 -29 -49 -10C-51 8 -37 18 -25 14C-14 12 -10 4 -12 -8Z','mark'],['M0 14L9 32C4 36 2 30 0 30C-2 30 -4 36 -9 32Z','mark'],
+    ['M-31 60Q0 67 31 60M-19 50L-19 79M-6 51L-6 82M6 51L6 82M19 50L19 79','line',.7]]),
+  hourglass:(p,fill)=>art(p,fill,[['M-40 -84L-40 84M40 -84L40 84','post'],['M-32 -84C-32 -40 -5 -20 -4 0C-5 20 -32 40 -32 84L32 84C32 40 5 20 4 0C5 -20 32 -40 32 -84Z','glass'],
+    ['M-24 -46Q0 -40 24 -46C18 -26 5 -14 2.5 -2L-2.5 -2C-5 -14 -18 -26 -24 -46Z','ink'],['M-28 82C-20 64 -6 58 0 48C6 58 20 64 28 82Z','ink'],['M0 0L0 50','glass',.7],
+    ['M-48 -96L48 -96L48 -84L-48 -84Z','body'],['M-48 84L48 84L48 96L-48 96Z','body']])
 };
+/* Figures drawn on a grid of 100 about the centre. Parts: [path, role, weight, fill rule] or [x, y, radius, role].
+   body: takes the figure's fill; mark: ink (parchment when the figure is solid); ink: always ink; line: a stroke; glass: a stroke, never reversed; paper: hides what is beneath */
+function art(p,fill,parts){
+  const z=p.r/100, solid=fill===p.ink, inside=solid?'paper':p.ink, tr={x:0,y:0,a:p.rot||0};
+  return parts.map(q=>{
+    const round=typeof q[0]==='number', role=round?q[3]:q[1], w=p.weight*(round?1:q[2]||1);
+    const look=role==='mark'?{ink:p.ink,w:0,fill:inside}:role==='ink'?{ink:p.ink,w:0,fill:p.ink}:role==='glass'?{ink:p.ink,w}:role==='paper'?{ink:p.ink,w,fill:'paper'}:role==='line'?{ink:inside,w}:role==='post'?{ink:p.ink,w:w*1.5}:{ink:p.ink,w,fill};
+    if(round){ const [x,y]=polar(Math.hypot(q[0],q[1])*z,angleOf([q[0],q[1]])+tr.a); return {k:'c',x,y,r:q[2]*z,...look}; }
+    return {k:'p',d:q[0].replace(/-?\d*\.?\d+/g,v=>f2(v*z)),tr,rule:q[3],...look};
+  });
+}
+
+/* A sign left out of the circle (a players' copy, or "_" in the words). blankAs: how its place looks */
+const BLANKS=[['dots','A dotted circle'],['empty','Nothing at all'],['scraped','Scraped away'],['blot','An ink blot']];
+function blankItems(p,x,y,size){
+  if(p.blankAs==='empty') return [];
+  if(p.blankAs!=='scraped'&&p.blankAs!=='blot') return [{k:'c',x,y,r:size*.4,ink:p.ink,w:Math.max(.9,Math.min(3,size*.04)),dash:'dot'}];
+  const R=makeRng(`${f2(x)}|${f2(y)}|blank`), rnd=(a,b)=>a+(b-a)*R.next();
+  if(p.blankAs==='blot'){
+    const rim=[...Array(24)].map((_,i)=>polar(size*rnd(.36,.5),i*15)), mid=(a,b)=>`${f2((a[0]+b[0])/2)} ${f2((a[1]+b[1])/2)}`;
+    let d=`M${mid(rim[23],rim[0])}`; rim.forEach((q,i)=>{ d+=`Q${f2(q[0])} ${f2(q[1])} ${mid(q,rim[(i+1)%24])}`; });
+    return [{k:'p',d:d+'Z',tr:{x,y,a:0},ink:p.ink,w:0,fill:p.ink},{k:'c',x:x+size*rnd(.5,.7),y:y+size*rnd(-.3,.3),r:size*.06,ink:p.ink,w:0,fill:p.ink}];
+  }
+  let d=''; for(let i=0;i<9;i++){ const v=(i/8-.5)*size*.85, h=Math.sqrt(Math.max(0,size*size*.2-v*v)); d+=`M${f2(-h*rnd(.7,1.1))} ${f2(v+rnd(-2,2))}L${f2(h*rnd(.7,1.1))} ${f2(v+rnd(-2,2))}`; }
+  return [{k:'p',d,tr:{x,y,a:rnd(-40,40)},ink:p.ink,w:Math.max(.8,size*.05),o:.28}];
+}
+/* `signs`: the signs of a ring one by one ("8 9 - 11"), "-" being a blank. Empty: in order, from `offset` */
+function signAt(p,i){
+  const own=String(p.signs||'').trim(); if(!own) return p.offset+i;
+  const list=own.split(/\s+/), q=list[i%list.length]; return /^\d+$/.test(q)?+q:null;
+}
+const wordsSeq=p=>p.asDrawn?Array.from(p.text):translitSeq(p.text,p.script,p.classical);   // asDrawn: the text is already in the letters of its script
 
 const RENDER = {
   circle(p){
+    if(p.open>0){ // an arc: the circle without its opening
+      const a=p.openAt+p.open/2, b=p.openAt+360-p.open/2;
+      const arc=(r,w)=>{ const [x1,y1]=polar(r,a),[x2,y2]=polar(r,b); return {k:'p',d:`M${f2(x1)} ${f2(y1)}A${f2(r)} ${f2(r)} 0 ${p.open<180?1:0} 1 ${f2(x2)} ${f2(y2)}`,ink:p.ink,w,dash:p.dash}; };
+      return [arc(p.r,p.weight),...(p.double?[arc(Math.max(1,p.r-p.gap),Math.max(.5,p.weight*.55))]:[])];
+    }
     const it=[{k:'c',r:p.r,ink:p.ink,w:p.weight,dash:p.dash}];
     if(p.double) it.push({k:'c',r:Math.max(1,p.r-p.gap),ink:p.ink,w:Math.max(.5,p.weight*.55),dash:p.dash});
     return it;
   },
   inscription(p){
     const S=SETS[p.script]; const it=[];
-    const seq=translitSeq(p.text,p.script,p.classical);
+    const seq=wordsSeq(p);
     const half=p.size*.74;
     if(p.frame){
       it.push({k:'p',d:circlePath(p.r+half)+circlePath(Math.max(1,p.r-half)),fill:'paper',rule:'evenodd'});
@@ -576,8 +777,9 @@ const RENDER = {
       if(ch===' ') return;
       const a = p.dir==='in' ? 180-(start+i*step) : start+i*step;
       const [x,y]=polar(p.r,a);
+      if(ch==='_'){ it.push(...blankItems(p,x,y,size)); return; }
       it.push({k:'t',s:ch,x,y,a:p.dir==='in'?a+180:a,size,font:S.font,ink:p.ink,
-        line:p.script==='ogham'||!marks.has(ch)?p.script:null});
+        line:p.script==='ogham'||!marks.has(ch)?p.script:null,sign:p.fill==='repeat'?i%(seq.length+Array.from(S.rep).length+2):i-Array.from(p.script==='ogham'?'᚛':S.rep).length-1});
     });
     return it;
   },
@@ -607,7 +809,8 @@ const RENDER = {
       if(p.frame==='diamond') it.push({k:'p',d:`M0 ${f2(-s)}L${f2(s)} 0L0 ${f2(s)}L${f2(-s)} 0Z`,tr:{x,y,a},ink:p.ink,w:p.weight*.8,fill:'paper'});
       if(p.frame==='square'){ const q=s*.78; it.push({k:'p',d:`M${f2(-q)} ${f2(-q)}H${f2(q)}V${f2(q)}H${f2(-q)}Z`,tr:{x,y,a:fa},ink:p.ink,w:p.weight*.8,fill:'paper'}); }
       if(p.frame==='shield'){ const q=s*.75; it.push({k:'p',d:`M${f2(-q)} ${f2(-q*.95)}H${f2(q)}V${f2(q*.1)}C${f2(q)} ${f2(q*.75)} ${f2(q*.35)} ${f2(q*1.05)} 0 ${f2(q*1.25)}C${f2(-q*.35)} ${f2(q*1.05)} ${f2(-q)} ${f2(q*.75)} ${f2(-q)} ${f2(q*.1)}Z`,tr:{x,y,a:fa},ink:p.ink,w:p.weight*.8,fill:'paper'}); }
-      it.push({k:'t',s:glyphChar(p.set,p.offset+i),x,y,a:fa,size:p.size*(p.frame==='none'?1:.74),font:S.font,ink:p.ink});
+      const g=signAt(p,i), size=p.size*(p.frame==='none'?1:.74);
+      if(g===null) it.push(...blankItems(p,x,y,size)); else it.push({k:'t',s:glyphChar(p.set,g),x,y,a:fa,size,font:S.font,ink:p.ink,sign:i});
     }
     return it;
   },
@@ -683,7 +886,8 @@ const RENDER = {
       const a=p.rot+i*360/p.count; const [x,y]=polar(p.r,a);
       it.push({k:'c',x,y,r:p.size,ink:p.ink,w:p.weight,fill:'paper'});
       if(p.double) it.push({k:'c',x,y,r:p.size*.78,ink:p.ink,w:p.weight*.6});
-      if(p.set!=='none') it.push({k:'t',s:glyphChar(p.set,p.offset+i),x,y,a:0,size:p.size*(p.double?.95:1.12),font:SETS[p.set].font,ink:p.ink});
+      const g=signAt(p,i), size=p.size*(p.double?.95:1.12);
+      if(p.set!=='none') it.push(...(g===null?blankItems(p,x,y,size):[{k:'t',s:glyphChar(p.set,g),x,y,a:0,size,font:SETS[p.set].font,ink:p.ink,sign:i}]));
     }
     return it;
   },
@@ -691,10 +895,146 @@ const RENDER = {
     const it=[];
     for(let i=p.frames-1;i>=0;i--) it.push({k:'c',r:p.size+i*11,ink:p.ink,w:i===0?p.weight:p.weight*.6,fill:i===0?'paper':null});
     if(p.frames===0) it.push({k:'c',r:p.size,ink:p.ink,w:0,fill:'paper'});
-    it.push({k:'t',s:glyphChar(p.set,p.index),x:0,y:0,a:0,size:p.size*1.2,font:SETS[p.set].font,ink:p.ink});
+    if(p.blank) it.push(...blankItems(p,0,0,p.size*1.2));
+    else it.push({k:'t',s:glyphChar(p.set,p.index),x:0,y:0,a:0,size:p.size*1.2,font:SETS[p.set].font,ink:p.ink,sign:0});
     return it;
+  },
+  inner(p){
+    const at=spotsOf('inner',p), it=[], line=(a,b)=>`M${f2(a[0])} ${f2(a[1])}L${f2(b[0])} ${f2(b[1])}`;
+    if(p.link==='ring') it.push({k:'c',r:p.dist,ink:p.ink,w:p.weight});
+    if(p.link==='centre'||(p.link==='line'&&at.length===1)) it.push({k:'p',d:at.map(s=>line([0,0],s)).join(''),ink:p.ink,w:p.weight});
+    else if(p.link==='line') it.push({k:'p',d:at.map((s,i)=>at.length===2&&i?'':line(s,at[(i+1)%at.length])).join(''),ink:p.ink,w:p.weight});
+    if(p.own) it.push(...ownCircles(p,at)); else at.forEach(([x,y],i)=>it.push(...placeItems(smallCircle(p,p.alike?0:i),x,y)));
+    return it;
+  },
+  symbol(p){
+    const [x,y]=polar(p.dist,p.ang), s=p.size, it=[], fr=p.frame, R=s*1.35;
+    if(fr==='diamond') it.push({k:'p',d:`M0 ${f2(-R*1.15)}L${f2(R*1.15)} 0L0 ${f2(R*1.15)}L${f2(-R*1.15)} 0Z`,ink:p.ink,w:p.weight,fill:p.hide?'paper':null});
+    else { if(fr!=='none'||p.hide) it.push({k:'c',r:fr==='none'?s*(p.what==='sign'?.8:1.08):R,ink:p.ink,w:fr==='none'?0:p.weight,fill:!p.hide?null:fr==='none'?'cut':'paper'});
+      if(fr==='double') it.push({k:'c',r:R*.88,ink:p.ink,w:p.weight*.6}); }
+    if(p.what==='shape') it.push(...RENDER.star(symbolShape(p)));
+    else if(p.blank) it.push(...blankItems(p,0,0,s*1.3));
+    else it.push({k:'t',s:glyphChar(p.set,p.index),x:0,y:0,a:0,size:s*1.3,font:SETS[p.set].font,ink:p.ink,sign:0,...(p.outline?{open:true,w:p.weight,fill:null}:{})});
+    return placeItems(it,x,y,p.rot);
+  },
+  line(p){
+    const {pts,twigs}=linePoints(p), it=[], path=a=>'M'+a.map(([x,y])=>`${f2(x)} ${f2(y)}`).join('L');
+    const dir=(i,a=pts)=>{ const [x1,y1]=a[Math.max(0,i-1)],[x2,y2]=a[Math.min(a.length-1,i+1)], L=Math.hypot(x2-x1,y2-y1)||1; return [(x2-x1)/L,(y2-y1)/L]; };
+    if(p.gap>0){ // a ribbon along the line: what is drawn beneath is cut there
+      const h=p.gap/2, side=s=>pts.map(([x,y],i)=>{ const [dx,dy]=dir(i); return [x-dy*h*s,y+dx*h*s]; });
+      it.push({k:'p',d:path([...side(1),...side(-1).reverse()])+'Z',fill:'cut'});
+    }
+    if(!p.draw) return it;
+    it.push({k:'p',d:path(pts),ink:p.ink,w:p.weight});
+    if(twigs.length) it.push({k:'p',d:twigs.map(path).join(''),ink:p.ink,w:p.weight*.6});
+    if(p.ends!=='none') [0,pts.length-1].forEach(i=>{ const [x,y]=pts[i], s=Math.max(5,p.weight*3.5);
+      if(p.ends==='dots') it.push({k:'c',x,y,r:s*.8,ink:p.ink,w:0,fill:p.ink});
+      else { const [dx,dy]=dir(i), a=Math.atan2(dx,-dy)*180/Math.PI+(i?0:180); it.push({k:'p',d:`M0 ${f2(-s*2)}L${f2(s)} ${f2(s*.6)}L0 0L${f2(-s)} ${f2(s*.6)}Z`,tr:{x,y,a},ink:p.ink,w:p.weight*.5,fill:p.ink}); } });
+    return it;
+  },
+  /* Bloodstain: ordinary shapes. Faded: one item `fade`, soft `blots` [x, y, radius, strength] and hard `flecks` that wear the
+     ink away. Smudged: one item `smear`, the drawing beneath dragged by dx, dy within its `blots`. */
+  wear(p){
+    const R=makeRng(`${p.seed}|wear|${p.kind}`), [x,y]=polar(p.dist,p.ang), s=p.size, f=p.force/100, rnd=(a,b)=>a+(b-a)*R.next();
+    if(p.kind==='blood'){
+      // the pool: a few slow waves, and fingers on the side the blood flew to
+      const waves=[[2,.05],[3,.05],[5,.025],[9,.012]].map(([k,h])=>[k,h,rnd(0,360)]), fingers=[...Array(9)].map(()=>[p.rot+(R.chance(.8)?rnd(-55,55):rnd(-180,180)),rnd(.06,.3),rnd(3.5,7)]);
+      const rim=[...Array(120)].map((_,i)=>{ const a=i*3; return .5+waves.reduce((t,[k,h,o])=>t+h*Math.sin(rad(k*a+o)),0)+fingers.reduce((t,[c,h,w])=>{ const d=((a-c+540)%360+360)%360-180; return t+h*Math.exp(-d*d/(2*w*w)); },0); });
+      const blob=z=>'M'+rim.map((q,i)=>polar((q-z)*s,i*3).map(f2).join(' ')).join('L')+'Z';
+      let drops=''; for(let i=0;i<60;i++){ // drops thrown the same way, longer and smaller the further they fly
+        const a=p.rot+(R.chance(.8)?rnd(-42,42):rnd(-180,180)), far=rnd(.68,1.6), q=s*(.007+.05*R.next()**3)*(1.9-far*.7), l=q*rnd(1,.6+far), t=q*rnd(0,far*2.2)*(R.chance(.5)?1:0), [cx,cy]=polar(s*far,a), [ux,uy]=polar(1,a), P=(u,v)=>`${f2(cx+ux*u-uy*v)} ${f2(cy+uy*u+ux*v)}`;
+        drops+=`M${P(l,0)}C${P(l,q*1.3)} ${P(-l,q*1.3)} ${P(-l-t,0)}C${P(-l,-q*1.3)} ${P(l,-q*1.3)} ${P(l,0)}Z`; }
+      const tr={x,y,a:0}, o=.25+f*.55;
+      return [{k:'p',d:blob(0)+drops,tr,fill:'blood',o},{k:'p',d:blob(0)+blob(.022),tr,rule:'evenodd',fill:'blood',o:o*.6}];
+    }
+    if(p.kind==='smudge'){
+      const L=10+f*34, [dx,dy]=polar(L,p.rot), [ux,uy]=polar(1,p.rot);
+      const blots=[-.5,-.25,0,.25,.5].map(t=>{ const v=rnd(-.14,.14)*s; return [x+ux*t*s-uy*v,y+uy*t*s+ux*v,s*rnd(.42,.58)*(1.1-Math.abs(t)*.6),.95]; });
+      return [{k:'smear',fill:'cut',dx,dy,o:.16+f*.2,wipe:.25+f*.4,blots}];
+    }
+    const blots=[[x,y,s,f*.6]], flecks=[]; // evenly over the area: square root of the distance
+    for(let i=0;i<12;i++){ const [bx,by]=polar(s*.75*Math.sqrt(R.next()),rnd(0,360)); blots.push([x+bx,y+by,s*rnd(.18,.42),f*rnd(.35,.9)]); }
+    for(let i=0,n=Math.round(Math.min(420,s*1.6)*f);i<n;i++){ const [bx,by]=polar(s*.85*Math.sqrt(R.next()),rnd(0,360)); flecks.push([x+bx,y+by,rnd(.7,3.2)]); }
+    return [{k:'fade',fill:'cut',blots,flecks}];
   }
 };
+// the same drawing without its paper: the lines beneath stop there all the same (cut), or run on (none)
+PAPERED.forEach(t=>{ const draw=RENDER[t]; RENDER[t]=p=>{ const list=draw.call(RENDER,p); if(!p.back||p.back==='paper') return list;
+  return list.flatMap(it=>it.fill!=='paper'&&it.fill!=='cut'?[it]:[...(p.back==='cut'?[{...it,w:0,fill:'cut'}]:[]),...(it.w>0?[{...it,fill:null}]:[])]); }; });
+/* ----- off-centre elements ----- */
+const angleOf=([x,y])=>Math.atan2(x,-y)*180/Math.PI;
+// Where the element stands: [[x, y, radius], …]
+function spotsOf(type,p){
+  if(type==='inner'){ const n=Math.max(1,Math.min(12,Math.round(p.count))); return [...Array(n)].map((_,i)=>[...polar(p.dist,p.ang+i*360/n),p.r]); }
+  if(type==='symbol') return [[...polar(p.dist,p.ang),p.size*(p.frame==='none'?.9:1.4)]];
+  if(type==='line') return [[...polar(p.dist,p.ang),0]];
+  if(type==='wear') return [[...polar(p.dist,p.ang),p.kind==='blood'?p.size*.6:Math.min(p.size,40)]]; // a large faded area must not catch every click
+  return [];
+}
+// Items drawn about the centre, moved to x, y and turned by a
+function placeItems(items,x,y,a=0){
+  const c=Math.cos(rad(a)), s=Math.sin(rad(a)), go=(u=0,v=0)=>[x+u*c-v*s,y+u*s+v*c];
+  return items.map(it=>{
+    if(it.k==='p'){ const t=it.tr||{x:0,y:0,a:0}, [tx,ty]=go(t.x,t.y); return {...it,tr:{...t,x:tx,y:ty,a:t.a+a}}; }
+    const [px,py]=go(it.x,it.y); return {...it,x:px,y:py,...(it.k==='t'?{a:it.a+a}:{})};
+  });
+}
+/* One small circle, about the centre: rim, band of words or signs, figure, sign at its heart.
+   Drawn for its size (a big circle scaled down would be too fine to read). `layer`: hides
+   what the small circle has already drawn beneath it. */
+function smallCircle(p,i){
+  const A=archById(p.style), R=makeRng(`${p.seed}|inner|${A.id}|${i}`), r=Math.max(10,p.r), w=p.weight, ink=p.ink, it=[], second=ink==='gilt'?'primary':'gilt';
+  it.push({k:'c',r,ink,w:w*1.3,fill:p.hide?'paper':null});
+  const rim=r-Math.max(4,r*.045); it.push({k:'c',r:rim,ink,w:w*.6});
+  const [n,k]=R.pick(A.stars), size=Math.max(9,Math.min(24,r*.15)), mid=rim-size*.85, edge=mid-size*.85;
+  const script=A.script, fits=t=>translitSeq(t,script,true).length+4<=2*Math.PI*mid/(size*SETS[script].adv);
+  const words=String(p.text||'').trim()?[p.text]:A.phrases.filter(fits), useWords=!!String(p.text||'').trim()||(words.length&&R.chance(.6)), phrase=words.length?R.pick(words):'';
+  if(useWords) it.push(...RENDER.inscription({text:phrase,script,classical:true,r:mid,size,fill:'repeat',dir:'out',frame:false,weight:w,ink:second}));
+  else it.push(...RENDER.glyphs({r:mid,count:R.pick([6,7,8,9,12]),set:R.pick(A.sets),size,offset:R.int(0,20),band:false,frame:'none',orient:'radial',weight:w,ink:second}));
+  it.push({k:'c',r:edge,ink,w});
+  it.push(...RENDER.star({shape:'star',r:edge,n,k,rot:R.chance(.5)?0:180/n,weight:w,fillMode:'none',ink}));
+  const core=edge*R.pick([.3,.34,.38]);
+  it.push({k:'c',r:core,ink,w,fill:'paper',layer:true});
+  it.push({k:'t',s:glyphChar(A.core[0],0),x:0,y:0,a:0,size:core*1.25,font:'',ink});
+  const set=R.pick(A.core); Object.assign(it[it.length-1],{s:glyphChar(set,R.int(0,20)),font:SETS[set].font});
+  return it;
+}
+/* One of your own circles as an inner circle: `own` = {rings, weight, inks}, drawn to the size asked for.
+   Its lines are thinned less than it is shrunk, so that they still show. Its faded and smeared areas are left
+   out: they would wear the circle around it too. */
+function ownCircles(p,at){
+  const o=p.own, s=p.r/Math.max(1,...o.rings.map(r=>REACH[r.type](r.p))), lw=Math.sqrt(s)*o.weight*p.weight/1.5, out=[];
+  const small=it=>it.k==='p'?{...it,tr:{x:(it.tr?it.tr.x:0)*s,y:(it.tr?it.tr.y:0)*s,a:it.tr?it.tr.a:0,s:s*((it.tr||{}).s||1)},w:(it.w||0)*lw}:{...it,x:(it.x||0)*s,y:(it.y||0)*s,w:(it.w||0)*lw,...(it.k==='c'?{r:it.r*s}:{size:it.size*s})};
+  const layers=o.rings.map(r=>{ const hue=k=>k==='custom'?r.p.color:p.ownInks&&o.inks[k]||k;
+    return RENDER[r.type](r.p).filter(it=>it.k!=='fade'&&it.k!=='smear').map(it=>({...small(it),ink:hue(it.ink),fill:p.hide&&it.fill==='cut'?'paper':hue(it.fill)})); });   // (a line cut on a blank ground: the ground shows)
+  if(p.hide) layers.unshift([{k:'c',r:p.r,w:0,ink:null,fill:'paper'}]);
+  // ring by ring over all the circles, unless they overlap: then one circle after the other
+  const apart=at.length<2||2*p.dist*Math.sin(Math.PI/at.length)>=2*p.r;
+  (apart?[at]:at.map(q=>[q])).forEach(spots=>layers.forEach(items=>{
+    const list=spots.flatMap(([x,y])=>placeItems(items,x,y,p.rot)); if(list.some(it=>it.fill==='paper'||it.fill==='cut')) list[0]={...list[0],layer:true};
+    out.push(...list); }));
+  return out;
+}
+// What is kept of a circle for that: what is drawn, and its three inks. No seed, no name, no hidden ring.
+function innerOf(st){
+  const A=archById(st.inkArch), inks=Object.fromEntries(['primary','gilt','ink'].map(k=>[k,(st.inkOverride||{})[k]||A.inks[k][0]]));
+  return cleanOwn({rings:JSON.parse(JSON.stringify(st.rings)),weight:st.weight,inks},0);
+}
+// all the rings of a circle, those of its inner circles too
+const allRings=rings=>rings.flatMap(r=>[r,...(r.p.own?allRings(r.p.own.rings):[])]);
+// The points of a breaking line, and the small side cracks of a crack
+function linePoints(p){
+  const [cx,cy]=polar(p.dist,p.ang), L=p.len, c=Math.cos(rad(p.rot-90)), s=Math.sin(rad(p.rot-90)), to=([u,v])=>[cx+u*c-v*s,cy+u*s+v*c];
+  if(p.shape==='arc'){ // `bend` 100 = half a circle
+    const sag=L/2*Math.min(1,Math.max(.01,p.bend/100)), R=(L*L/4+sag*sag)/(2*sag), half=Math.asin(Math.min(1,L/2/R));
+    return {pts:[...Array(41)].map((_,i)=>{ const t=-half+half*i/20; return to([R*Math.sin(t),R-sag-R*Math.cos(t)]); }),twigs:[]};
+  }
+  if(p.shape!=='crack') return {pts:[to([-L/2,0]),to([L/2,0])],twigs:[]};
+  const R=makeRng(`${p.seed}|crack`), n=Math.max(4,Math.round(L/38)), amp=p.bend*.4, raw=[], twigs=[];
+  for(let i=0;i<=n;i++){ const end=i===0||i===n; raw.push([-L/2+L*(i+(end?0:(R.next()-.5)*.7))/n, end?0:(R.next()-.5)*2*amp]); }
+  for(let i=1;i<n;i++) if(R.chance(.3)){ const [u,v]=raw[i], up=R.chance(.5)?1:-1, a=R.int(14,34), b=R.int(8,24); twigs.push([[u,v],[u+a*.6,v+up*a],[u+a*.6+b,v+up*(a+b*.5)]].map(to)); }
+  return {pts:raw.map(to),twigs};
+}
 
 /* =====================================================================
    COLOUR
@@ -713,7 +1053,7 @@ function palette(st, mode, bg){
   }
   for(const k in FIXED_INKS) pal[k]=FIXED_INKS[k][mode==='light'?0:1];
   pal.paper = bg==='transparent' ? 'none' : PAPER[mode];
-  pal.wash = pal.primary;
+  pal.wash = pal.primary; pal.blood = mode==='light'?'#7a1410':'#a8261d';
   pal.mode = mode;
   return pal;
 }
@@ -731,7 +1071,7 @@ const DASH=(d,w)=>d==='dot'?`0 ${f2(w*3.2)}`:d==='dash'?`${f2(w*5)} ${f2(w*3.5)}
 const FONT_CSS_URL='https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;family=EB+Garamond&amp;family=Noto+Sans+Runic&amp;family=Noto+Sans+Ogham&amp;family=Noto+Sans+Symbols&amp;family=Noto+Sans+Symbols+2&amp;family=MedievalSharp&amp;family=Uncial+Antiqua&amp;family=Metamorphous&amp;family=UnifrakturMaguntia&amp;family=Noto+Sans+Glagolitic&amp;family=Noto+Sans+Gothic&amp;family=Noto+Sans+Phoenician&amp;family=Noto+Sans+Old+Italic&amp;display=swap';
 function usedUserFonts(st){
   const ids=new Set();
-  st.rings.forEach(r=>{ [r.p.script,r.p.set].forEach(s=>{ if(typeof s==='string'&&s.startsWith('font-')) ids.add(s.slice(5)); }); });
+  allRings(st.rings).forEach(r=>{ [r.p.script,r.p.set].forEach(s=>{ if(typeof s==='string'&&s.startsWith('font-')) ids.add(s.slice(5)); }); });
   return USER_FONTS.filter(f=>ids.has(f.id));
 }
 
@@ -748,7 +1088,7 @@ function inkBox(s,font){
   inkCtx.font=`100px ${font}`; inkCtx.textAlign='left'; inkCtx.textBaseline='alphabetic';
   const m=inkCtx.measureText(s);
   if(m.actualBoundingBoxAscent===undefined) return null;
-  const b={dx:(m.width+m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/200, top:m.actualBoundingBoxAscent/100, bottom:-m.actualBoundingBoxDescent/100};
+  const b={dx:(m.width+m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/200, top:m.actualBoundingBoxAscent/100, bottom:-m.actualBoundingBoxDescent/100, w:(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)/100};
   inkCache.set(key,b); return b;
 }
 /* Baseline shift that centres the letters of an alphabet, the same for all of them */
@@ -767,22 +1107,24 @@ function textShift(it){
   const b=inkBox(it.s,it.font); return b&&{x:b.dx*it.size,y:(b.top+b.bottom)/2*it.size};
 }
 
+// an ink is a role of the palette, or a colour of its own (in an inner circle)
+const inkOf=(pal,r)=>pal[r]||(/^#/.test(r)?pal.mode==='dark'?hexMix(r,'#f4ecd6',.45):r:'none');
 function itemSVG(it,pal,W,hit){
-  const col=r=>r==null?'none':pal[r]||'none';
+  const col=r=>r==null?'none':inkOf(pal,r);
   if(it.k==='c'){
     const w=it.w*W; const dash=it.dash&&it.dash!=='none'?DASH(it.dash,w):null;
     if(hit) return `<circle cx="${f2(it.x||0)}" cy="${f2(it.y||0)}" r="${f2(it.r)}" fill="none" stroke="transparent" stroke-width="${HIT}"/>`;
     return `<circle cx="${f2(it.x||0)}" cy="${f2(it.y||0)}" r="${f2(it.r)}" fill="${col(it.fill)}" stroke="${w>0?col(it.ink):'none'}" stroke-width="${f2(w)}"${dash?` stroke-dasharray="${dash}" stroke-linecap="round"`:''}/>`;
   }
   if(it.k==='p'){
-    const w=(it.w||0)*W; const dash=it.dash&&it.dash!=='none'?DASH(it.dash,w):null;
-    const tr=it.tr?` transform="translate(${f2(it.tr.x)} ${f2(it.tr.y)}) rotate(${f2(it.tr.a)})"`:'';
-    if(hit) return `<path d="${it.d}"${tr} fill="none" stroke="transparent" stroke-width="${HIT}"/>`;
-    return `<path d="${it.d}"${tr} fill="${col(it.fill)}"${it.rule?` fill-rule="${it.rule}"`:''} stroke="${w>0&&it.ink?col(it.ink):'none'}" stroke-width="${f2(w)}" stroke-linejoin="round" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+    const s=(it.tr||{}).s||1, w=(it.w||0)*W/s; const dash=it.dash&&it.dash!=='none'?DASH(it.dash,w):null;   // (the line itself is not scaled)
+    const tr=it.tr?` transform="translate(${f2(it.tr.x)} ${f2(it.tr.y)}) rotate(${f2(it.tr.a)})${s!==1?` scale(${+s.toFixed(4)})`:''}"`:'';
+    if(hit) return `<path d="${it.d}"${tr} fill="none" stroke="transparent" stroke-width="${f2(HIT/s)}"/>`;
+    return `<path d="${it.d}"${tr} fill="${col(it.fill)}"${it.rule?` fill-rule="${it.rule}"`:''} stroke="${w>0&&it.ink?col(it.ink):'none'}" stroke-width="${f2(w)}" stroke-linejoin="round" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}${it.o?` opacity="${f2(it.o)}"`:''}/>`;
   }
   if(it.k==='t'){
     const o=textShift(it);
-    return `<text x="${f2(it.x+(o?o.x:0))}" y="${f2(it.y+(o?o.y:0))}" font-family="${esc(it.font)}" font-size="${f2(it.size)}" fill="${col(it.ink)}" text-anchor="middle"${o?'':' dominant-baseline="central"'}${it.a?` transform="rotate(${f2(it.a)} ${f2(it.x)} ${f2(it.y)})"`:''}>${esc(it.s)}</text>`;
+    return `<text x="${f2(it.x+(o?o.x:0))}" y="${f2(it.y+(o?o.y:0))}" font-family="${esc(it.font)}" font-size="${f2(it.size)}" ${hit?`fill="transparent" stroke="transparent" stroke-width="${HIT}"`:it.open?`fill="${col(it.fill)}" stroke="${it.w>0?col(it.ink):'none'}" stroke-width="${f2(it.w*W)}" stroke-linejoin="round"`:`fill="${col(it.ink)}"`} text-anchor="middle"${o?'':' dominant-baseline="central"'}${it.a?` transform="rotate(${f2(it.a)} ${f2(it.x)} ${f2(it.y)})"`:''}>${esc(it.s)}</text>`;
   }
   return '';
 }
@@ -799,33 +1141,106 @@ const REACH={
     return p.r+(p.nodes&&p.shape==='star'?Math.max(3,p.weight*3.2):0);
   },
   spokes:p=>Math.max(p.r1,p.r2)+(p.style==='double'?p.weight:0), ticks:p=>p.r+(p.dir==='out'?p.len*1.8:p.dir==='both'?p.len*.9:0),
-  petals:p=>p.r+p.size, orbits:p=>p.r+p.size
+  petals:p=>p.r+p.size, orbits:p=>p.r+p.size,
+  inner:p=>p.dist+p.r, symbol:p=>p.dist+p.size*(p.frame==='diamond'?1.56:p.frame==='none'?1.1:1.35),
+  line:p=>{ const {pts,twigs}=linePoints(p); return Math.max(...[...pts,...twigs.flat()].map(([x,y])=>Math.hypot(x,y)))+(p.draw&&p.ends!=='none'?Math.max(5,p.weight*3.5)*2:0); },
+  wear:()=>0  // a stain runs off the edge of the picture
 };
 function halfWidth(st){
-  return Math.max(500,...st.rings.filter(r=>r.visible).map(r=>Math.ceil(REACH[r.type](r.p)+r.p.weight*(st.weight||1)/2+10)));
+  return Math.max(500,...st.rings.filter(r=>r.visible).map(r=>Math.ceil(REACH[r.type](r.p)+(r.p.weight||0)*(st.weight||1)/2+10)));
 }
+/* The drawing animation (`trace`: its length in seconds). Each ring has its turn, in the order of the stack: a sweep
+   uncovers it from the top round, a star is drawn stroke by stroke, a point of light going ahead. SMIL, so that it
+   also runs in a saved file, and so that a page can set its clock (svg.setCurrentTime). */
+const TRACE_SHARE={circle:.8,inscription:1.6,star:1.6,glyphs:1.4,spokes:1,ticks:.9,petals:1,orbits:1.2,core:.9,inner:1.3,symbol:.6,line:.5,wear:.6};
+function traceSlots(st,seconds){ // {ring id: [start, length]}; each ring starts when the one before is three quarters done
+  const list=st.rings.filter(r=>r.visible), out={}; let at=0, end=0;
+  list.forEach(r=>{ const d=TRACE_SHARE[r.type]; out[r.id]=[at,d]; end=at+d; at+=d*.75; });
+  for(const k in out) out[k]=out[k].map(v=>v*seconds/(end||1));
+  return out;
+}
+const traceTime=st=>Math.round(Math.min(14,2+st.rings.filter(r=>r.visible).reduce((a,r)=>a+TRACE_SHARE[r.type]*.6,0)));
 /* hit: also draws wide invisible strokes, so that thin lines are easy to click */
 const HIT=26;
-function sceneSVG(st,{mode='light',bg='none',anim=false,forExport=false,selected=null,thumb=false,hit=false}={}){
-  const pal=palette(st,mode,bg); const W=st.weight||1; const washId=thumb?`wash-${st.inkArch}`:'wash';
+const SOFT=[[0,1],[.45,.8],[.75,.3],[1,0]];   // how a soft blot fades towards its edge: [distance, strength]
+const smearSteps=e=>[...Array(12)].map((_,i)=>[e.dx*(i+1)/12,e.dy*(i+1)/12,e.o*(1-i/13)]);
+const appear=(s,at,dur)=>s?`<g opacity="0"><animate attributeName="opacity" to="1" begin="${f2(at)}s" dur="${f2(Math.max(.1,dur))}s" fill="freeze"/>${s}</g>`:'';
+/* How one ring is drawn over time: `of` wraps its drawing, `mask` goes into the defs */
+function sweep(ring,at,dur,id,box,H,pal){
+  const p=ring.p, spots=spotsOf(ring.type,p), [x,y]=spots.length===1?spots[0]:[0,0], back=p.spin==='-1', Q=H*2.2, end=f2(at+dur);
+  const pen=pal.mode==='dark'?'#fff3d0':pal[p.ink]&&pal[p.ink]!=='none'?pal[p.ink]:pal.ink, clock=`begin="${f2(at)}s" dur="${f2(dur)}s"`;
+  const light=move=>`<g opacity="0" pointer-events="none"><set attributeName="opacity" to="1" ${clock}/>${move}<circle r="13" fill="${pen}" opacity=".25"/><circle r="5" fill="${pen}"/></g>`;
+  if(ring.type==='wear') return {mask:'',of:(s,turn)=>appear(turn(s),at,dur)};
+  if(ring.type==='star'&&(p.shape||'star')==='star'){ // the strokes one after the other: only its own outline, the rest comes with it
+    return {mask:'',of:(s,turn)=>turn(s.replace(/<path d="([^"]*)"([^>]*?)fill="([^"]*)" stroke="(?!none|transparent)([^"]*)"([^>]*)\/>/,(_,d,a,fill,stroke,b)=>{
+      const lines=d.split(/(?=M)/).filter(Boolean), each=dur*.92/lines.length;
+      return (fill!=='none'?appear(`<path d="${d}"${a}fill="${fill}"/>`,at,dur*.3):'')+lines.map((q,i)=>{ const t=`begin="${f2(at+i*each)}s" dur="${f2(each)}s"`;
+        return `<path d="${q}"${a}fill="none" stroke="${stroke}"${b} pathLength="1" stroke-dasharray="1 1.1" stroke-dashoffset="1.04"><animate attributeName="stroke-dashoffset" from="1.04" to="0" ${t} fill="freeze"/></path><g opacity="0" pointer-events="none"><set attributeName="opacity" to="1" ${t}/><animateMotion path="${q}" ${t}/><circle r="13" fill="${pen}" opacity=".25"/><circle r="5" fill="${pen}"/></g>`; }).join(''); })
+      .replace(/<circle [^>]*stroke="(?!none|transparent)[^>]*\/>/g,m=>appear(m,at+dur*.75,dur*.25)))};
+  }
+  const r=ring.type==='inner'&&spots.length===1?p.r:ring.type==='symbol'?p.size:ring.type==='line'?0:p.r||p.r2||p.size||0;
+  return {mask:`<mask id="${id}" maskUnits="userSpaceOnUse" ${box}><g transform="translate(${f2(x)} ${f2(y)}) scale(${back?-1:1} 1) rotate(-90)"><circle r="${f2(Q/2)}" fill="none" stroke="#fff" stroke-width="${f2(Q)}" pathLength="1" stroke-dasharray="1 1.1" stroke-dashoffset="1.01"><animate attributeName="stroke-dashoffset" from="1.01" to="0" ${clock} fill="freeze"/></circle></g><rect ${box} fill="#fff" opacity="0"><set attributeName="opacity" to="1" begin="${end}s"/></rect></mask>`,
+    of:(s,turn)=>`<g mask="url(#${id})">${turn(s)}</g>`+(r?`<g transform="translate(${f2(x)} ${f2(y)})">${light(`<animateTransform attributeName="transform" type="rotate" from="0" to="${back?-360:360}" ${clock}/>`).replace(/<circle /g,`<circle cy="${f2(-r)}" `)}</g>`:'')};
+}
+function sceneSVG(st,{mode='light',bg='none',anim=false,forExport=false,selected=null,thumb=false,hit=false,fontCSS='',trace=0,key=''}={}){ // key: a word of its own for each circle, when a page shows several
+  const pal=palette(st,mode,bg); const W=st.weight||1; const washId=key?`wash-${key}`:thumb?`wash-${st.inkArch}`:'wash';
   const H=halfWidth(st), box=`x="${-H}" y="${-H}" width="${2*H}" height="${2*H}"`;
+  const cut=bg==='transparent'; let wash='', nMask=0, body0='', masks='', plain=null; // body0: the rings drawn so far; plain: the same without its smears, once there is one
   let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-H} ${-H} ${2*H} ${2*H}"${forExport?' width="1000" height="1000"':''}>`;
-  if(forExport) o+=`<style>@import url('${FONT_CSS_URL}');${usedUserFonts(st).map(f=>`@font-face{font-family:"${fontFamilyOf(f.id)}";src:url(data:${f.mime};base64,${f.b64});}`).join('')}</style>`;
+  if(forExport) o+=`<style>${fontCSS||`@import url('${FONT_CSS_URL}');`}${usedUserFonts(st).map(f=>`@font-face{font-family:"${fontFamilyOf(f.id)}";src:url(data:${f.mime};base64,${f.b64});}`).join('')}</style>`;
   o+=`<defs><radialGradient id="${washId}" r="0.5"><stop offset="0" stop-color="${pal.wash}" stop-opacity="${mode==='light'?.16:.22}"/><stop offset=".75" stop-color="${pal.wash}" stop-opacity="${mode==='light'?.05:.06}"/><stop offset="1" stop-color="${pal.wash}" stop-opacity="0"/></radialGradient>`;
   if(bg==='parchment') o+=`<radialGradient id="parch" r="0.71"><stop offset="0" stop-color="${PAPER.light}"/><stop offset=".68" stop-color="${PAPER.light}"/><stop offset="1" stop-color="#d4bc89"/></radialGradient>`;
-  o+='</defs>';
+  o+='@masks</defs>';
   if(bg==='parchment') o+=`<rect ${box} fill="url(#parch)"/>`;
   if(bg==='night') o+=`<rect ${box} fill="${PAPER.dark}"/>`;
-  if(st.wash!==false) o+=`<circle r="480" fill="url(#${washId})"/>`;
+  if(st.wash!==false) wash=`<circle r="480" fill="url(#${washId})"/>`;
+  const slots=trace?traceSlots(st,trace):null, still=s=>s;
+  if(slots) wash=appear(wash,0,trace*.6);
   for(const ring of st.rings){
     if(!ring.visible) continue;
-    const items=RENDER[ring.type](ring.p); const rp=ringPal(pal,ring.p);
-    const body=(hit?items.filter(it=>it.w>0&&it.ink).map(it=>itemSVG(it,rp,W,true)).join(''):'')+items.map(it=>itemSVG(it,rp,W)).join('');
-    const sp=+ring.p.spin;
-    const inner = (anim && sp) ? `<g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="${sp*360} 0 0" dur="${ring.p.period}s" repeatCount="indefinite"/>${body}</g>` : body;
-    o+=`<g${thumb?'':` data-ring="${ring.id}"`}${selected===ring.id?' class="sel"':''}>${inner}</g>`;
+    const all=RENDER[ring.type](ring.p), rp=ringPal(pal,ring.p), sp=+ring.p.spin;
+    const [t0,dt]=slots?slots[ring.id]:[0,0], shown=slots?s=>appear(s,t0,dt*.5):still;
+    const turn=s=>(anim && sp) ? `<g><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="${sp*360} 0 0" dur="${ring.p.period}s" repeatCount="indefinite"/>${s}</g>` : s;
+    const drawn=!slots?turn:s=>{ const id=`trace-${ring.id}-${nMask++}`, k=sweep(ring,t0,dt,id,box,H,pal); masks+=k.mask; return k.of(s,turn); };
+    const group=s=>s?`<g${thumb?'':` data-ring="${ring.id}"`}${selected===ring.id?' class="sel"':''}>${drawn(s)}</g>`:'';
+    const hits=hit?all.filter(it=>it.w>0&&it.ink).map(it=>itemSVG(it,rp,W,true)).join('')+spotsOf(ring.type,ring.p).map(([x,y,r])=>`<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="transparent"/>`).join(''):'';
+    // Holes in what is already drawn. A breaking line cuts the rings beneath it (not the wash);
+    // on a transparent picture the parchment parts are holes too: there is no paper to hide what is under them.
+    const holes=(list,role,andWash)=>{
+      if(!list.length) return;
+      const id=`cut-${ring.id}${thumb?'-t':''}-${nMask++}`;
+      masks+=`<mask id="${id}" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="#fff"/>${shown(turn(list.map(it=>itemSVG({...it,w:0},{[role]:'#000'},W)).join('')))}</mask>`;
+      const under=s=>`<g mask="url(#${id})">${s}</g>`; body0=under(body0); if(plain!==null) plain=under(plain); if(andWash&&wash) wash=`<g mask="url(#${id})">${wash}</g>`;
+    };
+    if(ring.type==='wear'&&all[0].k!=='p'){
+      const e=all[0], id=`wear-${ring.id}${thumb?'-t':''}`, c=([x,y,r,a],fill)=>`<circle cx="${f2(x)}" cy="${f2(y)}" r="${f2(r)}" fill="${fill}"${a?` fill-opacity="${f2(a)}"`:''}/>`;
+      const soft=(n,hex)=>`<radialGradient id="${id}-${n}">${SOFT.map(([at,a])=>`<stop offset="${at}" stop-color="${hex}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
+      const mask=(n,inner)=>`<mask id="${id}-${n}" maskUnits="userSpaceOnUse" ${box}>${inner}</mask>`;
+      const wipe=e.k==='smear'?e.blots.map(b=>[b[0],b[1],b[2],e.wipe]):e.blots, worn=s=>`<g mask="url(#${id}-m)">${s}</g>`;
+      masks+=soft('b','#000')+mask('m',`<rect ${box} fill="#fff"/>${shown(turn(wipe.map(b=>c(b,`url(#${id}-b)`)).join('')+(e.flecks||[]).map(b=>c(b,'#000')).join('')))}`);
+      if(e.k==='fade'){ body0=worn(body0); if(plain!==null) plain=worn(plain); }
+      else { // copies of the drawing, each a little further and fainter. They repeat `plain`, never another smear.
+        if(plain===null) body0=`<g id="${id}">${body0}</g>`; else masks+=`<g id="${id}">${plain}</g>`;
+        plain=`<use href="#${id}"/>`;
+        masks+=soft('w','#fff')+mask('s',shown(turn(e.blots.map(b=>c(b,`url(#${id}-w)`)).join(''))));
+        body0=worn(body0)+`<g mask="url(#${id}-s)" pointer-events="none">${smearSteps(e).map(([x,y,o])=>`<use href="#${id}" x="${f2(x)}" y="${f2(y)}" opacity="${f2(o)}"/>`).join('')}</g>`; }
+      const [x,y]=spotsOf('wear',ring.p)[0];
+      body0+=group(hits+(hit&&selected===ring.id?`<circle cx="${f2(x)}" cy="${f2(y)}" r="${ring.p.size}" fill="none" stroke="${pal.primary}" stroke-width="1.5" stroke-dasharray="6 6" opacity=".6"/>`:''));
+      continue;
+    }
+    const inOrder=!!ring.p.own&&all.some(it=>it.fill==='cut');   // a line that breaks one of its own rings, not only those beneath it
+    if(!inOrder) holes(all.filter(it=>it.fill==='cut'),'cut',false);
+    const items=inOrder?all:all.filter(it=>it.fill!=='cut'), draw=list=>list.filter(it=>it.fill!=='cut').map(it=>itemSVG(it,rp,W)).join('');
+    const put=(s,over='')=>{ body0+=group(over+s); if(plain!==null&&s) plain+=turn(s); };
+    if(!cut&&!inOrder){ put(draw(items),hits); continue; }
+    if(inOrder&&hits) put('',hits);
+    const layers=[[]]; items.forEach(it=>{ if(it.layer) layers.push([]); layers[layers.length-1].push(it); });
+    layers.forEach(list=>{ if(inOrder) holes(list.filter(it=>it.fill==='cut'),'cut',false);
+      const first=cut?list.findIndex(it=>it.fill==='paper'):-1;
+      if(first>=0){ put(draw(list.slice(0,first))); holes(list.filter(it=>it.fill==='paper'),'paper',true); list=list.slice(first); }
+      put(draw(list)); });
   }
-  return o+'</svg>';
+  return o.replace('@masks',()=>masks)+wash+body0+'</svg>';
 }
 
 /* =====================================================================
@@ -835,14 +1250,36 @@ async function ensureFonts(st){
   if(!document.fonts) return;
   const loads=[['600 40px Cinzel','ABC'],['40px "EB Garamond"','ΑΒΓ'],['40px "Noto Sans Runic"','ᚠᚢᚦ'],['40px "Noto Sans Ogham"','ᚁᚂ'],['40px "Noto Sans Symbols"','☉♈🜍'],['40px "Noto Sans Symbols 2"','✠⁘'],['40px "Uncial Antiqua"','AB'],['40px MedievalSharp','AB'],['40px Metamorphous','AB'],['40px UnifrakturMaguntia','Ab'],['40px "Noto Sans Glagolitic"','ⰀⰁ'],['40px "Noto Sans Gothic"','𐌰𐌱'],['40px "Noto Sans Phoenician"','𐤀𐤁'],['40px "Noto Sans Old Italic"','𐌀𐌁'],...USER_FONTS.map(f=>[`40px "${fontFamilyOf(f.id)}"`,'AB'])];
   // the web fonts come in slices: load the ones that hold this circle's own signs
-  if(st){ const by={}; st.rings.filter(r=>r.visible).forEach(r=>{ RENDER[r.type](r.p).forEach(it=>{ if(it.k==='t') (by[it.font]=by[it.font]||new Set()).add(it.s.replace(/\uFE0E/g,'')); });
-      if(r.type==='inscription'){ const S=SETS[r.p.script]; S.glyphs.forEach(gl=>(by[S.font]=by[S.font]||new Set()).add(S.lower?gl.c.toLowerCase():gl.c)); } });
+  if(st){ const by={}, whole=set=>{ const S=SETS[set]; S.glyphs.forEach(gl=>(by[S.font]=by[S.font]||new Set()).add(S.lower?gl.c.toLowerCase():gl.c)); };
+    st.rings.filter(r=>r.visible).forEach(r=>{ RENDER[r.type](r.p).forEach(it=>{ if(it.k==='t') (by[it.font]=by[it.font]||new Set()).add(it.s.replace(/\uFE0E/g,'')); if(it.line&&r.type==='inner') whole(it.line); });
+      if(r.type==='inscription') whole(r.p.script); });
     Object.entries(by).forEach(([f,s])=>loads.push([`40px ${f}`,[...s].join('')])); }
   await Promise.all(loads.map(([f,t])=>document.fonts.load(f,t).catch(()=>{})));
 }
-function drawCanvas(st,size,{mode,bg}){
+/* The letters a circle uses, as @font-face rules with the fonts inside: an SVG that needs nothing
+   from the web. Google Fonts cuts each font down to those letters. Throws when offline. */
+const WEB_FONTS={Cinzel:':wght@500'}; ['EB Garamond','UnifrakturMaguntia','Uncial Antiqua','MedievalSharp','Metamorphous','Noto Sans Runic','Noto Sans Ogham','Noto Sans Symbols','Noto Sans Symbols 2','Noto Sans Glagolitic','Noto Sans Gothic','Noto Sans Phoenician','Noto Sans Old Italic'].forEach(n=>{ WEB_FONTS[n]=''; });
+const fontCSSCache=new Map();
+async function svgFonts(st){
+  const by={};
+  st.rings.filter(r=>r.visible).forEach(r=>RENDER[r.type](r.p).forEach(it=>{ if(it.k!=='t') return;
+    it.font.split(',').map(n=>n.trim().replace(/"/g,'')).filter(n=>n in WEB_FONTS).forEach(n=>{ by[n]=by[n]||new Set(); Array.from(it.s.replace(/\uFE0E/g,'')).forEach(ch=>by[n].add(ch)); }); }));
+  const css=await Promise.all(Object.entries(by).map(async([name,chars])=>{
+    const url=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}${WEB_FONTS[name]}&text=${encodeURIComponent([...chars].sort().join(''))}`;
+    if(fontCSSCache.has(url)) return fontCSSCache.get(url);
+    const res=await fetch(url); if(!res.ok){ if(res.status===400) return ''; throw new Error('fonts'); }   // 400: none of these letters in that font
+    let text=(await res.text()).replace(/\/\*[^]*?\*\//g,'');
+    for(const [,src] of [...text.matchAll(/url\(([^)]+)\)/g)]){
+      const f=await fetch(src.replace(/["']/g,'')); if(!f.ok) throw new Error('fonts');
+      const b64=abToB64(await f.arrayBuffer()); text=text.replace(src,()=>`data:font/woff2;base64,${b64}`);
+    }
+    fontCSSCache.set(url,text); return text;
+  }));
+  return css.join('');
+}
+function drawCanvas(st,size,{mode,bg,pad=1}){ // pad: 1.2 leaves a fifth more room round it
   const cv=document.createElement('canvas'); cv.width=size; cv.height=size;
-  const c=cv.getContext('2d'); const pal=palette(st,mode,bg); const W=st.weight||1; const H=halfWidth(st);
+  const c=cv.getContext('2d'); const pal=palette(st,mode,bg); const W=st.weight||1; const H=halfWidth(st)*pad;
   c.setTransform(size/(2*H),0,0,size/(2*H),size/2,size/2);
   if(bg==='parchment'){ const gr=c.createRadialGradient(0,0,0,0,0,H*1.414); gr.addColorStop(0,PAPER.light); gr.addColorStop(.68,PAPER.light); gr.addColorStop(1,'#d4bc89'); c.fillStyle=gr; c.fillRect(-H,-H,2*H,2*H); }
   if(bg==='night'){ c.fillStyle=PAPER.dark; c.fillRect(-H,-H,2*H,2*H); }
@@ -850,36 +1287,97 @@ function drawCanvas(st,size,{mode,bg}){
     const rgba=(hex,al)=>`rgba(${parseInt(hex.slice(1,3),16)},${parseInt(hex.slice(3,5),16)},${parseInt(hex.slice(5,7),16)},${al})`;
     gr.addColorStop(0,rgba(pal.wash,a)); gr.addColorStop(.75,rgba(pal.wash,mode==='light'?.05:.06)); gr.addColorStop(1,rgba(pal.wash,0));
     c.fillStyle=gr; c.beginPath(); c.arc(0,0,480,0,Math.PI*2); c.fill(); }
+  // a breaking line or a bare sign cuts the rings, not the paper beneath: they are then drawn on a sheet of their own
+  const apart=st.rings.some(r=>r.visible&&OFF_CENTRE.includes(r.type)&&RENDER[r.type](r.p).some(it=>it.fill==='cut')); let k=c;
+  if(apart){ const sheet=document.createElement('canvas'); sheet.width=sheet.height=size; k=sheet.getContext('2d'); k.setTransform(c.getTransform()); }
   let rp=pal;
-  const col=r=>r==null?null:(rp[r]==='none'||!rp[r]?null:rp[r]);
+  const col=r=>{ const c=r==null?'none':inkOf(rp,r); return c==='none'?null:c; };
+  const erase=(ctx,it,path)=>{ ctx.save(); ctx.globalCompositeOperation='destination-out'; ctx.fillStyle='#000'; ctx.fill(path,it.rule||'nonzero'); ctx.restore(); };
+  const blots=(ctx,list,a)=>list.forEach(([x,y,r,f])=>{ const gr=ctx.createRadialGradient(x,y,0,x,y,r); SOFT.forEach(([at,v])=>gr.addColorStop(at,`rgba(0,0,0,${v*(a||f)})`)); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); });
+  const wear=(ctx,it)=>{
+    let smear=null;
+    if(it.k==='smear'){ const z=size/(2*H), sheet=()=>{ const s=document.createElement('canvas'); s.width=s.height=size; return s.getContext('2d'); };
+      smear=sheet(); smearSteps(it).forEach(([x,y,o])=>{ smear.globalAlpha=o; smear.drawImage(ctx.canvas,x*z,y*z); });
+      const area=sheet(); area.setTransform(ctx.getTransform()); blots(area,it.blots); smear.globalAlpha=1; smear.globalCompositeOperation='destination-in'; smear.drawImage(area.canvas,0,0); }
+    ctx.save(); ctx.globalCompositeOperation='destination-out'; blots(ctx,it.blots,it.wipe); ctx.fillStyle='#000';
+    (it.flecks||[]).forEach(([x,y,r])=>{ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }); ctx.restore();
+    if(smear){ ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.drawImage(smear.canvas,0,0); ctx.restore(); }
+  };
   for(const ring of st.rings){
     if(!ring.visible) continue;
     rp=ringPal(pal,ring.p);
     for(const it of RENDER[ring.type](ring.p)){
-      c.save();
-      if(it.k==='c'){
-        c.beginPath(); c.arc(it.x||0,it.y||0,it.r,0,Math.PI*2);
-        const fill=col(it.fill); if(fill){c.fillStyle=fill;c.fill();}
-        const w=it.w*W; if(w>0&&col(it.ink)){ c.lineWidth=w; c.strokeStyle=col(it.ink);
-          if(it.dash==='dot'){c.setLineDash([0.001,w*3.2]);c.lineCap='round';} else if(it.dash==='dash'){c.setLineDash([w*5,w*3.5]);c.lineCap='round';}
-          c.stroke(); }
-      } else if(it.k==='p'){
-        if(it.tr){ c.translate(it.tr.x,it.tr.y); c.rotate(rad(it.tr.a)); }
-        const path=new Path2D(it.d);
-        const fill=col(it.fill); if(fill){c.fillStyle=fill;c.fill(path,it.rule||'nonzero');}
-        const w=(it.w||0)*W; if(w>0&&it.ink&&col(it.ink)){ c.lineWidth=w; c.strokeStyle=col(it.ink); c.lineJoin='round'; c.lineCap='round';
-          if(it.dash==='dot') c.setLineDash([0.001,w*3.2]); else if(it.dash==='dash') c.setLineDash([w*5,w*3.5]);
-          c.stroke(path); }
-      } else if(it.k==='t'){
-        c.translate(it.x,it.y); if(it.a) c.rotate(rad(it.a));
+      if(it.k==='fade'||it.k==='smear'){ wear(k,it); continue; }
+      [k,...(apart?[c]:[])].forEach(ctx=>ctx.save());
+      if(it.k==='t'){
+        k.translate(it.x,it.y); if(it.a) k.rotate(rad(it.a));
         const o=textShift(it);
-        c.font=`${it.size}px ${it.font}`; c.textAlign='center'; c.textBaseline=o?'alphabetic':'middle'; c.fillStyle=col(it.ink);
-        c.fillText(it.s,o?o.x:0,o?o.y:0);
+        k.font=`${it.size}px ${it.font}`; k.textAlign='center'; k.textBaseline=o?'alphabetic':'middle'; k.fillStyle=col(it.ink);
+        const X=o?o.x:0, Y=o?o.y:0;
+        if(!it.open) k.fillText(it.s,X,Y);
+        else {
+          if(it.fill==='paper'&&bg==='transparent') [k,...(apart?[c]:[])].forEach(ctx=>{ ctx.setTransform(k.getTransform()); ctx.font=k.font; ctx.textAlign=k.textAlign; ctx.textBaseline=k.textBaseline; ctx.fillStyle='#000'; ctx.globalCompositeOperation='destination-out'; ctx.fillText(it.s,X,Y); ctx.globalCompositeOperation='source-over'; });
+          else if(col(it.fill)){ k.fillStyle=col(it.fill); k.fillText(it.s,X,Y); }
+          if(it.w>0){ k.lineWidth=it.w*W; k.lineJoin='round'; k.strokeStyle=col(it.ink); k.strokeText(it.s,X,Y); }
+        }
+      } else {
+        if(it.o) k.globalAlpha=it.o;
+        const path=it.k==='p'?new Path2D(it.d):new Path2D(); if(it.k==='c') path.arc(it.x||0,it.y||0,it.r,0,Math.PI*2);
+        if(it.tr) [k,...(apart?[c]:[])].forEach(ctx=>{ ctx.translate(it.tr.x,it.tr.y); ctx.rotate(rad(it.tr.a)); if(it.tr.s) ctx.scale(it.tr.s,it.tr.s); });
+        // on a transparent picture the parchment parts are holes, so that they still hide the lines beneath
+        if(it.fill==='cut') erase(k,it,path);
+        else if(it.fill==='paper'&&bg==='transparent'){ erase(k,it,path); if(apart) erase(c,it,path); }
+        else if(col(it.fill)){ k.fillStyle=col(it.fill); k.fill(path,it.rule||'nonzero'); }
+        const w=(it.w||0)*W/((it.tr||{}).s||1); if(w>0&&it.ink&&col(it.ink)){ k.lineWidth=w; k.strokeStyle=col(it.ink); if(it.k==='p'){ k.lineJoin='round'; k.lineCap='round'; }
+          if(it.dash==='dot'){ k.setLineDash([0.001,w*3.2]); k.lineCap='round'; } else if(it.dash==='dash'){ k.setLineDash([w*5,w*3.5]); k.lineCap='round'; }
+          k.stroke(path); }
       }
-      c.restore();
+      [k,...(apart?[c]:[])].forEach(ctx=>ctx.restore());
     }
   }
+  if(apart){ c.setTransform(1,0,0,1,0,0); c.drawImage(k.canvas,0,0); }
   return cv;
+}
+
+/* =====================================================================
+   STATES  —  the same circle dormant, active or spent: pictures of one size,
+   framed alike, that take each other's place on a battle map
+   ===================================================================== */
+const STATES=[['dormant','Dormant'],['active','Active'],['spent','Spent']];
+function stateCanvas(st,size,{state='active',mode='light',bg='transparent',lightOnly=false}={}){
+  const sheet=(n=size)=>{ const cv=document.createElement('canvas'); cv.width=cv.height=n; const c=cv.getContext('2d'); c.imageSmoothingQuality='high'; return c; };
+  const PAD=1.18, dark=mode==='dark', pal=palette(st,state==='active'?'dark':mode,'none');
+  const inked=m=>{ const c=drawCanvas({...st,wash:false},size,{mode:m,bg:'transparent',pad:PAD}).getContext('2d'); c.setTransform(1,0,0,1,0,0); return c; };
+  const over=(c,op,colour,a=1)=>{ c.save(); c.globalCompositeOperation=op; c.globalAlpha=a; c.fillStyle=colour; c.fillRect(0,0,size,size); c.restore(); return c; };
+  // soft light: the drawing made small, step by step, then large again
+  const blurred=(src,steps)=>{ let cv=src, n=size; const down=[]; for(let i=0;i<steps;i++){ n=Math.max(4,Math.round(n/2)); const c=sheet(n); c.drawImage(cv,0,0,n,n); cv=c.canvas; down.push(n); }
+    for(let i=down.length-2;i>=-1;i--){ const k=i<0?size:down[i], c=sheet(k); c.drawImage(cv,0,0,k,k); cv=c.canvas; }
+    const c=cv.getContext('2d'), g=c.createRadialGradient(size/2,size/2,size*.43,size/2,size/2,size*.5); g.addColorStop(0,'#000'); g.addColorStop(1,'#0000'); c.globalCompositeOperation='destination-in'; c.fillStyle=g; c.fillRect(0,0,size,size); return cv; };   // (nothing left at the edge of the picture)
+  const step=Math.log2(size/1024), out=sheet(), put=(cv,a=1,op='source-over')=>{ out.save(); out.globalCompositeOperation=op; out.globalAlpha=a; out.drawImage(cv,0,0); out.restore(); };
+  const ground=(colour,a)=>{ const g=out.createRadialGradient(size/2,size/2,0,size/2,size/2,size*.46); g.addColorStop(0,colour+a); g.addColorStop(.7,colour+a); g.addColorStop(1,colour+'00'); out.fillStyle=g; out.fillRect(0,0,size,size); };
+  if(bg!=='transparent') out.drawImage(drawCanvas({...st,rings:[],wash:false},size,{mode,bg}),0,0);
+  if(state==='dormant'){ // drained of its colour, half gone into the ground
+    const c=over(inked(mode),'source-atop',dark?'#8d8f86':'#3d372e',.78); put(c.canvas,dark?.55:.72); return out.canvas;
+  }
+  if(state==='active'){
+    const c=inked('dark'), light=over(inked('dark'),'source-atop',pal.primary,.35).canvas;
+    const paper=bg==='parchment', add=paper?'source-over':'lighter'; if(paper) ground('#170e07','c8');   // light does not show on pale paper: it is darkened first
+    ground(pal.primary,bg==='transparent'?'30':'26');
+    [[3.4,.95],[5,.9],[6.4,.8]].forEach(([n,a])=>{ const b=blurred(light,Math.max(1,Math.round(n+step))); put(b,paper?a*.6:a,add); if(n<6) put(b,a*(paper?.35:.7),add); });
+    if(lightOnly) return out.canvas;
+    put(c.canvas); put(over(inked('dark'),'source-atop','#ffffff',.9).canvas,.45); return out.canvas;
+  }
+  // spent: burnt into the ground, broken by flakes, a few embers left
+  const R=makeRng(`${(st.full||st).seed}|spent`), c=over(inked(mode),'source-atop',dark?'#5d564e':'#1a1411',.94), at=(k)=>{ const [x,y]=polar(size/2/PAD*Math.sqrt(R.next())*k,R.next()*360); return [size/2+x,size/2+y]; };
+  const soot=blurred(over(inked(mode),'source-atop','#0d0805',1).canvas,Math.max(1,Math.round(4.4+step)));
+  put(soot,.75); put(soot,.55); ground('#0d0805','2e');
+  c.save(); c.globalCompositeOperation='destination-out';
+  for(let i=0;i<34;i++){ const [x,y]=at(1), r=size*(.02+.06*R.next()), g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(0,0,0,${.35+.5*R.next()})`); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(x-r,y-r,2*r,2*r); }
+  c.fillStyle='#000'; for(let i=0;i<900;i++){ const [x,y]=at(1); c.beginPath(); c.arc(x,y,size*(.0006+.0022*R.next()),0,7); c.fill(); }
+  c.restore(); put(c.canvas,.92);
+  const e=sheet(); for(let i=0;i<46;i++){ const [x,y]=at(.98), r=size*(.008+.02*R.next()), g=e.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'rgba(255,196,96,1)'); g.addColorStop(.45,'rgba(236,92,26,.85)'); g.addColorStop(1,'rgba(150,30,8,0)'); e.fillStyle=g; e.fillRect(x-r,y-r,2*r,2*r); }
+  e.globalCompositeOperation='destination-in'; e.drawImage(c.canvas,0,0);
+  put(blurred(e.canvas,Math.max(1,Math.round(3+step))),.9,'lighter'); put(e.canvas); return out.canvas;
 }
 
 /* =====================================================================
@@ -894,7 +1392,7 @@ async function registerFont(f){
   const ff=new FontFace(fontFamilyOf(f.id), b64ToAb(f.b64)); await ff.load(); document.fonts.add(ff);
   SETS_RAW[`font-${f.id}`]={label:f.name, plural:`${f.name} letters`, lore:`the ${f.name} alphabet`, font:`"${fontFamilyOf(f.id)}", Cinzel, "Noto Sans Symbols 2", serif`,
     alphabet:true, base:'latin', lower:!!f.lower, adv:.82, sep:'·', rep:'✠', glyphs:AZ, user:f.id};
-  if(!USER_FONTS.find(x=>x.id===f.id)) USER_FONTS.push(f);
+  const at=USER_FONTS.findIndex(x=>x.id===f.id); if(at<0) USER_FONTS.push(f); else USER_FONTS[at]=f;   // the same font with other settings
 }
 function saveUserFonts(){ try{ localStorage.setItem('sigil-grimoire-fonts', JSON.stringify(USER_FONTS)); return true; }catch(e){ return false; } }
 async function loadUserFonts(){ let arr=[]; try{ arr=JSON.parse(localStorage.getItem('sigil-grimoire-fonts'))||[]; }catch(e){} for(const f of arr){ try{ await registerFont(f); }catch(e){} } }
@@ -987,21 +1485,22 @@ function layoutRuns(c,runs,widthAt,fontOf){
   if(cur.length) lines.push(cur);
   return {lines,sp};
 }
-function drawLines(c,lay,x,y,lh,widthAt,indentAt,fontOf,colorOf,justify=true){
+function drawLines(c,lay,x,y,lh,widthAt,indentAt,fontOf,colorOf,justify=true,seen=null){ // seen(word, x, y): told where each word is written
   lay.lines.forEach((line,li)=>{
     const W=widthAt(li); const total=line.reduce((s,w)=>s+w.w,0); const gaps=line.length-1;
     const last=li===lay.lines.length-1;
     const gap=(justify&&!last&&gaps>0)?(W-total)/gaps:lay.sp;
     let cx=x+indentAt(li);
-    line.forEach(w=>{ let sx=cx; w.segs.forEach(s=>{ c.font=fontOf(s.r); c.fillStyle=colorOf(s.r); c.fillText(s.t,sx,y+li*lh); sx+=s.w; }); cx+=w.w+gap; });
+    line.forEach(w=>{ if(seen) seen(w,cx,y+li*lh); let sx=cx; w.segs.forEach(s=>{ c.font=fontOf(s.r); c.fillStyle=colorOf(s.r); c.fillText(s.t,sx,y+li*lh); sx+=s.w; }); cx+=w.w+gap; });
   });
   return y+lay.lines.length*lh;
 }
 function drawVerso(c,x0,L,seed){
   pageBackground(c,x0,'verso',seed);
   const top=runHead(c,x0,L.folioV,L.chapter,true);
-  if(L.marginal){ c.save(); c.translate(x0+PG.pad+14,PG.h/2); c.rotate(-Math.PI/2); c.font=`21px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle=BINK.faint; c.textAlign='center'; c.fillText(L.marginal,0,0); setLS(c,'0px'); c.restore(); }
-  const left=x0+PG.pad+56, W=PG.w-PG.pad*2-56-8, bottom=PG.h-PG.pad-10;
+  if(L.marginal){ c.save(); c.translate(x0+PG.pad+14+(L.wideMargin?150:0),PG.h/2); c.rotate(-Math.PI/2); c.font=`21px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle=BINK.faint; c.textAlign='center'; c.fillText(L.marginal,0,0); setLS(c,'0px'); c.restore(); }
+  const room=L.wideMargin?150:0;   // for the notes of a second hand
+  const left=x0+PG.pad+56+room, W=PG.w-PG.pad*2-56-8-room, bottom=PG.h-PG.pad-10;
   // try decreasing sizes until everything fits
   for(let fs=31;fs>=16;fs-=1){
     const r=layoutVerso(c,L,left,W,top+46,fs,false);
@@ -1010,19 +1509,20 @@ function drawVerso(c,x0,L,seed){
 }
 function layoutVerso(c,L,left,W,y0,fs,draw){
   let y=y0; c.textAlign='left'; c.textBaseline='alphabetic';
+  const seen=(part,size)=>L.words?(w,x,by)=>{ if(w.t) L.words.push({part,t:w.t,x,y:by,w:w.w,s:size}); }:null;
   // title
   const tfs=Math.round(fs*2.1), tlh=tfs*1.08;
   if(L.titleLa){
     const tl=layoutRuns(c,[{t:L.titleLa}],()=>W,()=>`${tfs}px ${BOOKF.title}`);
     y+=tfs*.85;
-    if(draw) drawLines(c,tl,left,y,tlh,()=>W,()=>0,()=>`${tfs}px ${BOOKF.title}`,()=>'#241a10',false);
+    if(draw) drawLines(c,tl,left,y,tlh,()=>W,()=>0,()=>`${tfs}px ${BOOKF.title}`,()=>'#241a10',false,seen('title',tfs));
     y+=(tl.lines.length-1)*tlh;
   }
   // gloss
   if(L.titleEn){
     const gfs=Math.round(fs*1.05);
     const gl=layoutRuns(c,[{t:L.titleEn}],()=>W,()=>`italic ${gfs}px ${BOOKF.book}`);
-    y+=fs*1.25; if(draw) drawLines(c,gl,left,y,gfs*1.2,()=>W,()=>0,()=>`italic ${gfs}px ${BOOKF.book}`,()=>BINK.sub,false);
+    y+=fs*1.25; if(draw) drawLines(c,gl,left,y,gfs*1.2,()=>W,()=>0,()=>`italic ${gfs}px ${BOOKF.book}`,()=>BINK.sub,false,seen('subtitle',gfs));
     y+=(gl.lines.length-1)*gfs*1.2;
   }
   // fleuron
@@ -1054,7 +1554,8 @@ function layoutVerso(c,L,left,W,y0,fs,draw){
         c.textBaseline=ib?'alphabetic':'middle'; c.fillText(L.initial,bx+box/2+(ib?ib.dx*is:0),by+box/2+(ib?(ib.top+ib.bottom)/2*is:box*.04));
         c.textAlign='left'; c.textBaseline='alphabetic';
       }
-      drawLines(c,bl,left,y,lh,widthAt,indentAt,fontOf,()=>BINK.ink,true);
+      let first=cap&&L.words; // the initial belongs to the first word
+      drawLines(c,bl,left,y,lh,widthAt,indentAt,fontOf,()=>BINK.ink,true,L.words?(w,x,by)=>{ seen('body',fs)(first?{...w,t:L.initial+w.t}:w,x,by); first=false; }:null);
     }
     y+=(cap?Math.max(bl.lines.length*lh, box+fs*.4):bl.lines.length*lh)+fs*.25;
   });
@@ -1065,7 +1566,7 @@ function layoutVerso(c,L,left,W,y0,fs,draw){
     const rFont=r=>r&&r.sc?`${fs}px ${BOOKF.sc}`:`italic ${fs}px ${BOOKF.book}`;
     y+=lh;
     const rl=layoutRuns(c,rRuns,()=>W,rFont);
-    if(draw) drawLines(c,rl,left,y,lh*.97,()=>W,()=>0,rFont,()=>BINK.rubric,false);
+    if(draw) drawLines(c,rl,left,y,lh*.97,()=>W,()=>0,rFont,()=>BINK.rubric,false,seen('rubric',fs));
     y+=(rl.lines.length-1)*lh*.97 + fs*.8;
   }
   // properties with dotted leaders
@@ -1076,6 +1577,8 @@ function layoutVerso(c,L,left,W,y0,fs,draw){
     const vl=layoutRuns(c,[{t:v||' '}],()=>W-kw-60,()=>`${pfs}px ${BOOKF.book}`);
     if(draw){
       c.fillStyle=BINK.sub; c.font=`${pfs}px ${BOOKF.sc}`; c.textAlign='left'; c.fillText(k,left,y);
+      if(L.words){ seen('table',pfs)({t:k,w:kw},left,y);
+        c.font=`${pfs}px ${BOOKF.book}`; vl.lines.forEach((ln,i)=>{ const t=ln.map(w=>w.t).join(' '), x0=left+W-c.measureText(t).width; let done=''; ln.forEach(w=>{ seen('table',pfs)(w,x0+c.measureText(done).width,y+i*plh); done+=w.t+' '; }); }); }
       c.font=`${pfs}px ${BOOKF.book}`; c.fillStyle=BINK.ink; c.textAlign='right';
       vl.lines.forEach((ln,i)=>c.fillText(ln.map(w=>w.t).join(' '),left+W,y+i*plh));
       c.textAlign='left';
@@ -1087,13 +1590,14 @@ function layoutVerso(c,L,left,W,y0,fs,draw){
   });
   return y;
 }
-async function drawRecto(c,x0,L,st){
-  pageBackground(c,x0,'recto',st.seed);
-  const top=runHead(c,x0,L.tabula,L.folioR,false);
-  const size=PG.w-PG.pad*2-10; const px=x0+(PG.w-size)/2, py=top+Math.max(50,(PG.h-PG.pad-top-(size+140))/2);
-  const sc=c.getTransform().a; const res=Math.min(4096,Math.max(256,Math.round(size*sc*1.05)));
-  const plate=drawCanvas(st,res,{mode:'light',bg:'none'});
-  c.drawImage(plate,px,py,size,size);
+/* Where the plate stands on its page */
+const PLATE={x:97,y:250,size:PG.w-PG.pad*2-10};
+async function drawRecto(c,x0,L,st,withPlate=true){
+  pageBackground(c,x0,'recto',(st.full||st).seed);
+  runHead(c,x0,L.tabula,L.folioR,false);
+  const size=PLATE.size, py=PLATE.y;
+  if(withPlate){ const sc=c.getTransform().a; const res=Math.min(4096,Math.max(256,Math.round(size*sc*1.05)));
+    c.drawImage(drawCanvas(st,res,{mode:'light',bg:'none'}),x0+PLATE.x,py,size,size); }
   c.textAlign='center'; c.textBaseline='alphabetic';
   if(L.capTitle){ c.font=`50px ${BOOKF.title}`; c.fillStyle='#241a10'; c.fillText(L.capTitle,x0+PG.w/2,py+size+82,size); }
   if(L.capMeta){ c.font=`23px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle='#7a6544'; c.fillText(L.capMeta,x0+PG.w/2,py+size+124,size); setLS(c,'0px'); }
@@ -1103,6 +1607,7 @@ async function renderBook(st,scale,{which='spread',cover=false,text=null}={}){
   await ensureBookFonts(st);
   const L=loreOf(st,text);
   const bk=bookColours(st,text); L.capColour=bk.initial;
+  const over=text&&root.Athenaeum.sigil.drawOver; if(over){ L.words=[]; L.wideMargin=text.wideMargin; await over.ready(text); }   // a folio's notes and damage (admin_tools/folio-marks.js)
   const pages=which==='spread'?2:1; const border=cover?70:0;
   const W=(PG.w*pages+border*2), H=PG.h+border*2+(cover?16:0);
   const cv=document.createElement('canvas'); cv.width=Math.round(W*scale); cv.height=Math.round(H*scale);
@@ -1117,8 +1622,9 @@ async function renderBook(st,scale,{which='spread',cover=false,text=null}={}){
     for(let i=4;i>=1;i--){ c.fillStyle=i%2?'#cdb57f':'#bfa56c'; c.fillRect(border-1,border+i*3,PG.w*pages+2,PG.h); }
   }
   c.save(); c.translate(border,border);
-  if(which!=='recto') drawVerso(c,0,L,st.seed);
+  if(which!=='recto') drawVerso(c,0,L,(st.full||st).seed);
   if(which!=='verso') await drawRecto(c,which==='spread'?PG.w:0,L,st);
+  if(over){ if(which==='recto') c.translate(-PG.w,0); over(c,text,L.words,(st.full||st).seed); }
   c.restore();
   return cv;
 }
@@ -1189,6 +1695,9 @@ function parasHTML(paras){
 }
 
 /* ---------- what the lore says about the circle (shared by both flavours) ---------- */
+// Which of the things the text describes have lost their signs: a players' copy must not name them
+const blanksOf=vis=>{ const of=t=>vis.find(r=>r.type===t), none=r=>!!r&&!signsOf(r).length&&r.p.set!=='none';
+  return {words:p=>String(p.text).includes('_'), glyphs:none(of('glyphs')), orbits:none(of('orbits')), core:!!of('core')&&of('core').p.blank}; };
 function analyseCircle(st){
   const vis=st.rings.filter(r=>r.visible);
   const stars=vis.filter(r=>r.type==='star');
@@ -1204,6 +1713,7 @@ function analyseCircle(st){
   return {
     vis, mainStar, starDesc,
     figs:stars.filter(s=>s!==mainStar&&(s.p.shape||'star')!=='star'),
+    lost:blanksOf(vis),
     insc:vis.filter(r=>r.type==='inscription').sort((a,b)=>b.p.r-a.p.r),
     glyphRing:vis.find(r=>r.type==='glyphs'), core:vis.find(r=>r.type==='core'), orbits:vis.find(r=>r.type==='orbits'),
     dir: spins.length && spins.filter(s=>s<0).length>spins.length/2 ? 'widdershins' : 'sunwise',
@@ -1283,10 +1793,27 @@ const F_SETS={zodiac:'signs of the twelve heavenly houses',planets:'wandering st
   hermetic:'warding signs',runic:'Dwarvish runes',ogham:'druidic marks',greek:'letters of the first mages',latin:'letters of the high script'};
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 
+// The sentences about the off-centre elements
+function offCentreLore(vis,flavour){
+  const out=[], fan=flavour==='fantasy', of=t=>vis.filter(r=>r.type===t);
+  const n=of('inner').reduce((a,r)=>a+Math.max(1,Math.min(12,Math.round(r.p.count))),0);
+  if(n) out.push(n===1?` A lesser circle ${fan?'turns about a centre of its own':'stands within it, about a centre of its own'}.`:` ${cap(numWord(n))} lesser circles ${fan?'turn within it, each about its own centre':'stand within it, each about its own centre'}.`);
+  const signs=of('symbol'), names=signs.map(r=>r.p.what==='shape'?`${an(figureName(symbolShape(r.p)))} ${figureName(symbolShape(r.p))}`:r.p.blank?'a sign now lost':`the sign of ${glyphName(r.p.set,r.p.index)}`);
+  if(signs.length===1) out.push(` Apart from the rest ${fan?'floats':'stands'} ${names[0]}.`);
+  else if(signs.length) out.push(` ${cap(numWord(signs.length))} ${fan?'marks float':'signs stand'} apart from the rest.`);
+  const cuts=of('line').filter(r=>r.p.gap>0);
+  if(cuts.length) out.push(cuts.some(r=>r.p.shape==='crack')?` A crack runs across it${fan?', and the magic leaks through':' and breaks its lines'}.`:` ${cuts.length>1?'Strokes cut':'A single stroke cuts'} across its lines.`);
+  const worn=new Set(of('wear').map(r=>r.p.kind));
+  if(worn.has('fade')) out.push(fan?' Part of its ink has gone pale, as if the magic had drunk it.':' Part of its ink has faded with age.');
+  if(worn.has('smudge')) out.push(fan?' Something was dragged across it before the ink was dry.':' A sleeve has smudged it, before the ink was dry.');
+  if(worn.has('blood')) out.push(fan?' There is blood on it, and no name beside the blood.':' A bloodstain covers part of it.');
+  return out;
+}
+
 function buildLoreFantasy(st){
-  const A=archById(st.arch), P=purposeById(st.purpose), FP=F_PURPOSE[P.id];
-  const R=makeRng(`${st.seed}|tome|${P.id}`);
-  const C=analyseCircle(st); const school=schoolOf(st);
+  const A=archById(st.arch), P=purposeById(st.purpose), FP=F_PURPOSE[P.id], src=st.full||st;   // a players' copy keeps the numbers and names of the full page
+  const R=makeRng(`${src.seed}|tome|${P.id}`);
+  const C=analyseCircle(st); const school=schoolOf({...src,school:st.school});
   const head=R.pick(FP.heads), of=R.pick(F_OF), adj=R.pick(F_ADJ), source=R.pick(F_SOURCES), surface=R.pick(F_SURFACES);
   const leaf=R.int(12,240), book=R.int(1,9), plate=R.int(1,60);
   const [material,matShort]=F_MATERIAL[A.id]||F_MATERIAL.verdant;
@@ -1299,16 +1826,21 @@ function buildLoreFantasy(st){
   if(C.figs.length) T(` Within it lies ${an(figureName(C.figs[0].p))} ${figureName(C.figs[0].p)}.`);
   if(C.insc.length){
     const i0=C.insc[0].p; const gl=MOTTO[String(i0.text).toUpperCase().trim()];
-    T(` The ${C.insc.length>1?'outer ':''}ring bears the words `); SC(String(i0.text).toUpperCase());
-    T(`${gl?`, “${gl}”,`:''} in ${fscript(i0.script)}.`);
+    if(C.lost.words(i0)) T(` The ${C.insc.length>1?'outer ':''}ring bears words in ${fscript(i0.script)}, but some of their letters are gone.`);
+    else { T(` The ${C.insc.length>1?'outer ':''}ring bears the words `); SC(String(i0.text).toUpperCase());
+      T(`${gl?`, “${gl}”,`:''} in ${fscript(i0.script)}.`); }
   }
-  if(C.glyphRing) T(` ${cap(numWord(C.glyphRing.p.count))} ${fset(C.glyphRing.p.set)} keep watch about the centre.`);
+  if(C.lost.glyphs) T(` ${cap(numWord(C.glyphRing.p.count))} places about the centre stand empty.`);
+  else if(C.glyphRing) T(` ${cap(numWord(C.glyphRing.p.count))} ${fset(C.glyphRing.p.set)} keep watch about the centre.`);
+  else if(C.lost.orbits) T(` ${cap(numWord(C.orbits.p.count))} lesser circles stand empty.`);
   else if(C.orbits&&C.orbits.p.set!=='none') T(` ${cap(numWord(C.orbits.p.count))} lesser circles hold ${fset(C.orbits.p.set)}.`);
-  if(C.core) T(` At its heart burns the sign of ${glyphName(C.core.p.set,C.core.p.index)}.`);
+  offCentreLore(C.vis,'fantasy').forEach(T);
+  if(C.lost.core) T(' The sign that burned at its heart is gone.');
+  else if(C.core) T(` At its heart burns the sign of ${glyphName(C.core.p.set,C.core.p.index)}.`);
   T(` ${SCHOOL_LINE[school]}`);
   if(!C.vis.length){ runs.length=0; T('This page waits for a circle. Add a ring from the stack to begin.'); }
 
-  const level=Math.max(1,Math.min(9,Math.round(C.vis.length*0.6)+(P.id==='passage'?2:0)-1));
+  const level=Math.max(1,Math.min(9,Math.round(src.rings.filter(r=>r.visible&&r.type!=='wear').length*0.6)+(P.id==='passage'?2:0)-1));
   const gp=[25,50,100,250,500,1000,1500,2500,5000][level-1];
   const props=[
     ['School', school],
@@ -1324,7 +1856,7 @@ function buildLoreFantasy(st){
     tabula:`Plate ${plate}`, marginal:R.pick(F_MARGIN),
     fullParas:[runs], dropCap:true,
     rubricLabel:R.pick(['Mark well.','Warning.','Caution.']), rubricText:`Trace it ${C.dir}, from the outer ring inward. ${FP.rubric}`, props,
-    capTitle:title, capMeta:`Plate ${plate} · ${school} · Seed ${st.seed}`
+    capTitle:title, capMeta:`Plate ${plate} · ${school}${st.seed?` · Seed ${st.seed}`:''}`
   });
 }
 /* The lore of a circle in its own flavour, or in the one a folio picks */
@@ -1336,8 +1868,8 @@ function loreOf(st,text){
 
 function buildLore(st){
   if(st.flavour==='fantasy') return buildLoreFantasy(st);
-  const A=archById(st.arch), P=purposeById(st.purpose);
-  const R=makeRng(`${st.seed}|lore|${P.id}`);
+  const A=archById(st.arch), P=purposeById(st.purpose), src=st.full||st;
+  const R=makeRng(`${src.seed}|lore|${P.id}`);
   const head=R.pick(HEADS), gen=R.pick(GENS);
   const verso=R.int(6,90)*2, chapter=R.int(1,12), plate=R.int(1,40);
   const sunDeg=R.int(1,30), sunSign=R.pick(ZOD_GEN), hour=R.pick(HOURS);
@@ -1356,7 +1888,7 @@ function buildLore(st){
   const insc=vis.filter(r=>r.type==='inscription').sort((a,b)=>b.p.r-a.p.r);
   const glyphRing=vis.find(r=>r.type==='glyphs');
   const core=vis.find(r=>r.type==='core');
-  const orbits=vis.find(r=>r.type==='orbits');
+  const orbits=vis.find(r=>r.type==='orbits'), lost=blanksOf(vis);
 
   const runs=[]; const T=t=>runs.push({t}); const SC=t=>runs.push({t,sc:true});
   T(`This ${P.noun} is drawn in ${A.material} upon ${surface}.`);
@@ -1364,12 +1896,17 @@ function buildLore(st){
   if(figs.length) T(` Within it lies ${/^[aeiou]/i.test(figureName(figs[0].p))?'an':'a'} ${figureName(figs[0].p)}.`);
   if(insc.length){
     const i0=insc[0].p; const gl=MOTTO[String(i0.text).toUpperCase().trim()]; const S=SETS[i0.script];
-    T(` The ${insc.length>1?'outer ':''}band bears the words `); SC(String(i0.text).toUpperCase());
-    T(`${gl?`, “${gl}”,`:''} written in ${S.lore||S.label}.`);
+    if(lost.words(i0)) T(` The ${insc.length>1?'outer ':''}band bears words in ${S.lore||S.label}, but some of their letters are gone.`);
+    else { T(` The ${insc.length>1?'outer ':''}band bears the words `); SC(String(i0.text).toUpperCase());
+      T(`${gl?`, “${gl}”,`:''} written in ${S.lore||S.label}.`); }
   }
-  if(glyphRing) T(` ${cap(numWord(glyphRing.p.count))} ${SETS[glyphRing.p.set].plural} stand in a ring about the centre.`);
+  if(lost.glyphs) T(` ${cap(numWord(glyphRing.p.count))} places about the centre stand empty.`);
+  else if(glyphRing) T(` ${cap(numWord(glyphRing.p.count))} ${SETS[glyphRing.p.set].plural} stand in a ring about the centre.`);
+  else if(lost.orbits) T(` ${cap(numWord(orbits.p.count))} lesser circles stand empty.`);
   else if(orbits&&orbits.p.set!=='none') T(` ${cap(numWord(orbits.p.count))} lesser circles hold ${SETS[orbits.p.set].plural}.`);
-  if(core) T(` At its heart is set the sign of ${glyphName(core.p.set,core.p.index)}.`);
+  offCentreLore(vis,'historical').forEach(T);
+  if(lost.core) T(' The sign at its heart is gone.');
+  else if(core) T(` At its heart is set the sign of ${glyphName(core.p.set,core.p.index)}.`);
   if(!vis.length){ runs.length=0; T('This page waits for a circle. Add a ring from the stack to begin.'); }
 
   const spins=vis.map(r=>+r.p.spin).filter(Boolean);
@@ -1379,7 +1916,7 @@ function buildLore(st){
   const isStar=mainStar&&(mainStar.p.shape||'star')==='star';
   const props=[
     ['Purpose', P.name],
-    ['Rings', String(vis.length)],
+    ['Rings', String(src.rings.filter(r=>r.visible&&r.type!=='wear').length)],
     isStar ? ['Points', mainStar.p.k>1?`${mainStar.p.n}, star {${mainStar.p.n}/${mainStar.p.k}}`:String(mainStar.p.n)] : ['Figure', mainStar?cap(figureName(mainStar.p)):'none'],
     ['Inks', inks],
     ['Rite', rite],
@@ -1392,7 +1929,7 @@ function buildLore(st){
     tabula:`Tabula ${roman(plate)}`, marginal:`Sol in ${roman(sunDeg)}° ${sunSign} · Hora ${hour}`,
     fullParas:[runs], dropCap:true,
     rubricLabel:'Rubrica.', rubricText:`Trace the rings from the outermost inward, ${dir}, and ${P.final}.`, props,
-    capTitle:titleLa, capMeta:`Plate ${roman(plate)} · ${A.name} · Seed ${st.seed}`
+    capTitle:titleLa, capMeta:`Plate ${roman(plate)} · ${A.name}${st.seed?` · Seed ${st.seed}`:''}`
   });
 }
 /* Derived fields: the initial, the paragraphs without it, the HTML for the live book */
@@ -1430,10 +1967,11 @@ function validState(o){ return !!o && typeof o.seed==='string' && Array.isArray(
 /* A recipe can come from someone else (a shared link, a file): every value is brought
    back to the kind its ring type expects before anything is drawn or written in the page. */
 const isHex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
-function cleanParams(type,p){
+function cleanParams(type,p,depth=0){
   const T=TYPES[type], out={}, d={spin:'0',period:120,...T.d};
   for(const k in d){
     const v=p[k]===undefined?d[k]:p[k], f=[...T.fields,...COMMON_FIELDS].find(x=>x.key===k);
+    if(k==='own'){ out.own=cleanOwn(p.own,depth); continue; }
     if(typeof d[k]==='number'){ const n=+v; out[k]=Number.isFinite(n)?Math.min(k==='count'||k==='n'?200:1000,Math.max(k==='period'||k==='count'||k==='n'||k==='size'?1:k==='offset'||k==='index'||k==='weight'?0:-1000,n)):d[k]; }
     else if(typeof d[k]==='boolean') out[k]=!!v;
     else if(k==='color') out[k]=isHex(v)?v:d[k];
@@ -1443,18 +1981,58 @@ function cleanParams(type,p){
   }
   return out;
 }
+// a circle inside a circle, whose own inner circles can hold one more: no deeper
+function cleanOwn(o,depth){
+  if(!o||!Array.isArray(o.rings)||depth>1) return null;
+  const rings=o.rings.filter(r=>r&&TYPES[r.type]&&r.p&&r.visible!==false).slice(0,60).map(r=>({type:r.type,p:cleanRing(r,depth+1)}));
+  return rings.length?{rings,weight:Math.min(5,Math.max(.1,+o.weight||1)),inks:Object.fromEntries(Object.entries(o.inks||{}).filter(([k,v])=>['primary','gilt','ink'].includes(k)&&isHex(v)))}:null;
+}
+function cleanRing(r,depth=0){ const p=cleanParams(r.type,r.p,depth); if(r.type==='symbol'&&!p.hide){ p.hide=true; p.back='none'; } return p; }
 function normalise(o){
   o.seed=o.seed.slice(0,60); o.rings=o.rings.slice(0,200);
   o.arch=archById(o.arch).id; o.inkArch=archById(o.inkArch||o.arch).id; o.purpose=purposeById(o.purpose).id;
   o.inkOverride=Object.fromEntries(Object.entries(o.inkOverride||{}).filter(([k,v])=>['primary','gilt','ink'].includes(k)&&isHex(v))); o.weight=+o.weight||1; o.wash=o.wash!==false;
   o.book={cover:bookColour((o.book||{}).cover).id, initial:bookColour((o.book||{}).initial).id};
   o.flavour=o.flavour==='fantasy'?'fantasy':'historical'; o.school=SCHOOLS.includes(o.school)?o.school:'';
-  o.rings.forEach(r=>{ if(!/^[\w-]{1,40}$/.test(r.id)) r.id=uid(); r.p=cleanParams(r.type,r.p); r.visible=r.visible!==false; r.locked=!!r.locked; });
+  o.rings.forEach(r=>{ if(!/^[\w-]{1,40}$/.test(r.id)) r.id=uid(); r.p=cleanRing(r); r.visible=r.visible!==false; r.locked=!!r.locked; });
   return o;
+}
+
+/* =====================================================================
+   PLAYERS' COPY  —  the circle with parts missing, as a puzzle
+   gaps = {look: one of BLANKS, rings: {<ring id>: true (the whole ring) | [indexes of its missing signs]}}
+   ===================================================================== */
+/* The signs of a ring that can be taken out: [{i, name}]. The words of an inscription count once, however often they repeat */
+function signsOf(ring){
+  const p=ring.p;
+  if(ring.type==='glyphs'||(ring.type==='orbits'&&p.set!=='none')) return [...Array(Math.round(p.count))].map((_,i)=>({i,g:signAt(p,i)})).filter(x=>x.g!==null).map(x=>({i:x.i,name:glyphName(p.set,x.g)}));
+  if(ring.type==='inscription'){ const S=SETS[p.script], skip=new Set([S.sep,'_',' ']); return wordsSeq(p).map((c,i)=>({i,name:c})).filter(x=>!skip.has(x.name)); }
+  if(!p.blank&&(ring.type==='core'||(ring.type==='symbol'&&p.what==='sign')||(ring.type==='star'&&p.shape==='sign'))) return [{i:0,name:glyphName(p.set,p.index)}];
+  return [];
+}
+/* Where they stand on the plate: [{i, x, y, r}], several times the same i when the words repeat */
+const signSpots=ring=>{ const ok=new Set(signsOf(ring).map(q=>q.i)); return ok.size?RENDER[ring.type](ring.p).filter(it=>it.k==='t'&&ok.has(it.sign)).map(it=>({i:it.sign,x:it.x,y:it.y,r:Math.max(9,Math.min(90,it.size*.55))})):[]; };
+/* What is left holds no trace of what was taken: no seed (it would draw the whole circle again), no hidden ring,
+   no sign or letter under its blank. `full`, for the text of the book only, is never saved (see circle() in sigil-maker.html). */
+function playersCopy(st,gaps){
+  const rings=[];
+  st.rings.filter(r=>r.visible).forEach(r=>{
+    const g=((gaps||{}).rings||{})[r.id]; if(g===true) return;
+    const p={...r.p}; rings.push({id:r.id,type:r.type,locked:false,visible:true,p});
+    const all=signsOf(r), gone=new Set(Array.isArray(g)?g:[]), left=all.filter(x=>!gone.has(x.i)); if(left.length===all.length) return;
+    p.blankAs=(gaps||{}).look||'dots';
+    if(r.type==='inscription'){ p.text=wordsSeq(r.p).map((c,i)=>gone.has(i)?'_':c).join(''); p.asDrawn=true; }
+    else if(r.type==='glyphs'||r.type==='orbits'){
+      const n=SETS[p.set].glyphs.length; p.signs=[...Array(Math.round(p.count))].map((_,i)=>{ const q=signAt(r.p,i); return gone.has(i)||q===null?'-':((q%n)+n)%n; }).join(' ');
+      p.offset=0; if(!left.length) p.set='planets';
+    } else { p.blank=true; p.index=0; p.set='planets'; }
+  });
+  return {...st,seed:'',rings,full:st};
 }
 
 root.Athenaeum = root.Athenaeum || {};
 root.Athenaeum.sigil = {
-  hashStr, makeRng, SEED_WORDS, randomSeed, FONTS, g, AZ, SETS_RAW, SETS, alphabets, symbolSets, glyphChar, glyphName, TRANS, translitWord, translitSeq, MOTTO, ARCH, archById, PURPOSES, purposeById, INK_OPTS, FIXED_INKS, F, fInk, fColor, fW, setOpts, allSetOpts, SHAPES_LIST, SHAPE_COUNT_LABEL, FILL_OPTS, PETAL_OPTS, PETAL_PLURAL, TYPES, COMMON_FIELDS, TYPE_ORDER, mk, NUMW, starName, figureName, generate, rerollRing, rad, polar, f2, circlePath, gcd, FIGURES, RENDER, hexMix, PAPER, palette, ringPal, esc, DASH, FONT_CSS_URL, usedUserFonts, itemSVG, sceneSVG, ensureFonts, drawCanvas, USER_FONTS, fontFamilyOf, abToB64, b64ToAb, registerFont, saveUserFonts, loadUserFonts, FONT_MIME, PG, BOOKF, BINK, ensureBookFonts, setLS, pageBackground, runHead, layoutRuns, drawLines, drawVerso, layoutVerso, drawRecto, renderBook, loadJsPDF, bookPDF, canvasBlob, bookPNG, platePNG, HEADS, GENS, SURFACES, RITES, ZOD_GEN, HOURS, roman, cap, parseInline, parseParas, splitInitial, parasHTML, buildLore, finishLore, TEXT_KEYS, applyText, uid, validState, normalise, BOOK_COLOURS, bookColour, bookColours, FLAVOURS, SCHOOLS, schoolOf, buildLoreFantasy, loreOf, analyseCircle
+  innerOf, allRings, BLANKS, signsOf, signSpots, playersCopy, traceTime, STATES, stateCanvas, PLATE, halfWidth,
+  hashStr, makeRng, SEED_WORDS, randomSeed, FONTS, g, AZ, SETS_RAW, SETS, alphabets, symbolSets, glyphChar, glyphName, TRANS, translitWord, translitSeq, MOTTO, MOTTOES, mottoOf, mottoGroups, setMotto, ARCH, archById, PURPOSES, purposeById, INK_OPTS, FIXED_INKS, F, fInk, fColor, fW, setOpts, allSetOpts, SHAPES_LIST, SHAPE_COUNT_LABEL, FILL_OPTS, PETAL_OPTS, PETAL_PLURAL, TYPES, PAPERED, BACKS, COMMON_FIELDS, TYPE_ORDER, mk, NUMW, starName, figureName, generate, rerollRing, rad, polar, f2, circlePath, gcd, FIGURES, RENDER, hexMix, PAPER, palette, ringPal, esc, DASH, FONT_CSS_URL, usedUserFonts, itemSVG, OFF_CENTRE, spotsOf, angleOf, sceneSVG, svgFonts, ensureFonts, drawCanvas, USER_FONTS, fontFamilyOf, abToB64, b64ToAb, registerFont, saveUserFonts, loadUserFonts, FONT_MIME, PG, BOOKF, BINK, ensureBookFonts, setLS, pageBackground, runHead, layoutRuns, drawLines, drawVerso, layoutVerso, drawRecto, renderBook, loadJsPDF, bookPDF, canvasBlob, bookPNG, platePNG, HEADS, GENS, SURFACES, RITES, ZOD_GEN, HOURS, roman, cap, parseInline, parseParas, splitInitial, parasHTML, buildLore, finishLore, TEXT_KEYS, applyText, uid, validState, normalise, BOOK_COLOURS, bookColour, bookColours, FLAVOURS, SCHOOLS, schoolOf, buildLoreFantasy, loreOf, analyseCircle
 };
 })(window);

@@ -330,6 +330,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 { id: 'phoenician', label: 'Phoenician' }, { id: 'olditalic', label: 'Etruscan' }, { id: 'zodiac', label: 'Zodiac' }, { id: 'planets', label: 'Planets' }, { id: 'alchemy', label: 'Alchemy' },
                 { id: 'elements', label: 'Elements' }, { id: 'aspects', label: 'Astral aspects' }, { id: 'hermetic', label: 'Hermetic signs' },
             ],   // the sets of scripts/sigil-engine.js
+            circleSize: [{ id: 'text', label: 'In the text' }, { id: 'small', label: 'Small, the text beside it' }, { id: 'full', label: 'A page of its own' }],
             bookFilter: [{ id: 'etched', label: 'Etched' }, { id: 'twotone', label: 'Two-tone' }, { id: 'none', label: 'Off' }],
             bookWear: [
                 { id: 'worn', label: 'Worn' }, { id: 'battered', label: 'Battered' }, { id: 'water', label: 'Water-stained' }, { id: 'scorched', label: 'Scorched' }, { id: 'clawed', label: 'Clawed' },
@@ -1113,7 +1114,18 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     coverFont: { kind: 'enum', enum: 'scrollFont', label: 'Title', section: 'Look', width: 'full', coverPick: 'font', showIf: { key: 'coverDesign', is: ['sealed', 'open', 'hand', 'charter', 'hanging'] } },
                     coverFade: { kind: 'enum', enum: 'scrollFade', label: 'Colours over time', section: 'Look', width: 'full', coverPick: 'fade', showIf: { key: 'coverDesign', is: ['sealed', 'open', 'hand', 'charter', 'hanging'] } },
                     coverWear: { kind: 'enum', enum: 'bookWear', label: 'Condition', section: 'Look', width: 'full', coverPick: 'wear' },
-                    body: { kind: 'markdown', label: 'Text', section: 'Text', help: 'As long as you like. “# Title” starts a chapter on a new page, “## Title” a section, “### Title” a smaller one; “---” draws an ornament. A book with two chapters or more gets a table of contents.' },
+                    body: { kind: 'markdown', label: 'Text', section: 'Text', help: 'As long as you like. “# Title” starts a chapter on a new page, “## Title” a section, “### Title” a smaller one; “---” draws an ornament. A book with two chapters or more gets a table of contents. “[circle: Name]” on a line of its own places one of the circles below.' },
+                    circles: {
+                        kind: 'objects', label: 'Magic circles', itemLabel: 'name', section: 'Text',
+                        help: 'Circles of the Sigil Maker, drawn in the text. The tome keeps its own copy, without the seed or the folio’s words: players can read this file. One that the text does not place comes at its end.',
+                        fields: {
+                            name: { kind: 'text', label: 'Name', required: true, width: 'half', help: 'For the text: [circle: Name]. Players could find it in the site’s files, so give nothing away.' },
+                            size: { kind: 'enum', enum: 'circleSize', label: 'Size', width: 'half' },
+                            caption: { kind: 'text', label: 'Caption', width: 'full', help: 'Under the circle, in italics. Empty = none.' },
+                            recipe: { kind: 'json', label: 'Circle', circlePick: true },
+                            draws: { kind: 'boolean', label: 'Draws itself', help: 'Ring by ring, when a reader reaches it.' },
+                        },
+                    },
                 },
             },
             handout: {
@@ -1882,6 +1894,11 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 fields: {
                     recipe: { kind: 'json', label: 'Circle (recipe)', section: 'Circle', help: 'Drawn in the folio editor (the Sigil Maker).' },
                     note: { kind: 'text', label: 'DM note', long: true, section: 'Circle', help: 'For you: never printed.' },
+                    marks: { kind: 'json', label: 'Second hand', section: 'Book', help: 'Margin notes, underlining, crossings-out (Page tab of the folio editor).' },
+                    wideMargin: { kind: 'boolean', label: 'Wide margin for the notes', section: 'Book' },
+                    damage: { kind: 'json', label: 'Damage', section: 'Book', help: 'Tears, burns, stains (Page tab of the folio editor).' },
+                    gaps: { kind: 'json', label: 'Missing in the players’ copy', section: 'Circle', help: 'Signs and rings taken out (Puzzle tab of the folio editor).' },
+                    handout: { kind: 'text', label: 'Handout', section: 'Circle', help: 'Id of the handout made from it (“Make a handout”), so that making it again updates that one.' },
                     folioLeft: { kind: 'text', label: 'Folio number', section: 'Left page', width: 'third', help: 'Top left, in italics.' },
                     chapter: { kind: 'text', label: 'Running head', section: 'Left page', width: 'third', help: 'Top right of the left page.' },
                     marginal: { kind: 'text', label: 'Margin note', section: 'Left page', width: 'third', help: 'Written up the left margin.' },

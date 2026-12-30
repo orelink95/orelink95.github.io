@@ -4,4 +4,6 @@
 /data/private.json
 # DM-only types (schema: dmOnly), e.g. the Folios of the Sigil Maker
 /data/folios.json
+# Their dated copies, made by the dashboard at each save
+/data/backups/
 

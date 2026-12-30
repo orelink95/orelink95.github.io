@@ -56,6 +56,7 @@
     "author": "E. Gridgepot",
     "kind": "Book",
     "category": "Religion",
+    "item": "notes-on-the-everlasting-book",
     "coverDesign": "field",
     "coverColour": "slate",
     "coverSigil": {
@@ -292,16 +293,20 @@
   },
   {
     "id": "scroll-prophecy",
-    "name": "The Last Day",
+    "name": "Last Day",
     "draft": true,
     "author": "The Blind Seer",
     "kind": "Scroll",
     "category": "Lore",
+    "coverDesign": "sealed",
+    "coverColour": "saffron",
+    "coverArt": "swell",
+    "coverEmblem": "spiral",
+    "coverSymbols": "olditalic",
     "spineText": "Doleria Historica",
-    "tone": "void",
-    "icon": "visibility",
-    "iconColor": "#b891dc",
-    "body": "\"When the first tide forgets the shore and the Four Pillars stand as one, the Great Anchor shall slip its chain. No ship shall rot in port, for the horizon has teeth to pull the bold into the skyless deep. They go not to the Shun Lands, but to the land that builds for no man; a sacrifice made to the silent reach where the map ends and the unobserved world begins.\""
+    "coverFont": "blackletter",
+    "coverFade": "darkened",
+    "coverWear": "battered"
   },
   {
     "id": "sultry-deck-hand",
@@ -309,6 +314,7 @@
     "author": "Meleas Findregor",
     "kind": "Book",
     "category": "Fiction",
+    "item": "pirate-erotica",
     "coverDesign": "novel",
     "coverColour": "scarlet",
     "coverArt": "rooftops",
@@ -322,6 +328,7 @@
     "author": "Master Sshev",
     "kind": "Book",
     "category": "Philosophy",
+    "item": "meditations-on-the-way-of-the-lizard-book",
     "coverDesign": "notebook",
     "coverColour": "green",
     "coverArt": "briar",
@@ -334,6 +341,7 @@
     "name": "The Book of Ravens",
     "kind": "Book",
     "category": "Essay",
+    "item": "book-of-ravens",
     "cover": "images/bookcovers/book of raven cover.jpeg",
     "coverWear": "battered"
   }

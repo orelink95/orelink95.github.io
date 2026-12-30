@@ -13,6 +13,12 @@
    Athenaeum.lootCard.potionArt(item, store, options) -> the bottle's SVG, or ''
        options.uid       keeps the ids of two bottles of one item apart
        options.animate   gentle motion (the opened card)
+   An item that is the card of a book or scroll of the Library (the tome's “Item card”)
+   shows that book, drawn by scripts/book-covers.js when the page loads it:
+   Athenaeum.lootCard.bookArt(item, store)  -> its empty place, or ''
+   Athenaeum.lootCard.drawBooks(root, store, options) -> draws the books of the cards in root
+       options.picture, url, keep   as in book-covers.js
+       options.now                  paints those out of sight too (printing)
    Athenaeum.lootCard.sheet(item, store, options) -> the printed card, filled in
    Athenaeum.lootCard.rarityClass(rarity)   -> 'rarity--very-rare' etc.
    ===================================================================== */
@@ -29,15 +35,41 @@
         catch (e) { return ''; }   // a damaged recipe must not break the gallery
     }
 
+    // (a book still in draft stays unseen)
+    function bookArt(item, store) {
+        const tome = ATH.bookCovers && item && (store || ATH.store).backrefs(item, 'tome', 'item').find(t => !t.draft);
+        return tome ? `<span class="item-book" data-book="${esc(tome.id)}"></span>` : '';
+    }
+
+    async function drawBooks(root, store, { picture, url, keep, now } = {}) {
+        const covers = ATH.bookCovers;
+        const places = covers ? [...root.querySelectorAll('.item-book:empty')].map(el => [el, store.get(el.dataset.book)]).filter(([, tome]) => tome) : [];
+        if (!places.length) return;
+        await covers.prepare(places.map(([, tome]) => tome));
+        for (const [el, tome] of places) {
+            const scroll = tome.kind === 'Scroll';
+            el.innerHTML = `<span class="item-book__body${scroll ? ' item-book__body--scroll' : ''}">${scroll ? '' : '<i class="item-book__back"></i><i class="item-book__pages"></i>'}${covers.html(tome, { picture })}</span>`;
+            // As large as its place allows, whatever its proportions (known once a picture has loaded)
+            const body = el.firstChild, cover = body.lastChild;
+            const fit = () => {
+                if (!cover.offsetHeight || !el.offsetHeight) return;
+                body.style.setProperty('--w', `${Math.min(scroll ? 84 : 62, 86 * el.offsetHeight / el.offsetWidth * cover.offsetWidth / cover.offsetHeight).toFixed(1)}cqw`);
+            };
+            fit();
+            cover.addEventListener('load', fit, true);
+            if (!scroll) covers.board(tome, url).then(colour => { if (colour) body.style.setProperty('--board', colour); });
+        }
+        await covers.paint(root, { url, keep, now });
+    }
+
     function front(item, options = {}) {
         const tag = options.tag || 'button';
         const picAttr = options.picture || srcAttr;
         const faceDown = !!options.faceDown;
         const bottle = potionArt(item, options.store, { uid: options.uid || 'front' });
-        const picture = bottle ? bottle
-            : item.image
+        const picture = bottle || bookArt(item, options.store) || (item.image
             ? `<img ${picAttr(item.image)} alt="" class="loot-card__img" loading="lazy">`
-            : `<span class="loot-card__placeholder material-symbols-outlined">diamond</span>`;
+            : `<span class="loot-card__placeholder material-symbols-outlined">diamond</span>`);
         const meta = item.type || item.rarity
             ? `<span class="loot-card__meta">${item.type ? `<span>${esc(item.type)}</span>` : ''}${item.type && item.rarity ? ' · ' : ''}${item.rarity ? `<span class="loot-card__rarity">${esc(item.rarity)}</span>` : ''}</span>`
             : '';
@@ -90,5 +122,5 @@
         </article>`;
     }
 
-    ATH.lootCard = { front, sheet, rarityClass, potionArt };
+    ATH.lootCard = { front, sheet, rarityClass, potionArt, bookArt, drawBooks };
 })(typeof window !== 'undefined' ? window : globalThis);

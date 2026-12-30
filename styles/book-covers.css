@@ -152,3 +152,8 @@
 .bk [data-cover-art][data-painted] { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .bk [data-cover-art] { transition: none; } }
 .bk:empty { background: rgb(255 255 255 / .05); }
+
+/* ---------- Scrolls (scripts/scroll-shapes.js): the outline is theirs, not a cover's ---------- */
+.sc { position: relative; filter: drop-shadow(0 10px 12px rgb(0 0 0/.6)); }
+.sc svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sc .sc-art { position: absolute; width: 1px; height: 1px; opacity: 0; }   /* fetches the painting that the drawing shows */

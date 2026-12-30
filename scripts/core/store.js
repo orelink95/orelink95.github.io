@@ -425,8 +425,8 @@
                 const typeCls = LINK_CLASS[type] || (def.place ? 'kw-place' : 'kw-lore');
                 for (const rec of byType[type]) {
                     // An item nobody has found has no card to show yet (a god's
-                    // artifact is only a legend until a session or a party lists it)
-                    if (type === 'item' && !(backIndex.get(rec.id) || []).some(h => h.type !== 'deity')) continue;
+                    // artifact, or a book of the Library, is only known by name until a session or a party lists it)
+                    if (type === 'item' && !(backIndex.get(rec.id) || []).some(h => !['deity', 'tome'].includes(h.type))) continue;
                     // Glossary terms are coloured by their kind
                     const cls = type === 'lore' ? `kw-${rec.kind || 'lore'}` : typeCls;
                     for (const term of [rec.name, ...(rec.aliases || [])]) {

@@ -1809,6 +1809,23 @@
             box-shadow: 0 1px 4px rgb(0 0 0 / .5);
         }
 
+        .cover-pick .sc {
+            filter: drop-shadow(0 1px 2px rgb(0 0 0 / .5));
+        }
+
+        .cover-pick--font {
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        }
+
+        .cover-pick--font .cover-pick__pic {
+            display: grid;
+            place-items: center;
+            height: 52px;
+            overflow: hidden;
+            text-align: center;
+            color: var(--ink);
+        }
+
         .cover-pick__pic {
             --min: 1px;
             display: block;
@@ -3983,6 +4000,11 @@
             display: none;
         }
 
+        /* (a PDF thickens fine lines seen in perspective) */
+        #print-root .item-book {
+            perspective: none;
+        }
+
         #print-root .pr-slot:not(.pr-slot--back) .spell-card__back {
             display: none;
         }
@@ -5809,6 +5831,7 @@
     <script src="../scripts/loot-card.js"></script>
     <script src="../scripts/crest.js"></script>
     <script src="../scripts/book-art.js"></script>
+    <script src="../scripts/scroll-shapes.js"></script>
     <script src="../scripts/book-covers.js"></script>
     <script src="../scripts/spell-card.js"></script>
     <script src="../scripts/deity-card.js"></script>

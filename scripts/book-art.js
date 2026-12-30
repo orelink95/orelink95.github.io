@@ -4,6 +4,7 @@
      hills, ink          Raven Press          scene, SCENES   Brightend Library (one ink on black)
      view, VIEWS         Cantoris Press       mono            the monochrome filter, for your own pictures
      wear, WEAR          the damage: [stains (multiplied), scratches and tears]
+     wash, WASHES        Hanging scroll       sheet           what a scroll is made of (vellum, papyrus, paper, silk): a tile laid over its colour
    All return data URLs. */
 window.Athenaeum = window.Athenaeum || {};
 (function () {
@@ -199,5 +200,117 @@ const VIEWS = {
 };
 const view = (id, seed, pal) => once(['v', id, seed, pal].join(), () => { const [c, x] = mk(CW, CH); VIEWS[id][1](x, rng(seed + id), hash(seed + id) % 9999, pal.map(hex)); return c.toDataURL('image/webp', .92); });
 Object.assign(Art, { scene, mono, view, SCENES, VIEWS });
+}
+
+/* ---------- Scrolls (scripts/scroll-shapes.js): their materials and their ink paintings ---------- */
+{
+const { rng, hash, H, N, F, hex, mix, S } = Art.kit, done = new Map();
+const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+const once = (key, f) => { if (!done.has(key)) done.set(key, f()); return done.get(key); };
+
+// A tile that repeats without a seam: black or white, more or less transparent, so it suits any colour
+const T = 360;
+const n = (x, y, s, px, py) => { const X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), h = (i, j) => H((i % px + px) % px, (j % py + py) % py, s);
+  return (h(X, Y) * (1 - a) + h(X + 1, Y) * a) * (1 - b) + (h(X, Y + 1) * (1 - a) + h(X + 1, Y + 1) * a) * b - .5; };
+const at = (x, y, cx, cy, s) => n(x * cx / T, y * cy / T, s, cx, cy);   // cx, cy: how many bumps across the tile
+const cloud = (x, y, c, s) => at(x, y, c, c, s) + at(x, y, c * 2, c * 2, s + 1) * .5 + at(x, y, c * 4, c * 4, s + 2) * .25;
+const SHEETS = {
+ vellum: (x, y) => { const v = Math.abs(cloud(x, y, 5, 40)), pore = at(x, y, 150, 150, 8), m = cloud(x, y, 9, 60); return cloud(x, y, 4, 1) * .34 + m * .12 + (v < .022 ? .1 * (1 - v / .022) : 0) - (pore > .34 && m > -.1 ? .2 : 0) + (H(x, y, 3) - .5) * .07; },
+ papyrus: (x, y) => at(x, y, 4, 22, 1) * .16 + at(x, y, 24, 3, 2) * .13 + at(x, y, 6, 170, 3) * .24 + at(x, y, 180, 7, 4) * .2 + cloud(x, y, 5, 5) * .16 - (at(x, y, 12, 180, 9) > .36 ? .16 : 0),
+ paper: (x, y) => (y % 5 === 0 ? -.05 : 0) + (x % 60 < 1.5 ? -.09 : 0) + cloud(x, y, 6, 1) * .2 + (H(x, y, 4) - .5) * .06,
+ silk: (x, y) => ((x + y) % 4 < 2 ? .035 : -.035) + (y % 2 ? .03 : -.03) + at(x, y, 7, 180, 2) * .22 + at(x, y, 120, 5, 3) * .08 + cloud(x, y, 3, 4) * .16,
+};
+const sheet = kind => once('sheet' + kind, () => { const [c, x] = canvas(T, T), im = x.createImageData(T, T), d = im.data, f = SHEETS[kind];
+  for (let b = 0; b < T; b++) for (let a = 0; a < T; a++) { const v = f(a, b), i = (b * T + a) * 4; d[i] = d[i + 1] = d[i + 2] = v > 0 ? 255 : 0; d[i + 3] = Math.min(150, Math.abs(v) * (v > 0 ? 215 : 330)); }
+  x.putImageData(im, 0, 0);
+  if (kind === 'paper') { const r = rng('fibres'); x.lineCap = 'round'; for (let i = 0; i < 90; i++) { const a = r() * T, b = r() * T, an = r() * 6.3, l = 12 + r() * 34, k = (r() - .5) * 26; x.strokeStyle = r() < .6 ? 'rgba(255,255,255,.17)' : 'rgba(0,0,0,.2)'; x.lineWidth = .5 + r() * .8; for (const [ox, oy] of [[0, 0], [T, 0], [-T, 0], [0, T], [0, -T]]) { x.beginPath(); x.moveTo(a + ox, b + oy); x.quadraticCurveTo(a + ox + Math.cos(an) * l / 2 - Math.sin(an) * k, b + oy + Math.sin(an) * l / 2 + Math.cos(an) * k, a + ox + Math.cos(an) * l, b + oy + Math.sin(an) * l); x.stroke(); } } }
+  // (a short address: a scroll names its tile several times)
+  return URL.createObjectURL(new Blob([Uint8Array.from(atob(c.toDataURL('image/png').split(',')[1]), q => q.charCodeAt(0))], { type: 'image/png' })); });
+
+// Ink on paper: k = 0 paper … 1 full ink
+const W = 440, Ht = 600;
+const WASHES = {
+ peaks: ['Misty peaks', (x, r, sd, px, C) => {
+  const sx = W * (.24 + r() * .5), sy = 120 + r() * 40, far = r() * 200;
+  px((a, b, p) => Math.hypot(a - sx, b - sy) < 44 + N(a / 9, b / 9, sd) * 3 ? mix(p, C[2], .82 - .25 * N(a / 14, b / 14, sd + 3)) : null);
+  const top = [[250, 150, 70, .3], [330, 190, 58, .5], [440, 170, 46, .8], [545, 100, 34, 1]].map(([y, h, w, k], i) => ({ y: a => y + 40 - h * Math.pow(F((a + far) / (w * 1.7), i * 7.3, sd + i, 4), 1.5) * 1.75 - (i === 1 ? 70 * Math.exp(-(((a - W + sx) / 62) ** 2)) : 0), k, i }));
+  for (const { y, k, i } of top) px((a, b, p) => { const d = b - y(a); if (d < 0) return null; const slope = F(a / 13 + d / 26, d / 46, sd + 20 + i, 3), rock = S(.44, .66, slope), t = k * (.95 * Math.exp(-d / (46 + 22 * i)) + .34 * Math.exp(-d / 130) * rock); return mix(mix(p, C[0], S(0, 60, d) * .85), C[1], Math.min(.96, t * (.75 + .5 * N(a / 2, b / 2, sd)))); });
+  const pine = (a, b, h) => { x.fillStyle = `rgb(${C[1]})`; x.fillRect(a - .8, b - h, 1.8, h); for (let q = 0; q < 7; q++) { const y = b - h * (.98 - q * .125), w = h * (.06 + q * .034) * (.8 + r() * .5); x.beginPath(); x.ellipse(a + (r() - .5) * 3, y, w, h * .032, (r() - .5) * .3, 0, 7); x.fill(); } };
+  for (let i = 0; i < 9; i++) { const a = r() * W, t = top[i < 4 ? 2 : 3]; pine(a, t.y(a) + 7, (i < 4 ? 26 : 52) * (.7 + r() * .6)); }
+  x.strokeStyle = `rgb(${C[1]})`; x.lineWidth = 1.6; for (let i = 0; i < 6; i++) { const a = W - sx + (r() - .5) * 130, b = 95 + r() * 60, s = 4 + r() * 4; x.beginPath(); x.moveTo(a - s, b - s * .5); x.quadraticCurveTo(a - s * .3, b - s * .7, a, b); x.quadraticCurveTo(a + s * .3, b - s * .7, a + s, b - s * .5); x.stroke(); } }],
+ swell: ['Moon and swell', (x, r, sd, px, C) => {
+  const mx = W * (.35 + r() * .3), my = 175; px((a, b, p) => { const d = Math.hypot(a - mx, b - my), h = F(a / 90, b / 26, sd, 4); if (d < 82) return mix(p, C[2], .8 - .3 * N(a / 16, b / 16, sd + 2)); return mix(p, C[1], .5 * S(.42, .75, h) * S(330, 60, b) + .12 * Math.exp(-(d - 82) / 40)); });
+  for (let k = 0; k < 9; k++) { const y0 = 300 + k * 36, ph = r() * 9, l = 62 + k * 11, y = a => y0 - (11 + k * 2.6) * Math.pow(.5 + .5 * Math.sin((a + 18 * Math.sin(a / l + ph)) / l * 2.2 + ph), 2.2) * 2;
+   px((a, b, p) => { const d = b - y(a); if (d < 0) return null; const line = Math.abs(((d + 3 * N(a / 20, k, sd)) % (6 + k)) - 1) < .9 ? .34 : 0; return mix(mix(p, C[0], S(0, 22, d) * .8), C[1], Math.min(.94, (d < 3 ? .06 : .86 * Math.exp(-d / (13 + k * 2.4)) + line * Math.exp(-d / 34)) * (.45 + k * .07))); }); }
+  const bx = W * (.25 + r() * .5), by = 338; x.fillStyle = `rgb(${C[1]})`; x.beginPath(); x.moveTo(bx - 34, by - 9); x.quadraticCurveTo(bx, by + 12, bx + 38, by - 13); x.quadraticCurveTo(bx + 8, by - 1, bx - 34, by - 9); x.fill(); x.fillRect(bx - 1, by - 62, 2, 60); x.beginPath(); x.moveTo(bx + 3, by - 60); x.quadraticCurveTo(bx + 34, by - 34, bx + 22, by - 10); x.lineTo(bx + 3, by - 10); x.fill(); }],
+ branch: ['Blossom', (x, r, sd, px, C) => {
+  const mx = W * .62, my = 210; px((a, b, p) => { const d = Math.hypot(a - mx, b - my); return mix(p, C[1], d < 118 ? 0 : .3 * Math.exp(-(d - 118) / 60) * (.6 + F(a / 40, b / 40, sd, 3))); });
+  const buds = [], grow = (a, b, an, w, len, dep) => { let X = a, Y = b; for (let i = 0; i < len; i++) { const q = w * (1 - i / len * .55); an += (r() - .5) * .34; const nx = X + Math.cos(an) * 9, ny = Y + Math.sin(an) * 9; x.strokeStyle = `rgba(${C[1]},${.82 + r() * .18})`; x.lineWidth = q * (.8 + r() * .4); x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y); x.lineTo(nx, ny); x.stroke(); X = nx; Y = ny; if (dep && i > 2 && r() < .3) grow(X, Y, an + (r() < .5 ? -1 : 1) * (.5 + r() * .7), q * .55, len * (.35 + r() * .3), dep - 1); if (w < 7 && r() < .4) buds.push([X + (r() - .5) * 12, Y + (r() - .5) * 12]); } buds.push([X, Y]); };
+  grow(-14, Ht * .93, -.95, 24, 46, 3); grow(-10, Ht * .55, -.35, 11, 26, 2);
+  for (const [a, b] of buds) { const s = 5 + r() * 7, o = r() * 6; for (let k = 0; k < 5; k++) { x.fillStyle = `rgba(${mix(C[2], C[0], r() * .55).map(Math.round)},.88)`; x.beginPath(); x.ellipse(a + Math.cos(o + k * 1.257) * s * .62, b + Math.sin(o + k * 1.257) * s * .62, s * .6, s * .45, o + k * 1.257, 0, 7); x.fill(); } x.fillStyle = `rgb(${C[1]})`; x.beginPath(); x.arc(a, b, s * .17, 0, 7); x.fill(); }
+  for (let i = 0; i < 12; i++) { x.fillStyle = `rgba(${C[2].map(Math.round)},.7)`; x.beginPath(); x.ellipse(r() * W, 300 + r() * 280, 4, 2.4, r() * 6, 0, 7); x.fill(); } }],
+};
+const wash = (id, seed, pal) => once(['wash', id, seed, pal].join(), () => { const [c, x] = canvas(W, Ht), C = pal.map(hex), sd = hash(seed + id) % 9999;
+  x.fillStyle = pal[0]; x.fillRect(0, 0, W, Ht);
+  const px = f => { const im = x.getImageData(0, 0, W, Ht), d = im.data; for (let b = 0; b < Ht; b++) for (let a = 0; a < W; a++) { const i = (b * W + a) * 4, v = f(a, b, [d[i], d[i + 1], d[i + 2]]); if (v) { d[i] = v[0]; d[i + 1] = v[1]; d[i + 2] = v[2]; } } x.putImageData(im, 0, 0); };
+  WASHES[id][1](x, rng(seed + id), sd, px, C);
+  px((a, b, p) => { const g = (H(a, b, sd) - .5) * 9 + (F(a / 50, b / 50, sd + 9, 3) - .5) * 26 + (b % 3 ? 0 : -3); return p.map(v => v + g); });   // the silk shows through
+  return c.toDataURL('image/webp', .92); });
+/* ---------- Sealing wax ----------
+   Modelled as a relief, then lit: a blob that ran before it set, the rim that the matrix pushed up, and
+   in the hollow a beaded border, a legend and the emblem, raised as they are cut into the matrix.
+   waxes: what each seal shows, { colour, seed, mark (SVG, white on black), full (the mark fills the
+   matrix, no legend), signs, font, wear }, by the short name that its painting goes by */
+const waxes = new Map();
+const blurred = (A, S, s) => { let a = A; const r = Math.max(1, Math.round(s * .95)), k = 1 / (2 * r + 1);
+  for (let pass = 0; pass < 4; pass++) { const o = new Float32Array(S * S), [q, l] = pass % 2 ? [S, 1] : [1, S];   // along the rows, then the columns, twice
+    for (let j = 0; j < S; j++) { let v = a[j * l] * (r + 1); for (let i = 0; i < r; i++) v += a[j * l + i * q]; for (let i = 0; i < S; i++) { v += a[j * l + Math.min(S - 1, i + r) * q] - a[j * l + Math.max(0, i - r - 1) * q]; o[j * l + i * q] = v * k; } } a = o; } return a; };
+// An SVG drawing traced on a canvas at once, with the fonts of the page
+function trace(x, markup, scale) {
+  const box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-9999px;visibility:hidden'; box.innerHTML = `<svg width="100" height="100" viewBox="0 0 100 100">${markup}</svg>`; document.body.append(box);
+  const root = box.firstChild, base = root.getScreenCTM().inverse();
+  for (const e of root.querySelectorAll('path,circle,ellipse,line,rect,polygon,polyline,text')) { if (e.closest('defs,mask,clipPath,pattern')) continue;
+    const s = getComputedStyle(e), m = base.multiply(e.getScreenCTM()), n = k => +e.getAttribute(k) || 0, p = new Path2D(); x.save(); x.scale(scale, scale); x.transform(m.a, m.b, m.c, m.d, m.e, m.f);
+    x.globalAlpha = +s.opacity; x.fillStyle = s.fill; x.strokeStyle = s.stroke; x.lineWidth = parseFloat(s.strokeWidth); x.lineCap = s.strokeLinecap; x.lineJoin = s.strokeLinejoin; x.setLineDash(s.strokeDasharray === 'none' ? [] : s.strokeDasharray.split(/[ ,]+/).map(parseFloat));
+    if (e.tagName === 'text') { x.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; x.textAlign = { middle: 'center', end: 'right' }[s.textAnchor] || 'left'; x.textBaseline = s.dominantBaseline === 'central' ? 'middle' : 'alphabetic'; if (s.fill !== 'none') x.fillText(e.textContent, n('x'), n('y')); x.restore(); continue; }
+    if (e.tagName === 'path') p.addPath(new Path2D(e.getAttribute('d') || '')); else if (e.tagName === 'circle') p.arc(n('cx'), n('cy'), n('r'), 0, 7); else if (e.tagName === 'ellipse') p.ellipse(n('cx'), n('cy'), n('rx'), n('ry'), 0, 0, 7); else if (e.tagName === 'rect') p.rect(n('x'), n('y'), n('width'), n('height'));
+    else if (e.tagName === 'line') { p.moveTo(n('x1'), n('y1')); p.lineTo(n('x2'), n('y2')); } else p.addPath(new Path2D(`M${e.getAttribute('points')}${e.tagName === 'polygon' ? 'z' : ''}`));
+    if (s.fill !== 'none') x.fill(p, s.fillRule); if (s.stroke !== 'none') x.stroke(p); x.restore(); }
+  box.remove(); }
+function wax(name) { const { colour, seed, mark, full, signs, font, wear } = waxes.get(name), S = 460, C = S / 2, r = 160, M = 121, [can, x] = canvas(S, S), sd = hash(seed) % 9999, R = rng(seed + 'wax'), base = hex(colour);
+  const ph = Array.from({ length: 6 }, () => R() * 6.2832), runs = Array.from({ length: 3 }, () => [R() * 6.2832, .16 + R() * .2, 9 + R() * 17]), broken = wear === 'battered' || wear === 'clawed', melted = wear === 'scorched', mx = C + (R() - .5) * 9, my = C + (R() - .5) * 9;
+  const outline = a => { let v = r + 6 * Math.sin(a * 2 + ph[0]) + 4.500 * Math.sin(a * 3 + ph[1]) + 3 * Math.sin(a * 5 + ph[2]) + 1.600 * Math.sin(a * 9 + ph[3]); for (const [b, w, h] of runs) { const d = Math.atan2(Math.sin(a - b), Math.cos(a - b)) / w; v += h * Math.exp(-d * d); } return v; };
+  // what the matrix prints
+  x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.save(); x.translate(mx - C, my - C); trace(x, `<g transform="translate(50 50)">${mark}</g>`, S / 100); x.restore();
+  if (!full) { x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 2.600; x.beginPath(); x.arc(mx, my, M * .7, 0, 7); x.stroke();
+    if (signs.length) { const z = 19, q = M * .805, N = Math.round(6.2832 * q / (z * 1.12)); x.font = `600 ${z}px ${font}`; x.textAlign = 'center'; x.textBaseline = 'middle'; for (let i = 0; i < N; i++) { x.save(); x.translate(mx, my); x.rotate(i / N * 6.2832); x.fillText(signs[i % signs.length], 0, -q); x.restore(); } } }
+  const px = x.getImageData(0, 0, S, S).data, print = new Float32Array(S * S); for (let i = 0; i < S * S; i++) print[i] = px[i * 4] / 255;
+  const fine = blurred(print, S, melted ? 3 : 1.200), full_ = blurred(print, S, melted ? 7 : 4);
+  const beads = 64, ca = R() * 3.14, chip = R() * 6.2832, h = new Float32Array(S * S), inside = new Float32Array(S * S), split = new Float32Array(S * S);
+  for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const i = b * S + a, u = a - C, v = b - C, an = Math.atan2(v, u); let e = outline(an) - Math.hypot(u, v);
+    if (broken) { const q = u * Math.cos(chip) + v * Math.sin(chip); e = Math.min(e, 138 - q + (F(a / 26, b / 26, sd + 5, 2) - .5) * 42 + (N(a / 5, b / 5, sd + 15) - .5) * 5 + Math.abs(-u * Math.sin(chip) + v * Math.cos(chip)) * .1); }
+    inside[i] = S01(e / 1.800); if (e <= 0) continue;
+    const d = Math.hypot(a - mx, b - my), k = Math.min(1, e / 34), low = F(a / 58, b / 58, sd, 3) - .5, out = SS(M - 4, M + 5, d), t = Math.max(0, d - M) / Math.max(12, e + d - M);
+    let H = 27 * Math.sqrt(1 - (1 - k) * (1 - k)) + out * (15 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.pow(t, .62))), 1.300) * (.75 + .9 * (N(3 + 1.700 * Math.cos(an), 3 + 1.700 * Math.sin(an), sd + 8) - .2)) + low * 11);
+    if (d < M + 5) { const strike = .82 + .5 * (N(a / 90, b / 90, sd + 3) - .5); let f = 15 + 2.500 * (1 - d * d / M / M) + low * 1.600;
+      f += strike * (melted ? .6 : 1) * (8 * SS(.2, .8, fine[i]) + 7 * full_[i]);
+      const g = (Math.atan2(b - my, a - mx) / 6.2832 + 1) * beads % 1 - .5, bd = Math.hypot(g * 6.2832 * M * .925 / beads, d - M * .925); if (!melted) f += 5 * Math.sqrt(Math.max(0, 1 - bd * bd / 22));
+      H = H * out + f * (1 - out) * Math.min(1, k * 1.500); }
+    if (broken) { const q = Math.abs(u * Math.sin(ca) - v * Math.cos(ca) + 20 + (F(a / 34, b / 34, sd + 9, 4) - .5) * 60); split[i] = SS(3.200, .6, q); H -= 17 * split[i]; }
+    h[i] = H + (N(a / 5, b / 5, sd + 4) - .5) * .5 - 2 * SS(.86, .96, N((a + b * .4) / 5, (b - a * .4) / 5, sd + 6)) * SS(.55, .75, N(a / 40, b / 40, sd + 7)) * out; }
+  const Z = blurred(h, S, 1), wide = blurred(h, S, 9), under = blurred(inside, S, 9), L = [-.52, -.62, .587], im = x.createImageData(S, S), D = im.data, hv = norm([L[0], L[1], L[2] + 1]), hw = norm([.45, -.3, 1.900]);
+  const z = (a, b) => Z[Math.max(0, Math.min(S - 1, b)) * S + Math.max(0, Math.min(S - 1, a))], bright = (base[0] * .3 + base[1] * .59 + base[2] * .11) / 255;
+  for (let b = 0; b < S; b++) for (let a = 0; a < S; a++) { const i = b * S + a, al = inside[i], sh = .62 * (b > 11 && a > 4 ? under[(b - 11) * S + a - 4] : 0); let col = [8, 4, 4], A = sh;
+    if (al > 0) { const n = norm([(z(a - 1, b) - z(a + 1, b)) * .62, (z(a, b - 1) - z(a, b + 1)) * .62, 1]), H = Z[i];
+      let hid = 0; for (let s = 3; s < 26; s += 4) hid = Math.max(hid, (z(Math.round(a + L[0] * s * 1.250), Math.round(b + L[1] * s * 1.250)) - H - s * .72) / 7); hid = S01(hid);
+      const dif = Math.max(0, (dot(n, L) + .28) / 1.280) * (1 - .62 * hid), ao = 1 - .82 * S01((wide[i] - H) / 14), tone = 1 + .16 * (F(a / 46, b / 46, sd + 13, 3) - .5) + .1 * S01((H - wide[i]) / 10), gloss = .75 + .5 * (N(a / 26, b / 26, sd + 12) - .5);
+      const sp = (Math.pow(Math.max(0, dot(n, hv)), 26) * .24 + Math.pow(Math.max(0, dot(n, hv)), 150) * .62) * (1 - hid) * gloss + Math.pow(Math.max(0, dot(n, hw)), 60) * .07;
+      const lit = (.2 + .98 * dif) * ao, thin = Math.pow(1 - n[2], 2) * dif * .35;   // light goes into wax: thin and turned edges glow
+      col = base.map((v, j) => { const c = v / 255 * .9 * tone, deep = Math.pow(c, 1.450); let o = (deep + (c - deep) * S01(lit * 1.150)) * lit * 1.080 + c * thin + (.95 + .05 * c) * sp * (.8 + .3 * bright); return 255 * (o < .8 ? o : .8 + .2 * (1 - Math.exp(-(o - .8) / .2))) * (1 - .6 * split[i]); });
+      A = al + sh * (1 - al); col = col.map(v => v * al / A + 6 * (1 - al / A)); }
+    D[i * 4] = col[0]; D[i * 4 + 1] = col[1]; D[i * 4 + 2] = col[2]; D[i * 4 + 3] = A * 255; }
+  x.putImageData(im, 0, 0); return can.toDataURL('image/webp', .92); }
+const S01 = v => v < 0 ? 0 : v > 1 ? 1 : v, SS = (a, b, v) => { const t = S01((v - a) / (b - a)); return t * t * (3 - 2 * t); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
+Object.assign(Art, { sheet, wash, WASHES, wax, waxes });
 }
 })();

@@ -7,12 +7,15 @@
      coverArt      the painting, pattern or gold tooling, for the designs that have some; "own" = the tome's picture
      coverFilter   Brightend Library, over your own picture: etched (empty), twotone or none
      coverEmblem, coverSymbols, coverWord, coverSigil, coverSubtitle, coverSeries, coverCentred, coverWear
+     coverFont, coverFade   scrolls only
+   A tome of the kind Scroll takes one of the five shapes of scripts/scroll-shapes.js instead.
 
    ATH.bookCovers:
      prepare(tomes)       a promise: the fonts (and the Sigil Maker's engine) their covers need
      html(tome, {picture, thumb})   the cover. Sizes follow its width. picture(src) = the attribute
                           that shows a picture (default src="…"); thumb = the same paintings for every book
-     paint(root, {url, keep})       draws the paintings in root, one at a time, as they come into view
+     paint(root, {url, keep, now})  draws the paintings in root, one at a time, as they come into view;
+                                    now = all of them, and a promise for the last one (printing)
      DESIGNS, EMBLEMS, WEAR, artOf(tome), designOf(tome), colourOf(tome)
 
    To add a design: an entry in P (colours, draw(t, colours)), its line in ABOUT, its fonts in
@@ -69,7 +72,7 @@ const sigil = (rec, x, y, R, inks, weight, paper) => {
     catch (e) { return ''; }   // (a circle in an alphabet of one's own, which this page doesn't have)
     finally { S.PAPER.light = was; }
 };
-const emb = (t, x, y, s, c, w, paper) => t.sigil && ATH.sigil ? sigil(t.sigil, x, y, 15.5 * s, [c, c, c], 2.4, paper) : sym(t.emblem, x, y, s, c, w);
+const emb = (t, x, y, s, c, w, paper, lines = 2.4) => t.sigil && ATH.sigil ? sigil(t.sigil, x, y, 15.5 * s, [c, c, c], lines, paper) : sym(t.emblem, x, y, s, c, w);
 // Symbols of the Sigil Maker: n signs of a set, drawn by lot, or the letters of a word
 const signs = (set, n, r, word) => { const S = ATH.sigil, G = S.SETS_RAW[set].glyphs, w = word && S.SETS_RAW[set].alphabet ? S.translitSeq(word + ' ', set).concat(S.SETS_RAW[set].sep) : null; return Array.from({ length: n }, (_, i) => w && w.length > 1 ? w[i % w.length] : S.glyphChar(set, Math.floor(r() * G.length))); };
 const setFont = set => esc(ATH.sigil.SETS_RAW[set].font).replace(/"/g, "'");
@@ -301,6 +304,16 @@ P.botanical = { label: 'Botanical', colours: { nightshade: ['#241f38', '#7d4fa6'
 P.cantoris = { label: 'Cantoris Press', colours: { sage: ['#a9aca2', '#7f9490', '#cdbb8a', '#a3ad82', '#23231f', '#c98f6a', '#f3e6a8'], sepia: ['#c9b48a', '#8fa8a8', '#e2d2a6', '#c2a86c', '#3a2a1c', '#a8452c', '#fbe9b4'], steel: ['#9fb0b8', '#6f8790', '#c8c08a', '#7a8a5a', '#1c262c', '#e0b060', '#ffe3a0'], rust: ['#b89a86', '#7f8c8a', '#e0c49a', '#b0744a', '#301a14', '#9a3420', '#ffd9a0'], night: ['#5a6a8c', '#27365a', '#d8c08a', '#7a8a6a', '#0e1424', '#c89a4a', '#f4dc98'], plum: ['#a898ac', '#6a6488', '#d8c4b0', '#94789a', '#241828', '#b8506a', '#fbdcc8'], moss: ['#a6b08c', '#5f8078', '#d6cc94', '#7c9450', '#1c2616', '#c07a34', '#f0ecb0'], slate: ['#b4b6b8', '#84898e', '#d2d0ca', '#9a9c9a', '#1e2022', '#c8503c', '#ffffff'] },
  draw(t, c) { const rgb = hex(c[4]).map(v => Math.round(v * .8 + 14)).join(','); const src = t.picture || paint('view', t.art || 'roots', t.seed, c.slice(0, 6)); const small = s => s.replace(/(^|\s)(of|the|and|on|as|in|a|to)(?=\s|$)/gi, (m, a, w) => `${a}<i>${w}</i>`); return `<img class="ca-art" ${src} alt=""><div class="ca" style="--t:${c[6]};--v1:rgba(${rgb},.46);--v2:rgba(${rgb},.72);--v3:rgba(${rgb},.88)"><div class="top">${esc(t.author)}</div><div class="mid"><h3 style="${fit(t.name, 69, 46, 17, .52, 1)}">${small(esc(t.name))}</h3></div>${t.subtitle || t.category ? `<div class="sub">${esc(t.subtitle || t.category)}</div>` : ''}<div class="pr">Cantoris Press</div></div>`; } };
 
+// The scrolls: scripts/scroll-shapes.js draws them; the writing on them is their own text, in one of the
+// Sigil Maker's alphabets (by lot when none is chosen)
+const Scrolls = ATH.scrollShapes, HANDS = ['glagolitic', 'phoenician', 'olditalic', 'gothic', 'runic'];
+for (const [id, s] of Object.entries(Scrolls.SHAPES)) P[id] = { label: s.label, scroll: true, wide: s.wide, colours: Scrolls.COLOURS, draw: (t, c) => s.draw(scrollRecord(t, id), c, { emb, paint, rng }) };
+function scrollRecord(t, id) {
+    const set = t.symbols || HANDS[hash(t.id) % HANDS.length], words = s => String(s || '').normalize('NFD').replace(/[^A-Za-z ]+/g, '').replace(/\s+/g, ' ').trim();
+    const write = (n, s) => ATH.sigil ? signs(set, n, rng(t.seed + n), words(s)).filter(g => String(g).trim()) : [];
+    return { ...t, shape: id, face: Scrolls.FONTS[t.font] ? t.font : Scrolls.SHAPES[id].font, signs: write(700, t.word || String(t.body || '').replace(/\{[^}]*\}|\([^)]*\)/g, '').slice(0, 1500) || t.name), nameSigns: write(60, t.word || t.name), signFont: ATH.sigil ? setFont(set) : '' };
+}
+
 /* ---------- What each design can show ----------
    uses: emblem (or a sigil in its place), symbols (an alphabet or signs of the Sigil Maker),
    sigil, subtitle, series, centred. art: its paintings or patterns; own: it takes your picture. */
@@ -316,6 +329,7 @@ const ABOUT = {
     botanical: { art: names(PATTERNS) },
     cantoris: { art: names(Art.VIEWS), own: true, uses: ['subtitle'] },
 };
+for (const id in Scrolls.SHAPES) ABOUT[id] = { scroll: true, wide: Scrolls.SHAPES[id].wide, font: Scrolls.SHAPES[id].font, uses: ['emblem', 'symbols', 'font', 'fade'], ...(Scrolls.SHAPES[id].art ? { art: names(Art.WASHES), own: true } : {}) };
 const FONTS = {
     raven: 'Jost:wght@400;500&family=Crimson+Text:ital@1', bands: 'EB+Garamond:wght@500&family=Josefin+Sans:wght@400;600;700', runebridge: 'Questrial',
     athenaeum: 'Nothing+You+Could+Do&family=Italianno&family=Nunito+Sans:wght@300;400;700;800', gilt: 'Cinzel:wght@700&family=EB+Garamond:ital@1',
@@ -329,7 +343,7 @@ const DESIGNS = Object.fromEntries(Object.keys(P).map(id => [id, { label: P[id].
 /* ---------- The record behind a cover ---------- */
 // No design and no picture: one of the plainer designs, always the same for that book
 const BY_LOT = ['gilt', 'cloth', 'plain', 'chapbook', 'clasped', 'notebook', 'bands'];
-const designOf = t => P[t.coverDesign] ? t.coverDesign : t.cover ? '' : BY_LOT[hash(t.id || '') % BY_LOT.length];
+const designOf = t => t.kind === 'Scroll' ? (P[t.coverDesign]?.scroll ? t.coverDesign : 'sealed') : P[t.coverDesign] && !P[t.coverDesign].scroll ? t.coverDesign : t.cover ? '' : BY_LOT[hash(t.id || '') % BY_LOT.length];
 function colourOf(t) {
     const all = Object.keys(P[designOf(t)].colours);
     return all.includes(t.coverColour) ? t.coverColour : t.coverDesign ? all[0] : all[hash(`${t.id}c`) % all.length];
@@ -341,26 +355,31 @@ function artOf(t) {
 }
 const usesSigil = t => !!t.coverSigil && DESIGNS[designOf(t)]?.uses.includes('emblem');
 
-function html(t, { picture = src => `src="${esc(src)}"`, thumb = false } = {}) {
-    const id = designOf(t), seed = thumb ? 'thumb' : t.id || 'book';
-    const wear = Art.WEAR[t.coverWear] && t.coverWear !== 'none'
-        ? `<img class="wr wr-m" ${paint('wear', seed, t.coverWear, 0)} alt=""><img class="wr" ${paint('wear', seed, t.coverWear, 1)} alt="">` : '';
-    if (!id) return `<div class="bk bk-img"><img ${picture(t.cover)} alt="">${wear}<span class="hinge"></span></div>`;
+// What the drawings read
+function recordOf(t, seed, picture) {
     const art = artOf(t), S = ATH.sigil;
-    const rec = {
+    return {
         id: t.id || 'book', seed, name: t.name || 'Untitled', author: t.author || 'An unknown hand', category: t.category, body: t.body, spineText: t.spineText,
         cover: t.cover, picture: art === 'own' ? picture(t.cover) : '', art, filter: t.coverFilter,
         emblem: SYM[t.coverEmblem] ? t.coverEmblem : 'book', symbols: S && S.SETS_RAW[t.coverSymbols] ? t.coverSymbols : '', word: t.coverWord,
         sigil: usesSigil(t) && S && S.validState(t.coverSigil) ? S.normalise(JSON.parse(JSON.stringify(t.coverSigil))) : null,
-        subtitle: t.coverSubtitle, series: t.coverSeries, centred: t.coverCentred,
+        subtitle: t.coverSubtitle, series: t.coverSeries, centred: t.coverCentred, font: t.coverFont, fade: t.coverFade, wear: t.coverWear,
     };
+}
+function html(t, { picture = src => `src="${esc(src)}"`, thumb = false } = {}) {
+    const id = designOf(t), seed = thumb ? 'thumb' : t.id || 'book';
+    const scroll = !!P[id]?.scroll, wear = !scroll && Art.WEAR[t.coverWear] && t.coverWear !== 'none'
+        ? `<img class="wr wr-m" ${paint('wear', seed, t.coverWear, 0)} alt=""><img class="wr" ${paint('wear', seed, t.coverWear, 1)} alt="">` : '';
+    if (!id) return `<div class="bk bk-img"><img ${picture(t.cover)} alt="">${wear}<span class="hinge"></span></div>`;
+    const rec = recordOf(t, seed, picture);
+    if (scroll) return `<div class="sc sc-${id}">${P[id].draw(rec, P[id].colours[colourOf(t)])}</div>`;
     return `<div class="bk bk-${id}">${P[id].draw(rec, P[id].colours[colourOf(t)])}${wear}<span class="hinge"></span></div>`;
 }
 
 /* ---------- Fonts and the Sigil Maker's engine, fetched only for the designs on show ---------- */
 const asked = new Map(), once = (key, job) => { if (!asked.has(key)) asked.set(key, job()); return asked.get(key); };
 const load = (tag, props) => new Promise(done => { const el = Object.assign(document.createElement(tag), props); el.onload = el.onerror = done; document.head.append(el); });
-const needsEngine = t => { const id = designOf(t); return id === 'grimoire' || (id === 'athenaeum' && t.coverSymbols) || (id === 'cantoris' && artOf(t) === 'palimpsest') || usesSigil(t); };
+const needsEngine = t => { const id = designOf(t); return P[id]?.scroll || id === 'grimoire' || (id === 'athenaeum' && t.coverSymbols) || (id === 'cantoris' && artOf(t) === 'palimpsest') || usesSigil(t); };
 async function fontsOf(family) {
     await load('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${family}&display=swap` });
     // each face, so that measured titles and painted letters have it
@@ -377,7 +396,10 @@ async function engine() {
 }
 function prepare(tomes) {
     const jobs = [];
-    for (const id of new Set(tomes.map(designOf))) if (id) jobs.push(once(id, () => fontsOf(FONTS[id])));
+    for (const id of new Set(tomes.map(designOf))) if (FONTS[id]) jobs.push(once(id, () => fontsOf(FONTS[id])));
+    const scrolls = tomes.filter(t => P[designOf(t)]?.scroll);
+    if (scrolls.length) jobs.push(once('italic', () => fontsOf('EB+Garamond:ital@0;1')));
+    for (const face of new Set(scrolls.map(t => Scrolls.FONTS[t.coverFont] ? t.coverFont : Scrolls.SHAPES[designOf(t)].font))) jobs.push(once(`face-${face}`, () => fontsOf(Scrolls.FONTS[face][1])));
     if (tomes.some(needsEngine)) jobs.push(once('engine', engine));
     // (offline, or a slow font: the covers come with what is there)
     return Promise.race([Promise.all(jobs), new Promise(done => setTimeout(done, 4000))]);
@@ -416,10 +438,22 @@ function fill(img, url, keep) {
         img.dataset.painted = '';
     });
 }
-function paintAll(root = document, { url = src => src, keep = false } = {}) {
+function paintAll(root = document, { url = src => src, keep = false, now = false } = {}) {
+    if (now) { root.querySelectorAll('img[data-cover-art]:not([data-painted])').forEach(img => fill(img, url, keep)); return queue; }
     const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { seen.unobserve(e.target); fill(e.target, url, keep); } }), { rootMargin: '400px' });
     root.querySelectorAll('img[data-cover-art]:not([data-painted])').forEach(img => seen.observe(img));
 }
 
-ATH.bookCovers = { DESIGNS, EMBLEMS: Object.keys(SYM), WEAR: Art.WEAR, emblem: (id, colour) => svg(sym(id, 0, 0, 1, colour, 1.5), '', '-19 -19 38 38'), html, prepare, paint: paintAll, designOf, colourOf, artOf };
+// The pop-up of a scroll, dressed like it (scripts/tomes-scripts.js)
+const reader = t => { const id = designOf(t); return Scrolls.reader({ ...scrollRecord(recordOf(t, t.id, () => ''), id) }, Scrolls.faded(P[id].colours[colourOf(t)], t.coverFade), id, { emb, rng }); };
+
+// The boards of an open book: the colour of its cover (a picture's average, once it has loaded)
+async function board(t, url = src => src) {
+    const id = designOf(t);
+    if (id) { const c = P[id].colours[colourOf(t)]; return c.find(x => { const v = hex(x); return v[0] * .3 + v[1] * .59 + v[2] * .11 < 120; }) || c[0]; }
+    try { const i = await picture(await url(t.cover)), c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 1, 1); const v = x.getImageData(0, 0, 1, 1).data, k = Math.min(.8, 90 / Math.max(v[0], v[1], v[2], 1)); return `rgb(${[0, 1, 2].map(j => Math.round(v[j] * k)).join(',')})`; }
+    catch (e) { return ''; }   // (a picture this page may not read)
+}
+
+ATH.bookCovers = { board, ornament: (a, b) => svg(Scrolls.fleuron(0, 0, 1, a, b), '', '-46 -10 92 20'), FONTS: Scrolls.FONTS, FADES: Scrolls.FADES, reader, DESIGNS, EMBLEMS: Object.keys(SYM), WEAR: Art.WEAR, emblem: (id, colour) => svg(sym(id, 0, 0, 1, colour, 1.5), '', '-19 -19 38 38'), html, prepare, paint: paintAll, designOf, colourOf, artOf };
 })(window.Athenaeum);

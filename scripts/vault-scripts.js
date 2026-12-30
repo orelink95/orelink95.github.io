@@ -61,6 +61,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         grid.innerHTML = cards.length
             ? cards.map(cardHtml).join('')
             : `<p class="vault-grid__empty">${campaign ? 'Nothing in the vault matches.' : 'The vault is empty.'}</p>`;
+        Athenaeum.lootCard.drawBooks(grid, store, { keep: true });
     }
 
     grid.addEventListener('click', e => {
@@ -88,19 +89,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         markSeen(id);
         const hero = item.attunedBy && store.get(item.attunedBy);
         document.getElementById('sheet').innerHTML = Athenaeum.lootCard.sheet(item, store);
-        document.getElementById('sheet-note').textContent = hero ? `Attuned to ${hero.name}` : '';
-        // A potion shows its bottle (drawn from the recipe) instead of a picture
+        // A book that is also in the Library (its “Item card” in data/tomes.json)
+        const tome = store.backrefs(item, 'tome', 'item').find(t => !t.draft);
+        document.getElementById('sheet-note').innerHTML = [hero ? `Attuned to ${esc(hero.name)}` : '', tome ? `<a class="vault-modal__read" href="tomes.html?id=${esc(tome.id)}"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span><u>Read it in the Library</u></a>` : ''].filter(Boolean).join('<br>');
+        // A potion shows its bottle (drawn from the recipe) instead of a picture, a book of the Library itself
         const bottle = Athenaeum.lootCard.potionArt(item, store, {
             uid: 'open', title: item.name, width: 300, height: 390,
             animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         });
         const picture = document.getElementById('sheet-picture');
         picture.classList.toggle('vault-modal__picture--potion', !!bottle);
-        picture.innerHTML = bottle ? bottle
-            : item.image
+        picture.innerHTML = bottle || Athenaeum.lootCard.bookArt(item, store) || (item.image
             ? `<img src="${esc(item.image)}" alt="${esc(item.name)}">`
-            : `<span class="vault-modal__placeholder material-symbols-outlined ${RARITY_CLASS(item.rarity)}">diamond</span>`;
+            : `<span class="vault-modal__placeholder material-symbols-outlined ${RARITY_CLASS(item.rarity)}">diamond</span>`);
         modal.classList.remove('hidden');
+        Athenaeum.lootCard.drawBooks(picture, store, { keep: true });
         history.replaceState(null, '', `?item=${id}`);
     }
     window.closeItem = () => {

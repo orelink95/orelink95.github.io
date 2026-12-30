@@ -58,11 +58,13 @@
   },
   {
     "id": "notes-on-the-everlasting-book",
-    "name": "Notes on The Everlasting "
+    "name": "Notes on The Everlasting ",
+    "type": "Book"
   },
   {
     "id": "meditations-on-the-way-of-the-lizard-book",
-    "name": "Meditations on the Way of the Lizard (Book)"
+    "name": "Meditations on the Way of the Lizard",
+    "type": "Book"
   },
   {
     "id": "pirate-erotica",
@@ -176,8 +178,12 @@
     "aliases": [
       "Starwhite Ichor"
     ],
+    "image": "images/void-dragon-blood.svg",
+    "type": "Alchemy",
     "rarity": "Legendary",
-    "cost": "800 gp"
+    "cost": "800 gp",
+    "summary": "The unstable liquid pumping through the veins of Void Dragons.",
+    "body": "Void Dragon blood is one of those alchemical components many speak of, yet few have actually seen. This viscous liquid shifts in colour over time, darkening slowly from white to black once collected. Left bottled long enough, it separates into distinct layers: a reddish sediment settles at the bottom, divided from the black surface by a band of cloudy purple. Eventually, a faint effervescence rises through the fluid, punctuated by the occasional spark."
   },
   {
     "id": "book-of-ravens",

@@ -141,3 +141,8 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 - **Look** of a tome: a tile per design, artwork and condition, each drawn with the book's own title; colour chips; emblems. Only what the chosen design can show is listed. The finished cover is in the side panel.
 - **Your own picture**: “Upload…” takes one from the computer (copied into `images/bookcovers/` on save); a link works too.
 - **Sigil in its place**: from a folio, a recipe file, or a circle's link pasted.
+
+# Scrolls — 30 Dec 2026
+
+- A tome of the kind Scroll has five shapes in **Look**, with colours, emblem or sigil, alphabet, twelve title fonts, **Colours over time** and **Condition**. Turning a book into a scroll (or back) clears its design, colours and artwork.
+- **Item card** (Essentials): the tome's card in the Vault, optional. That card then shows the book (or scroll) itself, as it looks in the Library, instead of the item's picture.

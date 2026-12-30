@@ -223,5 +223,16 @@
     "smell": "musk and clean snow",
     "taste": "icy and faintly gamey",
     "lore": "Snow melted from the mouth of a yeti's den — quickly."
+  },
+  {
+    "id": "void-dragon-blood-2",
+    "name": "Void-Dragon Blood",
+    "tag": "arcane",
+    "viscosity": "viscous",
+    "shelfLife": "5 months",
+    "smell": "embers, tar and lilies",
+    "taste": "bitter and burning",
+    "dcMod": 3,
+    "lore": "The blood freshly collected from a Void Dragon."
   }
 ]

@@ -1443,6 +1443,7 @@
     function shown(f, holder) {
         const c = f.showIf;
         if (!c) return true;
+        if (c.or && shown({ showIf: c.or }, holder)) return true;
         const v = holder ? holder[c.key] : undefined;
         if (c.is) return c.is.includes(v);
         if (c.set) return !isEmpty(v);
@@ -1527,28 +1528,31 @@
         clearTimeout(S.tt); S.tt = setTimeout(loadThumbs, 400);
     }
 
-    // A book's cover (scripts/book-covers.js): a tile per design, artwork or condition, each drawn as
-    // the book will look, chips for the colours, and the emblems. The tiles are filled by redrawCovers
+    // A tome's cover or scroll (scripts/book-covers.js): a tile per design, artwork or condition, each drawn as
+    // the tome will look, chips for the colours, and the emblems. The tiles are filled by redrawCovers
     const COVERS = ATH.bookCovers;
     function coverPick(f, value, p) {
-        const rec = curRecord() || {}, d = COVERS.DESIGNS[rec.coverDesign], cap = s => s[0].toUpperCase() + s.slice(1);
+        const rec = curRecord() || {}, scroll = rec.kind === 'Scroll', d = COVERS.DESIGNS[COVERS.designOf(rec)] || { colours: {} }, cap = s => s[0].toUpperCase() + s.slice(1);
         const list = {
-            design: () => [['', rec.cover ? 'Your picture' : 'Drawn by lot'], ...Object.entries(COVERS.DESIGNS).map(([id, x]) => [id, x.label])],
+            design: () => [...(scroll ? [] : [['', rec.cover ? 'Your picture' : 'Drawn by lot']]), ...Object.entries(COVERS.DESIGNS).filter(([, x]) => !!x.scroll === scroll).map(([id, x]) => [id, x.label])],
             colour: () => Object.keys(d.colours).map(id => [id, cap(id)]),
             art: () => [...Object.entries(d.art || {}), ...(d.own && rec.cover ? [['own', 'Your picture']] : [])],
             emblem: () => COVERS.EMBLEMS.map(id => [id, cap(id)]),
+            font: () => Object.entries(COVERS.FONTS).map(([id, x]) => [id, x[0]]),
+            fade: () => Object.entries(COVERS.FADES).map(([id, l]) => [id === 'none' ? '' : id, l]),
             wear: () => Object.entries(COVERS.WEAR).map(([id, l]) => [id === 'none' ? '' : id, l]),
         }[f.coverPick]();
-        const on = f.coverPick === 'colour' ? COVERS.colourOf(rec) : f.coverPick === 'art' ? COVERS.artOf(rec) : value || (f.coverPick === 'emblem' ? 'book' : '');
+        const on = f.coverPick === 'colour' ? COVERS.colourOf(rec) : f.coverPick === 'art' ? COVERS.artOf(rec) : f.coverPick === 'design' ? value || (scroll ? 'sealed' : '') : f.coverPick === 'font' ? value || d.font : value || (f.coverPick === 'emblem' ? 'book' : '');
         const pic = id => {
             if (f.coverPick === 'emblem') return COVERS.emblem(id, 'currentColor');
+            if (f.coverPick === 'font') { const x = COVERS.FONTS[id]; return `<b style="font:${esc(x[2].replace('$px', `${Math.round(19 * x[4])}px`))};line-height:1.1${x[5] ? ';text-transform:uppercase' : ''}">${esc(rec.name || 'Untitled')}</b>`; }
             if (f.coverPick !== 'colour') return '';
             const c = d.colours[id], few = c.length > 8 ? [c[0], c[3], c[5], c[8]] : c.slice(0, 4);
             return `<i style="background:linear-gradient(90deg,${few.map((x, i) => `${x} ${i * 100 / few.length}% ${(i + 1) * 100 / few.length}%`).join(',')})"></i>`;
         };
         return `<div class="crest-pick cover-pick cover-pick--${esc(f.coverPick)}" role="radiogroup" aria-label="${esc(f.label)}">${list.map(([id, label]) => `<label title="${esc(label)}">
             <input type="radio" name="cover-${esc(f.coverPick)}" data-path="${p}" data-kind="enum" value="${esc(id)}" aria-label="${esc(label)}" ${id === on ? 'checked' : ''}>
-            <span class="cover-pick__pic" ${['design', 'art', 'wear'].includes(f.coverPick) ? `data-cover="${esc(f.coverPick)}" data-cover-id="${esc(id)}"` : ''}>${pic(id)}</span>${['emblem', 'colour'].includes(f.coverPick) ? '' : `<span>${esc(label)}</span>`}</label>`).join('')}</div>`;
+            <span class="cover-pick__pic" ${['design', 'art', 'wear', 'fade'].includes(f.coverPick) ? `data-cover="${esc(f.coverPick)}" data-cover-id="${esc(id)}"` : ''}>${pic(id)}</span>${['emblem', 'colour'].includes(f.coverPick) ? '' : `<span>${esc(label)}</span>`}</label>`).join('')}</div>`;
     }
     // The sigil: copied from a folio, a recipe file or a shared circle
     function sigilPick(value) {
@@ -1591,15 +1595,16 @@
     // Every tile and the preview, once the fonts and the Sigil Maker's engine are here
     function redrawCovers() {
         if (S.view.key !== 'tome' || !COVERS) return;
-        S.coversReady = S.coversReady || COVERS.prepare(Object.keys(COVERS.DESIGNS).map(id => ({ coverDesign: id })));
+        S.coversReady = S.coversReady || COVERS.prepare([...Object.entries(COVERS.DESIGNS).map(([id, x]) => ({ kind: x.scroll ? 'Scroll' : 'Book', coverDesign: id })), ...Object.keys(COVERS.FONTS).map(id => ({ kind: 'Scroll', coverFont: id }))]);
         S.coversReady.then(() => {
             const rec = curRecord();
             if (!rec || S.view.key !== 'tome') return;
             const picture = src => `data-thumb="${esc(src)}"`;
             const variant = {
-                design: id => ({ ...rec, coverWear: '', coverDesign: id, ...(id === (rec.coverDesign || '') ? {} : { coverColour: '', coverArt: '' }) }),
+                design: id => ({ ...rec, coverWear: '', coverDesign: id, ...(id === (rec.coverDesign || '') ? {} : { coverArt: '', ...(rec.kind === 'Scroll' ? {} : { coverColour: '' }) }) }),   // (the scrolls share their colours)
                 art: id => ({ ...rec, coverWear: '', coverArt: id }),
                 wear: id => ({ ...rec, coverWear: id }),
+                fade: id => ({ ...rec, coverWear: '', coverFade: id }),
             };
             $$('[data-cover]').forEach(el => {
                 const pick = el.dataset.cover, G = ATH.sigil;
@@ -2331,7 +2336,7 @@
             if (S.view.key === 'feature') light.unshift(givenTo(rec));
             if (S.view.key === 'hero') light.unshift(heroSheets(rec));
             if (S.view.key === 'deity' && ATH.deityCard) parts.unshift(deityPreview(rec), sealStatus(rec));
-            if (S.view.key === 'tome' && COVERS && rec.kind === 'Book') parts.unshift('<div class="box cover-prev"><h4>On the shelf</h4><div data-cover="preview"></div></div>');
+            if (S.view.key === 'tome' && COVERS) parts.unshift('<div class="box cover-prev"><h4>On the shelf</h4><div data-cover="preview"></div></div>');
             if (S.view.key === 'plane') parts.unshift(planePreview(rec), planeSeal(rec));
             if (S.view.key === 'item' && ATH.deityCard) parts.unshift(artifactOf(rec));
             if (ATH.fortuneCard && ATH.divination) parts.unshift(...divinationPreview(rec));
@@ -2350,6 +2355,8 @@
         applySide();
         if (['item', 'deity', 'creature', 'fortuneCard', 'deck', 'prophecy', 'spread', 'omen', 'plane', 'practice', 'pieceSet', 'castPiece'].includes(S.view.key)) loadThumbs();
         if (S.view.key === 'spell') loadSymbols();
+        // The item of a book shows that book
+        if (S.view.key === 'item' && ATH.lootCard) ATH.lootCard.drawBooks(side, S.store, { picture: src => `data-thumb="${esc(src)}"`, url: thumbUrl }).then(() => { if ($('.item-book', side)) loadThumbs(side); });
         redrawCovers();
         if (isSingle() && S.view.key === 'homepage') loadThumbs();
         if (S.view.key === 'poi' || S.view.key === 'creature') applyLookPreview(rec);
@@ -3260,11 +3267,12 @@
     // Pictures and symbols (read through the linked folder), then the frames and backs
     // the stylesheets draw: all loaded before the print dialog opens
     async function printImages(root) {
+        if (ATH.lootCard) await inTime(ATH.lootCard.drawBooks(root, S.store, { picture: src => `data-thumb="${esc(src)}"`, url: thumbUrl, now: true }));
         await Promise.all([
             ...$$('img[data-thumb]', root).map(async img => {
                 const url = await thumbUrl(img.dataset.thumb);
                 img.loading = 'eager';      // a lazy picture out of sight would never load
-                img.src = url || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+                img.src = url || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
                 img.classList.toggle('none', !url);
                 if (url) await inTime(img.decode().catch(() => { }));
             }),
@@ -3749,7 +3757,7 @@
         root.querySelectorAll('img[data-thumb]').forEach(async img => {
             const url = await thumbUrl(img.dataset.thumb);
             if (url) S.thumbUrls.set(img.dataset.thumb, url);
-            img.src = url || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+            img.src = url || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             img.classList.toggle('none', !url);
         });
         // An SVG drawn in a colour (a plane's icon): the picture is the mask
@@ -4358,7 +4366,7 @@
         const show = () => {
             if (url) URL.revokeObjectURL(url);
             url = svg ? URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })) : '';
-            ['#ni-p1', '#ni-p2', '#ni-p3'].forEach(s => { const p = $d(s); p.classList.toggle('missing', !svg); $('img', p).src = url || 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; });
+            ['#ni-p1', '#ni-p2', '#ni-p3'].forEach(s => { const p = $d(s); p.classList.toggle('missing', !svg); $('img', p).src = url || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; });
             $d('#ni-ok').disabled = !svg;
         };
         const take = r => { if (r.error) { svg = null; msg(r.error, 'bad'); } else { svg = r.svg; msg(`Ready (${(svg.length / 1024).toFixed(1)} KB).${r.note ? ' ' + r.note : ''}`, r.note ? '' : 'ok'); } show(); };
@@ -5131,6 +5139,8 @@
         if (v === Symbol.for('invalid')) return;
         const path = JSON.parse(el.dataset.path);
         setAt(holder, path, v);
+        // A book turned into a scroll, or back: the look of the one doesn't suit the other
+        if (S.view.key === 'tome' && path[0] === 'kind') ['coverDesign', 'coverColour', 'coverArt'].forEach(k => delete holder[k]);
         if (S.view.key === 'plane' && ['iconScale', 'iconX', 'iconY'].includes(path[path.length - 1])) nudgePlanePreview(holder);
         if (S.view.key === 'faction' && /^(name|crest)/.test(path[0])) redrawCrests(holder);
         if (S.view.key === 'tome' && /^(name|author|category|cover|spineText)/.test(path[0])) { clearTimeout(S.ct); S.ct = setTimeout(redrawCovers, 250); }

@@ -35,7 +35,7 @@ help      the explanation, shown under the field
 section   the card the field sits in; a type lists its cards, in order, in `sections`
           (no section = the first card)
 width     'quarter' | 'third' | 'half' | 'full' (default: set by the kind)
-showIf    { key, is: [values] } | { key, set: true } | { key, empty: true } — shown only when the
+showIf    { key, is: [values] } | { key, set: true } | { key, empty: true }, with or: {…} for a second case — shown only when the
           sibling field `key` has one of these values / has a value / has none. Hidden fields keep their value.
 lines     list: one item per line in a text box, instead of tags
 color     text: adds a colour picker            icon  text: Material Symbols name, previewed
@@ -308,13 +308,14 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             /* Library and campaigns */
             loreKind: ['lore', 'object', 'monster', 'person', 'place', 'faction'],
             tomeKind: ['Book', 'Scroll'],
-            tomeTone: ['secondary', 'primary', 'error', 'void', 'ethereal', 'cyan'],
             /* Book covers: drawn by scripts/book-covers.js, which holds one design or drawing per id */
             bookDesign: [
                 { id: 'raven', label: 'Raven Press' }, { id: 'bands', label: 'Raven Classics' }, { id: 'runebridge', label: 'Runebridge' }, { id: 'athenaeum', label: 'Athenæum Press' }, { id: 'gilt', label: 'Gilt leather' },
                 { id: 'novel', label: 'Penny novel' }, { id: 'pulp', label: 'Pulp novel' }, { id: 'chapbook', label: 'Chapbook' }, { id: 'grimoire', label: 'Grimoire' }, { id: 'cloth', label: 'Stamped cloth' }, { id: 'notebook', label: 'Marbled' },
                 { id: 'plain', label: 'Plain series' }, { id: 'geometric', label: 'Geometric' }, { id: 'illuminated', label: 'Illuminated' }, { id: 'clasped', label: 'Clasped tome' }, { id: 'field', label: 'Field guide' },
                 { id: 'brightend', label: 'Brightend Library' }, { id: 'botanical', label: 'Botanical' }, { id: 'cantoris', label: 'Cantoris Press' },
+                /* The shapes of a scroll (scripts/scroll-shapes.js) */
+                { id: 'sealed', label: 'Sealed roll' }, { id: 'open', label: 'Open scroll' }, { id: 'hand', label: 'Handscroll' }, { id: 'charter', label: 'Charter' }, { id: 'hanging', label: 'Hanging scroll' },
             ],
             bookEmblem: [
                 { id: 'waves', label: 'Waves' }, { id: 'book', label: 'Book' }, { id: 'key', label: 'Key' }, { id: 'eye', label: 'Eye' }, { id: 'flame', label: 'Flame' }, { id: 'star', label: 'Star' }, { id: 'moon', label: 'Moon' },
@@ -333,6 +334,11 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             bookWear: [
                 { id: 'worn', label: 'Worn' }, { id: 'battered', label: 'Battered' }, { id: 'water', label: 'Water-stained' }, { id: 'scorched', label: 'Scorched' }, { id: 'clawed', label: 'Clawed' },
             ],
+            scrollFont: [
+                { id: 'roman', label: 'Roman capitals' }, { id: 'decorated', label: 'Decorated capitals' }, { id: 'uncial', label: 'Uncial' }, { id: 'gothic', label: 'Gothic' }, { id: 'blackletter', label: 'Blackletter' }, { id: 'chancery', label: 'Chancery' },
+                { id: 'quill', label: 'Quill' }, { id: 'cursive', label: 'Cursive' }, { id: 'print', label: 'Old print' }, { id: 'arcane', label: 'Arcane' }, { id: 'carved', label: 'Carved' }, { id: 'pirate', label: 'Broad pen' },
+            ],
+            scrollFade: [{ id: 'faded', label: 'Faded' }, { id: 'bleached', label: 'Sun-bleached' }, { id: 'darkened', label: 'Darkened' }],
             creatureThreat: ['Lethal', 'High', 'Moderate', 'Low', 'Harmless', 'Friendly'],
             /* Each school has its hue and symbols in styles/spell-card.css (.school--<name in lowercase>) */
             /* Hero sheets (hero.html): what a feature is and when it is used */
@@ -1088,24 +1094,24 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     author: { kind: 'text', label: 'Author' },
                     kind: { kind: 'enum', enum: 'tomeKind', label: 'Book or scroll', required: true },
                     category: { kind: 'text', label: 'Category', help: 'The shelf filter.' },
-                    coverDesign: { kind: 'enum', enum: 'bookDesign', label: 'Cover design', section: 'Look', width: 'full', coverPick: 'design', showIf: { key: 'kind', is: ['Book'] } },
+                    item: { kind: 'ref', to: ['item'], label: 'Item card', help: 'Its card in the Vault, if it has one; the card shows the book as its picture. The link shows on both sides once the party has found the item.' },
+                    coverDesign: { kind: 'enum', enum: 'bookDesign', label: 'Cover design', section: 'Look', width: 'full', coverPick: 'design' },
                     coverColour: { kind: 'text', label: 'Colours', section: 'Look', width: 'full', coverPick: 'colour', showIf: { key: 'coverDesign', set: true } },
-                    coverArt: { kind: 'text', label: 'Artwork', section: 'Look', width: 'full', coverPick: 'art', showIf: { key: 'coverDesign', is: ['raven', 'gilt', 'pulp', 'brightend', 'botanical', 'cantoris'] } },
-                    cover: { kind: 'image', label: 'Your own picture', section: 'Look', width: 'full', upload: 'images/bookcovers', help: 'A picture of the site, one from your computer, or a link (https://…). With no design it is the whole cover; Raven Press, Brightend Library and Cantoris Press can take it as their artwork.', showIf: { key: 'kind', is: ['Book'] } },
+                    coverArt: { kind: 'text', label: 'Artwork', section: 'Look', width: 'full', coverPick: 'art', showIf: { key: 'coverDesign', is: ['raven', 'gilt', 'pulp', 'brightend', 'botanical', 'cantoris', 'hanging'] } },
+                    cover: { kind: 'image', label: 'Your own picture', section: 'Look', width: 'full', upload: 'images/bookcovers', help: 'A picture of the site, one from your computer, or a link (https://…). With no design it is the whole cover; Raven Press, Brightend Library, Cantoris Press and the Hanging scroll can take it as their artwork.', showIf: { key: 'kind', is: ['Book'], or: { key: 'coverDesign', is: ['hanging'] } } },
                     coverFilter: { kind: 'enum', enum: 'bookFilter', label: 'Monochrome filter', section: 'Look', width: 'half', help: 'Over your own picture. Empty = etched. A picture linked from a site that blocks reading gets the two-tone filter.', showIf: { key: 'coverDesign', is: ['brightend'] } },
                     coverCentred: { kind: 'boolean', label: 'Centred title', section: 'Look', showIf: { key: 'coverDesign', is: ['brightend'] } },
-                    coverEmblem: { kind: 'enum', enum: 'bookEmblem', label: 'Emblem', section: 'Look', width: 'full', coverPick: 'emblem', showIf: { key: 'coverDesign', is: ['bands', 'runebridge', 'gilt', 'novel', 'pulp', 'chapbook', 'grimoire', 'cloth', 'plain', 'clasped', 'field'] } },
-                    coverSigil: { kind: 'json', label: 'Sigil in its place', section: 'Look', coverPick: 'sigil', help: 'A circle of the Sigil Maker instead of the emblem (on the Grimoire: instead of the whole circle). The book keeps its own copy.', showIf: { key: 'coverDesign', is: ['bands', 'runebridge', 'gilt', 'novel', 'pulp', 'chapbook', 'grimoire', 'cloth', 'plain', 'clasped', 'field'] } },
-                    coverSymbols: { kind: 'enum', enum: 'bookSymbols', label: 'Symbols', section: 'Look', width: 'half', help: 'Empty = the press’s own signs (Athenæum), Elder Futhark (Grimoire).', showIf: { key: 'coverDesign', is: ['athenaeum', 'grimoire'] } },
-                    coverWord: { kind: 'text', label: 'Spells', section: 'Look', width: 'half', help: 'Words written in the alphabet chosen beside. Empty = signs drawn by lot.', showIf: { key: 'coverDesign', is: ['athenaeum', 'grimoire'] } },
+                    coverEmblem: { kind: 'enum', enum: 'bookEmblem', label: 'Emblem', section: 'Look', width: 'full', coverPick: 'emblem', showIf: { key: 'coverDesign', is: ['bands', 'runebridge', 'gilt', 'novel', 'pulp', 'chapbook', 'grimoire', 'cloth', 'plain', 'clasped', 'field', 'sealed', 'open', 'hand', 'charter', 'hanging'] } },
+                    coverSigil: { kind: 'json', label: 'Sigil in its place', section: 'Look', coverPick: 'sigil', help: 'A circle of the Sigil Maker instead of the emblem (on the Grimoire: instead of the whole circle). The tome keeps its own copy.', showIf: { key: 'coverDesign', is: ['bands', 'runebridge', 'gilt', 'novel', 'pulp', 'chapbook', 'grimoire', 'cloth', 'plain', 'clasped', 'field', 'sealed', 'open', 'hand', 'charter', 'hanging'] } },
+                    coverSymbols: { kind: 'enum', enum: 'bookSymbols', label: 'Symbols', section: 'Look', width: 'half', help: 'Empty = the press’s own signs (Athenæum), Elder Futhark (Grimoire), an old alphabet drawn by lot (scrolls).', showIf: { key: 'coverDesign', is: ['athenaeum', 'grimoire', 'sealed', 'open', 'hand', 'charter', 'hanging'] } },
+                    coverWord: { kind: 'text', label: 'Spells', section: 'Look', width: 'half', help: 'Words written in the alphabet chosen beside. Empty = signs drawn by lot; on a scroll, its own text.', showIf: { key: 'coverDesign', is: ['athenaeum', 'grimoire', 'sealed', 'open', 'hand', 'charter', 'hanging'] } },
                     coverSubtitle: { kind: 'text', label: 'Subtitle', section: 'Look', width: 'half', showIf: { key: 'coverDesign', is: ['brightend', 'cantoris', 'pulp'] } },
                     coverSeries: { kind: 'text', label: 'Series line', section: 'Look', width: 'half', help: 'The collection. Empty = “Tales of the Weird” on a Brightend Library book, “The Copper Library” on a Pulp novel.', showIf: { key: 'coverDesign', is: ['brightend', 'pulp'] } },
                     spineText: { kind: 'text', label: 'Volume', section: 'Look', width: 'half', help: 'e.g. Vol. I (11 letters at most).', showIf: { key: 'coverDesign', is: ['athenaeum'] } },
-                    coverWear: { kind: 'enum', enum: 'bookWear', label: 'Condition', section: 'Look', width: 'full', coverPick: 'wear', showIf: { key: 'kind', is: ['Book'] } },
-                    tone: { kind: 'enum', enum: 'tomeTone', label: 'Colour', section: 'Look', showIf: { key: 'kind', is: ['Scroll'] } },
-                    icon: { kind: 'text', label: 'Seal icon', section: 'Look', icon: true, showIf: { key: 'kind', is: ['Scroll'] }, help: 'Material Symbols name. Empty = history_edu.' },
-                    iconColor: { kind: 'text', label: 'Seal icon colour', section: 'Look', color: true, showIf: { key: 'kind', is: ['Scroll'] }, help: 'Empty = the colour above.' },
-                    body: { kind: 'markdown', label: 'Text', section: 'Text' },
+                    coverFont: { kind: 'enum', enum: 'scrollFont', label: 'Title', section: 'Look', width: 'full', coverPick: 'font', showIf: { key: 'coverDesign', is: ['sealed', 'open', 'hand', 'charter', 'hanging'] } },
+                    coverFade: { kind: 'enum', enum: 'scrollFade', label: 'Colours over time', section: 'Look', width: 'full', coverPick: 'fade', showIf: { key: 'coverDesign', is: ['sealed', 'open', 'hand', 'charter', 'hanging'] } },
+                    coverWear: { kind: 'enum', enum: 'bookWear', label: 'Condition', section: 'Look', width: 'full', coverPick: 'wear' },
+                    body: { kind: 'markdown', label: 'Text', section: 'Text', help: 'As long as you like. “# Title” starts a chapter on a new page, “## Title” a section, “### Title” a smaller one; “---” draws an ornament. A book with two chapters or more gets a table of contents.' },
                 },
             },
             handout: {

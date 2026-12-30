@@ -4,6 +4,7 @@
 <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
     <title>Library — The Athenaeum Vault</title>
 
     <link
@@ -52,25 +53,9 @@
 
     </main>
 
-    <div id="tome-modal" class="tome-modal hidden">
+    <div id="tome-modal" class="tome-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tome-modal-title">
         <div class="tome-modal__veil" onclick="closeTomeModal()"></div>
-
-        <div class="tome-modal__card">
-            <div class="tome-modal__head">
-                <div>
-                    <p id="modal-tome-type" class="tome-modal__kind"></p>
-                    <h2 id="modal-tome-title" class="tome-modal__title"></h2>
-                    <p id="modal-tome-author" class="tome-modal__author"></p>
-                </div>
-                <button onclick="closeTomeModal()" class="tome-modal__close">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            <div class="tome-modal__scroll custom-scrollbar">
-                <div id="modal-tome-content" class="tome-modal__text small-drop-cap"></div>
-            </div>
-        </div>
+        <div id="tome-open"></div>
     </div>
 
     <div id="footer-placeholder"></div>
@@ -79,6 +64,7 @@
     <script src="scripts/core/markdown.js"></script>
     <script src="scripts/core/store.js"></script>
     <script src="scripts/book-art.js"></script>
+    <script src="scripts/scroll-shapes.js"></script>
     <script src="scripts/book-covers.js"></script>
     <script src="scripts/tomes-scripts.js"></script>
 

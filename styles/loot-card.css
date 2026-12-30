@@ -105,6 +105,54 @@
     height: 96%;
 }
 
+/* A book of the Library, on the card of its item: its own cover (book-covers.css) on a
+   volume seen from the fore-edge. --w: its width, set to fit by drawBooks (loot-card.js) */
+.item-book {
+    --min: 1px;
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 42%, #b3a48c 0%, #7d6e5a 62%, #574a3b 100%);
+    perspective: 260cqw;
+    text-align: left;
+}
+.item-book__body {
+    --w: 54cqw;
+    --thick: calc(var(--w) * 0.15);
+    position: relative;
+    display: block;
+    width: var(--w);
+    transform-style: preserve-3d;
+    transform: translateX(-3cqw) rotateY(-26deg);
+}
+.item-book__body--scroll {
+    transform: none;
+}
+.item-book__body .bk {
+    box-shadow: none;
+}
+.item-book__back,
+.item-book__pages {
+    position: absolute;
+    inset: 0;
+}
+.item-book__back {
+    border-radius: 2px;
+    background: var(--board, #2b2019);
+    box-shadow: 0 0 5cqw 1cqw rgb(0 0 0 / 0.55);
+    transform: translateZ(calc(var(--thick) * -1));
+}
+.item-book__pages {
+    inset: 1.2% 0 1.2% auto;
+    width: var(--thick);
+    background: repeating-linear-gradient(90deg, #e9dfc8 0 2%, #cbbd9e 2% 4%, #f1e9d6 4% 7%);
+    box-shadow: inset 0 0 calc(var(--thick) * 0.5) rgb(70 45 20 / 0.45);
+    transform: translateX(calc(50% - var(--w) * 0.02)) translateZ(calc(var(--thick) / -2)) rotateY(90deg);
+}
+
 .loot-card__placeholder {
     font-size: 22cqw;
     color: var(--rarity);

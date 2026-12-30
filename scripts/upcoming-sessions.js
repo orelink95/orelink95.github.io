@@ -2,21 +2,22 @@
    UPCOMING SESSIONS (index.html, "The Loom of Fate")
    ---------------------------------------------------------------------
    Data: data/schedule.json, edited in the dashboard (Site > Upcoming
-   sessions). The cards are shown in the order of the file.
+   sessions), in the order of the file, each hanging on its thread.
 
    Rules
    - A session whose date has passed is hidden on its own (it still shows
      on the day itself). Remove it from the dashboard when convenient.
-   - Card style, from the entry's `status`:
+   - From the entry's `status`:
        (empty)    confirmed: the first one still to come is "Up Next"
-                  (with a countdown), the others "Scheduled"
-       tentative  "TBD" (also any session with no date)
+                  (gold, with a countdown), the others "Scheduled" (green)
+       tentative  "TBD", purple (also any session with no date)
        postponed  "Postponed": amber, its old date struck through
        cancelled  "Cancelled": red, dimmed, struck through
-     `notice` adds a line to the card (reason, new date…).
+     `notice` adds a line (reason, new date…).
    - Confirmed sessions get an "Add to calendar" button (.ics file, at the
      local time of whoever opens it; length: `length` hours, default 4).
-   - The card links to the campaign in the scriptorium unless `link` is set.
+   - The title links to the campaign in the scriptorium unless `link` is set.
+   - Styles: styles/pages/index.css (.loom).
 
    The dashboard uses the same rules (Athenaeum.upcoming.resolve) for its
    preview, so what it shows is what the homepage shows.
@@ -30,14 +31,12 @@
     const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
     const DEFAULT_HOURS = 4;
 
-    /* `css`: the card's class set (index.css has next, scheduled, tbd);
-       `mod`: an extra class that recolours a tbd card */
     const VARIANTS = {
-        next: { label: 'Up Next', icon: 'hourglass_top', css: 'next', glow: 'rgba(233, 193, 118, 0.15)' },
-        scheduled: { label: 'Scheduled', icon: 'calendar_month', css: 'scheduled', glow: 'rgba(74, 222, 128, 0.15)' },
-        tbd: { label: 'TBD', icon: 'explore', css: 'tbd', glow: 'rgba(192, 132, 252, 0.15)' },
-        postponed: { label: 'Postponed', icon: 'update', css: 'tbd', mod: 'session-card--postponed', glow: 'rgba(251, 191, 36, 0.12)' },
-        cancelled: { label: 'Cancelled', icon: 'event_busy', css: 'tbd', mod: 'session-card--cancelled', glow: 'rgba(248, 113, 113, 0.1)' },
+        next: { label: 'Up Next', icon: 'hourglass_top' },
+        scheduled: { label: 'Scheduled', icon: 'calendar_month' },
+        tbd: { label: 'TBD', icon: 'explore' },
+        postponed: { label: 'Postponed', icon: 'update' },
+        cancelled: { label: 'Cancelled', icon: 'event_busy' },
     };
 
     const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -190,50 +189,49 @@
     }
     const icsName = s => `${(s.entry.campaign || s.title).toLowerCase().replace(/[^a-z0-9]+/g, '-')}${s.number !== null ? '-session-' + s.number : ''}.ics`;
 
-    /* ---------- markup (same classes as the original static cards) ---------- */
-    function cardHtml(s) {
-        const v = VARIANTS[s.variant];
-        const css = v.css;
-        const lineIcon = css === 'tbd' ? 'session-card__line-icon--faint' : 'session-card__line-icon';
-        const label = `${s.title}${s.number !== null ? `, session ${s.number}` : ''}${s.variant === 'cancelled' || s.variant === 'postponed' ? ` (${v.label.toLowerCase()})` : ''}`;
-        const line = (icon, text, cls = '') => `<p class="session-card__line--${css}${cls ? ' ' + cls : ''}"><span class="${lineIcon} material-symbols-outlined">${icon}</span> <span>${esc(text)}</span></p>`;
-        const struck = s.variant === 'cancelled' || s.variant === 'postponed' ? 'session-card__line--struck' : '';
-        return `<div class="session-card--${css}${v.mod ? ' ' + v.mod : ''} cursor-glow-card" style="--glow-color: ${v.glow};">
-            ${s.link ? `<a class="session-card__link" href="${esc(s.link)}" aria-label="${esc(label)}"></a>` : ''}
-            <div class="session-card__glow" style="background: radial-gradient(400px circle at var(--mouse-x, 0) var(--mouse-y, 0), var(--glow-color), transparent 40%);"></div>
-            <div class="session-card__bar--${css}"></div>
-            <div class="session-card__head">
-                <div class="session-card__ident">
-                    <div class="session-card__badge--${css}">
-                        <span class="session-card__badge-icon--${css} material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">${v.icon}</span>
-                    </div>
-                    <div>
-                        <h3 class="session-card__title--${css}">${esc(s.title)}</h3>
-                        ${s.number !== null ? `<p class="session-card__number">Session ${s.number}</p>` : ''}
-                    </div>
-                </div>
-                <div class="session-card__status-wrap">
-                    <span class="session-card__status--${css}">${v.label}</span>
-                    ${s.countdown ? `<span class="session-card__countdown">${esc(s.countdown)}</span>` : ''}
-                </div>
-            </div>
-            <div class="session-card__details">
-                ${line('event', s.dateText, struck)}
-                ${s.timeText ? line('schedule', s.timeText, struck) : ''}
-                ${s.where ? line('location_on', s.where) : ''}
-                ${s.notice ? line('info', s.notice, 'session-card__line--notice') : ''}
-                ${s.calendar ? `<button type="button" class="session-card__ics" data-ics="${s.index}" title="Download an event for your calendar app">
-                    <span class="material-symbols-outlined">calendar_add_on</span><span class="session-card__ics-label">Add to calendar</span></button>` : ''}
-            </div>
-        </div>`;
+    /* ---------- markup ----------
+       The loom: every session hangs on its own thread, in the colour of its
+       status. The threads start together at the top; each one ends at its
+       session's icon, the others run on behind it. */
+    const titleHtml = s => (s.link ? `<a href="${esc(s.link)}">${esc(s.title)}</a>` : esc(s.title));
+    // "TBD", "Location TBA"… read as a sentence
+    const whereText = s => (/^(location\s+)?tb[acd]\.?$/i.test(s.where.trim()) ? 'place to be decided' : s.where);
+    const sentence = list => { const t = list.filter(Boolean).join(', '); return esc(t.charAt(0).toUpperCase() + t.slice(1)); };
+
+    function threads(shown, k) {
+        const gap = Math.min(7, 30 / Math.max(1, shown.length - 1));
+        return shown.slice(k).map((s, i) => {
+            const x = (k + i - (shown.length - 1) / 2) * gap;
+            return `<i class="loom__thread loom--${s.variant}${i ? '' : ' is-tied'}" style="--x:${x.toFixed(1)}px"></i>`;
+        }).join('');
     }
+    function rowHtml(s, k, shown) {
+        const struck = s.variant === 'cancelled' || s.variant === 'postponed';
+        // The year only when the session is far off
+        const near = s.entry.date && Math.abs(daysBetween(todayISO(), s.entry.date)) < 300;
+        const text = near ? s.dateText.replace(/, \d{4}$/, '') : s.dateText;
+        const date = struck && s.entry.date ? `<s>${esc(text)}</s>` : esc(text);
+        return `<li class="loom__row loom--${s.variant}">
+            <span class="loom__warp" aria-hidden="true">${threads(shown, k)}</span>
+            <span class="loom__knot material-symbols-outlined" aria-hidden="true">${VARIANTS[s.variant].icon}</span>
+            <div class="loom__text">
+                <p class="loom__status">${VARIANTS[s.variant].label}${s.countdown ? `<span class="loom__countdown">${esc(s.countdown)}</span>` : ''}</p>
+                <h3 class="loom__title">${titleHtml(s)}</h3>
+                <p class="loom__when">${date}${s.timeText ? `, ${esc(s.timeText)}` : ''}</p>
+                <p class="loom__facts">${sentence([s.number !== null ? `Session ${s.number}` : '', whereText(s)])}</p>
+                ${s.notice ? `<p class="loom__notice">${esc(s.notice)}</p>` : ''}
+                ${s.calendar ? `<button type="button" class="loom__ics" data-ics="${s.index}" title="Download an event for your calendar app">
+                    <span class="material-symbols-outlined" aria-hidden="true">calendar_add_on</span><span class="loom__ics-label">Add to calendar</span></button>` : ''}
+            </div>
+        </li>`;
+    }
+    const listHtml = shown => `<ul class="loom__rows">${shown.map(rowHtml).join('')}</ul>`;
     const EMPTY_HTML = `<p class="sessions__empty">No session on the calendar yet. The threads are still being spun.</p>`;
 
     function render(grid, schedule, campaigns) {
         const all = resolve(schedule.sessions || [], { campaigns });
         const shown = all.filter(s => !s.past);
-        grid.dataset.count = String(shown.length);
-        grid.innerHTML = shown.length ? shown.map(cardHtml).join('') : EMPTY_HTML;
+        grid.innerHTML = shown.length ? listHtml(shown) : EMPTY_HTML;
         grid.onclick = e => {
             const btn = e.target.closest('[data-ics]');
             if (!btn) return;
@@ -248,7 +246,7 @@
         };
     }
 
-    ATH.upcoming = { resolve, suggest, cardHtml, ics, countdown, formatDate, formatTime, parseDate, todayISO, VARIANTS };
+    ATH.upcoming = { resolve, suggest, listHtml, ics, countdown, formatDate, formatTime, parseDate, todayISO, VARIANTS };
 
     /* ---------- homepage ---------- */
     if (typeof document === 'undefined' || ATH.manualLoad) return;
@@ -256,7 +254,7 @@
     const base = script && script.src ? script.src.replace(/scripts\/upcoming-sessions\.js(\?.*)?$/, '') : './';
     const getJSON = path => fetch(base + path, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : Promise.reject(new Error(`${path}: HTTP ${r.status}`))));
     const start = async () => {
-        const grid = document.getElementById('upcoming-sessions-grid');
+        const grid = document.getElementById('upcoming-sessions-list');
         if (!grid) return;
         try {
             const [schedule, campaigns] = await Promise.all([getJSON('data/schedule.json'), getJSON('data/campaigns.json').catch(() => [])]);
@@ -266,7 +264,6 @@
             render(grid, { ...(schedule || {}), sessions }, (campaigns || []).filter(c => !hidden.has(c.id)));
         } catch (e) {
             console.error('[Athenaeum] upcoming sessions:', e.message);
-            grid.dataset.count = '0';
             grid.innerHTML = EMPTY_HTML;
         }
     };

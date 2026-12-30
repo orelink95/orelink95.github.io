@@ -187,7 +187,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 label: 'Upcoming sessions', icon: 'event_upcoming', group: 'Site', workspace: 'site',
                 file: 'data/schedule.json',
                 page: 'index.html',
-                sections: ['Homepage cards'],
+                sections: ['The Loom of Fate'],
                 fields: {
                     length: { kind: 'number', label: 'Session length (hours)', help: 'For the “Add to calendar” events. Empty = 4.' },
                     sessions: {
@@ -207,16 +207,16 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     },
                 },
             },
-            /* The bottom of the homepage (index.html, scripts/latest-updates.js): the “Latest Updates”
+            /* The bottom of the homepage (index.html, scripts/latest-updates.js): the “New in the archive”
                cards and the closing quote. */
             homepage: {
                 label: 'Homepage', icon: 'newspaper', group: 'Site', workspace: 'site',
                 file: 'data/homepage.json',
                 page: 'index.html',
-                sections: ['Latest updates', 'Closing quote'],
+                sections: ['New in the archive', 'Closing quote'],
                 fields: {
                     updates: {
-                        kind: 'objects', label: 'Latest updates', section: 'Latest updates',
+                        kind: 'objects', label: 'New in the archive', section: 'New in the archive',
                         help: 'The cards at the bottom of the homepage, in this order (four fill a row on a computer; phones swipe through them). A card linked to something hidden from players is left out.',
                         itemLabel: ['title', 'record', 'link'],
                         fields: {
@@ -228,8 +228,8 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                             caption: { kind: 'text', label: 'Line under the title', width: 'half', help: 'Instead of the date: “Added 1 cycle ago”, “New in the Vault”…' },
                         },
                     },
-                    allLabel: { kind: 'text', label: 'Link beside the heading', section: 'Latest updates', width: 'half', help: 'Empty = “View All Scrolls”.' },
-                    allLink: { kind: 'text', label: 'It leads to', section: 'Latest updates', width: 'half', help: 'Empty = scriptorium.html.' },
+                    allLabel: { kind: 'text', label: 'Link beside the heading', section: 'New in the archive', width: 'half', help: 'Empty = “All sessions”.' },
+                    allLink: { kind: 'text', label: 'It leads to', section: 'New in the archive', width: 'half', help: 'Empty = scriptorium.html.' },
                     quote: { kind: 'text', label: 'Quote', long: true, section: 'Closing quote', help: 'The quote at the very bottom, without quotation marks. Empty = no quote.' },
                     quoteBy: { kind: 'text', label: 'Said by', section: 'Closing quote', help: 'Under it, after a dash.' },
                 },
@@ -381,7 +381,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             tagTone: ['gold', 'blue', 'green', 'red', 'ally', 'hostile', 'killed'],
             /* Homepage session cards; no status = confirmed */
             sessionStatus: [
-                { id: 'tentative', label: 'Not confirmed yet (purple TBD card)' },
+                { id: 'tentative', label: 'Not confirmed yet (purple, TBD)' },
                 { id: 'postponed', label: 'Postponed (amber, date struck through)' },
                 { id: 'cancelled', label: 'Cancelled (red, dimmed)' },
             ],

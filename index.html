@@ -14,6 +14,7 @@
   <script src="scripts/core/calendar.js" defer></script>
   <script src="scripts/core/store.js" defer></script>
   <script src="scripts/latest-updates.js" defer></script>
+  <script src="scripts/left-off.js" defer></script>
   <script src="scripts/today-widget.js" defer></script>
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&amp;family=Newsreader:ital,wght@0,400;0,600;1,400&amp;family=Manrope:wght@500;600&amp;display=swap"
@@ -35,184 +36,113 @@
 
 
   <main>
-    <!-- Hero Section -->
-    <section class="hero">
-
-      <!-- Animated Background Gradient -->
-      <div class="hero__backdrop"></div>
-
-      <!-- Floating Particles Effect -->
-      <div class="hero__particles">
-        <div class="hero__mote-1 particle" style="animation-delay: 0s"></div>
-        <div class="hero__mote-2 particle" style="animation-delay: 2s"></div>
-        <div class="hero__mote-3 particle" style="animation-delay: 4s"></div>
-        <div class="hero__mote-4 particle" style="animation-delay: 1s"></div>
-        <div class="hero__mote-5 particle" style="animation-delay: 5s"></div>
-      </div>
-
-      <!-- Hero Image Layer -->
-      <div class="hero__image-frame">
-        <img class="hero__image" alt="" src="images/homebg.jpg" />
-        <div class="hero__image-fade"></div>
-      </div>
-
-      <div class="hero__content">
-        <h1 class="hero__title">
-          The Eraldom Archive: <br />
-          <span class="hero__title-accent">Chronicles of the Athenaeum's Vaults</span>
-        </h1>
-        <p class="hero__lead">
-          "Step within the sanctum of forgotten ages, where every whisper of wind turns a page in the tapestry of
-          existence."
-        </p>
-        <div class="hero__actions">
-          <a href="scriptorium.html" class="hero__button">
-            <span class="hero__button-label">Read the Chronicles</span>
-            <div class="hero__button-shimmer">
-            </div>
+    <!-- The reading room: the painting, whose objects open the four sections.
+         The spots are placed in % of the painting (styles/pages/index.css). -->
+    <section class="room">
+      <div class="room__art">
+        <img class="room__painting" src="images/homebg.jpg" alt="" width="2752" height="1536" fetchpriority="high" />
+        <!-- The Armorial's shield, hung on the pillar -->
+        <svg class="room__shield" viewBox="0 0 100 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="shield-light" x1="0" x2="1" y1="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".22" />
+              <stop offset=".5" stop-opacity="0" />
+              <stop offset="1" stop-opacity=".5" />
+            </linearGradient>
+            <clipPath id="shield-shape"><path d="M8 8Q30 14 50 6Q70 14 92 8Q98 78 50 114Q2 78 8 8Z" /></clipPath>
+          </defs>
+          <g clip-path="url(#shield-shape)">
+            <path d="M0 0H100V120H0Z" fill="#6d231f" />
+            <path d="M50 0H100V56H50ZM0 56H50V120H0Z" fill="#c69a4a" />
+            <path d="M20 44V24l7 8 5-11 5 11 7-8V44Z" fill="#d8b063" />
+            <path d="M60 46Q72 14 90 18Q86 40 66 46Z" fill="#54201c" />
+            <path d="M28 66l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="#54201c" />
+            <path d="M62 66h22v8q0 14-11 20q-11-6-11-20Z" fill="#d8b063" />
+            <path d="M0 0H100V120H0Z" fill="url(#shield-light)" />
+          </g>
+          <path d="M8 8Q30 14 50 6Q70 14 92 8Q98 78 50 114Q2 78 8 8Z" fill="none" stroke="#2c1a10" stroke-width="5" />
+          <path d="M8 8Q30 14 50 6Q70 14 92 8" fill="none" stroke="#e8bd6d" stroke-width="2" opacity=".7" />
+        </svg>
+        <nav class="room__spots" aria-label="Sections">
+          <a class="spot spot--atlas" href="world.html">
+            <svg class="spot__ring" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M30 9C80 1 160 1 187 17C205 34 172 54 104 57C44 59 4 49 5 31C6 14 52 4 122 5" /></svg>
+            <span class="spot__name">Grand Atlas</span>
           </a>
-        </div>
+          <a class="spot spot--archive" href="library.html">
+            <svg class="spot__ring" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M30 9C80 1 160 1 187 17C205 34 172 54 104 57C44 59 4 49 5 31C6 14 52 4 122 5" /></svg>
+            <span class="spot__name">Black Archive</span>
+          </a>
+          <a class="spot spot--scriptorium" href="scriptorium.html">
+            <svg class="spot__ring" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M30 9C80 1 160 1 187 17C205 34 172 54 104 57C44 59 4 49 5 31C6 14 52 4 122 5" /></svg>
+            <span class="spot__name">Scriptorium</span>
+          </a>
+          <a class="spot spot--personae" href="npc.html">
+            <svg class="spot__ring" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M30 9C80 1 160 1 187 17C205 34 172 54 104 57C44 59 4 49 5 31C6 14 52 4 122 5" /></svg>
+            <span class="spot__name">The Armorial</span>
+          </a>
+        </nav>
       </div>
-
-      <!-- Scroll Indicator -->
-      <div class="hero__scroll-hint">
-        <span class="hero__scroll-icon material-symbols-outlined"
-          data-icon="keyboard_double_arrow_down">keyboard_double_arrow_down</span>
-      </div>
-    </section>
-
-    <!-- Navigation Portal -->
-    <section class="gateways">
-      <div class="gateways__header">
-        <h2 class="gateways__title">Gateways to the Beyond</h2>
-        <div class="gateways__rule"></div>
-      </div>
-
-      <div class="gateways__grid">
-
-        <div class="gateway-wide">
-          <img class="gateway__image-settle" data-alt="map of lemerolai and adjacent wildlands"
-            src="images/maps/lemerolai_map.png" />
-          <div class="gateway__tint">
-          </div>
-          <div class="gateway__overlay-wide">
-            <span class="gateway__icon-pulse material-symbols-outlined" data-icon="public">public</span>
-            <h3 class="gateway__title-lg">The Grand Atlas</h3>
-            <p class="gateway__text-lg">Navigate the shifting borders and mystical
-              ley lines of Eraldom. Every peak and valley tells a tale of war and wonder.</p>
-            <a class="gateway__link" href="world.html">Map the World <span
-                class="gateway__link-icon material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span></a>
-          </div>
-        </div>
-
-        <div class="gateway">
-          <img class="gateway__image"
-            data-alt="the entrance of the black archives"
-            src="images/pois/black-archive.png" />
-          <div class="gateway__overlay">
-            <span class="gateway__icon material-symbols-outlined" data-icon="library_books">library_books</span>
-            <h3 class="gateway__title">The Black Archive</h3>
-            <p class="gateway__text">The comprehensive archives of historical
-              manuscripts, forbidden lore, and cosmic cycles.</p>
-            <a class="gateway__link" href="library.html">Explore the shelves <span
-                class="gateway__link-icon material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span></a>
-          </div>
-        </div>
-
-        <div class="gateway">
-          <img class="gateway__image"
-            data-alt="close up of a silver fountain pen writing glowing magical runes onto a scroll of aged parchment"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuADdulN0YWYB_Weyk44yH_26kHXtynfq83CmNk36BEbA4sAayOv3cDWOZZOYVVB1Adfhanf5iIzY8amkm1Byosc8fnzT68BEIVZilXa4MJOqACUd8DuAmW7Mooar2lYKQkQxWyPWT9IhfaeELT8AWKofbbRrWAEKHjTrYDfd023wOJcXQdt9qBnIEYA0DqKLpsyNfJbRniMcBczAWmoFdDX1wpXb0KQTRsau1-dfD4PNnqyDgUd0rGur186pMWch2QKLvu-4yZVbRk" />
-          <div class="gateway__overlay">
-            <span class="gateway__icon material-symbols-outlined" data-icon="history_edu">history_edu</span>
-            <h3 class="gateway__title">The Scriptorium</h3>
-            <p class="gateway__text">Where the modern scribes transcribe current events
-              into the everlasting record.</p>
-            <a class="gateway__link" href="scriptorium.html">See the latest entries <span
-                class="gateway__link-icon material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span></a>
-          </div>
-        </div>
-
-        <div class="gateway-wide">
-          <img class="gateway__image-bright"
-            data-alt="majestic silhouettes of fantasy heroes standing on a cliff edge looking at a distant gothic castle under a giant moon"
-            src="images/heroes.jpeg" />
-          <div class="gateway__overlay-wide">
-            <span class="gateway__icon-lg material-symbols-outlined" data-icon="groups">groups</span>
-            <h3 class="gateway__title-lg">The Armorial</h3>
-            <p class="gateway__text-lg">The souls who shape history. Meet the
-              kings, the heretics, and the harbingers of the new age.</p>
-            <a class="gateway__link" href="npc.html">Meet your heroes <span
-                class="gateway__link-icon material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span></a>
-          </div>
-        </div>
+      <div class="room__title">
+        <h1 class="room__name">The Eraldom Archive</h1>
+        <p class="room__line">Chronicles of the Athenaeum’s vaults</p>
       </div>
     </section>
+
+    <!-- Phones: the painting is too small to hold the sections' names -->
+    <nav class="doors" aria-label="Sections">
+      <a class="doors__link" href="world.html">
+        <svg class="doors__mark" viewBox="0 0 56 44" aria-hidden="true"><use href="images/header/marks.svg#atlas"></use></svg>
+        <span>Grand Atlas</span>
+      </a>
+      <a class="doors__link" href="library.html">
+        <svg class="doors__mark" viewBox="0 0 48 44" aria-hidden="true"><use href="images/header/marks.svg#archive"></use></svg>
+        <span>Black Archive</span>
+      </a>
+      <a class="doors__link" href="scriptorium.html">
+        <svg class="doors__mark" viewBox="0 0 44 44" aria-hidden="true"><use href="images/header/marks.svg#scriptorium"></use></svg>
+        <span>Scriptorium</span>
+      </a>
+      <a class="doors__link" href="npc.html">
+        <svg class="doors__mark" viewBox="0 0 48 44" aria-hidden="true"><use href="images/header/marks.svg#personae"></use></svg>
+        <span>The Armorial</span>
+      </a>
+    </nav>
 
     <!-- Today in Eraldom: filled by scripts/today-widget.js (date, season, moons, next festival) -->
-    <section class="today-eraldom" aria-label="Today in Eraldom">
-      <a id="today-eraldom" class="today-card" href="timeline.html?view=calendar" hidden></a>
-    </section>
+    <a id="today-eraldom" class="today" href="timeline.html?view=calendar"></a>
 
-    <section class="sessions">
-      <div class="sessions__header">
-        <span class="sessions__eyebrow">The Loom
-          of Fate</span>
-        <h2 class="sessions__title">
-          <span class="sessions__rule-left"></span>
-          Upcoming Sessions
-          <span class="sessions__rule-right"></span>
-        </h2>
-      </div>
+    <div class="home-columns">
+      <!-- The latest session of each campaign: scripts/left-off.js -->
+      <section class="left-off" id="left-off" hidden>
+        <h2 class="home-title">Where we left off</h2>
+        <div id="left-off-list"></div>
+      </section>
 
       <!-- Filled from data/schedule.json by scripts/upcoming-sessions.js: edit it in the dashboard (Site > Upcoming sessions). -->
-      <div class="sessions__grid" id="upcoming-sessions-grid" aria-live="polite"></div>
-    </section>
+      <section class="loom">
+        <h2 class="home-title">The Loom of Fate</h2>
+        <p class="loom__sub">Upcoming sessions</p>
+        <div id="upcoming-sessions-list" aria-live="polite"></div>
+      </section>
+    </div>
 
-    <!-- Latest Updates section -->
+    <!-- The cards and the quote: data/homepage.json (dashboard: Site › Homepage), drawn by scripts/latest-updates.js -->
     <section class="updates" hidden>
-      <!-- Glow Pulse Background -->
-      <div class="updates__glow">
+      <div class="updates__head">
+        <h2 class="home-title">New in the archive</h2>
+        <a class="home-link" id="latest-updates-all" href="scriptorium.html">All sessions</a>
       </div>
-      <div class="updates__inner">
-        <div class="updates__header">
-          <div>
-            <span class="updates__eyebrow">New
-              Revelations</span>
-            <h2 class="updates__title">Latest Updates</h2>
-          </div>
-          <a class="updates__all-link" id="latest-updates-all" href="scriptorium.html">View All Scrolls</a>
-        </div>
-        <!-- The cards: data/homepage.json (dashboard: Site › Homepage), drawn by scripts/latest-updates.js -->
-        <div class="updates__grid" id="latest-updates-grid"></div>
-      </div>
+      <div class="updates__row" id="latest-updates-grid"></div>
     </section>
 
-
-    <!-- Aesthetic Lore Snippet -->
-    <!-- The quote: data/homepage.json (quote, quoteBy) -->
-    <section class="epigraph" hidden>
-      <div class="epigraph__inner">
-        <!-- Magical Glow behind quote -->
-        <div class="epigraph__halo">
-        </div>
-        <span class="epigraph__mark material-symbols-outlined" data-icon="format_quote"
-          style="font-variation-settings: 'FILL' 1;">format_quote</span>
-        <p class="epigraph__quote">
-          "History is not a line, but a circle drawn by a shaking hand. In the Athenaeum, we catch the ink before it
-          dries."
-        </p>
-        <cite class="epigraph__cite">—
-          Master Sage Elara</cite>
-      </div>
-    </section>
+    <figure class="epigraph" hidden>
+      <svg class="epigraph__rose" viewBox="0 0 80 80" aria-hidden="true"><use href="images/header/marks.svg#rose"></use></svg>
+      <blockquote class="epigraph__quote"></blockquote>
+      <figcaption class="epigraph__cite"></figcaption>
+    </figure>
   </main>
 
   <div id="footer-placeholder"></div>
-
-
-
-
 
 </body>
 

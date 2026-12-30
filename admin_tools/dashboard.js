@@ -1421,7 +1421,7 @@
         Intelligence: 'visibility', 'Field evidence': 'folder_supervised', Look: 'palette', Text: 'subject', 'Picture & file': 'image', Stats: 'monitoring', 'Field notes': 'edit_note',
         Card: 'style', Description: 'subject', Story: 'auto_stories', Quests: 'flag', Party: 'groups', Allegiances: 'handshake', Spellbooks: 'webhook', Overview: 'summarize',
         Transcript: 'history_edu', 'People & places': 'diversity_3', 'Loot & leads': 'explore', Backstory: 'menu_book', Statistics: 'monitoring', Secret: 'key', Artifact: 'diamond',
-        Rumour: 'record_voice_over', Notice: 'push_pin', 'Homepage cards': 'event_upcoming', Settings: 'tune',
+        Rumour: 'record_voice_over', Notice: 'push_pin', 'The Loom of Fate': 'event_upcoming', Settings: 'tune',
         Divination: 'visibility', Meanings: 'menu_book', Prophecy: 'auto_awesome', 'The reading': 'style',
         Circle: 'radio_button_checked', 'Left page': 'article', 'Right page': 'image', Book: 'menu_book',
         Reagent: 'science', Senses: 'air', Potion: 'science', Bottle: 'palette', Properties: 'label', Forms: 'category', Oddities: 'auto_awesome',
@@ -2684,7 +2684,7 @@
             </div>
             <p class="hint">The first confirmed card still to come is “Up Next”, with a countdown; a session not confirmed, or with no date, is “TBD”. Confirmed sessions get an “Add to calendar” button.</p></div>`;
     }
-    /* ---------- the homepage's Latest Updates (Site › Homepage) ---------- */
+    /* ---------- the homepage's New in the archive (Site › Homepage) ---------- */
     const FEATURABLE = () => ((SINGLES.homepage && SINGLES.homepage.fields.updates.fields.record.to) || []);
     const localToday = () => (ATH.upcoming && ATH.upcoming.todayISO ? ATH.upcoming.todayISO() : new Date().toISOString().slice(0, 10));
     const homeUpdates = () => { const h = S.singles.homepage = S.singles.homepage || {}; return (h.updates = Array.isArray(h.updates) ? h.updates : []); };
@@ -2702,15 +2702,15 @@
                 <span class="hp-n">${i + 1}</span></li>`;
         }).join('');
         return `<div class="box"><h4>On the homepage</h4>
-            ${cards ? `<ol class="hp-list">${cards}</ol>` : '<p class="muted">No card: the Latest Updates section is not shown.</p>'}
-            <p class="hint">Four cards fill a row on a computer. To put a record here from its own form: <b>⋯ › Show in Latest updates</b> (it goes first, dated today).</p></div>`;
+            ${cards ? `<ol class="hp-list">${cards}</ol>` : '<p class="muted">No card: the New in the archive section is not shown.</p>'}
+            <p class="hint">Four cards fill a row on a computer. To put a record here from its own form: <b>⋯ › Show in New in the archive</b> (it goes first, dated today).</p></div>`;
     }
     function featureRecord(id, on) {
         const list = homeUpdates();
         if (on) list.unshift({ record: id, added: localToday() });
         else S.singles.homepage.updates = list.filter(c => !(c && c.record === id));
         edited(true);
-        toast(on ? `“${nameOf(id)}” is the first card of Latest updates` : `“${nameOf(id)}” is out of Latest updates`);
+        toast(on ? `“${nameOf(id)}” is the first card of New in the archive` : `“${nameOf(id)}” is out of New in the archive`);
     }
     function scheduleAdd() {
         const rec = S.singles.schedule = S.singles.schedule || {};
@@ -4886,8 +4886,8 @@
         if (SINGLES.homepage && FEATURABLE().includes(S.view.key)) {
             const there = ((S.singles.homepage || {}).updates || []).some(c => c && c.record === S.sel);
             items.push(null, there
-                ? { action: 'feature', data: { on: '' }, icon: 'remove_from_queue', label: 'Remove from Latest updates (homepage)' }
-                : { action: 'feature', data: { on: '1' }, icon: 'newspaper', label: 'Show in Latest updates (homepage)' });
+                ? { action: 'feature', data: { on: '' }, icon: 'remove_from_queue', label: 'Remove from New in the archive (homepage)' }
+                : { action: 'feature', data: { on: '1' }, icon: 'newspaper', label: 'Show in New in the archive (homepage)' });
         }
         items.push(null, { action: 'duplicate', icon: 'content_copy', label: `Duplicate this ${lc(def.label)}` });
         items.push(null, { action: 'delete', icon: 'delete', label: `Delete this ${lc(def.label)}…`, danger: true });

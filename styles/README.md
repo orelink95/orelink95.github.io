@@ -40,7 +40,7 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 
 | Section | Pages and sheets |
 |---|---|
-| Home | `index.css` (upcoming sessions cards, Today in Eraldom, gateways) |
+| Home | `index.css` (the reading room and its clickable objects, Today in Eraldom, where we left off, upcoming sessions, new entries) |
 | Grand Atlas | `continent.css`, `settlement.css`; the rest is in `atlas.css` and `poi-style.css` (see below) |
 | Black Archive | `archive.css` (one level up: the night sky, the shared page head and its fields), `library.css` (the doors), `pantheon.css`, `deity.css`, `planes.css` (the orrery), `plane.css` (a plane's page), `timeline.css` (the Book of Days), `bestiary.css`, `beast.css`, `tomes.css`, `spellbook.css` (Tome of Shadows), `vault.css`, `handouts.css` |
 | The Armorial | `npc.css`, `heroes.css` (the party and a hero's sheet, `hero.html`), `factions.css` (with `personae.css`) |

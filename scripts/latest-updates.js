@@ -1,11 +1,12 @@
 /* =====================================================================
    LATEST UPDATES — the bottom of the homepage (index.html).
    ---------------------------------------------------------------------
-   The cards of “Latest Updates” and the closing quote come from
+   The cards of “New in the archive” and the closing quote come from
    data/homepage.json (dashboard: Site › Homepage). A card links to a
    record (its page, name and picture) or is one of the DM's own (title,
    picture and link); `title`, `image` and `link` win over the record's.
-   Under the title: `caption`, else “Added … ago” from `added`.
+   Under the title: what it is (Place, Session…), then `caption`, else
+   “Added … ago” from `added`.
    Read through the store, so a card linked to a record hidden from
    players is already gone (store.js, withoutHidden).
        Athenaeum.latest.resolve(store, homepage, today) -> [{title, href, image, caption}]
@@ -62,16 +63,20 @@
         }).filter(Boolean);
     }
 
-    const cardHtml = (c, i) => `
-          <div class="update-card">
-            <div class="update-card__frame">
-              <img class="update-card__image-tilt-${i % 2 ? 'left' : 'right'}" src="${esc(c.image)}" alt="" loading="lazy" />
-              <div class="update-card__ring"></div>
-              <div class="update-card__fade"></div>
-            </div>
-            ${c.href ? `<a href="${esc(c.href)}" class="update-card__title">${esc(c.title)}</a>` : `<span class="update-card__title">${esc(c.title)}</span>`}
-            ${c.caption ? `<p class="update-card__date">${esc(c.caption)}</p>` : ''}
-          </div>`;
+    // Upright pictures get a narrow card, the others a wide one
+    const UPRIGHT = ['npc', 'hero', 'creature', 'deity', 'item', 'spell', 'tome', 'handout', 'faction'];
+    function cardHtml(c, store) {
+        const type = c.record ? store.typeOf(c.record) : '';
+        const def = store.schema.types[type] || {};
+        const line = [def.place ? 'Place' : def.label || '', c.caption].filter(Boolean).join(' · ');
+        const tag = c.href ? 'a' : 'div';
+        return `
+          <${tag} class="update-card${UPRIGHT.includes(type) ? ' update-card--upright' : ''}"${c.href ? ` href="${esc(c.href)}"` : ''}>
+            <span class="update-card__frame"><img class="update-card__image" src="${esc(c.image)}" alt="" loading="lazy" /></span>
+            <span class="update-card__title">${esc(c.title)}</span>
+            ${line ? `<span class="update-card__line">${esc(line)}</span>` : ''}
+          </${tag}>`;
+    }
 
     ATH.latest = { resolve, ago, pictureOf, cardHtml };
 
@@ -85,11 +90,11 @@
         const home = store.singletons.homepage || {};
         const cards = resolve(store, home);
         const section = grid.closest('.updates');
-        grid.innerHTML = cards.map(cardHtml).join('');
+        grid.innerHTML = cards.map(c => cardHtml(c, store)).join('');
         if (section) section.hidden = !cards.length;
         const all = document.getElementById('latest-updates-all');
         if (all) {
-            all.textContent = home.allLabel || 'View All Scrolls';
+            all.textContent = home.allLabel || 'All sessions';
             all.href = home.allLink || 'scriptorium.html';
         }
         // The closing quote
@@ -98,8 +103,8 @@
             const q = quote.querySelector('.epigraph__quote'), by = quote.querySelector('.epigraph__cite');
             quote.hidden = !home.quote;
             if (home.quote) {
-                if (q) q.textContent = `"${home.quote}"`;
-                if (by) { by.textContent = home.quoteBy ? `— ${home.quoteBy}` : ''; by.hidden = !home.quoteBy; }
+                if (q) q.textContent = `“${home.quote}”`;
+                if (by) { by.textContent = home.quoteBy || ''; by.hidden = !home.quoteBy; }
             }
         }
     };

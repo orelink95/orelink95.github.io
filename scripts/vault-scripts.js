@@ -99,6 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         });
         const picture = document.getElementById('sheet-picture');
         picture.classList.toggle('vault-modal__picture--potion', !!bottle);
+        picture.dataset.backdrop = (bottle && item.potion.backdrop) || '';
         picture.innerHTML = bottle || Athenaeum.lootCard.bookArt(item, store) || (item.image
             ? `<img src="${esc(item.image)}" alt="${esc(item.name)}">`
             : `<span class="vault-modal__placeholder material-symbols-outlined ${RARITY_CLASS(item.rarity)}">diamond</span>`);

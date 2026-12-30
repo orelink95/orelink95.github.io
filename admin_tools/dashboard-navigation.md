@@ -146,3 +146,15 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 
 - A tome of the kind Scroll has five shapes in **Look**, with colours, emblem or sigil, alphabet, twelve title fonts, **Colours over time** and **Condition**. Turning a book into a scroll (or back) clears its design, colours and artwork.
 - **Item card** (Essentials): the tome's card in the Vault, optional. That card then shows the book (or scroll) itself, as it looks in the Library, instead of the item's picture.
+
+# Potion texts — 30 Dec 2026
+
+- **Brew a potion** and **Edit the potion** (it was “Change…”) open the potion maker itself in a dialog: recipe, bottle, and a **Words** tab where every text of the potion can be rewritten. It replaces the old brew window; brew marks are looked up there too.
+- **Write the card's text from this potion** is ticked while the card's text is the potion's own, and left unticked once you edited the card by hand.
+- **Background on the card**, at the bottom of the dialog: plain dark, circle and star, or transparent.
+- Esc doesn't close this dialog: **Cancel** does.
+
+# Potion bottles — 30 Dec 2026
+
+- **Brew a potion** › Look of the bottle: two new lists, **Mount on the glass** and **Label shape**, and more stoppers, necks, stamps, waxes, papers, glass and liquids, under the potion maker's names.
+- An active principle's liquid has four new values: Molten ember, Coiling smoke, Mother-of-pearl, Grown crystals.

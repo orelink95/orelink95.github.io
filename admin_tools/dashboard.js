@@ -2471,11 +2471,15 @@
        is where the DM reads them, and turns a potion into a card of the Vault.
        (Players meet potions in shops, poi.shop.potions, and at an alchemist's Workbench,
        poi.alchemist: see scripts/market.js.)
-       The card keeps only the recipe (item.potion = {seed, recipe, studio}); its
-       bottle is drawn from it wherever the card is shown. */
+       The card keeps only the recipe (item.potion = {seed, recipe, studio, words, backdrop}); its
+       bottle is drawn from it wherever the card is shown. `words` holds the texts the
+       DM rewrote in the potion maker (ALC.potionTexts gives every text, theirs first). */
     const ALC = window.Alchemy;
     const alcDb = () => (ALC ? ALC.dbFromStore(S.store) : null);
     const POTION_TEXT = ['name', 'type', 'rarity', 'cost', 'weight', 'summary', 'body'];
+    // What stands behind the bottle on its card (item.potion.backdrop)
+    const POTION_BACKDROPS = [['', 'Plain dark'], ['circle', 'Circle and star'], ['none', 'Transparent']];
+    const onBackdrop = (record, backdrop) => (backdrop ? { ...record, backdrop } : record);
     const KIND_WORD = { boon: 'Synergy', bane: 'Adverse reaction', quirk: 'Oddity' };
     const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 
@@ -2483,14 +2487,21 @@
     function potionOf(rec) {
         const r = rec && rec.potion, db = alcDb();
         if (!r || typeof r !== 'object' || !db) return null;
-        const potion = ALC.brew(db, r.recipe, typeof r.seed === 'string' && r.seed ? r.seed : undefined);
+        const potion = ALC.brew(db, r.recipe, typeof r.seed === 'string' && r.seed ? r.seed : undefined, r.words);
         return potion ? { potion, studio: r.studio } : { missing: ALC.resolveRecipe(db, r.recipe).missing };
     }
     const potionArt = (potion, studio, uid, h) => `<span class="potion-art">${ALC.renderSVG(potion, studio, { uid, width: Math.round(h / 1.3), height: h })}</span>`;
-    const reactionList = potion => potion.reactions.length
-        ? potion.reactions.map(r => `<span class="rx rx--${r.kind}"><b>${esc(r.name)}</b><small>${KIND_WORD[r.kind]}</small><br>${esc(r.effect || 'No effect written yet.')}</span>`).join('')
-        : `<span class="rx"><b>${potion.stabilized ? 'Stabilized' : 'Stable'}</b><br>${potion.stabilized ? 'The catalyst keeps the reagents from reacting.' : 'The reagents don’t react with one another.'}</span>`;
-    const potionLine = p => `Potion, ${esc(ALC.rarityLabel(p.rarity))} · ${p.gpValue.toLocaleString('en')} gp · craft DC ${p.brewDC} (${esc(p.kit)})`;
+    const reactionList = potion => {
+        const T = ALC.potionTexts(potion);
+        return T.reactions.length
+            ? T.reactions.map(r => `<span class="rx rx--${r.kind}"><b>${ALC.rich(r.name)}</b><small>${KIND_WORD[r.kind]}</small><br>${ALC.rich(r.effect || 'No effect written yet.')}</span>`).join('')
+            : T.stableName || T.stableText ? `<span class="rx"><b>${ALC.rich(T.stableName)}</b><br>${ALC.rich(T.stableText)}</span>` : '';
+    };
+    // price = said instead of its value (a shop's price)
+    const potionLine = (p, price) => {
+        const T = ALC.potionTexts(p);
+        return [[T.type, ALC.rarityLabel(T.rarity)].filter(Boolean).join(', '), price || T.value, T.dc && `craft DC ${T.dc}${T.kit ? ` (${T.kit})` : ''}`].filter(Boolean).map(esc).join(' · ');
+    };
     const recipeChips = p => chips([p.vessel, p.solvent, p.active, p.catalyst].map(x => S.store.get(x.id)).filter(Boolean));
     // Item cards whose potion uses this reagent or vessel
     const potionCardsUsing = id => S.data.item.filter(i => i.potion && i.potion.recipe && Object.values(i.potion.recipe).includes(id));
@@ -2515,10 +2526,10 @@
         const { potion, studio } = got;
         return `<div class="box"><h4>Potion</h4>
             <div class="potion-sum">${potionArt(potion, studio, 'panel', 100)}
-                <div><b>${esc(potion.title)}</b><p>${potionLine(potion)}</p></div></div>
+                <div><b>${esc(ALC.potionTexts(potion).title)}</b><p>${potionLine(potion)}</p></div></div>
             <div class="potion-parts">${recipeChips(potion)}</div>
             ${reactionList(potion)}
-            <div class="row wrap">${brewBtn('Change…')}${importBtn}
+            <div class="row wrap">${brewBtn('Edit the potion…')}${importBtn}
                 <button class="btn" data-action="potion-refill" title="Rewrites name, type, rarity, cost, weight and both descriptions from the potion">Rewrite the card’s text</button>
                 <button class="btn" data-action="potion-clear">Remove</button></div>
             <p class="hint">The line above is for you: players read only what the card says. Seed <code>${esc(potion.seed)}</code>.</p></div>`;
@@ -2556,151 +2567,47 @@
             <p class="hint">It reads the site’s files, so open it through the live server (like the other pages), not from disk. Players reach a version without effects, rarity, values, DCs or brew marks from The Scribe’s Guild in the site’s footer.</p></div>`;
     }
 
-    // The brewer. rec = the item to give the potion to, or null to make a new card;
-    // preset = {part, id} starts from one reagent or vessel.
+    // The brewer: the potion maker itself in a frame (potion-maker.html#card), with its
+    // recipe, bottle and words. It sends the potion back at each change; the card only
+    // gets it with the dialog's button. rec = the item to give the potion to, or null to
+    // make a new card; preset = {part, id} starts from one reagent or vessel.
+    let brewing = null;    // the open dialog: {frame, start (what it opens with), record (the potion now), ok}
     function potionBrewer(rec, preset) {
         const db = alcDb();
         if (!db || !db.vessels.length || !db.reagents.solvents.length || !db.reagents.actives.length || !db.reagents.catalysts.length) {
             alertBox('Nothing to brew with', '<p>A potion needs at least one vessel, one solvent, one active principle and one catalyst (Tables › Alchemy).</p>'); return;
         }
-        const R = db.reagents;
         const had = rec ? potionOf(rec) : null;
-        const st = { seed: '', recipe: null, studio: ALC.normaliseStudio(had && had.potion ? had.studio : {}) };
-        if (had && had.potion) { st.seed = had.potion.seed; st.recipe = ALC.recipeOf(had.potion); }
-        else if (preset && preset.recipe && ALC.brew(db, preset.recipe, preset.seed || undefined)) {
-            st.recipe = { ...preset.recipe }; st.seed = preset.seed || '';
-        } else {
-            st.seed = Math.random().toString(36).slice(2, 8).toUpperCase();
-            st.recipe = ALC.recipeFromSeed(db, st.seed);
-            if (preset && preset.id) { st.recipe[preset.part] = preset.id; st.seed = ''; }
+        let record;
+        if (had && had.potion) record = ALC.potionRecord(had.potion, had.studio);
+        else if (preset && preset.recipe && ALC.brew(db, preset.recipe)) record = { recipe: { ...preset.recipe }, seed: preset.seed || '' };
+        else {
+            const seed = Math.random().toString(36).slice(2, 8).toUpperCase();
+            record = { recipe: ALC.recipeFromSeed(db, seed), seed };
+            if (preset && preset.id) record = { recipe: { ...record.recipe, [preset.part]: preset.id }, seed: '' };
         }
-        const typed = seed => !!seed && seed !== ALC.recipeSeed(st.recipe);   // a seed the DM typed or rolled, not a recipe's own
-        const tagName = id => (R.tags.find(t => t.id === id) || { name: id }).name;
-        const opt = (list, cur, text) => list.map(x => `<option value="${esc(x.id)}"${x.id === cur ? ' selected' : ''}>${esc(text(x))}</option>`).join('');
-        const lookSel = (key, label, ids, name) => `<div class="fld"><label for="pb-${key}">${label}</label><select id="pb-${key}" data-look="${key}">
-            <option value="auto">Auto (from the recipe)</option>${ids.map(id => `<option value="${id}"${st.studio[key] === id ? ' selected' : ''}>${esc(name ? name(id) : cap(id))}</option>`).join('')}</select></div>`;
-        const textures = S.store.enumOptions('potionTexture');
-        const willFill = !rec || !(had && had.potion);
-        const dlg = modal(`<h3>${rec ? 'Brew a potion for this card' : 'Brew a new potion card'}</h3>
-            <div class="pb">
-                <div class="pb-left">
-                    <div class="potion-art pb-stage" id="pb-stage"></div>
-                    <div class="row"><input id="pb-seed" placeholder="Seed (any word)" value="${esc(typed(st.seed) ? st.seed : '')}" aria-label="Seed">
-                        <button class="btn" id="pb-distill">Distill</button>
-                        <button class="btn icon" id="pb-roll" title="Roll a random seed"><span class="material-symbols-outlined">casino</span></button></div>
-                    <div class="row"><input id="pb-mark" placeholder="…or a brew mark from a Workbench" value="${esc(preset && preset.mark ? preset.mark : '')}" aria-label="Brew mark">
-                        <button class="btn" id="pb-find">Find</button></div>
-                    <p id="pb-mark-out" class="hint" style="margin:-4px 0 0" hidden></p>
-                    <div class="pb-grid">
-                        <div class="fld pb-wide"><label for="pb-vessel">Vessel</label><select id="pb-vessel" data-part="vessel">${opt(db.vessels, st.recipe.vessel, v => v.name)}</select></div>
-                        <div class="fld pb-wide"><label for="pb-solvent">Solvent</label><select id="pb-solvent" data-part="solvent">${opt(R.solvents, st.recipe.solvent, s => `${s.name} — ${tagName(s.tag)}`)}</select></div>
-                        <div class="fld pb-wide"><label for="pb-active">Active principle</label><select id="pb-active" data-part="active">${opt(R.actives, st.recipe.active, a => `${a.name} — ${ALC.rarityLabel(a.rarity)}, ${tagName(a.tag)}`)}</select></div>
-                        <div class="fld pb-wide"><label for="pb-catalyst">Catalyst</label><select id="pb-catalyst" data-part="catalyst">${opt(R.catalysts, st.recipe.catalyst, c => `${c.name} — ${ALC.rarityLabel(c.rarity)}, ${tagName(c.tag)}`)}</select></div>
-                    </div>
-                    <details><summary>Look of the bottle</summary>
-                        <div class="pb-grid">
-                            ${lookSel('glass', 'Glass', Object.keys(ALC.GLASS_TINTS))}
-                            ${lookSel('stopper', 'Stopper', ALC.STOPPERS)}
-                            ${lookSel('wax', 'Wax', Object.keys(ALC.WAX_PALETTES), id => ALC.WAX_PALETTES[id].name)}
-                            ${lookSel('stamp', 'Seal stamp', ALC.STAMPS)}
-                            ${lookSel('neck', 'Neck', ALC.NECKS)}
-                            ${lookSel('vellum', 'Label paper', Object.keys(ALC.VELLUM_PALETTES), id => ALC.VELLUM_PALETTES[id].name)}
-                            ${lookSel('texture', 'Liquid', textures.map(o => o.id), id => (textures.find(o => o.id === id) || {}).label || id)}
-                            <div class="fld"><label for="pb-fill">Fill level · <span id="pb-fill-read"></span></label><input type="range" id="pb-fill" min="${ALC.FILL_MIN}" max="${ALC.FILL_MAX}"></div>
-                            <div class="fld"><label for="pb-label1">Label, line 1</label><input id="pb-label1" maxlength="14" placeholder="Auto (index code)" value="${esc(st.studio.labelText)}"></div>
-                            <div class="fld"><label for="pb-label2">Label, line 2</label><input id="pb-label2" maxlength="16" placeholder="Auto (glyphs)" value="${esc(st.studio.labelSub)}"></div>
-                            <div class="fld pb-wide"><div class="row wrap" style="margin:0">
-                                <label class="row"><input type="checkbox" id="pb-seal"${st.studio.showSeal ? ' checked' : ''}> Wax seal</label>
-                                <label class="row"><input type="checkbox" id="pb-label"${st.studio.showLabel ? ' checked' : ''}> Label</label>
-                                <label class="row"><input type="checkbox" id="pb-colours"${st.studio.colorEnable ? ' checked' : ''}> Own colours</label>
-                                <input type="color" id="pb-col1" value="${esc(st.studio.col1)}" aria-label="Top colour"><input type="color" id="pb-col2" value="${esc(st.studio.col2)}" aria-label="Bottom colour">
-                                <button class="btn sm" id="pb-reset">Reset the look</button></div></div>
-                        </div></details>
-                </div>
-                <div class="pb-rec" id="pb-rec"></div>
-            </div>
+        // A card whose text still is the potion's own follows it; one written by hand is left alone
+        const old = had && had.potion && ALC.cardFields(had.potion, had.studio);
+        const follows = !old || POTION_TEXT.every(k => (rec[k] || '') === old[k]);
+        const dlg = modal(`<h3>${rec ? 'The potion of this card' : 'Brew a new potion card'}</h3>
+            <iframe class="pb-frame" src="potion-maker.html#card" title="Potion maker"></iframe>
             <div class="foot">
                 <span class="pb-foot-left">
-                    ${rec ? `<label title="Name, type, rarity, cost, weight and both descriptions"><input type="checkbox" id="pb-text"${willFill ? ' checked' : ''}> Write the card’s text from this potion</label>`
+                    ${rec ? `<label title="Name, type, rarity, cost, weight and both descriptions"><input type="checkbox" id="pb-text"${follows ? ' checked' : ''}> ${follows ? 'Write the card’s text from this potion' : 'Replace the card’s text, which you edited, with this potion’s'}</label>`
                 : `<label for="pb-found">Found in</label><select id="pb-found"><option value="">Nowhere yet</option>${foundOptions('', newestSessionOption())}</select>`}
+                    <span><label for="pb-backdrop">Background on the card</label><select id="pb-backdrop">${POTION_BACKDROPS.map(([id, label]) => `<option value="${id}"${id === ((rec && rec.potion && rec.potion.backdrop) || '') ? ' selected' : ''}>${label}</option>`).join('')}</select></span>
                 </span>
-                <button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="pb-ok">${rec ? 'Use this potion' : 'Create the card'}</button>
+                <button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="pb-ok" disabled>${rec ? 'Use this potion' : 'Create the card'}</button>
             </div>`, 'xwide potion');
-
         const q = sel => $(sel, dlg);
-        let potion = null;
-        const draw = () => {
-            potion = ALC.brew(db, st.recipe, st.seed || undefined);
-            const look = ALC.resolveStudio(potion, st.studio);
-            q('#pb-stage').innerHTML = ALC.renderSVG(potion, st.studio, { uid: 'brewer', width: 220, height: 286, animate: true });
-            q('#pb-fill').value = st.studio.fillOverrideActive ? st.studio.fillValue : Math.round(potion.baseFill * 100);
-            q('#pb-fill-read').textContent = st.studio.fillOverrideActive ? `${st.studio.fillValue}%` : 'auto';
-            if (!st.studio.colorEnable) { q('#pb-col1').value = potion.active.color; q('#pb-col2').value = potion.catalyst.color; }
-            const lore = x => (x.lore ? ` <span class="muted">${esc(x.lore)}</span>` : '');
-            q('#pb-rec').innerHTML = `
-                <h4>${esc(potion.title)}</h4>
-                <p class="pb-meta"><b>${potionLine(potion)}</b> · ${esc(potion.form)} · ${potion.vessel.slots} slot${potion.vessel.slots === 1 ? '' : 's'} · mark ${esc(ALC.brewMark(st.recipe))}</p>
-                <div class="pb-tags">${[...new Set(potion.tags)].map(t => `<span>${esc(tagName(t))}</span>`).join('')}</div>
-                <h5>Use</h5><p>${esc(potion.use)}</p>
-                <h5>Effect · ${esc(potion.active.name)}</h5><p>${esc(potion.active.effect || 'No effect written yet (Active principles → Effect).')}</p>
-                <h5>Catalyst · ${esc(potion.catalyst.name)}</h5><p>${esc(potion.catalyst.modifier || 'No change written yet (Catalysts → What it changes).')}</p>
-                <h5>Reactions</h5>${reactionList(potion)}
-                <h5>What players see</h5>
-                <p class="pb-flavour">${ALC.sensoryHTML(potion, look.texture)}</p>
-                ${potion.oddity ? `<p class="pb-flavour">${esc(potion.oddity)}</p>` : ''}
-                <h5>Reagents</h5>
-                <p><b>${esc(potion.solvent.name)}.</b>${lore(potion.solvent)}</p>
-                <p><b>${esc(potion.active.name)}</b> (${esc(potion.active.biome)}).${lore(potion.active)}</p>
-                <p><b>${esc(potion.catalyst.name)}.</b>${lore(potion.catalyst)}</p>`;
+        brewing = {
+            frame: q('.pb-frame'), record: null, ok: q('#pb-ok'),
+            start: { type: 'potion-edit', db, stocks: ATH.market ? ATH.market.allBenches(S.store) : [], mark: (preset && preset.mark) || '',
+                record: { title: '', studio: {}, words: {}, ...record, seed: record.seed || ALC.recipeSeed(record.recipe) } },
         };
-        const distill = seed => {
-            st.seed = seed; st.recipe = ALC.recipeFromSeed(db, seed);
-            for (const part of ['vessel', 'solvent', 'active', 'catalyst']) q(`#pb-${part}`).value = st.recipe[part];
-            draw();
-        };
-        q('#pb-distill').addEventListener('click', () => { const v = q('#pb-seed').value.trim(); if (v) distill(v); else q('#pb-seed').focus(); });
-        q('#pb-roll').addEventListener('click', () => { const v = Math.random().toString(36).slice(2, 8).toUpperCase(); q('#pb-seed').value = v; distill(v); });
-        q('#pb-seed').addEventListener('keydown', e => { if (e.key === 'Enter' && q('#pb-seed').value.trim()) { e.preventDefault(); distill(q('#pb-seed').value.trim()); } });
-        // A brew mark: the alchemists' stocks first (a mark is unique there), then the whole archive
-        const useRecipe = recipe => {
-            st.recipe = { ...recipe }; st.seed = ''; q('#pb-seed').value = '';
-            for (const part of ['vessel', 'solvent', 'active', 'catalyst']) q(`#pb-${part}`).value = st.recipe[part];
-            draw();
-        };
-        const findMark = () => {
-            const mark = q('#pb-mark').value, out = q('#pb-mark-out');
-            let found = ALC.findByMark(db, mark, ATH.market ? ATH.market.allBenches(S.store) : []);
-            const where = found.length ? 'at an alchemist' : 'in the whole archive';
-            if (!found.length) found = ALC.findByMark(db, mark);
-            out.hidden = false;
-            if (!found.length) { out.innerHTML = '<span class="warn">No mix has this mark. Six letters, like LR7-YR9.</span>'; return; }
-            useRecipe(found[0]);
-            out.innerHTML = found.length === 1 ? `Found ${where}.`
-                : `${found.length} mixes share this mark (${where}): ${found.map((r, i) => `<a href="#" data-alt="${i}">${esc(ALC.brew(db, r).title)}</a>`).join(' · ')}`;
-            $$('[data-alt]', out).forEach(a => a.addEventListener('click', e => { e.preventDefault(); useRecipe(found[Number(a.dataset.alt)]); }));
-        };
-        q('#pb-find').addEventListener('click', findMark);
-        q('#pb-mark').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); findMark(); } });
-        // A hand-picked recipe is its own seed
-        $$('[data-part]', dlg).forEach(sel => sel.addEventListener('change', () => { st.recipe[sel.dataset.part] = sel.value; st.seed = ''; q('#pb-seed').value = ''; draw(); }));
-        $$('[data-look]', dlg).forEach(sel => sel.addEventListener('change', () => { st.studio[sel.dataset.look] = sel.value; draw(); }));
-        q('#pb-fill').addEventListener('input', () => { st.studio.fillOverrideActive = true; st.studio.fillValue = Number(q('#pb-fill').value); draw(); });
-        q('#pb-label1').addEventListener('input', () => { st.studio.labelText = q('#pb-label1').value.trim(); draw(); });
-        q('#pb-label2').addEventListener('input', () => { st.studio.labelSub = q('#pb-label2').value.trim(); draw(); });
-        q('#pb-seal').addEventListener('change', () => { st.studio.showSeal = q('#pb-seal').checked; draw(); });
-        q('#pb-label').addEventListener('change', () => { st.studio.showLabel = q('#pb-label').checked; draw(); });
-        q('#pb-colours').addEventListener('change', () => { st.studio.colorEnable = q('#pb-colours').checked; draw(); });
-        for (const [id, key] of [['#pb-col1', 'col1'], ['#pb-col2', 'col2']]) {
-            q(id).addEventListener('input', () => { st.studio[key] = q(id).value; st.studio.colorEnable = true; q('#pb-colours').checked = true; draw(); });
-        }
-        q('#pb-reset').addEventListener('click', () => {
-            st.studio = ALC.normaliseStudio({});
-            $$('[data-look]', dlg).forEach(sel => { sel.value = 'auto'; });
-            q('#pb-label1').value = ''; q('#pb-label2').value = ''; q('#pb-seal').checked = true; q('#pb-label').checked = true; q('#pb-colours').checked = false;
-            draw();
-        });
         q('#pb-ok').addEventListener('click', () => {
-            const record = ALC.potionRecord(potion, st.studio), fields = ALC.cardFields(potion, st.studio);
+            const r = brewing.record, potion = ALC.brew(db, r.recipe, r.seed, r.words);
+            const record = onBackdrop(ALC.potionRecord(potion, r.studio), q('#pb-backdrop').value), fields = ALC.cardFields(potion, r.studio);
             if (rec) {
                 rec.potion = record;
                 if (q('#pb-text').checked) Object.assign(rec, fields);
@@ -2719,9 +2626,12 @@
             select({ kind: 'type', key: 'item' }, id);
             refreshChrome(); toast(`“${fields.name}” created — not saved yet`);
         });
-        draw();
-        if (preset && preset.mark) findMark();
     }
+    window.addEventListener('message', e => {
+        if (!brewing || !brewing.frame.isConnected || e.source !== brewing.frame.contentWindow || !e.data) return;
+        if (e.data.type === 'potion-ready') e.source.postMessage(brewing.start, location.protocol === 'file:' ? '*' : location.origin);
+        else if (e.data.type === 'potion-change') { brewing.record = e.data.record; brewing.ok.disabled = false; }
+    });
 
     // A file saved with “Save recipe” on the potion maker page (or the first potion of a shelf export)
     function potionImport(rec) {
@@ -2734,14 +2644,13 @@
             if (o && Array.isArray(o.specimens)) o = o.specimens[0];
             const db = alcDb();
             if (!o || typeof o.recipe !== 'object' || !o.recipe) { toast('That file is not a potion recipe.'); return; }
-            const potion = ALC.brew(db, o.recipe, typeof o.seed === 'string' && o.seed ? o.seed : undefined);
+            const potion = ALC.brew(db, o.recipe, typeof o.seed === 'string' && o.seed ? o.seed : undefined, o.words);
             if (!potion) { alertBox('That potion can’t be brewed here', `<p>Missing: ${esc(ALC.resolveRecipe(db, o.recipe).missing.join(', '))}.</p>`); return; }
             const fresh = !rec.potion && !rec.summary && !rec.body;
-            rec.potion = ALC.potionRecord(potion, o.studio);
-            if (fresh) {
-                Object.assign(rec, ALC.cardFields(potion, o.studio));
-                if (typeof o.title === 'string' && o.title.trim()) rec.name = o.title.trim().slice(0, 120);
-            }
+            // (a file's title that is not the generated one was given by hand)
+            if (typeof o.title === 'string' && o.title.trim() && o.title.trim() !== potion.title) potion.words = { ...potion.words, title: o.title.trim().slice(0, 120) };
+            rec.potion = onBackdrop(ALC.potionRecord(potion, o.studio), rec.potion && rec.potion.backdrop);
+            if (fresh) Object.assign(rec, ALC.cardFields(potion, o.studio));
             edited(true); toast(fresh ? 'Potion imported and card written — not saved yet' : 'Potion imported (the card’s text is unchanged) — not saved yet');
         };
         input.click();
@@ -3508,7 +3417,7 @@
             out.push(`<div class="box"><h4>Brewed potions <span>${potions.length}</span></h4>
                 ${potions.length ? potions.map(({ potion, priceLabel }, i) => `<div class="potion-row">
                     ${potionArt(potion, {}, `shop-${i}`, 64)}
-                    <div><b>${esc(potion.title)}</b><p>${potionLine(potion).replace(/ · [\d,]+ gp/, ` · sold at ${esc(priceLabel)}`)}</p>
+                    <div><b>${esc(potion.title)}</b><p>${potionLine(potion, `sold at ${priceLabel}`)}</p>
                         <p class="muted">${esc(potion.active.effect || 'No effect written.')}</p>
                         <button class="btn sm" data-action="potion-new" data-recipe="${esc(JSON.stringify(ALC.recipeOf(potion)))}" data-seed="${esc(potion.seed)}">Make it a card…</button></div>
                 </div>`).join('') : '<p class="warn">No potion fits: check the rarity and the active principles.</p>'}
@@ -5256,6 +5165,7 @@
         if (e.key === 'Escape') {
             const menu = $('#menu');
             if (menu) { closeMenu(); return; }
+            if (brewing && brewing.frame.isConnected) return;   // a potion's words are not lost to one key: Cancel closes it
             if (!$('#modal').hidden) { closeModal(); return; }
             // a board: Esc closes the record open beside it
             if (isBoard() && S.sel && !(el.closest && el.closest('#board'))) { e.preventDefault(); closeSel(); }

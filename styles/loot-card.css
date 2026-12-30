@@ -100,9 +100,20 @@
     border-color: #6b3730;
     background: radial-gradient(circle at 50% 62%, #232823 0%, #0b0d0b 78%);
 }
-.loot-card__picture--potion svg {
+.loot-card__picture--potion > svg {
     width: auto;
     height: 96%;
+}
+/* The potion's own background (item.potion.backdrop): none, or a circle and star */
+.loot-card__picture--potion[data-backdrop="none"] {
+    border-color: transparent;
+    background: none;
+}
+.loot-card__picture--potion[data-backdrop="circle"] {
+    background: radial-gradient(circle at 50% 45%, #1c201b 0%, #050605 90%);
+}
+.loot-card__picture--potion[data-backdrop="circle"] > svg {
+    height: 100%;
 }
 
 /* A book of the Library, on the card of its item: its own cover (book-covers.css) on a

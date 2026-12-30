@@ -4186,7 +4186,7 @@
             width: min(820px, 100%);
         }
 
-        /* ---------- potions (scripts/alchemy-engine.js): the item's panel and the brewer ---------- */
+        /* ---------- potions (scripts/alchemy-engine.js): the item's panel and the brewer's dialog ---------- */
         .potion-sum {
             display: flex;
             gap: 12px;
@@ -4312,140 +4312,23 @@
             color: var(--green);
         }
 
-        /* the dialog doesn't scroll: its two columns do, so the bottle's controls and the footer stay in reach */
+        /* the potion maker fills the dialog and scrolls on its own: the footer stays in reach */
         #modal .dlg.xwide.potion {
-            width: min(1180px, 100%);
-            max-height: 92vh;
+            width: min(1500px, 100%);
+            height: 95vh;
+            max-height: 95vh;
             overflow: hidden;
             display: flex;
             flex-direction: column;
         }
 
-        .pb {
+        .pb-frame {
             flex: 1;
             min-height: 0;
-            display: grid;
-            grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-            grid-template-rows: minmax(0, 1fr);
-            gap: 22px;
-        }
-
-        .pb-left {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            overflow: auto;
-            padding-right: 6px;
-        }
-
-        .pb-stage {
-            flex: none;
-            height: 270px;
-        }
-
-        .pb-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .pb-wide {
-            grid-column: 1 / -1;
-        }
-
-        .pb-left select,
-        .pb-left input:not([type]) {
             width: 100%;
-        }
-
-        .pb-left details {
             border: 1px solid var(--line);
             border-radius: var(--r);
-            padding: 8px 12px;
-        }
-
-        .pb-left summary {
-            cursor: pointer;
-            font-size: var(--fs-s);
-            font-weight: 600;
-            color: var(--ink-dim);
-        }
-
-        .pb-left details[open] summary {
-            margin-bottom: 10px;
-        }
-
-        .pb-left input[type="color"] {
-            width: 44px;
-            height: 30px;
-            padding: 0;
-            border: 1px solid var(--line-2);
-            border-radius: var(--r);
-            background: none;
-        }
-
-        .pb-left input[type="range"] {
-            width: 100%;
-            accent-color: var(--gold);
-        }
-
-        .pb-rec {
-            overflow: auto;
-            padding-right: 6px;
-        }
-
-        .pb-rec h4 {
-            margin: 0;
-            font: 700 var(--fs-xl)/1.2 'Noto Serif', serif;
-            color: var(--ink);
-        }
-
-        .pb-rec .pb-meta {
-            margin: 6px 0 0;
-            font-size: var(--fs-s);
-            color: var(--ink-dim);
-        }
-
-        .pb-rec .pb-meta b {
-            color: var(--ink);
-        }
-
-        .pb-rec h5 {
-            margin: 16px 0 4px;
-            font-size: var(--fs-s);
-            font-weight: 600;
-            color: var(--ink-faint);
-        }
-
-        .pb-rec p {
-            margin: 0 0 6px;
-            font: var(--fs)/1.55 'Newsreader', serif;
-            color: var(--ink);
-        }
-
-        .pb-rec p.pb-flavour {
-            font-style: italic;
-            color: var(--ink-dim);
-        }
-
-        .pb-rec .rx {
-            font: var(--fs)/1.5 'Newsreader', serif;
-            color: var(--ink);
-        }
-
-        .pb-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 8px;
-        }
-
-        .pb-tags span {
-            padding: 2px 9px;
-            border-radius: var(--r);
-            border: 1px solid var(--line-2);
-            font-size: var(--fs-s);
-            color: var(--ink-dim);
+            background: #030303;
         }
 
         .pb-foot-left {
@@ -4456,6 +4339,17 @@
             align-items: center;
             font-size: var(--fs);
             color: var(--ink-dim);
+        }
+
+        .pb-foot-left select {
+            width: auto;
+            max-width: 240px;
+        }
+
+        .pb-foot-left span {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
         }
 
         .pb-foot-left label {

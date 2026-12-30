@@ -121,9 +121,21 @@
 .vault-modal__picture--potion {
     background: radial-gradient(circle at 50% 62%, #232823 0%, #0b0d0b 78%);
 }
-.vault-modal__picture--potion svg {
+.vault-modal__picture--potion > svg {
     width: auto;
     height: 92%;
+}
+/* The potion's own background (item.potion.backdrop): none, or a circle and star */
+.vault-modal__picture--potion[data-backdrop="none"] {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+}
+.vault-modal__picture--potion[data-backdrop="circle"] {
+    background: radial-gradient(circle at 50% 45%, #1c201b 0%, #030403 72%);
+}
+.vault-modal__picture--potion[data-backdrop="circle"] > svg {
+    height: 100%;
 }
 
 .vault-modal__placeholder {

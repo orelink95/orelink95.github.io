@@ -78,7 +78,7 @@
         <${tag}${tag === 'button' ? ' type="button"' : ''} class="loot-card ${rarityClass(item.rarity)}${faceDown ? ' is-face-down' : ''}" data-id="${esc(item.id)}" aria-label="${esc(label)}">
             <span class="loot-card__inner">
                 <span class="loot-card__face loot-card__front">
-                    <span class="loot-card__picture${bottle ? ' loot-card__picture--potion' : ''}">${picture}</span>
+                    <span class="loot-card__picture${bottle ? ` loot-card__picture--potion" data-backdrop="${esc(item.potion.backdrop || '')}` : ''}">${picture}</span>
                     <span class="loot-card__name">${esc(item.name)}</span>
                     ${meta}
                     ${item.summary ? `<span class="loot-card__summary">${esc(item.summary)}</span>` : ''}

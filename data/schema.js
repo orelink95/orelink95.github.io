@@ -651,9 +651,11 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             /* Same ids as TEXTURES in scripts/alchemy-engine.js */
             potionTexture: [
                 { id: 'gradient', label: 'Smooth blend' }, { id: 'layered', label: 'Unmixed layers' },
-                { id: 'suspended', label: 'Floating flakes' }, { id: 'marbled', label: 'Swirling threads' },
+                { id: 'suspended', label: 'Gold leaf' }, { id: 'marbled', label: 'Marbled' },
                 { id: 'voltaic', label: 'Captive lightning' }, { id: 'rainbow', label: 'Prismatic bands' },
-                { id: 'astral', label: 'Starry void' },
+                { id: 'astral', label: 'Starry void' }, { id: 'ember', label: 'Molten ember' },
+                { id: 'smoke', label: 'Coiling smoke' }, { id: 'pearl', label: 'Mother-of-pearl' },
+                { id: 'crystals', label: 'Grown crystals' },
             ],
             potionKit: [
                 { id: 'alchemist', label: 'Alchemist’s Supplies' }, { id: 'herbalism', label: 'Herbalism Kit' },
@@ -1338,7 +1340,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     attunedBy: { kind: 'ref', to: ['hero'], label: 'Attuned to' },
                     summary: { kind: 'text', label: 'One-line description', long: true, help: 'Front of the card.' },
                     body: { kind: 'markdown', label: 'Full description', section: 'Description', help: 'The opened card.' },
-                    potion: { kind: 'json', label: 'Potion (recipe)', section: 'Potion', help: 'Draws the bottle on the card instead of a picture. Use “Brew a potion” in the previews panel rather than writing it here; empty it to go back to the picture.' },
+                    potion: { kind: 'json', label: 'Potion (recipe)', section: 'Potion', help: 'Draws the bottle on the card instead of a picture. Use “Brew a potion” in the previews panel rather than writing it here (its Words tab rewrites any text); empty it to go back to the picture.' },
                 },
             },
 

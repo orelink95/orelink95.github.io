@@ -503,7 +503,8 @@
 
 .alch-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     border-bottom: 1px solid var(--alch-line);
 }
 
@@ -766,9 +767,23 @@
     border-top: 1px solid var(--alch-line);
 }
 @media (max-width: 639.98px) {
-    .alch-actions .alch-btn {
+    .alch-actions .alch-btn,
+    .alch-export {
         flex: 1 1 100%;
     }
+}
+/* "Bottle as SVG" and its background, side by side */
+.alch-export {
+    flex-direction: row;
+    gap: 0;
+}
+.alch-export .alch-btn {
+    border-radius: 0.125rem 0 0 0.125rem;
+}
+.alch-export select {
+    width: 10.5rem;
+    border-left: 0;
+    border-radius: 0 0.125rem 0.125rem 0;
 }
 
 /* ---------- The shelf ---------- */
@@ -960,6 +975,14 @@
     opacity: 1;
     transform: translate(-50%, 0);
 }
+.alch-toast.has-undo {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.alch-toast.has-undo.is-visible {
+    pointer-events: auto;
+}
 .alch-toast--error {
     border-color: color-mix(in srgb, var(--color-error) 55%, transparent);
     color: var(--color-error);
@@ -1004,6 +1027,8 @@
 .alch-rarity--uncommon { --rarity: #1fc219; }
 .alch-rarity--rare { --rarity: #4990e2; }
 .alch-rarity--very-rare { --rarity: #b04ef0; }
+.alch-rarity--legendary { --rarity: #fea227; }
+.alch-rarity--artifact { --rarity: #be8972; }
 
 .alch-effects {
     display: flex;
@@ -1092,7 +1117,9 @@
     line-height: 1.2;
     font-weight: 700;
     color: var(--color-secondary);
-    user-select: all;
+}
+.alch-stat__value:not([data-goto]) {
+    user-select: all; /* the brew mark, to copy */
 }
 .alch-stat__note {
     font-size: 0.875rem;
@@ -1146,6 +1173,169 @@
 .is-guild .dm-only,
 html:not(.is-guild) .guild-only {
     display: none !important;
+}
+
+/* ---------- The Words tab (DM) ---------- */
+
+.alch-tab__count {
+    color: var(--color-secondary);
+}
+.alch-tab__count:empty {
+    display: none;
+}
+
+/* The bottle shrinks and the fields scroll on their own, beside the record */
+.alch-stage.is-words .alch-alcove {
+    flex: none;
+    height: 11rem;
+}
+.alch-stage.is-words .alch-bottle svg {
+    height: 10rem;
+}
+.alch-stage.is-words .alch-toggles {
+    display: none;
+}
+@media (min-width: 1024px) {
+    .alch-stage.is-words {
+        height: calc(100vh - 7rem);
+    }
+    .alch-stage.is-words .alch-words {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        margin-right: -0.75rem;
+        padding: 2px 0.75rem 2px 2px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--alch-line-strong) transparent;
+    }
+}
+
+.alch-words__group {
+    border-bottom: 1px solid var(--alch-line);
+}
+.alch-words__group > summary {
+    padding: 0.7rem 0;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    color: rgb(255 255 255 / 0.85);
+    cursor: pointer;
+}
+.alch-words__group > summary:hover {
+    color: var(--color-secondary);
+}
+.alch-words__group[open] {
+    padding-bottom: 1rem;
+}
+.alch-words textarea {
+    min-height: 4.6rem;
+    resize: vertical;
+    field-sizing: content; /* as tall as its text, where the browser can */
+}
+.alch-words .is-own .alch-label {
+    color: var(--color-secondary);
+}
+.alch-words__reaction {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px dashed var(--alch-line);
+}
+.alch-words__reaction > .alch-btn {
+    align-self: flex-start;
+}
+.alch-words__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0 1rem;
+}
+.alch-words .alch-btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* On the record: what a click takes to its field */
+[data-goto] {
+    cursor: pointer;
+}
+[data-goto]:hover {
+    text-decoration: underline dotted 1px;
+    text-underline-offset: 0.25em;
+}
+[data-goto] .material-symbols-outlined,
+[data-goto] .alch-glyph {
+    display: inline-block; /* the underline is for the text only */
+}
+.alch-link {
+    color: var(--color-secondary);
+    text-decoration: underline;
+}
+
+/* ---------- In the dashboard (#card, html.is-framed): the maker alone ---------- */
+.is-framed #header-placeholder,
+.is-framed #footer-placeholder,
+.is-framed .site-header,
+.is-framed .orb-menu,
+.is-framed #mobile-orb-menu,
+.is-framed .alch-dmbar,
+.is-framed .alch-head__intro {
+    display: none !important;
+}
+.is-framed .page {
+    padding-top: 0;
+}
+.is-framed .alch-main {
+    padding: 1rem 1rem 1.5rem;
+}
+.is-framed .alch-head {
+    margin-bottom: 1rem;
+}
+.is-framed .alch-seed {
+    flex: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    width: auto;
+}
+.is-framed .alch-seed__row {
+    flex: 1 1 18rem;
+}
+.is-framed .alch-seed > .alch-label,
+.is-framed .alch-seed > .alch-hint:not(#mark-out) {
+    display: none;
+}
+.is-framed #mark-out {
+    flex-basis: 100%;
+}
+.is-framed .alch-panel {
+    padding: 1.1rem;
+}
+@media (min-width: 720px) {
+    .is-framed .alch-bench {
+        grid-template-columns: minmax(20rem, 25rem) minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .is-framed .alch-stage {
+        position: sticky;
+        top: 1rem;
+    }
+    .is-framed .alch-stage.is-words {
+        height: calc(100vh - 2rem);
+    }
+    .is-framed .alch-stage.is-words .alch-alcove {
+        height: 8.5rem;
+    }
+    .is-framed .alch-stage.is-words .alch-bottle svg {
+        height: 7.75rem;
+    }
+    .is-framed .alch-stage.is-words .alch-words {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
 }
 
 /* The site's header in its own colours, under the page's brightening */

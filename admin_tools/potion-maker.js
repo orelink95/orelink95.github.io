@@ -13,6 +13,15 @@
 // the player version: bottle, name, look, reagents and their lore only. No
 // rarity, properties, effects, reactions, value, DC or brew mark, no Markdown
 // or recipe file (both carry them), and a shelf of its own.
+//
+// The Words tab (DM only) rewrites any text of the potion by hand; only what was
+// rewritten is kept, as `words` beside the recipe (see WORD_KEYS in the engine).
+//
+// Opened at “#card” in a frame, this is the dashboard's “Brew a potion”
+// (potionBrewer in dashboard.js), which owns the item card:
+//   here -> dashboard   potion-ready · potion-change {record}
+//   dashboard -> here   potion-edit {db, stocks, record, mark}
+// The dashboard sends the reagents as they stand there, saved or not.
 
 document.addEventListener("DOMContentLoaded", async () => {
   "use strict";
@@ -24,22 +33,35 @@ document.addEventListener("DOMContentLoaded", async () => {
   const PLAYER = document.documentElement.classList.contains("is-guild");
   const SHELF_STORAGE_KEY = PLAYER ? "athenaeum_guild_shelf_v1" : "athenaeum_apothecary_shelf_v1";
   const DEFAULT_SEED = "ATHENAEUM-01";
+  const FRAMED = document.documentElement.classList.contains("is-framed");
 
   let DB = null;
   let currentPotion = null;
+  let words = {};    // the DM's own texts of the current potion
+  let stocks = [];   // what each alchemist stocks: a brew mark is looked up there first
 
   // --- 1. SMALL UTILITIES --------------------------------------------------
   // The toast is fixed to the screen: out of <body>, whose filter would pin it
   // to the page instead (see liftOutOfBody, general-scripts.js).
   liftOutOfBody($("toast"));
   let toastTimer = 0;
-  function toast(message, isError = false) {
+  // undo = what an “Undo” button in the message does
+  function toast(message, isError = false, undo = null) {
     const el = $("toast");
     el.textContent = message;
+    el.classList.toggle("has-undo", Boolean(undo));
+    if (undo) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "alch-btn";
+      btn.textContent = "Undo";
+      btn.addEventListener("click", () => { el.classList.remove("is-visible"); undo(); });
+      el.append(btn);
+    }
     el.classList.toggle("alch-toast--error", isError);
     el.classList.add("is-visible");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("is-visible"), isError ? 5200 : 2600);
+    toastTimer = setTimeout(() => el.classList.remove("is-visible"), undo ? 12000 : isError ? 5200 : 2600);
   }
 
   function flashButton(btn, text) {
@@ -102,6 +124,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       vellum: $("cust-vellum").value,
       glass: $("cust-glass").value,
       stopper: $("cust-stopper").value,
+      mount: $("cust-mount").value,
+      labelShape: $("cust-labelShape").value,
       texture: $("cust-texture").value,
       fillOverrideActive,
       fillValue: $("cust-fill").value,
@@ -123,6 +147,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("cust-vellum").value = s.vellum;
     $("cust-glass").value = s.glass;
     $("cust-stopper").value = s.stopper;
+    $("cust-mount").value = s.mount;
+    $("cust-labelShape").value = s.labelShape;
     $("cust-texture").value = s.texture;
     fillOverrideActive = s.fillOverrideActive;
     $("cust-color-enable").checked = s.colorEnable;
@@ -166,29 +192,111 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("sel-catalyst").value = recipe.catalyst;
   }
 
+  // The DM also reads each reagent's rarity and property in the list.
   function populateSelect(selectId, items) {
-    $(selectId).innerHTML = items.map((item) => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join("");
+    const tag = (id) => (DB.reagents.tags.find((t) => t.id === id) || { name: id }).name;
+    const about = (item) => (PLAYER ? "" : [item.rarity && A.rarityLabel(item.rarity), item.tag && tag(item.tag)].filter(Boolean).join(", "));
+    $(selectId).innerHTML = items.map((item) =>
+      `<option value="${esc(item.id)}">${esc(item.name)}${about(item) ? ` (${esc(about(item))})` : ""}</option>`).join("");
   }
+
+  function populateRecipe() {
+    populateSelect("sel-vessel", DB.vessels);
+    populateSelect("sel-solvent", DB.reagents.solvents);
+    populateSelect("sel-active", DB.reagents.actives);
+    populateSelect("sel-catalyst", DB.reagents.catalysts);
+  }
+
+  // The choices of the Bottle tab: the engine's parts, under its names.
+  function populateStudio() {
+    const names = (palette) => Object.fromEntries(Object.entries(palette).map(([id, p]) => [id, p.name]));
+    const lists = { ...A.PART_NAMES, wax: names(A.WAX_PALETTES), vellum: names(A.VELLUM_PALETTES) };
+    for (const [key, options] of Object.entries(lists)) {
+      $(`cust-${key}`).innerHTML = `<option value="auto">${key === "texture" ? "Auto (from the active principle)" : "Auto"}</option>`
+        + Object.entries(options).map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join("");
+    }
+  }
+
+  const texts = () => A.potionTexts(currentPotion, readStudio());
 
   function showPotion(potion) {
     currentPotion = potion;
+    potion.words = words;
     syncAutoControls();
     renderBottle();
     renderDetails();
+    renderWords();
+  }
+
+  // Words belong to the potion they were written for: another potion starts
+  // without them, another reagent without that reagent's. “Undo” goes back to
+  // the potion and its words.
+  const WORDS_OF_PART = {
+    vessel: ["slots"],
+    solvent: ["solventName", "solventSub", "solventLore", "reactions"],
+    active: ["activeName", "activeSub", "activeLore", "index", "effect", "effectLabel", "reactions"],
+    catalyst: ["catalystName", "catalystSub", "catalystLore", "modifier", "modifierLabel", "cardCatalyst", "reactions"]
+  };
+  function dropWords(keys, message) {
+    const gone = (keys || Object.keys(words)).filter((k) => k in words);
+    if (!gone.length) return;
+    const before = { words, recipe: A.recipeOf(currentPotion), seed: currentPotion.seed, studio: readStudio(), typed: $("seed-input").dataset.shown || "" };
+    words = Object.fromEntries(Object.entries(words).filter(([k]) => !gone.includes(k)));
+    toast(message, false, () => {
+      words = before.words;
+      writeRecipe(before.recipe);
+      setSeedInput(before.typed);
+      writeStudio(before.studio);
+      showPotion(A.brew(DB, before.recipe, before.seed));
+    });
+  }
+
+  // The seed box, and the seed it held for the potion on screen (what is typed
+  // in it may not be distilled yet)
+  function setSeedInput(value) {
+    $("seed-input").value = value;
+    $("seed-input").dataset.shown = value;
   }
 
   function brewFromSeed(seedStr) {
+    dropWords(null, "A new potion: your words for the last one are gone.");
     const recipe = A.recipeFromSeed(DB, seedStr);
     writeRecipe(recipe);
+    setSeedInput(seedStr);
     showPotion(A.brew(DB, recipe, seedStr));
   }
 
   // A hand-picked recipe is its own seed.
-  function brewFromSelections() {
+  function brewFromSelections(part) {
     const potion = A.brew(DB, readRecipe());
     if (!potion) return;
-    $("seed-input").value = "";
+    dropWords(WORDS_OF_PART[part], `Your words about the last ${part === "active" ? "active principle" : part} are gone.`);
+    setSeedInput("");
     showPotion(potion);
+  }
+
+  // A brew mark read out at a Workbench: the alchemists' stocks first (a mark
+  // is unique there), then the whole archive.
+  function useMark(recipe) {
+    dropWords(null, "Another potion: your words for the last one are gone.");
+    writeRecipe(recipe);
+    setSeedInput("");
+    showPotion(A.brew(DB, recipe));
+  }
+  function findMark() {
+    const mark = $("mark-input").value;
+    const out = $("mark-out");
+    if (!mark.trim()) return;
+    let found = A.findByMark(DB, mark, stocks);
+    const where = found.length ? "at an alchemist" : "in the whole archive";
+    if (!found.length) found = A.findByMark(DB, mark);
+    out.hidden = false;
+    if (!found.length) { out.textContent = "No mix has this mark. Six letters, like LR7-YR9."; return; }
+    useMark(found[0]);
+    if (found.length === 1) { out.textContent = `Found ${where}.`; return; }
+    out.innerHTML = `${found.length} mixes share this mark (${where}): `
+      + found.map((x, i) => `<button type="button" class="alch-link" data-alt="${i}">${esc(A.brew(DB, x).title)}</button>`).join(" · ");
+    out.querySelectorAll("[data-alt]").forEach((btn) => btn.addEventListener("click", () => useMark(found[Number(btn.dataset.alt)])));
   }
 
   // --- 4. BOTTLE & RECORD --------------------------------------------------
@@ -200,12 +308,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     const resolved = A.resolveStudio(currentPotion, studio);
     $("potion-stage").innerHTML = A.renderSVG(currentPotion, studio, {
       uid: "main",
-      title: currentPotion.title,
+      title: texts().title,
       animate: !reducedMotion.matches
     });
     $("potion-stage").firstElementChild.id = "potion-svg";
     // the alcove glows with the liquid's colour
     $("specimen-alcove").style.setProperty("--alch-glow", resolved.col1);
+    tellDashboard();
+  }
+
+  // In the dashboard's frame: each change goes back at once.
+  function tell(message) {
+    parent.postMessage(message, location.protocol === "file:" ? "*" : location.origin);
+  }
+  function tellDashboard() {
+    if (FRAMED && currentPotion) tell({ type: "potion-change", record: A.potionRecord(currentPotion, readStudio()) });
   }
 
   const KIND = {
@@ -216,75 +333,89 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // The potion's record: what players could learn of it (name, look, flavour,
   // the reagents' lore), then the DM's ledger (rules, value, DC, brew mark).
+  // Each text carries its word's key: the DM clicks it to go to its field.
   function renderDetails() {
     const p = currentPotion;
     if (!p) return;
-    const tagInfo = (id) => DB.reagents.tags.find((t) => t.id === id);
-    const uniqueTags = [...new Set(p.tags)].map((t) => {
-      const info = tagInfo(t);
+    const T = texts();
+    const word = (key) => (PLAYER ? "" : ` data-goto="${key}"`);
+    // <tag class data-goto>text</tag>, or nothing for a text left blank
+    const put = (key, tag, cls, text = T[key]) =>
+      (text ? `<${tag}${cls ? ` class="${cls}"` : ""}${word(key)}>${A.rich(text)}</${tag}>` : "");
+    const tagInfo = (name) => DB.reagents.tags.find((t) => t.name.toLowerCase() === name.toLowerCase());
+    const tags = T.tags.split(",").map((t) => t.trim()).filter(Boolean).map((name) => {
+      const info = tagInfo(name);
       const glyph = info && info.glyph ? `<span class="alch-glyph" aria-hidden="true">${esc(info.glyph)}</span>` : "";
-      return `<span class="alch-tag" title="${esc(info ? info.description : "")}">${glyph}${esc(info ? info.name : t)}</span>`;
+      return `<span class="alch-tag"${word("tags")} title="${esc(info ? info.description : "")}">${glyph}${esc(name)}</span>`;
     }).join("");
-    const texture = A.resolveStudio(p, readStudio()).texture;
-    const reagent = (glyph, role, item, sub) => `
+    const reagent = (glyph, part) => `
         <div class="alch-reagent">
-          <span class="alch-reagent__role"><span class="alch-glyph" aria-hidden="true">${glyph}</span> ${role}</span>
-          <span class="alch-reagent__name">${esc(item.name)}</span>
-          ${sub ? `<span class="alch-reagent__sub">${esc(sub)}</span>` : ""}
-          ${item.lore ? `<span class="alch-reagent__lore">${esc(item.lore)}</span>` : ""}
+          ${T[`${part}Role`] ? `<span class="alch-reagent__role"${word(`${part}Role`)}><span class="alch-glyph" aria-hidden="true">${glyph}</span> ${A.rich(T[`${part}Role`])}</span>` : ""}
+          ${put(`${part}Name`, "span", "alch-reagent__name")}
+          ${PLAYER && part === "catalyst" ? "" : put(`${part}Sub`, "span", "alch-reagent__sub")}
+          ${put(`${part}Lore`, "span", "alch-reagent__lore")}
         </div>`;
+    // a rule not written in the archive yet says where to write it
+    const rule = (key, missing) => {
+      const text = T[key] || (T.made[key] || words[key] ? "" : missing);
+      return text ? `<div>${put(`${key}Label`, "dt", "")}${put(key, "dd", "", text)}</div>` : "";
+    };
+    const stat = (label, value, note, fixed) => (value ? `<div class="alch-stat">${put(label, "span", "alch-label")}`
+      + (fixed ? `<span class="alch-stat__value">${esc(value)}</span>` : put(value, "span", "alch-stat__value"))
+      + `${put(note, "span", "alch-stat__note")}</div>` : "");
+    const rarity = [T.type, A.rarityLabel(T.rarity)].filter(Boolean).join(", ");
 
     $("output-panel").innerHTML = `
       <header class="alch-folio__head">
         <p class="alch-folio__meta">
-          ${PLAYER ? "" : `<span class="alch-rarity alch-rarity--${esc(p.rarity)}">Potion, ${esc(A.rarityLabel(p.rarity))}</span>`}
-          <span>Index ${esc(p.active.code)}</span>
-          <span>${esc(p.form)}</span>
-          <span>${esc(p.vessel.slots)} ${p.vessel.slots === 1 ? "slot" : "slots"}</span>
+          ${PLAYER ? "" : `<span class="alch-rarity alch-rarity--${esc(T.rarity)}"${word("type")}>${esc(rarity)}</span>`}
+          ${T.index ? `<span${word("index")}>${esc(`${T.indexLabel} ${T.index}`.trim())}</span>` : ""}
+          ${put("form", "span", "")}
+          ${put("slots", "span", "")}
         </p>
         <div class="alch-folio__title-row">
-          <h2 id="folio-title" class="alch-folio__title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Potion name" title="Click to rename">${esc(p.title)}</h2>
+          <h2 id="folio-title" class="alch-folio__title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Potion name" title="Click to rename">${esc(T.title)}</h2>
           <button type="button" id="btn-edit-title" class="alch-btn alch-btn--icon" title="Rename" aria-label="Rename the potion">
             <span class="material-symbols-outlined" aria-hidden="true">edit</span>
           </button>
         </div>
-        ${PLAYER ? "" : `<div class="alch-tags">${uniqueTags}</div>`}
+        ${PLAYER || !tags ? "" : `<div class="alch-tags">${tags}</div>`}
       </header>
 
-      <p class="alch-quote">${A.sensoryHTML(p, texture)}</p>
-      ${p.oddity ? `<p class="alch-oddity"><span class="material-symbols-outlined" aria-hidden="true">visibility</span>${esc(p.oddity)}</p>` : ""}
+      ${put("flavour", "p", "alch-quote")}
+      ${T.oddity ? `<p class="alch-oddity"${word("oddity")}><span class="material-symbols-outlined" aria-hidden="true">visibility</span><span>${A.rich(T.oddity)}</span></p>` : ""}
 
-      <h3 class="alch-rubric">Tria Prima</h3>
+      ${put("reagentsHeading", "h3", "alch-rubric")}
       <div class="alch-reagents">
-        ${reagent("☿", "Menstruum · the solvent", p.solvent, `${p.solvent.viscosity}, keeps ${p.solvent.shelfLife}`)}
-        ${reagent("🜍", "Nigredo · the active principle", p.active, p.active.biome)}
-        ${reagent("🜔", "Fixative · the catalyst", p.catalyst, PLAYER ? "" : `${A.rarityLabel(p.catalyst.rarity)} grade`)}
+        ${reagent("☿", "solvent")}
+        ${reagent("🜍", "active")}
+        ${reagent("🜔", "catalyst")}
       </div>
 
       ${PLAYER ? "" : `<section class="alch-ledger" aria-label="DM ledger">
-        <h3 class="alch-rubric">Virtues · DM only</h3>
+        ${put("effectsHeading", "h3", "alch-rubric")}
         <dl class="alch-effects">
-          <div><dt>Use</dt><dd>${esc(p.use)}</dd></div>
-          <div><dt>Effect · ${esc(p.active.name)}</dt><dd>${esc(p.active.effect || "No effect written yet (dashboard → Active principles).")}</dd></div>
-          <div><dt>Catalyst · ${esc(p.catalyst.name)}</dt><dd>${esc(p.catalyst.modifier || "No change written yet (dashboard → Catalysts).")}</dd></div>
+          ${rule("use", "")}
+          ${rule("effect", "No effect written yet (dashboard → Active principles).")}
+          ${rule("modifier", "No change written yet (dashboard → Catalysts).")}
         </dl>
 
-        <h3 class="alch-rubric">Reactions</h3>
-        <ul class="alch-reactions">${p.reactions.length
-          ? p.reactions.map((r) => `
-            <li class="alch-reaction alch-reaction--${r.kind}">
+        ${put("reactionsHeading", "h3", "alch-rubric")}
+        <ul class="alch-reactions">${T.reactions.length
+          ? T.reactions.map((r) => `
+            <li class="alch-reaction alch-reaction--${r.kind}"${word("reactions")}>
               <span class="material-symbols-outlined" aria-hidden="true">${KIND[r.kind].icon}</span>
-              <span><strong>${esc(r.name)}</strong> <span class="alch-reaction__kind">${KIND[r.kind].label} · ${r.tags.map((t) => esc((tagInfo(t) || { name: t }).name)).join(" + ")}</span><br>${esc(r.effect || "No effect written yet.")}</span>
+              <span><strong>${A.rich(r.name)}</strong> <span class="alch-reaction__kind">${KIND[r.kind].label}${r.between ? ` · ${esc(r.between)}` : ""}</span><br>${A.rich(r.effect || (words.reactions ? "" : "No effect written yet."))}</span>
             </li>`).join("")
-          : `<li class="alch-reaction">
+          : T.stableName || T.stableText ? `<li class="alch-reaction"${word("stableText")}>
               <span class="material-symbols-outlined" aria-hidden="true">verified</span>
-              <span><strong>${p.stabilized ? "Stabilized" : "Stable"}</strong><br>${p.stabilized ? "The catalyst keeps the reagents from reacting." : "The reagents don't react with one another."}</span>
-            </li>`}</ul>
+              <span><strong>${A.rich(T.stableName)}</strong><br>${A.rich(T.stableText)}</span>
+            </li>` : ""}</ul>
 
         <div class="alch-appraisal">
-          <div class="alch-stat"><span class="alch-label">Market value</span><span class="alch-stat__value">${esc(p.gpValue.toLocaleString("en"))} gp</span><span class="alch-stat__note">brewed at a bench: ${esc(A.brewCost(p).toLocaleString("en"))} gp</span></div>
-          <div class="alch-stat"><span class="alch-label">Craft DC</span><span class="alch-stat__value">${esc(p.brewDC)}</span><span class="alch-stat__note">${esc(p.kit)}</span></div>
-          <div class="alch-stat"><span class="alch-label">Brew mark</span><span class="alch-stat__value">${esc(A.brewMark(A.recipeOf(p)))}</span><span class="alch-stat__note">what a Workbench shows</span></div>
+          ${T.value ? stat("valueLabel", "value", "valueNote") : ""}
+          ${T.dc ? stat("dcLabel", "dc", "kit") : ""}
+          ${stat("markLabel", A.brewMark(A.recipeOf(p)), "markNote", true)}
         </div>
       </section>`}
 
@@ -298,15 +429,23 @@ document.addEventListener("DOMContentLoaded", async () => {
         <button type="button" id="btn-save-recipe" class="alch-btn" title="A small file the dashboard turns into a Vault card (an item's “Import a recipe”)">
           <span class="material-symbols-outlined" aria-hidden="true">description</span><span data-flash>Save recipe</span>
         </button>`}
-        <button type="button" id="btn-dl-svg" class="alch-btn">
-          <span class="material-symbols-outlined" aria-hidden="true">download</span><span data-flash>Bottle as SVG</span>
-        </button>
+        <span class="alch-field alch-export">
+          <button type="button" id="btn-dl-svg" class="alch-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">download</span><span data-flash>Bottle as SVG</span>
+          </button>
+          <select id="svg-backdrop" aria-label="Background of the SVG">
+            <option value="none">Transparent</option>
+            <option value="circle"${svgBackdrop === "circle" ? " selected" : ""}>Circle and star</option>
+          </select>
+        </span>
       </div>
     `;
 
     const titleEl = $("folio-title");
     titleEl.addEventListener("input", () => {
-      currentPotion.title = titleEl.textContent.replace(/\s+/g, " ").trim();
+      setWord("title", titleEl.textContent.replace(/\s+/g, " ").trim().slice(0, 120));
+      renderWords();
+      tellDashboard();
     });
     titleEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -328,10 +467,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // An emptied title falls back to the generated name, and the bottle's
     // accessible name follows the rename.
     titleEl.addEventListener("blur", () => {
-      if (!currentPotion.title) {
-        currentPotion.title = A.brew(DB, A.recipeOf(currentPotion), currentPotion.seed).title;
-        titleEl.textContent = currentPotion.title;
-      }
+      if (!titleEl.textContent.trim()) titleEl.textContent = texts().title;
       renderBottle();
     });
 
@@ -350,10 +486,152 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("btn-copy-md").addEventListener("click", copyMarkdown);
     }
     $("btn-dl-svg").addEventListener("click", downloadSVG);
+    $("svg-backdrop").addEventListener("change", (e) => { svgBackdrop = e.target.value; });
+  }
+
+  // --- 4b. WORDS (DM only) -------------------------------------------------
+  // key, label, and the lines of a long text. An empty field shows the
+  // generated text in grey, and takes it when it is clicked, ready to be edited:
+  // a field left as it was generated is not a word of the DM's.
+  const WORD_GROUPS = [
+    ["Name and top line", [["title", "Name"], ["type", "Type", "half"], ["rarity", "Rarity", "half"], ["index", "Index, on the label too", "half"], ["form", "Form", "half"], ["slots", "Slots", "half"], ["tags", "Properties", "half"]]],
+    ["Description", [["flavour", "What players notice", "long"], ["oddity", "Oddity", "long"]]],
+    ["Solvent", [["solventName", "Name"], ["solventSub", "Detail"], ["solventLore", "Lore", "long"]]],
+    ["Active principle", [["activeName", "Name"], ["activeSub", "Detail"], ["activeLore", "Lore", "long"]]],
+    ["Catalyst", [["catalystName", "Name"], ["catalystSub", "Detail"], ["catalystLore", "Lore", "long"]]],
+    ["What it does", [["use", "Use", "long"], ["effect", "Effect", "long"], ["modifier", "What the catalyst changes", "long"]]],
+    ["Reactions", "reactions"],
+    ["Value and craft", [["value", "Market value", "half"], ["valueNote", "Note", "half"], ["dc", "Craft DC", "half"], ["kit", "Tool", "half"]]],
+    ["Only on the Vault card", [["summary", "One line, front of the card", "long"], ["cardCatalyst", "Heading of the catalyst’s change", "half"], ["weight", "Weight", "half"]]],
+    ["Headings and labels", [["indexLabel", "Index", "half"], ["reagentsHeading", "Reagents", "half"], ["solventRole", "Solvent"], ["activeRole", "Active principle"], ["catalystRole", "Catalyst"],
+      ["effectsHeading", "Effects", "half"], ["useLabel", "Use", "half"], ["effectLabel", "Effect"], ["modifierLabel", "Catalyst’s change"], ["reactionsHeading", "Reactions", "half"], ["valueLabel", "Value", "half"],
+      ["dcLabel", "Craft DC", "half"], ["markLabel", "Brew mark", "half"], ["markNote", "Under the brew mark"]]]
+  ];
+  const STABLE = [["stableName", "When there is none: name"], ["stableText", "When there is none: text", "long"]];
+
+  // An empty or generated text is no word of the DM's
+  function setWord(key, text) {
+    if (!text.trim() || text.trim() === texts().made[key]) delete words[key];
+    else words[key] = text;
+  }
+
+  const wordField = ([key, label, size]) => `
+    <div class="alch-field${size === "half" ? "" : " alch-field--wide"}">
+      <label class="alch-label" for="w-${key}">${label}</label>
+      ${key === "rarity" ? `<select id="w-rarity" data-word="rarity"><option value=""></option>${A.WORD_RARITIES.map((x) => `<option value="${x}">${esc(A.rarityLabel(x))}</option>`).join("")}</select>`
+        : size === "long" ? `<textarea id="w-${key}" data-word="${key}" rows="3"></textarea>`
+        : `<input type="text" id="w-${key}" data-word="${key}" autocomplete="off">`}
+    </div>`;
+
+  function buildWords() {
+    $("words-fields").innerHTML = WORD_GROUPS.map(([name, fields], i) => `
+      <details class="alch-words__group"${i ? "" : " open"}><summary>${name}</summary>
+        ${fields === "reactions" ? `<div id="w-reactions" tabindex="-1"></div>` : ""}
+        <div class="alch-grid">${(fields === "reactions" ? STABLE : fields).map(wordField).join("")}</div>
+      </details>`).join("");
+
+    const box = $("panel-words");
+    box.addEventListener("focusin", (e) => {
+      const el = e.target;
+      if (el.dataset.word && el.tagName !== "SELECT" && !el.value) el.value = texts().made[el.dataset.word];
+    });
+    box.addEventListener("focusout", (e) => { if (e.target.dataset.word) renderWords(); });
+    box.addEventListener("input", (e) => {
+      const el = e.target;
+      if (el.dataset.word) setWord(el.dataset.word, el.value);
+      else if (el.dataset.cell) words.reactions[Number(el.dataset.row)][el.dataset.cell] = el.value;
+      else return;
+      wordsChanged(el.dataset.word === "index" || el.dataset.word === "title");
+    });
+    box.addEventListener("click", (e) => {
+      const act = e.target.closest("[data-reaction]");
+      if (!act) return;
+      const row = Number(act.dataset.row);
+      if (act.dataset.reaction === "auto") delete words.reactions;
+      else {
+        if (!words.reactions) words.reactions = texts().made.reactions.map((x) => ({ ...x }));
+        if (act.dataset.reaction === "add") words.reactions.push({ kind: "quirk", name: "", between: "", effect: "" });
+        if (act.dataset.reaction === "del") words.reactions.splice(row, 1);
+      }
+      renderReactions();
+      wordsChanged();
+      const last = $("w-reactions").querySelectorAll('[data-cell="name"]');
+      if (act.dataset.reaction === "add") last[last.length - 1].focus();
+      else ($("w-reactions").querySelector("[data-reaction]") || $("w-reactions")).focus();
+    });
+    $("btn-reset-words").addEventListener("click", () => {
+      const before = words;
+      const potion = currentPotion;
+      if (!Object.keys(before).length) return;
+      words = {};
+      showPotion(potion);
+      toast("Every text is generated again.", false, () => { if (currentPotion === potion) { words = before; showPotion(potion); } });
+    });
+    // A click on a text of the record goes to its field
+    $("output-panel").addEventListener("click", (e) => {
+      const el = e.target.closest("[data-goto]");
+      if (el && !String(window.getSelection())) goToWord(el.dataset.goto);
+    });
+  }
+
+  function wordsChanged(bottleToo) {
+    currentPotion.words = words;
+    if (bottleToo) renderBottle(); else tellDashboard();
+    renderDetails();
+    markWords();
+  }
+
+  function renderWords() {
+    if (PLAYER) return;
+    const { made } = texts();
+    $("panel-words").querySelectorAll("[data-word]").forEach((el) => {
+      const key = el.dataset.word;
+      if (el.tagName === "SELECT") el.options[0].textContent = `Auto (${A.rarityLabel(made[key])})`;
+      else el.placeholder = made[key] || "Empty";
+      if (el !== document.activeElement) el.value = words[key] || "";
+    });
+    if (!$("w-reactions").contains(document.activeElement)) renderReactions();
+    markWords();
+  }
+
+  function renderReactions() {
+    const own = words.reactions;
+    const list = own || texts().made.reactions;
+    const input = (i, cell, label, value) => `<label class="alch-field"><span class="alch-label">${label}</span><input type="text" data-row="${i}" data-cell="${cell}" value="${esc(value)}" autocomplete="off"></label>`;
+    $("w-reactions").innerHTML = (own ? own.map((x, i) => `
+      <div class="alch-words__reaction">
+        <div class="alch-grid">
+          ${input(i, "name", "Name", x.name)}
+          <label class="alch-field"><span class="alch-label">Kind</span><select data-row="${i}" data-cell="kind">${Object.entries(KIND).map(([id, k]) => `<option value="${id}"${id === x.kind ? " selected" : ""}>${k.label}</option>`).join("")}</select></label>
+        </div>
+        ${input(i, "between", "Between", x.between)}
+        <label class="alch-field"><span class="alch-label">Effect</span><textarea rows="3" data-row="${i}" data-cell="effect">${esc(x.effect)}</textarea></label>
+        <button type="button" class="alch-btn alch-btn--quiet alch-btn--danger" data-reaction="del" data-row="${i}">Remove</button>
+      </div>`).join("") : `<p class="alch-hint">${list.length ? list.map((x) => esc(x.name)).join(", ") : "None."}</p>`)
+      + `<div class="alch-words__acts">${own || !list.length ? `<button type="button" class="alch-btn" data-reaction="add">Add a reaction</button>` : `<button type="button" class="alch-btn" data-reaction="own">Edit the reactions</button>`}
+        ${own ? `<button type="button" class="alch-btn alch-btn--quiet" data-reaction="auto">Back to the generated ones</button>` : ""}</div>`;
+  }
+
+  // The rewritten texts are marked in the tab, and counted on it
+  function markWords() {
+    $("panel-words").querySelectorAll("[data-word]").forEach((el) => el.closest(".alch-field").classList.toggle("is-own", el.dataset.word in words));
+    const count = Object.keys(words).length;
+    $("words-count").textContent = count ? String(count) : "";
+    $("btn-reset-words").disabled = !count;
+  }
+
+  function goToWord(key) {
+    showTab("words");
+    const field = key === "reactions" ? $("w-reactions") : $(`w-${key}`);
+    field.closest("details").open = true;
+    if (key === "reactions" && !words.reactions) field.querySelector("[data-reaction]").click();
+    const target = key === "reactions" ? field.querySelector("input, button") : field;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
   }
 
   // --- 5. THE SHELF (localStorage + JSON backup) ---------------------------
-  // A shelf entry stores the recipe, seed and bottle settings, never markup:
+  // A shelf entry stores the recipe, seed, bottle settings and words, never markup:
   // thumbnails are redrawn from that, so they cannot go stale and an imported
   // file cannot smuggle HTML into the page.
   function cleanShelfEntry(item, fallbackUid) {
@@ -372,7 +650,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       code: typeof item.code === "string" ? item.code.slice(0, 12) : "",
       seed: typeof item.seed === "string" && item.seed ? item.seed.slice(0, 400) : A.recipeSeed(recipe),
       recipe,
-      studio: A.normaliseStudio(item.studio)
+      studio: A.normaliseStudio(item.studio),
+      // the other texts may tell what a potion does: not for the players' version
+      words: PLAYER ? {} : A.normaliseWords(item.words)
     };
   }
 
@@ -390,13 +670,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function saveCurrentToShelf() {
     const p = currentPotion;
+    const T = texts();
     const entry = {
       uid: newUid(),
-      title: (p.title || "").trim() || "Unnamed Draught",
-      code: p.active.code,
+      title: T.title,
+      code: T.index.slice(0, 12),
       seed: p.seed,
       recipe: A.recipeOf(p),
-      studio: readStudio()
+      studio: readStudio(),
+      words: A.normaliseWords(words)
     };
     if (setShelfItems([entry, ...getShelfItems()])) flashButton($("btn-save-shelf"), "Shelved");
   }
@@ -410,13 +692,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       toast(`Cannot load “${item.title}”: unknown ${missing.join(", ")}.`, true);
       return false;
     }
-    potion.title = item.title;
+    dropWords(null, `“${item.title}” is on the bench: your words for the last potion are gone.`);
+    // (a name on the shelf that is not the generated one was given by hand)
+    words = { ...item.words, ...(item.title && item.title !== potion.title ? { title: item.title } : {}) };
     writeRecipe(item.recipe);
-    $("seed-input").value = item.seed === A.recipeSeed(item.recipe) ? "" : item.seed;
+    setSeedInput(item.seed === A.recipeSeed(item.recipe) ? "" : item.seed);
     currentPotion = potion;
+    potion.words = words;
     writeStudio(item.studio);
     showPotion(potion);
-    $("specimen-alcove").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (!FRAMED) $("specimen-alcove").scrollIntoView({ behavior: "smooth", block: "nearest" });
     return true;
   }
 
@@ -436,7 +721,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     grid.innerHTML = items.map((item) => {
-      const potion = A.brew(DB, item.recipe, item.seed);
+      const potion = A.brew(DB, item.recipe, item.seed, item.words);
       const thumb = potion
         ? A.renderSVG(potion, item.studio, { uid: `shelf-${item.uid}`, width: 96, height: 125 })
         : `<span class="alch-specimen__missing material-symbols-outlined" title="${esc(A.resolveRecipe(DB, item.recipe).missing.join(", "))}">help</span>`;
@@ -540,52 +825,51 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // --- 6. FILES ------------------------------------------------------------
-  // The recipe file: the four ids, the seed and the look of the bottle. The
+  // The recipe file: the four ids, the seed, the look of the bottle and the words. The
   // dashboard's “Import a recipe” (on an item) turns it into a Vault card.
   function saveRecipe() {
-    const p = currentPotion;
-    const payload = { schema: "athenaeum-potion-v1", title: p.title, ...A.potionRecord(p, readStudio()) };
-    downloadFile(`${fileSlug(p.title, "potion")}.potion.json`, JSON.stringify(payload, null, 2) + "\n", "application/json");
+    const { title } = texts();
+    const payload = { schema: "athenaeum-potion-v1", title, ...A.potionRecord(currentPotion, readStudio()) };
+    downloadFile(`${fileSlug(title, "potion")}.potion.json`, JSON.stringify(payload, null, 2) + "\n", "application/json");
     flashButton($("btn-save-recipe"), "Saved");
   }
 
   async function copyMarkdown() {
     let ok = false;
-    try { await navigator.clipboard.writeText(A.toMarkdown(currentPotion)); ok = true; } catch (e) { ok = false; }
+    try { await navigator.clipboard.writeText(A.toMarkdown(currentPotion, readStudio())); ok = true; } catch (e) { ok = false; }
     if (ok) flashButton($("btn-copy-md"), "Copied");
     else toast("Copy failed: the browser blocked the clipboard.", true);
   }
 
+  let svgBackdrop = "none"; // the export's background: "none" or "circle"
+
   function downloadSVG() {
     // A standalone file gets its own ids and the XML header; note that the
     // label fonts are not embedded, so viewers without them use a fallback.
-    const svg = A.renderSVG(currentPotion, readStudio(), { uid: "export", title: currentPotion.title });
-    downloadFile(`${fileSlug(currentPotion.title, "potion")}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n${svg}\n`, "image/svg+xml");
+    const svg = (svgBackdrop === "circle" ? A.renderAlcove : A.renderSVG)(currentPotion, readStudio(),
+      { uid: "export", title: texts().title, ground: true });
+    downloadFile(`${fileSlug(texts().title, "potion")}.svg`, `<?xml version="1.0" encoding="UTF-8"?>\n${svg}\n`, "image/svg+xml");
   }
 
   // --- 7. WIRING -----------------------------------------------------------
+  const TABS = { recipe: ["tab-workbench", "panel-workbench"], bottle: ["tab-studio", "panel-studio"], words: ["tab-words", "panel-words"] };
+  function showTab(name) {
+    for (const [id, [btn, panel]] of Object.entries(TABS)) {
+      $(btn).classList.toggle("is-active", id === name);
+      $(btn).setAttribute("aria-selected", String(id === name));
+      $(panel).classList.toggle("hidden", id !== name);
+    }
+    // the bottle makes room for the words
+    document.querySelector(".alch-stage").classList.toggle("is-words", name === "words");
+  }
   function wireTabs() {
-    const tabs = [
-      { btn: "tab-workbench", panel: "panel-workbench" },
-      { btn: "tab-studio", panel: "panel-studio" }
-    ];
-    const select = (chosen) => {
-      tabs.forEach((t) => {
-        const on = t === chosen;
-        $(t.btn).classList.toggle("is-active", on);
-        $(t.btn).setAttribute("aria-selected", String(on));
-        $(t.panel).classList.toggle("hidden", !on);
-      });
-    };
-    tabs.forEach((t) => $(t.btn).addEventListener("click", () => select(t)));
+    for (const [id, [btn]] of Object.entries(TABS)) $(btn).addEventListener("click", () => showTab(id));
   }
 
   function wireSeedControls() {
     const seedInput = $("seed-input");
     const distill = () => {
-      const seed = seedInput.value.trim() || DEFAULT_SEED;
-      seedInput.value = seed;
-      brewFromSeed(seed);
+      brewFromSeed(seedInput.value.trim() || DEFAULT_SEED);
     };
     // "Distill" brews exactly what is typed; the die rolls a new seed.
     $("btn-roll").addEventListener("click", distill);
@@ -599,17 +883,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         distill();
       }
     });
+    $("btn-mark").addEventListener("click", findMark);
+    $("mark-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        findMark();
+      }
+    });
   }
 
   function wireStudio() {
     const redrawOnly = [
       "toggle-seal", "toggle-label", "cust-wax", "cust-stamp", "cust-neck", "cust-vellum",
-      "cust-glass", "cust-stopper", "cust-col-primary", "cust-col-secondary", "cust-label-text", "cust-label-sub"
+      "cust-glass", "cust-stopper", "cust-mount", "cust-labelShape", "cust-col-primary", "cust-col-secondary", "cust-label-text", "cust-label-sub"
     ];
     redrawOnly.forEach((id) => $(id).addEventListener("input", renderBottle));
 
     // The liquid is described in the record, so it refreshes too.
-    $("cust-texture").addEventListener("input", () => { renderBottle(); renderDetails(); });
+    $("cust-texture").addEventListener("input", () => { renderBottle(); renderDetails(); renderWords(); });
 
     $("cust-color-enable").addEventListener("input", () => { syncAutoControls(); renderBottle(); });
     // Picking a colour by hand implies wanting it used.
@@ -632,24 +923,36 @@ document.addEventListener("DOMContentLoaded", async () => {
       writeStudio(A.DEFAULT_STUDIO);
       renderBottle();
       renderDetails();
+      renderWords();
     });
   }
 
   // --- 8. START ------------------------------------------------------------
+  document.querySelector(".alch-alcove__astrolabe").innerHTML = A.ALCOVE_CIRCLE;
   try {
-    const store = await Athenaeum.ready;
-    DB = A.dbFromStore(store);
+    let edit = null;
+    if (FRAMED) {
+      edit = await new Promise((resolve) => {
+        window.addEventListener("message", (e) => { if (e.source === parent && e.data && e.data.type === "potion-edit") resolve(e.data); });
+        tell({ type: "potion-ready" });
+      });
+      DB = edit.db;
+      stocks = edit.stocks;
+    } else {
+      const store = await Athenaeum.ready;
+      DB = A.dbFromStore(store);
+      if (!PLAYER) stocks = Athenaeum.market.allBenches(store);
+    }
     if (!DB.vessels.length) throw new Error("data/vessels.json holds no usable vessel.");
     for (const [kind, file] of [["solvents", "solvents"], ["actives", "principles"], ["catalysts", "catalysts"]]) {
       if (!DB.reagents[kind].length) throw new Error(`data/${file}.json holds no usable reagent.`);
     }
 
-    populateSelect("sel-vessel", DB.vessels);
-    populateSelect("sel-solvent", DB.reagents.solvents);
-    populateSelect("sel-active", DB.reagents.actives);
-    populateSelect("sel-catalyst", DB.reagents.catalysts);
-    ["sel-vessel", "sel-solvent", "sel-active", "sel-catalyst"].forEach((id) => {
-      $(id).addEventListener("change", brewFromSelections);
+    populateStudio();
+    populateRecipe();
+    if (!PLAYER) buildWords();
+    ["vessel", "solvent", "active", "catalyst"].forEach((part) => {
+      $(`sel-${part}`).addEventListener("change", () => brewFromSelections(part));
     });
 
     wireTabs();
@@ -658,8 +961,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     wireShelf();
     reducedMotion.addEventListener("change", renderBottle);
 
-    $("seed-input").value = DEFAULT_SEED;
-    brewFromSeed(DEFAULT_SEED);
+    if (edit) loadEntry(edit.record);
+    else brewFromSeed(DEFAULT_SEED);
+    if (edit && edit.mark) {
+      $("mark-input").value = edit.mark;
+      findMark();
+    }
     renderShelf();
   } catch (err) {
     $("output-panel").innerHTML =

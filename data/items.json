@@ -158,19 +158,21 @@
   {
     "id": "charm-of-shadows",
     "name": "Charm of Shadows",
+    "image": "images/shadow charm.png",
     "type": "Wondrous item (charm)",
     "rarity": "Rare",
     "attunedBy": "nimo",
-    "summary": "A strange effigy, imbued with shadows",
-    "body": "Once broken, this small clay effigy grants +4 to stealth in dim light and +6 in the dark. "
+    "summary": "A strange friable stone, engraved with a complex symbol",
+    "body": "Once broken, this small charm grants +4 to stealth in dim light and +6 in the dark. "
   },
   {
     "id": "amethyst-die",
     "name": "Amethyst Die",
+    "image": "images/amethyst die.jpg",
     "rarity": "Uncommon",
     "cost": "7 gp",
     "summary": "A polished, well-crafted 8 sided amethyst die.",
-    "body": "Just that, really. Looks like a very pretty and expensive die. "
+    "body": "Just that, really. Looks like a very pretty and expensive die. Such dice are usually carried as a good luck charm and can be sold for a hefty sum to a superstitious gambler. "
   },
   {
     "id": "void-dragon-blood",
@@ -195,6 +197,51 @@
   },
   {
     "id": "gem-of-brightness",
-    "name": "Gem of Brightness"
+    "name": "Gem of Brightness",
+    "image": "images/gem of brightness.png",
+    "rarity": "Uncommon",
+    "cost": "100 gp",
+    "summary": "This sharp prism does not only reflect light, it emits it as well.",
+    "body": "This prism has 50 charges. While you are holding it, you can take a Magic action and use one of three command words to cause one of the following effects:\n\n*First Command Word.* The gem sheds Bright Light in a 30-foot radius and Dim Light for an additional 30 feet. This effect doesn’t expend a charge. It lasts until you take a Bonus Action to repeat the command word or until you use another function of the gem.\n\n*Second Command Word.* You expend 1 charge and cause the gem to fire a brilliant beam of light at one creature you can see within 60 feet of yourself. The creature must succeed on a DC 15 Constitution saving throw or have the Blinded condition for 1 minute. The creature repeats the save at the end of each of its turns, ending the effect on itself on a success.\n\n*Third Command Word.* You expend 5 charges and cause the gem to flare with intense light in a 30-foot Cone. Each creature in the Cone makes a saving throw as if struck by the beam created with the second command word.\n\nWhen all of the gem’s charges are expended, the gem becomes a nonmagical jewel worth 50 GP."
+  },
+  {
+    "id": "sepulchral-tincture-of-invisibility",
+    "name": "Sepulchral Tincture of Invisibility",
+    "hidden": true,
+    "type": "Potion",
+    "rarity": "Rare",
+    "cost": "2400 gp",
+    "weight": "0.5 lb.",
+    "summary": "A frothy, pearlescent tincture in a round alchemical flask, smelling of brimstone and wet hearth-ash.",
+    "body": "*As a Bonus Action, you can drink it or administer it to a creature within 5 feet of you.*\n\nYou have the Invisible condition for 1 hour. The effect ends early if you make an attack roll, deal damage, or cast a spell.\n\n**Sepulchral.** While the potion's effect lasts, magic that detects creature types registers you as Undead, and Undead with an Intelligence of 3 or lower ignore you unless you harm them.\n\n*It leaves the drinker's tongue violet for an hour.*",
+    "potion": {
+      "seed": "ZSL5NR",
+      "recipe": {
+        "vessel": "round-flask",
+        "solvent": "hellhound-saliva",
+        "active": "phase-spider-silk",
+        "catalyst": "lich-phylactery-wax"
+      },
+      "studio": {
+        "showSeal": true,
+        "showLabel": true,
+        "wax": "auto",
+        "stamp": "auto",
+        "neck": "auto",
+        "vellum": "auto",
+        "glass": "auto",
+        "stopper": "auto",
+        "mount": "auto",
+        "labelShape": "auto",
+        "texture": "auto",
+        "fillOverrideActive": false,
+        "fillValue": 65,
+        "colorEnable": false,
+        "col1": "#e74c3c",
+        "col2": "#f39c12",
+        "labelText": "",
+        "labelSub": ""
+      }
+    }
   }
 ]

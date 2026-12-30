@@ -18,7 +18,7 @@
    icon (`icon`, a Material Symbols name, or `iconImage`, an uploaded picture;
    an SVG is tinted in the event's colour) in place of the star on the line.
    Hovering a panel sends a line of energy around its border (timeline.css).
-   Filters: "Viewing as" (the campaign, shared with Dramatis Personae:
+   Filters: "Viewing as" (the campaign, shared with the Armorial:
    scripts/personae.js) decides which hidden history is sealed; World history
    shows or hides the events; the session chips show campaigns' sessions.
    ?event=<id> opens an event and scrolls to it.

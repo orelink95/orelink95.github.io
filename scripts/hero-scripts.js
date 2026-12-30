@@ -4,7 +4,7 @@
 // The hero record says who they are (portrait, backstory, secret); the campaign's
 // Hero sheet says what they can do there (scripts/hero-sheet.js). The campaign is
 // the one in the address (the party page links with it), else the one chosen in
-// the Dramatis Personae section (scripts/personae.js), else the hero's first.
+// the Armorial section (scripts/personae.js), else the hero's first.
 //
 // Tabs: At the table · Features · Spells · Inventory · Story. The open tab is
 // kept in the address (#features…), so a link can open it.

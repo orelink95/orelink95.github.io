@@ -8,7 +8,7 @@
 //   - Residents: NPCs whose home is the settlement, the district or one of
 //     the district's points of interest. The place under a name centres it on the map.
 //   - Town board: notices pinned on the settlement (data/notices.json), for the
-//     campaign of the drop-down (shared with Dramatis Personae), plus links to
+//     campaign of the drop-down (shared with the Armorial), plus links to
 //     the POIs of the settlement that have a board of their own.
 // Shared helpers: scripts/atlas-common.js.
 // =====================================================================

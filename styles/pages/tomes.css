@@ -1,4 +1,4 @@
-/* Tomes of reference (tomes.html) */
+/* The Library (tomes.html) */
 
 .page {
     position: relative;
@@ -236,7 +236,7 @@
     display: flex;
 }
 
-/* ---------- Tones: the colour of a binding or a seal ---------- */
+/* ---------- Tones: the colour of a scroll's seal ---------- */
 
 .tone-secondary { --tone: var(--color-secondary); }
 .tone-primary   { --tone: var(--color-primary); }
@@ -249,6 +249,7 @@
 
 .tome-scroll {
     position: relative;
+    align-self: end;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -385,258 +386,22 @@
     color: rgb(255 255 255 / 0.5);
 }
 
-/* ---------- A book: cover image (--cover) or coloured binding (--bound) ---------- */
+/* ---------- A book: its picture or its drawn cover (styles/book-covers.css) ----------
+   A picture is shown whole, so books differ in height: they stand on the same shelf line. */
 
 .tome-book {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    aspect-ratio: 2/3;
-    overflow: hidden;
-    border-top-right-radius: 0.125rem;
-    border-bottom-right-radius: 0.125rem;
-    border-top-width: 1px;
-    border-bottom-width: 1px;
-    border-right-width: 1px;
-    border-color: rgb(255 255 255 / 0.2);
-    background-color: var(--color-surface-container-low);
-    box-shadow: 0 15px 40px rgba(0,0,0,0.8);
-    transition: all 500ms var(--ease);
+    align-self: end;
     cursor: pointer;
+    transition: transform 500ms var(--ease);
 }
 .tome-book:hover {
-    border-color: rgb(255 255 255 / 0.4);
     transform: translateY(-0.5rem);
-    box-shadow: 0 20px 50px rgba(233,193,118,0.15);
 }
 
-.tome-book--cover {
-    padding: 0;
-    border-left-width: 1px;
-    border-color: rgb(255 255 255 / 0.2);
-}
-
-.tome-book--bound {
-    padding: 1.5rem;
-    border-left-width: 12px;
-}
-
-.tome-book--bound {
-    border-left-color: var(--tone);
-}
-
-.tome-book__cover {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    opacity: 0.7;
-    transition: opacity 700ms var(--ease);
-}
-.tome-book:hover .tome-book__cover {
-    opacity: 1;
-}
-
-.tome-book__cover--clean {
-    opacity: 0.95;
-}
-
-.tome-book:hover .tome-book__cover--clean {
-    opacity: 1;
-}
-
-.tome-book__spine {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: 10;
-    width: 2.5rem;
-    border-left-width: 2px;
-    border-color: rgb(255 255 255 / 0.3);
-    background-image: linear-gradient(to right, rgb(0 0 0 / 0.9), transparent);
-    pointer-events: none;
-}
-
-.tome-book__shade {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    background-image: linear-gradient(to top, rgb(0 0 0 / 0.9), transparent, rgb(0 0 0 / 0.6));
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: var(--ease);
-    transition-duration: 150ms;
-    pointer-events: none;
-}
-.tome-book:hover .tome-book__shade {
-    background-color: rgb(0 0 0 / 0.4);
-}
-
-.tome-book__rule {
-    position: absolute;
-    left: 1.25rem;
-    right: 1.25rem;
-    height: 1px;
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: var(--ease);
-    transition-duration: 150ms;
-    pointer-events: none;
-}
-
-.tome-book__rule--top {
-    top: 1.25rem;
-}
-
-.tome-book__rule--bottom {
-    bottom: 1.25rem;
-}
-
-.tome-book__rule {
-    background-color: color-mix(in srgb, var(--tone) 30%, transparent);
-}
-.tome-book:hover .tome-book__rule {
-    background-color: color-mix(in srgb, var(--tone) 60%, transparent);
-}
-
-.tome-book__sheen {
-    position: absolute;
-    inset: 0;
-    background-image: linear-gradient(to right, rgb(0 0 0 / 0.6), transparent, rgb(0 0 0 / 0.2));
-    pointer-events: none;
-}
-
-.tome-book__content {
-    position: relative;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-}
-
-.tome-book--cover .tome-book__content {
-    padding: 2rem;
-}
-
-.tome-book__spine-text {
-    margin-bottom: auto;
-    padding-top: 0.5rem;
-    text-align: center;
-    font-family: var(--font-label);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-}
-
-.tome-book--cover .tome-book__spine-text {
-    color: rgb(255 255 255 / 0.9);
-    filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));
-}
-
-.tome-book--bound .tome-book__spine-text {
-    color: color-mix(in srgb, var(--tone) 80%, transparent);
-}
-
-.tome-book__plate {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-bottom: auto;
-    margin-top: auto;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    border-width: 1px;
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(0 0 0 / 0.4);
-    text-align: center;
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: var(--ease);
-    transition-duration: 150ms;
-}
-.tome-book:hover .tome-book__plate {
-    border-color: rgb(255 255 255 / 0.2);
-}
-
-.tome-book__icon {
-    margin-bottom: 1rem;
-    font-size: 3rem;
-    line-height: 1;
-    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: var(--ease);
-    transition-duration: 150ms;
-}
-
-.tome-book--cover .tome-book__icon {
-    color: rgb(255 255 255 / 0.8);
-}
-
-.tome-book--bound .tome-book__icon {
-    color: color-mix(in srgb, var(--tone) 60%, transparent);
-}
-.tome-book:hover .tome-book__icon {
-    color: var(--tone);
-}
-
-.tome-book__title {
-    margin-bottom: 0.75rem;
-    font-family: var(--font-headline);
-    font-size: 1.875rem;
-    font-weight: 700;
-    line-height: 1.25;
-    color: #fff;
-    filter: drop-shadow(0 10px 8px rgb(0 0 0 / 0.04)) drop-shadow(0 4px 3px rgb(0 0 0 / 0.1));
-    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
-    transition-timing-function: var(--ease);
-    transition-duration: 150ms;
-}
-
-.tome-book:hover .tome-book__title {
-    color: var(--tone);
-}
-
-.tome-book__author {
-    font-family: var(--font-label);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: rgb(255 255 255 / 0.7);
-    filter: drop-shadow(0 4px 3px rgb(0 0 0 / 0.07)) drop-shadow(0 2px 2px rgb(0 0 0 / 0.06));
-}
-
-.tome-book__foot {
-    margin-top: auto;
-    text-align: center;
-}
-
-.tome-book--bound .tome-book__foot {
-    margin-bottom: 0.75rem;
-    padding-top: 0.875rem;
-    border-top-width: 1px;
-}
-
-.tome-book--bound .tome-book__foot {
-    border-color: color-mix(in srgb, var(--tone) 30%, transparent);
-}
-
-.tome-book__category {
-    display: inline-block;
-    padding: 0.375rem 1rem;
-    border-radius: 0.75rem;
-    border-width: 1px;
-    border-color: rgb(255 255 255 / 0.2);
-    background-color: rgb(0 0 0 / 0.7);
-    font-family: var(--font-label);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgb(255 255 255 / 0.7);
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+.tome-book:focus-visible,
+.tome-scroll:focus-visible {
+    outline: 2px solid var(--color-secondary);
+    outline-offset: 4px;
 }
 
 /* Long titles step down in size (the line height stays tight) */
@@ -696,80 +461,10 @@
         gap: 1.5rem 1rem;
     }
 
-    .tome-book,
-    .tome-scroll {
-        box-shadow: 0 10px 25px rgba(0,0,0,0.8);
-    }
-
-    /* Book: binding, spine and gilded rules */
-    .tome-book--bound {
-        padding: 0.75rem;
-        border-left-width: 8px;
-    }
-
-    .tome-book--cover .tome-book__content {
-        padding: 0.75rem 0.75rem 0.75rem 1.25rem;
-    }
-
-    .tome-book__spine {
-        width: 1.5rem;
-    }
-
-    .tome-book__rule {
-        left: 0.625rem;
-        right: 0.625rem;
-    }
-    .tome-book__rule--top {
-        top: 0.625rem;
-    }
-    .tome-book__rule--bottom {
-        bottom: 0.625rem;
-    }
-
-    .tome-book__spine-text {
-        padding-top: 0.25rem;
-        font-size: 11px;
-        letter-spacing: 0.04em;
-    }
-
-    /* Book: title plate */
-    .tome-book__plate {
-        padding: 0.625rem 0.5rem;
-        border-radius: 0.375rem;
-    }
-
-    .tome-book__icon {
-        margin-bottom: 0.375rem;
-        font-size: clamp(1.5rem, 7vw, 2.5rem);
-    }
-
-    .tome-book__title {
-        margin-bottom: 0.375rem;
-        font-size: clamp(0.95rem, 4.4vw, 1.5rem);
-        line-height: 1.2;
-        overflow-wrap: anywhere;
-        hyphens: auto;
-    }
-
-    .tome-book__author {
-        font-size: 11px;
-        letter-spacing: 0.04em;
-    }
-
-    .tome-book--bound .tome-book__foot {
-        margin-bottom: 0.25rem;
-        padding-top: 0.5rem;
-    }
-
-    .tome-book__category,
-    .tome-scroll__category {
-        padding: 0.25rem 0.625rem;
-        font-size: 11px;
-    }
-
     /* Scroll */
     .tome-scroll {
         padding: 0.75rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.8);
     }
 
     .tome-scroll__head {
@@ -883,12 +578,6 @@
         transform: none;
     }
 
-    /* Covers are dimmed until hovered: show them in full */
-    .tome-book__cover {
-        opacity: 1;
-    }
-
-    .tome-book:active,
     .tome-scroll:active {
         border-color: rgb(255 255 255 / 0.4);
     }

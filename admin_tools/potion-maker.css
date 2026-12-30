@@ -1147,3 +1147,8 @@
 html:not(.is-guild) .guild-only {
     display: none !important;
 }
+
+/* The site's header in its own colours, under the page's brightening */
+.site-header {
+    filter: saturate(0.769) contrast(0.909) brightness(0.714);
+}

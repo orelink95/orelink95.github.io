@@ -222,7 +222,7 @@ const MIME = {
     woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', mp3: 'audio/mpeg', mp4: 'video/mp4', pdf: 'application/pdf',
 };
 // The only files the dashboard writes or deletes
-const WRITABLE = /^(data\/[\w-]+\.json|images\/atlas_icons\/[\w-]+\.svg)$/;
+const WRITABLE = /^(data\/[\w-]+\.json|images\/atlas_icons\/[\w-]+\.svg|images\/bookcovers\/[\w-]+\.(webp|png))$/;
 let busy = false;        // a publish is running
 let windows = 0, idle = null;
 

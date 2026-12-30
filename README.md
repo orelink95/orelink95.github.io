@@ -1,6 +1,6 @@
 # The Athenaeum — Eraldom campaign site
 
-The website of the Eraldom D&D campaigns: the Grand Atlas (maps and places), Dramatis Personae (NPCs, heroes, factions), the Scriptorium (each campaign's sessions and story) and the Black Archive (gods, planes, the Book of Days, bestiary, spells, loot, handouts).
+The website of the Eraldom D&D campaigns: the Grand Atlas (maps and places), the Armorial (NPCs, heroes, factions), the Scriptorium (each campaign's sessions and story) and the Black Archive (gods, planes, the Book of Days, bestiary, spells, loot, handouts).
 
 Live at **[eraldom.linguist.fr](https://eraldom.linguist.fr)** (GitHub Pages, branch `main`).
 

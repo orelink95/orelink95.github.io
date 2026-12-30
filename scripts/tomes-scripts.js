@@ -10,7 +10,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const filtersContainer = document.getElementById('tome-filters');
     let currentCategory = 'All';
 
-    // Tone of a book without a cover, or of a scroll (see .tone-* in pages/tomes.css)
+    const covers = Athenaeum.bookCovers;
+    let ready = false;   // the fonts of the drawn covers have loaded
+
+    // Tone of a scroll's seal (see .tone-* in pages/tomes.css)
     const TONES = ['secondary', 'primary', 'error', 'void', 'ethereal', 'cyan'];
     const toneOf = tome => `tone-${TONES.includes(tome.tone) ? tome.tone : 'secondary'}`;
 
@@ -62,48 +65,17 @@ document.addEventListener("DOMContentLoaded", async () => {
                 </div>`;
             }
 
-            // A book: its cover image, or a coloured binding
-            const hasImage = !!tome.cover;
-            const isCleanCover = !!tome.cleanCover;   // image only, no title over it
-
-            let bookHtml = `
-            <div onclick="openTomeModal('${tome.id}')" class="tome-book ${hasImage ? 'tome-book--cover' : 'tome-book--bound'} ${toneOf(tome)}">`;
-
-            if (hasImage) {
-                bookHtml += `
-                    <img src="${tome.cover}" class="tome-book__cover${isCleanCover ? ' tome-book__cover--clean' : ''}">
-                    <div class="tome-book__spine"></div>
-                    ${isCleanCover ? '' : `<div class="tome-book__shade"></div>`}
-                `;
-            } else {
-                bookHtml += `
-                    <div class="tome-book__rule tome-book__rule--top"></div>
-                    <div class="tome-book__rule tome-book__rule--bottom"></div>
-                    <div class="tome-book__sheen"></div>
-                `;
-            }
-
-            if (!isCleanCover) {
-                bookHtml += `
-                    <div class="tome-book__content">
-                        <p class="tome-book__spine-text">${tome.spineText || ''}</p>
-
-                        <div class="tome-book__plate">
-                            <span class="tome-book__icon material-symbols-outlined">${hasImage ? 'import_contacts' : 'menu_book'}</span>
-                            <h3 class="tome-book__title ${size}">${tome.name}</h3>
-                            <p class="tome-book__author">By ${tome.author || 'an unknown hand'}</p>
-                        </div>
-
-                        <div class="tome-book__foot">
-                            <span class="tome-book__category">${tome.category || ''}</span>
-                        </div>
-                    </div>
-                `;
-            }
-
-            bookHtml += `</div>`;
-            return bookHtml;
+            // A book: its picture, or a drawn cover (scripts/book-covers.js), blank until its fonts are here
+            return `<div onclick="openTomeModal('${tome.id}')" class="tome-book">${ready || !covers.designOf(tome) ? covers.html(tome) : '<div class="bk"></div>'}</div>`;
         }).join('');
+        covers.paint(grid, { keep: true });
+        // Books and scrolls open from the keyboard too
+        grid.querySelectorAll('.tome-book, .tome-scroll').forEach((el, i) => {
+            el.tabIndex = 0;
+            el.setAttribute('role', 'button');
+            el.setAttribute('aria-label', tomes[i].name);
+            el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+        });
     }
 
     function applyFilters() {
@@ -132,9 +104,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     window.closeTomeModal = () => document.getElementById('tome-modal').classList.add('hidden');
 
     renderFilters();
-    renderGrid(tomesData);
-
-    // tomes.html?id=… opens that tome
     const linked = new URLSearchParams(window.location.search).get('id');
-    if (linked) window.openTomeModal(linked);
+    if (linked) window.openTomeModal(linked);   // tomes.html?id=… opens that tome
+
+    applyFilters();
+    await covers.prepare(tomesData.filter(t => t.kind !== 'Scroll'));
+    ready = true;
+    applyFilters();
 });

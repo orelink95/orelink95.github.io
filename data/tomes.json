@@ -5,10 +5,8 @@
     "author": "Coll.",
     "kind": "Book",
     "category": "Linguistics",
-    "spineText": "Vol. I",
     "cover": "images/pre-oph-gram.png",
-    "cleanCover": true,
-    "tone": "primary",
+    "spineText": "Vol. I",
     "body": "It has been well established that the wound of the Ophrasian War will not close in our lifetimes, yet it is our duty as scholars to document it and the world before it shattered. This collection is meant to be the reference on pre-Ophrasian linguistics, covering matters of syntax, semantics, phonology and lexicography of various languages now gone. The last part of this volume deals with the question of dialectal variation: some of these found(again) languages might actually be related even if they don't share isoglosses. While some call the proof inconsistent or far-fetched, both viewpoints are explored here."
   },
   {
@@ -18,8 +16,7 @@
     "kind": "Book",
     "category": "History",
     "cover": "images/rune-comp-occ-lore.png",
-    "cleanCover": true,
-    "tone": "error",
+    "coverWear": "worn",
     "body": "This comprehensive volume, sanctioned by the Runebridge Oversight Committee, serves as the definitive academic survey of \"extra-Ethyrian\" phenomena within the Boundless Vale. While Ethyria—the interconnected threads of reality born from the fallen goddess Mystara—remains the primary medium for modern spellcraft, this Companion delves into the \"liminal spaces\" that exist beyond traditional arcane schools, but focuses mostly on the history and beliefs that surround these practices of what the laymen call \"magick\"."
   },
   {
@@ -29,7 +26,6 @@
     "kind": "Book",
     "category": "Philosophy",
     "cover": "images/bookcovers/penguin cover parody dnd.png",
-    "cleanCover": true,
     "body": "Written during the Doleris era, The Sleeper’s Oath is a cosmological treatise on the Dreamlands, which the text refers to exclusively as the Saoghal. Rather than framing the dreamscape as a separate or parallel plane, the author posits a suffocating metaphysics: reality is composed of superimposed layers occupying the exact same physical coordinates. Material existence, the Saoghal, and deeper planar strata exist simultaneously beneath, above, and directly within the identical space.\n\nThe core of the treatise explores the hypothesis of something that exists through and beyond the Saoghal—a singular, terrifying presence or state of being that pierces all layers at once. As the work progresses, the author’s academic composure collapses into obsession. The phrase \"through and beyond\" begins as a technical descriptor for dimensional overlap, but gradually infects the entire work, interrupting formal proofs and recurring like an inescapable mental echo. To study its contents is to invite a profound cognitive vertigo, stripping away the boundary between waking and dreaming until physical space feels perforated by infinite, concurrent realities."
   },
   {
@@ -37,9 +33,13 @@
     "name": "The Third Silence",
     "kind": "Book",
     "category": "Linguistics",
-    "spineText": "The Third Silence",
+    "coverDesign": "gilt",
+    "coverColour": "black",
+    "coverArt": "knotwork",
     "cover": "images/bookcovers/green_leather.png",
-    "tone": "secondary"
+    "coverEmblem": "moon",
+    "spineText": "The Third Silence",
+    "coverWear": "water"
   },
   {
     "id": "memory-as-mechanism",
@@ -48,7 +48,6 @@
     "kind": "Book",
     "category": "Philosophy",
     "cover": "images/bookcovers/memory_as_mechanism.png",
-    "cleanCover": true,
     "body": "This old tome is an impenetrable philosophical treatise that approaches consciousness through a lens of cold, arcane determinism. Rejecting the notion of the mind as an ethereal soul or fluid spirit, the text treats the psyche as an immense, interlocking apparatus — a delicate clockwork of cognitive gears, escapements, and conduits where every thought, emotion, and perception is merely the output of an underlying structural process. Because it views consciousness as an engineered system, the work argues that the self is fundamentally modular: every component of the mind can be measured, calibrated, forcibly reconfigured, or irrevocably broken.\n\nThe core of the text focuses on the mechanics of memory, presenting it not as passive recollection, but as physical architecture. The author outlines exhaustive— and deeply unsettling — theories on how sensory experiences are engraved into mental substrates, how recall operates as a mechanical retrieval cycle, and how those impressions can be altered. Through dense, esoteric jargon and cryptic axiomatic proofs, the work details methods for splicing synthetic recollections into existing cognitive frameworks, shearing away specific memories without destabilizing the whole, or deliberately introducing stress fractures that cause a subject’s identity to suffer catastrophic systemic failure. For those who can parse its arcane syntax, the book reads less like traditional philosophy and more like a user’s manual for dissecting the sentient psyche."
   },
   {
@@ -57,7 +56,238 @@
     "author": "E. Gridgepot",
     "kind": "Book",
     "category": "Religion",
-    "tone": "cyan",
+    "coverDesign": "field",
+    "coverColour": "slate",
+    "coverSigil": {
+      "seed": "SOLAR-7",
+      "arch": "celestial",
+      "inkArch": "celestial",
+      "purpose": "warding",
+      "rings": [
+        {
+          "id": "rmya2b06m0",
+          "type": "circle",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "r": 472,
+            "weight": 2.5,
+            "double": true,
+            "gap": 8,
+            "dash": "none",
+            "ink": "primary",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m1",
+          "type": "ticks",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "r": 455,
+            "count": 90,
+            "len": 10,
+            "major": 5,
+            "dir": "in",
+            "weight": 1,
+            "ink": "ink",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m2",
+          "type": "glyphs",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 156,
+            "r": 416,
+            "count": 8,
+            "set": "planets",
+            "size": 23,
+            "offset": 4,
+            "band": true,
+            "frame": "none",
+            "orient": "radial",
+            "weight": 1.2,
+            "ink": "ink",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m3",
+          "type": "circle",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "r": 388,
+            "weight": 2,
+            "double": false,
+            "gap": 8,
+            "dash": "none",
+            "ink": "primary",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m4",
+          "type": "star",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "shape": "star",
+            "r": 388,
+            "n": 8,
+            "k": 1,
+            "rot": 22.5,
+            "width": 40,
+            "fillMode": "none",
+            "weight": 2,
+            "nodes": false,
+            "inner": false,
+            "ink": "gilt",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m5",
+          "type": "star",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "shape": "star",
+            "r": 388,
+            "n": 8,
+            "k": 3,
+            "rot": 0,
+            "width": 40,
+            "fillMode": "none",
+            "weight": 2,
+            "nodes": true,
+            "inner": false,
+            "ink": "primary",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m6",
+          "type": "inscription",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 136,
+            "r": 270,
+            "size": 18,
+            "text": "SIC ITUR AD ASTRA",
+            "script": "latin",
+            "classical": true,
+            "fill": "repeat",
+            "dir": "out",
+            "frame": true,
+            "weight": 1.5,
+            "ink": "gilt",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m7",
+          "type": "star",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "shape": "star",
+            "r": 244,
+            "n": 8,
+            "k": 2,
+            "rot": 0,
+            "width": 40,
+            "fillMode": "none",
+            "weight": 1.6,
+            "nodes": false,
+            "inner": false,
+            "ink": "primary",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m8",
+          "type": "circle",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "r": 150,
+            "weight": 1.6,
+            "double": true,
+            "gap": 6,
+            "dash": "none",
+            "ink": "primary",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06m9",
+          "type": "spokes",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "r1": 78,
+            "r2": 150,
+            "count": 16,
+            "rot": 0,
+            "style": "dagger",
+            "weight": 1.5,
+            "ink": "gilt",
+            "color": "#2f7d55"
+          }
+        },
+        {
+          "id": "rmya2b06ma",
+          "type": "core",
+          "locked": false,
+          "visible": true,
+          "p": {
+            "spin": "0",
+            "period": 120,
+            "size": 52,
+            "set": "planets",
+            "index": 5,
+            "frames": 1,
+            "weight": 2,
+            "ink": "primary",
+            "color": "#2f7d55"
+          }
+        }
+      ],
+      "inkOverride": {},
+      "weight": 1,
+      "wash": false,
+      "book": {
+        "cover": "verdigris",
+        "initial": "verdigris"
+      },
+      "flavour": "historical",
+      "school": ""
+    },
+    "coverWear": "worn",
     "body": "This book explores the various interpretations of the Everlasting across different cultures and religions, as well as its potential influence on the events leading up to and following the schism of the Church of Arawan."
   },
   {
@@ -79,7 +309,11 @@
     "author": "Meleas Findregor",
     "kind": "Book",
     "category": "Fiction",
-    "tone": "primary",
+    "coverDesign": "novel",
+    "coverColour": "scarlet",
+    "coverArt": "rooftops",
+    "coverCentred": true,
+    "coverEmblem": "anchor",
     "body": "The melodrama follows Jack \"Bronze-Chested\" Merriweather, an impossibly handsome sailor aboard the privateer brig Sea Nymph, whose linen shirts suffer an inexplicable tendency to rip open whenever a brisk ocean gale catches the rigging. When the vessel drifts into the cursed mists of the Serpent's Gulf, the crew scrambles to stuff beeswax into their ears against the lethal allure of the reefs. Jack, however, catches the eye of Sorsha—a haughty, silver-scaled siren sovereign who finds herself entirely unprepared for a mortal whose smoldering gaze rivals the fury of an arcane tempest.\n\nWhat begins as a battle of wits and wills over the ship's fate quickly spirals into breathless moonlit confrontations, stolen embraces against the capstan, and dramatic declarations of passion whispered over the crash of breaking surf. Jack must ultimately decide whether to heed the strict code of the privateer brotherhood or surrender to the treacherous, intoxicating pull of the deep."
   },
   {
@@ -88,8 +322,19 @@
     "author": "Master Sshev",
     "kind": "Book",
     "category": "Philosophy",
+    "coverDesign": "notebook",
+    "coverColour": "green",
+    "coverArt": "briar",
     "spineText": "meditatio reptilis",
-    "tone": "ethereal",
+    "coverWear": "worn",
     "body": "Meditation on the Way of the Lizard is an obscure ascetic treatise documenting an all-but-extinct monastic discipline native to arid crags and subterranean ruins.\n\nPenned by the hermit-ascetic Master Sshev of the Sunken Terraces, the text fundamentally rejects the fluid momentum of water styles and the fierce exertion of dragon disciplines, advocating instead for the profound power of absolute inertia. Sshev argues that ki is not summoned through relentless motion, but cultivated in motionless basking—absorbing the ambient heat and pressure of the world until mind and muscle enter a state of preserved suspended stillness. The treatise is structured around four core contemplative disciplines: Unblinking Perception (cultivating peripheral awareness while maintaining utter physical stillness), The Shed Tail (the philosophical and martial willingness to sacrifice superficial ego or flesh to preserve the vital core), The Clinging Palm (mastery of surface friction and vertical mobility), and The Sudden Tongue (unleashing explosive, lethal strikes without windup or telegraphing).\n\nWhile orthodox monastic orders often criticized the Way of the Lizard as callous and cold-blooded—pointing to Sshev’s insistence that a master should let kingdoms burn around them if moving would break their inner equilibrium—the work is quietly revered by martial historians and assassins alike. Surviving copies are heavily annotated in the margins by centuries of curious initiates, all seeking Sshev’s lost methods for moving from complete rest to blinding lethality in the space of a single heartbeat."
+  },
+  {
+    "id": "book-of-raven",
+    "name": "The Book of Ravens",
+    "kind": "Book",
+    "category": "Essay",
+    "cover": "images/bookcovers/book of raven cover.jpeg",
+    "coverWear": "battered"
   }
 ]

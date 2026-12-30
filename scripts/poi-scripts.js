@@ -21,7 +21,7 @@
    Menus, wares and the rumour order come from the market code
    (settings.tavernCode); the DM can preview another with ?code=XYZ (not saved).
    Rumours and notices follow the campaign picked in the drop-down (shared
-   with Dramatis Personae, scripts/personae.js).
+   with the Armorial, scripts/personae.js).
    ===================================================================== */
 document.addEventListener('DOMContentLoaded', async () => {
     const store = await Athenaeum.ready;

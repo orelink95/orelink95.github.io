@@ -459,7 +459,7 @@
    right under the hero, with its tab strip stuck under the site header.
    ===================================================================== */
 .poi-root {
-    --poi-sticky-top: 4.25rem;
+    --poi-sticky-top: calc(var(--site-header-h) + var(--section-tabs-h));
 }
 
 .poi-ledger--tabbed {

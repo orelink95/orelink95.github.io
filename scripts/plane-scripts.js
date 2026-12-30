@@ -11,7 +11,7 @@
      (scripts/plane-themes.js). No theme: the starry sky of the orrery.
    - Sealed (store.revealed): only "a sealed plane" and its neighbours.
      A sealed place is not pinned; a sealed resident is "Not yet met".
-     Both follow the campaign drop-down (shared with Dramatis Personae).
+     Both follow the campaign drop-down (shared with the Armorial).
    - #place-<key> opens the map of that place with its card;
      #who-<key> scrolls to that resident (links of store.planePart; a god
      of the Pantheon: #who-<its id>, from its own page).

@@ -1,5 +1,5 @@
 /* =====================================================================
-   DRAMATIS PERSONAE — the campaign the section shows
+   THE ARMORIAL — the campaign the section shows
    (npc.html, heroes.html, factions.html).
    One choice for the three pages: picked from the drop-down under each
    page title, kept in the address (?campaign=…) and for the browser tab

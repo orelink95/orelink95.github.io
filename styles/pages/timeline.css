@@ -196,7 +196,7 @@
     width: 1px;
     background: linear-gradient(180deg, rgba(233, 193, 118, 0.9), rgba(183, 156, 245, 0.55) 55%, rgba(233, 193, 118, 0.35) 85%, transparent);
 }
-.tl [id] { scroll-margin-top: 7rem; }
+.tl [id] { scroll-margin-top: calc(var(--site-header-h) + 4rem); }
 
 /* A row: left | star | right */
 .tl-row {
@@ -800,7 +800,7 @@
     .cal-note, .cal-cell__tags { display: none; }
     .cal-cell__dots { display: flex; gap: 2px; justify-content: center; }
     .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
-    .cal-day { padding: 14px 16px; scroll-margin-top: 5rem; }
+    .cal-day { padding: 14px 16px; scroll-margin-top: calc(var(--site-header-h) + 4rem); }
 }
 
 /* =====================================================================

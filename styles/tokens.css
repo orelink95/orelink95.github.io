@@ -68,4 +68,7 @@
     --font-headline: "Noto Serif";
     --font-body: "Newsreader";
     --font-label: "Manrope";
+    --font-map: "IM Fell English", serif;          /* the header */
+    --font-map-caps: "IM Fell English SC", serif;  /* the site's name in it */
+    --font-submenu: "Grenze", serif;               /* the tab bars under it */
 }

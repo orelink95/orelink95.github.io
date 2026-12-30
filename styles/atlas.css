@@ -1,7 +1,7 @@
 /* =====================================================================
    GRAND ATLAS — the look shared by its nine pages:
    world, continent(s), country(ies), settlement(s), poi(s).
-   Same header and panels as Dramatis Personae (styles/personae.css).
+   Same header and panels as the Armorial (styles/personae.css).
    - .atlas-title  : name on the left, filters on the right, a line under
    - .atlas-panel  : one rounded panel; what it holds is separated by lines
    - .atlas-split  : in the panel, the map and the text beside it
@@ -26,13 +26,6 @@
 .page *::selection {
     background-color: var(--color-secondary-container);
     color: var(--color-on-secondary-container);
-}
-.section-tabs {
-    background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
-    box-shadow: none;
-}
-.section-tab.is-active {
-    text-shadow: none;
 }
 .page .drop-cap {
     filter: none;
@@ -181,7 +174,7 @@
 
 .lore-panel {
     padding: 0.75rem 1.25rem 1.5rem;
-    scroll-margin-top: 8rem;   /* "Read the lore" stops below the header and the tabs */
+    scroll-margin-top: calc(var(--site-header-h) + 4rem);   /* "Read the lore" stops below the header and the tabs */
 }
 @media (min-width: 1024px) {
     .lore-panel {
@@ -581,11 +574,10 @@ select.atlas-filter {
 .place-mark--safe { color: #86c795; }
 .place-mark--featured { color: var(--color-secondary); }
 
-/* Places without a picture */
+/* Places without a picture: a small card each, in the columns of the pictures
+   (one list on phones) */
 .place-rest {
-    columns: 3 17rem;
-    column-gap: 2.5rem;
-    padding: 0.6rem 1.5rem;
+    padding: 0.4rem 1.25rem;
     border: 1px solid var(--atlas-line);
     border-radius: 1rem;
     background-color: var(--atlas-panel);
@@ -593,15 +585,26 @@ select.atlas-filter {
 .place-cards + .place-rest {
     margin-top: 1.5rem;
 }
-.place-rest > li {
-    break-inside: avoid;
-}
-.place-rest > li + li {
-    border-top: 0;
-}
-.place-group--small .place-rest {
-    columns: 1;
-    padding: 0.4rem 1.25rem;
+@media (min-width: 640px) {
+    .place-rest {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+        gap: 1rem 1.5rem;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+    .place-rest > li {
+        display: flex;
+        align-items: center;
+        padding: 0.4rem 1.25rem;
+        border: 1px solid var(--atlas-line);
+        border-radius: 1rem;
+        background-color: var(--atlas-panel);
+    }
+    .place-rest .atlas-row {
+        flex: 1;
+    }
 }
 
 /* Phones: a small picture beside each name */

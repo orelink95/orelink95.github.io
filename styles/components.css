@@ -5,12 +5,57 @@
    Markup: components/*.html and scripts/general-scripts.js.
    ===================================================================== */
 
-/* ---------- Header (components/header.html) ---------- */
+/* The menus' fonts (tokens.css, --font-map…). Here so that no page has to ask for them */
+@import url("https://fonts.googleapis.com/css2?family=Grenze&family=IM+Fell+English&family=IM+Fell+English+SC&display=swap");
+
+/* ---------- Header (components/header.html) ----------
+   A strip of map: contour lines on green, a route from section to section, the
+   section you are in circled. On the Black Archive's pages
+   (<body data-section="archive">) the same strip is a star chart. Drawings and
+   backgrounds: images/header/. --site-header-h is its height: whatever sticks
+   or starts under the header is placed from it. */
+
+:root {
+    --site-header-h: 5.5rem;
+    --section-tabs-h: 3rem;
+}
+@media (max-width: 1023.98px) {
+    :root {
+        --site-header-h: 4.25rem;
+    }
+}
 
 /* A page whose own layout starts at the top (the Sigil Maker, the potion maker)
    makes room for the fixed header with <body class="has-site-chrome"> */
 .has-site-chrome {
-    padding-top: 4rem;
+    padding-top: var(--site-header-h);
+}
+
+/* The colours of the strip, shared with the mobile menu */
+.site-header,
+.orb-menu {
+    --map-ink: #e9e2c3;
+    --map-accent: #f0cd84;
+    --map-line: #ddd5ad;    /* the scale bar: light and dark segments */
+    --map-gap: #0d2015;
+    --map-ground: url("../images/header/contours.svg") center 0 / 1440px 100px,
+        linear-gradient(90deg, #14402a, #0f2c1e 45%, #1b3a2f);
+}
+[data-section="archive"] .site-header,
+.orb-menu--archive {
+    --map-ink: #d5d3ee;
+    --map-line: #b7b1e0;
+    --map-gap: #120a2a;
+    --map-ground: url("../images/header/shore.svg") left 0 / auto 88px no-repeat,
+        url("../images/header/river.svg") right 0 / auto 88px no-repeat,
+        url("../images/header/stars.svg") 0 0 / 900px 100px,
+        linear-gradient(90deg, #1d0f3a, #120b2b 45%, #0c1838);
+}
+
+/* Behind the menu's words, the stars alone */
+.orb-menu--archive {
+    --map-ground: url("../images/header/stars.svg") 0 0 / 900px 100px,
+        linear-gradient(160deg, #1d0f3a, #120b2b 45%, #0c1838);
 }
 
 .site-header {
@@ -19,208 +64,212 @@
     right: 0;
     top: 0;
     z-index: 50;
-    background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
-    box-shadow: 0 4px 24px rgba(26, 48, 32, 0.6);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    transition: all 500ms var(--ease);
-}
-
-.site-header__glow {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 0.25rem;
-    width: 100%;
-    background-image: linear-gradient(to right, var(--color-primary-container), color-mix(in srgb, var(--color-secondary) 30%, transparent), var(--color-primary-container));
-}
-
-.site-header__bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 1rem 2rem;
-}
-
-.site-header__brand {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
-}
-
-.site-header__logo {
-    display: flex;
-    align-items: center;
-    font-family: var(--font-headline);
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
-    color: var(--color-secondary);
-    filter: drop-shadow(0 0 8px rgba(233, 193, 118, 0.4));
-    transition: all 800ms var(--ease);
-}
-
-.site-header__brand:hover .site-header__logo {
-    color: var(--color-secondary-fixed);
-    filter: drop-shadow(0 0 16px rgba(233, 193, 118, 0.8));
-}
-
-.site-header__logo-word {
-    max-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0;
-    transition: all 800ms var(--ease);
-}
-
-.site-header__brand:hover .site-header__logo-word {
-    max-width: 120px;
-    opacity: 1;
-}
-
-.site-header__logo-word-late {
-    max-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0;
-    transition: all 800ms var(--ease);
-}
-
-.site-header__brand:hover .site-header__logo-word-late {
-    max-width: 120px;
-    opacity: 1;
-    transition-delay: 300ms;
-}
-
-.site-header__nav {
-    position: absolute;
-    left: 50%;
-    display: none;
-    align-items: center;
-    gap: 2rem;
-    transform: translateX(-50%);
-}
-
-@media (min-width: 1024px) {
-    .site-header__nav {
-        display: flex;
-    }
-}
-
-.site-header__link {
-    display: flex;
-    align-items: center;
-    font-family: var(--font-headline);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    color: var(--color-on-surface);
-    transition: all 300ms var(--ease);
-}
-
-.site-header__link:hover {
-    color: var(--color-secondary);
-}
-
-.site-header__link-icon {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    transition: transform 150ms var(--ease);
-}
-
-.site-header__link:hover .site-header__link-icon {
-    transform: rotate(12deg);
-}
-
-.site-header__tools {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: 1rem;
+    height: var(--site-header-h);
+    overflow: hidden;
+    padding: 0 2.25rem 13px;
+    background: var(--map-ground);
+    box-shadow: 0 5px 10px rgb(0 0 0 / 0.4);
+    color: var(--map-ink);
 }
 
-.site-header__tool {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--color-primary);
-    transition: all 300ms var(--ease);
-}
-
-.site-header__tool:hover {
-    color: var(--color-secondary-fixed);
-    transform: scale(1.05);
-    filter: drop-shadow(0 0 10px rgba(233, 193, 118, 0.5));
-}
-
-.site-header__tool-icon {
-    font-size: 1.5rem;
-    line-height: 2rem;
-    transition: transform 150ms var(--ease);
-}
-
-.site-header__tool:hover .site-header__tool-icon {
-    transform: rotate(12deg);
-}
-
-.site-header__tooltip {
+/* The map's scale bar */
+.site-header::after {
+    content: "";
     position: absolute;
-    bottom: -2.5rem;
-    left: 50%;
-    z-index: 50;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.125rem;
-    border-width: 1px;
-    border-color: color-mix(in srgb, var(--color-secondary) 30%, transparent);
-    background-color: var(--color-surface);
-    white-space: nowrap;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--color-on-surface);
-    transform: translateX(-50%);
-    opacity: 0;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
-    transition: opacity 150ms var(--ease);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7px;
+    border: solid var(--map-line);
+    border-width: 1.5px 0;
+    background: repeating-linear-gradient(90deg, var(--map-line) 0 36px, var(--map-gap) 36px 72px);
+}
+
+.site-header__rose {
+    position: absolute;
+    right: -34px;
+    top: -26px;
+    width: 108px;
+    height: 108px;
+    opacity: 0.16;
     pointer-events: none;
 }
 
-.site-header__tool:hover .site-header__tooltip {
-    opacity: 1;
+.site-header__brand {
+    position: relative;
+    padding: 7px 4px 9px;
+    border: double currentColor;
+    border-width: 3px 0;
+    font-family: var(--font-map-caps);
+    font-size: 30px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition: color 150ms var(--ease);
 }
 
+.site-header__nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.site-header__link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px;
+    font-family: var(--font-map);
+    font-size: 21px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: color 150ms var(--ease);
+}
+/* The stops of the route go up and down */
+.site-header__nav .site-header__link {
+    top: 5px;
+}
+.site-header__nav .site-header__link:nth-of-type(even) {
+    top: -5px;
+}
+
+.site-header__mark {
+    flex: none;
+    width: auto;
+    height: 36px;
+}
+
+.site-header__brand:hover,
+.site-header__link:hover,
+.site-header__link.is-active {
+    color: var(--map-accent);
+}
+/* The ring drawn around the section you are in */
+.site-header__link.is-active::after {
+    content: "";
+    position: absolute;
+    inset: -3px -13px -5px -11px;
+    background: currentColor;
+    -webkit-mask: url("../images/header/ring.svg") center / 100% 100% no-repeat;
+    mask: url("../images/header/ring.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+}
+
+/* The route: dashes on the map, a constellation's line on the star chart */
+.site-header__path {
+    flex: none;
+    width: 44px;
+    margin: 0 6px;
+    overflow: visible;
+    fill: none;
+    stroke: var(--map-accent);
+    stroke-width: 2.4;
+    stroke-dasharray: 6 6;
+    stroke-linecap: round;
+}
+.site-header__path circle {
+    display: none;
+}
+[data-section="archive"] .site-header__path {
+    stroke: #a9a4d8;
+    stroke-width: 1;
+    stroke-dasharray: none;
+}
+[data-section="archive"] .site-header__path circle {
+    display: block;
+    fill: #fff;
+    stroke: none;
+}
+
+.site-header a:focus-visible {
+    outline: 2px solid var(--map-accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 1400px) {
+    .site-header {
+        gap: 0.5rem;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+    .site-header__brand {
+        font-size: 23px;
+    }
+    .site-header__link {
+        gap: 5px;
+        font-size: 17px;
+    }
+    .site-header__mark {
+        height: 27px;
+    }
+    .site-header__path {
+        width: 20px;
+        margin: 0 5px;
+    }
+    .site-header__lore span {
+        display: none;
+    }
+}
+/* Below 1024px the sections are in the mobile menu (.orb-menu) */
+@media (max-width: 1023.98px) {
+    .site-header {
+        grid-template-columns: 1fr auto;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .site-header__nav {
+        display: none;
+    }
+    .site-header__brand {
+        justify-self: start;
+        font-size: 26px;
+    }
+    .site-header__mark {
+        height: 32px;
+    }
+    .site-header__rose {
+        right: -44px;
+        top: -24px;
+        width: 92px;
+        height: 92px;
+    }
+}
 
 /* ---------- Section tab bars (renderSectionTabs in general-scripts.js) ----------
    <nav class="section-tabs" data-section="atlas|archive">, right under the
    header of every Atlas page and every Archive page but library.html.
-   It sticks to the top of the screen: on pages whose <body> is brightened
-   (.mystical-bg) the header scrolls away with the page, elsewhere (the Atlas,
-   beast.html) the header stays, so the bar stops under it. On a phone the row
-   scrolls sideways. */
+   It sticks under the header. On a phone the row scrolls sideways.
+   The tabs of the Armorial (personae.css) and of the Scriptorium
+   (scriptorium.css) share their look: the rules that name the three. */
 
-.section-tabs {
-    --section-tabs-h: 3rem;
+.section-tabs,
+.personae-tabs {
+    --tab-line: #3f9e68;    /* under the current tab: the section's colour */
     position: sticky;
-    top: 0;
+    top: var(--site-header-h);
     z-index: 45;
     width: 100%;
-    min-height: var(--section-tabs-h);
-    margin-top: 4rem;   /* the fixed header */
+    margin-top: var(--site-header-h);   /* the fixed header */
     border-bottom: 1px solid rgb(255 255 255 / 0.07);
-    background-color: rgb(5 5 5 / 0.82);
-    box-shadow: 0 10px 30px -18px rgba(26, 11, 46, 0.9);   /* Archive: violet */
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
+    background-color: #0b140f;
 }
-body:not(.mystical-bg) .section-tabs {
-    top: 4rem;
+.section-tabs {
+    min-height: var(--section-tabs-h);
+}
+.section-tabs[data-section="archive"] {
+    --tab-line: #8a5fe0;
+    background-color: #0a0716;
+}
+.personae-tabs {
+    --tab-line: #4f8fd6;
+}
+.scr-tabs {
+    --tab-line: #d39a3c;
 }
 /* The pages' <main> pad their top for the header alone: the bar already clears it */
 .section-tabs ~ main {
@@ -229,7 +278,7 @@ body:not(.mystical-bg) .section-tabs {
 
 .section-tabs__track {
     display: flex;
-    justify-content: center;
+    justify-content: safe center;
     max-width: 1600px;
     margin: 0 auto;
     padding: 0 1rem;
@@ -240,40 +289,63 @@ body:not(.mystical-bg) .section-tabs {
     display: none;
 }
 
-.section-tab {
+.section-tab,
+.personae-tab,
+.scr-tab {
     display: flex;
-    flex-shrink: 0;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     min-height: var(--section-tabs-h);
-    margin-bottom: -1px;
-    padding: 0 1rem;
-    border-bottom: 2px solid transparent;
-    font-family: var(--font-label);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+    border-bottom: 3px solid transparent;
+    font-family: var(--font-submenu);
+    font-size: 19px;
+    font-weight: 400;
     white-space: nowrap;
-    color: color-mix(in srgb, var(--color-on-surface-variant) 80%, transparent);
-    transition: color 150ms var(--ease), border-color 150ms var(--ease), text-shadow 150ms var(--ease);
+    color: #b9bfa6;
+    transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
-.section-tab:hover {
+.section-tabs[data-section="archive"] .section-tab {
+    color: #aeabcc;
+}
+.section-tab {
+    flex-shrink: 0;
+    padding: 0 1rem;
+}
+.section-tab:hover,
+.personae-tab:hover,
+.scr-tab:hover {
     color: #fff;
 }
-.section-tab.is-active {
-    border-bottom-color: var(--color-secondary);
-    color: var(--color-secondary);
-    text-shadow: 0 0 12px rgba(233, 193, 118, 0.35);
+.section-tabs .section-tab.is-active,
+.personae-tab.is-active,
+.scr-tab[aria-selected="true"] {
+    border-bottom-color: var(--tab-line);
+    color: #f0cd84;
 }
-.section-tab:focus-visible {
+.section-tab:focus-visible,
+.personae-tab:focus-visible,
+.scr-tab:focus-visible {
     outline: 2px solid var(--color-secondary);
     outline-offset: -2px;
 }
-.section-tab__icon {
-    font-size: 18px;
+.section-tab__icon,
+.personae-tab__icon,
+.scr-tab__icon {
+    font-size: 19px;
 }
 
+/* The Archive's eight tabs still fit a small window */
+@media (max-width: 1300px) {
+    .section-tab {
+        gap: 0.35rem;
+        padding: 0 0.55rem;
+        font-size: 16.5px;
+    }
+    .section-tab__icon {
+        font-size: 16px;
+    }
+}
 @media (max-width: 767.98px) {
     .section-tabs__track {
         justify-content: flex-start;
@@ -284,16 +356,12 @@ body:not(.mystical-bg) .section-tabs {
     }
     .section-tab {
         padding: 0 0.875rem;
+        font-size: 18px;
     }
     .section-tab__icon {
         display: none;
     }
 }
-.section-tabs[data-section="atlas"] {
-    box-shadow: 0 10px 30px -18px rgba(9, 32, 20, 0.95);   /* Atlas: green */
-}
-
-
 
 /* ---------- Atlas: where a place is, and its neighbours ----------
    Atlas.placeLine and Atlas.elsewhere (scripts/atlas-common.js), on
@@ -371,19 +439,6 @@ body:not(.mystical-bg) .section-tabs {
 }
 .elsewhere__list > li {
     break-inside: avoid;
-}
-
-
-/* Active section (highlightActiveLink in general-scripts.js) */
-
-.site-header__link.is-active {
-    color: var(--color-secondary);
-    filter: drop-shadow(0 0 8px rgba(233, 193, 118, 0.4));
-}
-
-.site-header__link.is-active .site-header__link-icon {
-    color: var(--color-secondary);
-    transform: rotate(12deg);
 }
 
 
@@ -644,7 +699,7 @@ body:not(.mystical-bg) .section-tabs {
 
 
 /* ---------- Mobile orb menu (scripts/general-scripts.js, createMobileOrbMenu) ---------- */
-/* Below 768px. The entry of the section you are in unfolds its own pages
+/* Below 1024px, where the header has no room for the sections. The entry of the section you are in unfolds its own pages
    (.orb-group.is-current). Entries: SITE_NAV in general-scripts.js. */
 
 .orb-menu {
@@ -656,7 +711,7 @@ body:not(.mystical-bg) .section-tabs {
     color: var(--color-on-surface);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .orb-menu {
         display: none;
     }
@@ -686,11 +741,12 @@ body:not(.mystical-bg) .section-tabs {
     justify-content: center;
     height: 3.5rem;
     width: 3.5rem;
-    border-radius: 0.75rem;
-    border-width: 1px;
-    border-color: var(--color-secondary);
-    background-color: #0a0b0a;
-    box-shadow: 0 0 20px rgba(233, 193, 118, 0.3);
+    border-radius: 50%;
+    border-width: 2px;
+    border-color: var(--map-line);
+    background: var(--map-ground);
+    color: var(--map-accent);
+    box-shadow: 0 4px 12px rgb(0 0 0 / 0.6);
     transition: transform 300ms var(--ease), box-shadow 300ms var(--ease);
 }
 
@@ -702,14 +758,18 @@ body:not(.mystical-bg) .section-tabs {
     transform: scale(.95);
 }
 
-.orb-menu__button.is-open {
-    box-shadow: 0 0 30px rgba(233, 193, 118, 0.6);
-}
-
 .orb-menu__icon {
     font-size: 1.875rem;
     line-height: 2.25rem;
-    color: var(--color-secondary);
+}
+.orb-menu__rose {
+    width: 3rem;
+    height: 3rem;
+}
+/* The compass rose when closed, a cross when open */
+.orb-menu__button.is-open .orb-menu__rose,
+.orb-menu__button:not(.is-open) .orb-menu__icon {
+    display: none;
 }
 
 /* The panel, above the button */
@@ -727,13 +787,11 @@ body:not(.mystical-bg) .section-tabs {
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 0.5rem;
-    border-width: 1px;
-    border-color: color-mix(in srgb, var(--color-secondary) 25%, transparent);
-    border-radius: 1rem;
-    background-color: rgb(5 5 5 / 0.92);
-    box-shadow: 0 0 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(233, 193, 118, 0.12);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
+    border: 1.5px solid var(--map-line);
+    border-radius: 0.5rem;
+    background: var(--map-ground);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.6);
+    color: var(--map-ink);
     transform-origin: bottom left;
     transform: translateY(0.75rem) scale(.96);
     opacity: 0;
@@ -748,24 +806,6 @@ body:not(.mystical-bg) .section-tabs {
     visibility: visible;
     pointer-events: auto;
     transition-delay: 0s;
-}
-
-/* One tone per section (--orb-tone drives borders, glow and text) */
-
-.orb-tone--blue {
-    --orb-tone: #60a5fa;
-}
-
-.orb-tone--gold {
-    --orb-tone: var(--color-secondary);
-}
-
-.orb-tone--green {
-    --orb-tone: var(--color-primary);
-}
-
-.orb-tone--violet {
-    --orb-tone: #a78bfa;
 }
 
 .orb-group {
@@ -795,66 +835,47 @@ body:not(.mystical-bg) .section-tabs {
     align-items: center;
     gap: 0.75rem;
     min-height: 2.75rem;
-    padding: 0.375rem 0.625rem;
-    border-width: 1px;
-    border-color: transparent;
-    border-radius: 0.75rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 0.375rem;
 }
 
 .orb-link:hover,
-.orb-link:focus-visible {
-    background-color: rgb(255 255 255 / 0.05);
+.orb-link:focus-visible,
+.orb-sublink:hover,
+.orb-sublink:focus-visible {
+    background-color: rgb(255 255 255 / 0.07);
 }
 
-.orb-link__disc {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    height: 2rem;
-    width: 2rem;
-    border-radius: 0.5rem;
-    border-width: 1px;
-    border-color: color-mix(in srgb, var(--orb-tone) 50%, transparent);
-    background-color: var(--color-surface);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--orb-tone) 35%, transparent);
-}
-
-.orb-link__icon {
-    width: 18px;
-    overflow: hidden;
-    font-size: 18px;
-    color: var(--orb-tone);
+.orb-link__mark {
+    flex: none;
+    width: 2.25rem;
+    height: 1.875rem;
 }
 
 .orb-link__label {
-    font-family: var(--font-label);
-    font-size: 0.8125rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: rgb(255 255 255 / 0.75);
+    font-family: var(--font-map);
+    font-size: 1.25rem;
+    line-height: 1.2;
 }
 
-.orb-link.is-active {
-    border-color: color-mix(in srgb, var(--orb-tone) 45%, transparent);
-    background-color: color-mix(in srgb, var(--orb-tone) 10%, transparent);
+/* The section you are in, and the page */
+.orb-group.is-current .orb-link,
+.orb-sublink.is-active {
+    color: var(--map-accent);
+}
+.orb-link.is-active,
+.orb-sublink.is-active {
+    background-color: rgb(0 0 0 / 0.3);
 }
 
-.orb-link.is-active .orb-link__label {
-    color: var(--orb-tone);
-    font-weight: 700;
-}
-
-/* The pages of the section you are in */
+/* The pages of the section you are in, along the route */
 
 .orb-sub {
     display: flex;
     flex-direction: column;
-    gap: 0.125rem;
-    margin: 0.125rem 0 0.375rem 1.375rem;
-    padding-left: 0.5rem;
-    border-left-width: 1px;
-    border-color: color-mix(in srgb, var(--orb-tone) 35%, transparent);
+    margin: 0 0 0.375rem 1.625rem;
+    padding-left: 0.625rem;
+    border-left: 2px dashed color-mix(in srgb, var(--map-accent) 60%, transparent);
 }
 
 .orb-sublink {
@@ -863,37 +884,20 @@ body:not(.mystical-bg) .section-tabs {
     gap: 0.625rem;
     min-height: 2.5rem;
     padding: 0.25rem 0.625rem;
-    border-radius: 0.5rem;
-    color: rgb(255 255 255 / 0.55);
-}
-
-.orb-sublink:hover,
-.orb-sublink:focus-visible {
-    background-color: rgb(255 255 255 / 0.05);
-    color: #fff;
+    border-radius: 0.375rem;
 }
 
 .orb-sublink__icon {
     flex-shrink: 0;
-    width: 1.0625rem;
+    width: 1.125rem;
     overflow: hidden;
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
 }
 
 .orb-sublink__label {
-    font-family: var(--font-label);
-    font-size: 0.6875rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-}
-
-.orb-sublink.is-active {
-    background-color: color-mix(in srgb, var(--orb-tone) 12%, transparent);
-    color: var(--orb-tone);
-}
-
-.orb-sublink.is-active .orb-sublink__label {
-    font-weight: 700;
+    font-family: var(--font-submenu);
+    font-size: 1.125rem;
+    line-height: 1.2;
 }
 
 .orb-menu a:focus-visible,
@@ -916,221 +920,10 @@ body:not(.mystical-bg) .section-tabs {
 
 
 /* =====================================================================
-   LIBRARY  —  header and footer (with its modal) of the Black Archive
-   pages. Markup: components/library-*.html. Their tab bar is the shared
-   .section-tabs, above.
+   LIBRARY  —  footer (with its modal) of the Black Archive pages.
+   Markup: components/library-footer.html. Their header and tab bar are the
+   shared .site-header and .section-tabs, above.
    ===================================================================== */
-
-/* ---------- Library header (components/library-header.html) ---------- */
-
-.library-header {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: 0;
-    z-index: 50;
-    border-bottom-width: 1px;
-    border-color: rgb(255 255 255 / 0.05);
-    background-color: rgb(5 5 5 / 0.7);
-    box-shadow: 0 4px 30px rgba(26, 11, 46, 0.6);
-    -webkit-backdrop-filter: blur(24px);
-    backdrop-filter: blur(24px);
-    transition: all 500ms var(--ease);
-}
-
-.library-header__glow {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    height: 2px;
-    width: 100%;
-    background-image: linear-gradient(to right, var(--color-void), color-mix(in srgb, var(--color-secondary) 40%, transparent), var(--color-ethereal));
-}
-
-.library-header__bar {
-    position: relative;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    padding: 1rem 2rem;
-}
-
-.library-header__brand {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
-}
-
-.library-header__logo {
-    display: flex;
-    align-items: center;
-    font-family: var(--font-headline);
-    font-size: 1.5rem;
-    line-height: 2rem;
-    font-weight: 700;
-    color: var(--color-secondary);
-    filter: drop-shadow(0 0 8px rgba(233, 193, 118, 0.4));
-    transition: all 800ms var(--ease);
-}
-
-.library-header__brand:hover .library-header__logo {
-    color: var(--color-secondary-fixed);
-    filter: drop-shadow(0 0 16px rgba(233, 193, 118, 0.8));
-}
-
-.library-header__logo-word {
-    max-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0;
-    transition: all 800ms var(--ease);
-}
-
-.library-header__brand:hover .library-header__logo-word {
-    max-width: 120px;
-    opacity: 1;
-}
-
-.library-header__logo-word-late {
-    max-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0;
-    transition: all 800ms var(--ease);
-}
-
-.library-header__brand:hover .library-header__logo-word-late {
-    max-width: 120px;
-    opacity: 1;
-    transition-delay: 300ms;
-}
-
-.library-header__nav {
-    position: absolute;
-    left: 50%;
-    display: none;
-    align-items: center;
-    gap: 2rem;
-    transform: translateX(-50%);
-}
-
-@media (min-width: 1024px) {
-    .library-header__nav {
-        display: flex;
-    }
-}
-
-.library-header__link {
-    display: flex;
-    align-items: center;
-    font-family: var(--font-headline);
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    color: var(--color-on-surface);
-    transition: all 300ms var(--ease);
-}
-
-.library-header__link:hover {
-    color: var(--color-secondary);
-}
-
-.library-header__link-icon {
-    font-size: 1.25rem;
-    line-height: 1.75rem;
-    transition: transform 150ms var(--ease);
-}
-
-.library-header__link:hover .library-header__link-icon {
-    transform: rotate(12deg);
-}
-
-.library-header__tools {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-}
-
-.library-header__tool {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: rgb(255 255 255 / 0.6);
-    transition: all 300ms var(--ease);
-}
-
-.library-header__tool:hover {
-    color: var(--color-secondary);
-    transform: scale(1.05);
-    filter: drop-shadow(0 0 10px rgba(233, 193, 118, 0.5));
-}
-
-.library-header__tool-icon {
-    font-size: 1.5rem;
-    line-height: 2rem;
-    transition: transform 150ms var(--ease);
-}
-
-.library-header__tool:hover .library-header__tool-icon {
-    transform: rotate(12deg);
-}
-
-.library-header__tooltip {
-    position: absolute;
-    bottom: -2.5rem;
-    left: 50%;
-    z-index: 50;
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.125rem;
-    border-width: 1px;
-    border-color: color-mix(in srgb, var(--color-secondary) 30%, transparent);
-    background-color: #050505;
-    white-space: nowrap;
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: #fff;
-    transform: translateX(-50%);
-    opacity: 0;
-    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.5);
-    transition: opacity 150ms var(--ease);
-    pointer-events: none;
-}
-
-.library-header__tool:hover .library-header__tooltip {
-    opacity: 1;
-}
-
-/* Page you are on (general-scripts.js adds .is-active) */
-
-.library-header__link.is-active {
-    color: var(--color-secondary);
-    filter: drop-shadow(0 0 8px rgba(233, 193, 118, 0.4));
-}
-
-.library-header__link.is-active .library-header__link-icon {
-    color: var(--color-secondary);
-    transform: rotate(12deg);
-}
-
-/* The Black Archive link is always lit */
-
-.library-header__link--here {
-    color: var(--color-secondary);
-}
-
-.library-header__link-icon--here {
-    transform: rotate(12deg);
-}
 
 /* ---------- Library footer (components/library-footer.html) ---------- */
 

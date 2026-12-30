@@ -2,7 +2,7 @@
 // ATLAS LIST PAGES  —  continents.html, countries.html, settlements.html, pois.html
 // <body data-atlas-index="settlement"> says which type the page lists.
 //   - Grouped by the place that holds them (POIs: settlement, else country).
-//     A picture and a name for the places that have one, a list for the others.
+//     A picture and a name for the places that have one, a small card for the others.
 //   - A name search, plus one menu per place above the type
 //     (settlements: continent and country; POIs: continent, country, settlement).
 //     The menus narrow each other: pick a continent, the country menu only

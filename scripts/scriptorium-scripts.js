@@ -11,7 +11,7 @@
    A session opens in its folio (<dialog id="scr-folio">). Beside the title: the
    "Previously on…" button (<dialog id="scr-recap">: the latest session's recap).
    Under the finds: a memorable quote of the campaign (session.quotes), at random.
-   The campaign is the one the Dramatis Personae pages share
+   The campaign is the one the Armorial pages share
    (scripts/personae.js): ?campaign=…, else the last one picked, else
    settings.currentCampaign. ?session=… opens that session's folio.
    Styles: styles/pages/scriptorium.css

@@ -53,6 +53,10 @@ function rebaseLinks(container) {
         if (/^([a-z]+:|#|\/)/i.test(href)) return;   // absolute, anchor or from the domain root
         a.setAttribute('href', SITE_ROOT + href);
     });
+    // The header's drawings (images/header/marks.svg)
+    container.querySelectorAll('use[href^="images/"]').forEach(use => {
+        use.setAttribute('href', SITE_ROOT + use.getAttribute('href'));
+    });
 }
 
 // Function to fetch and inject HTML
@@ -67,9 +71,11 @@ function loadComponent(placeholderId, componentPath) {
             return response.text();
         })
         .then(htmlData => {
-            // Inject the HTML
-            placeholder.innerHTML = htmlData;
-            rebaseLinks(placeholder);
+            // Inject the HTML, its links set right first (so no drawing loads from a wrong address)
+            const template = document.createElement('template');
+            template.innerHTML = htmlData;
+            rebaseLinks(template.content);
+            placeholder.replaceChildren(template.content);
 
             // If the component we just injected is the header, run the header highlight function
             if (placeholderId === "header-placeholder") {
@@ -93,12 +99,13 @@ function loadComponent(placeholderId, componentPath) {
 // Add or rename a page here and every menu follows.
 //   url   : the page a section or entry opens
 //   alias : other pages that belong to that entry (a record page under its list)
-// The two headers (components/header.html, library-header.html) keep their own
-// markup for their looks, but their links must point to the sections' url.
+//   id    : also the section's drawing in images/header/marks.svg
+// The header (components/header.html) keeps its own markup, but its links must
+// point to the sections' url.
 // ==========================================
 const SITE_NAV = [
     {
-        id: 'atlas', name: 'Grand Atlas', url: 'world.html', icon: 'public', tone: 'green',
+        id: 'atlas', name: 'Grand Atlas', url: 'world.html',
         // Also the tab bar of every Atlas page
         sub: [
             { name: 'World Map', url: 'world.html', icon: 'public' },
@@ -109,7 +116,7 @@ const SITE_NAV = [
         ]
     },
     {
-        id: 'archive', name: 'Black Archive', url: 'library.html', icon: 'library_books', tone: 'violet',
+        id: 'archive', name: 'Black Archive', url: 'library.html',
         // Also the tab bar of the Archive pages (library.html has its cards instead)
         sub: [
             // Same order as the doors of library.html: the heavens (the gods, the planes, time),
@@ -118,15 +125,15 @@ const SITE_NAV = [
             { name: 'The Planes', url: 'planes.html', icon: 'blur_circular', alias: ['plane.html'] },
             { name: 'The Book of Days', url: 'timeline.html', icon: 'hourglass_top' },
             { name: 'Elder Tarot', url: 'bestiary.html', icon: 'temp_preferences_custom', alias: ['beast.html'] },
-            { name: 'Reference', url: 'tomes.html', icon: 'menu_book' },
+            { name: 'Library', url: 'tomes.html', icon: 'menu_book' },
             { name: 'Tome of Shadows', url: 'spellbook.html', icon: 'auto_fix_high' },
             { name: 'Artifact Vault', url: 'vault.html', icon: 'diamond' },
             { name: 'Handouts', url: 'handouts.html', icon: 'history_edu' }
         ]
     },
-    { id: 'scriptorium', name: 'Scriptorium', url: 'scriptorium.html', icon: 'history_edu', tone: 'gold', sub: [] },
+    { id: 'scriptorium', name: 'Scriptorium', url: 'scriptorium.html', sub: [] },
     {
-        id: 'personae', name: 'Dramatis Personae', url: 'npc.html', icon: 'groups', tone: 'blue',
+        id: 'personae', name: 'The Armorial', url: 'npc.html',
         // Same three entries as the tab bar of npc.html, heroes.html (and hero.html) and factions.html
         sub: [
             { name: 'NPCs', url: 'npc.html', icon: 'group' },
@@ -149,12 +156,12 @@ function navSectionOf(page) {
     return SITE_NAV.find(s => s.url === page || s.sub.some(e => navEntryHolds(e, page))) || null;
 }
 
-// Header: the section of the page glows gold (.site-header__link.is-active,
-// .library-header__link.is-active), on its sub-pages too
+// Header: the section of the page is circled (.site-header__link.is-active), on
+// its sub-pages too
 function highlightActiveLink() {
     const section = navSectionOf(currentPage());
     if (!section) return;
-    document.querySelectorAll('#header-placeholder a.nav-item').forEach(link => {
+    document.querySelectorAll('.site-header__nav .site-header__link').forEach(link => {
         if (link.getAttribute('href').split('/').pop() === section.url) {
             link.classList.add('is-active');
             link.setAttribute('aria-current', 'true');
@@ -168,7 +175,7 @@ function highlightActiveLink() {
 // header: the section's entries in SITE_NAV, the page's own entry lit (a record
 // page lights its list: settlement.html lights "Settlements"). On every Atlas
 // page, and on every Archive page but library.html (its cards lead everywhere).
-// Dramatis Personae has its own tabs (scripts/personae.js).
+// The Armorial has its own tabs (scripts/personae.js).
 // Styles: components.css (.section-tabs).
 // ==========================================
 function renderSectionTabs() {
@@ -195,22 +202,16 @@ function renderSectionTabs() {
 document.addEventListener("DOMContentLoaded", () => {
     renderSectionTabs();
 
-    // Archive pages (<body data-section="archive">) load their own header and
-    // footer variants; skip the defaults there to avoid a double fetch and a
-    // flash of the wrong header.
-    if (document.body.dataset.section === 'archive') {
-        loadComponent("header-placeholder", "components/library-header.html");
-        loadComponent("footer-placeholder", "components/library-footer.html");
-        return;
-    }
     loadComponent("header-placeholder", "components/header.html");
-    loadComponent("footer-placeholder", "components/footer.html");
+    // Archive pages (<body data-section="archive">) have their own footer
+    loadComponent("footer-placeholder", document.body.dataset.section === 'archive'
+        ? "components/library-footer.html" : "components/footer.html");
 });
 
 
 // ==========================================
 // --- MOBILE ORB MENU ---
-// One button (bottom-left) opening a vertical panel, below 768px. The section
+// One button (bottom-left) opening a vertical panel, below 1024px. The section
 // you are in unfolds its own pages under its entry. Entries: SITE_NAV above.
 // Styles: components.css.
 // ==========================================
@@ -220,6 +221,7 @@ function createMobileOrbMenu() {
     const page = currentPage();
     const here = navSectionOf(page);
     const isHere = item => navEntryHolds(item, page);
+    const MARKS = `${SITE_ROOT}images/header/marks.svg`;
     let step = 0; // index used to stagger the entries when the panel opens
 
     const groupsHtml = SITE_NAV.map(section => {
@@ -235,10 +237,10 @@ function createMobileOrbMenu() {
                 </a>`).join('')}</div>`
             : '';
         const html = `
-            <div class="orb-group orb-tone--${section.tone}${inSection ? ' is-current' : ''}">
+            <div class="orb-group${inSection ? ' is-current' : ''}">
                 <a href="${SITE_ROOT}${section.url}" class="orb-link${exact ? ' is-active' : ''}"
                    style="--i:${parentStep}"${exact ? ' aria-current="page"' : ''}>
-                    <span class="orb-link__disc"><span class="orb-link__icon material-symbols-outlined">${section.icon}</span></span>
+                    <svg class="orb-link__mark" aria-hidden="true"><use href="${MARKS}#${section.id}"></use></svg>
                     <span class="orb-link__label">${section.name}</span>
                 </a>
                 ${sub}
@@ -248,7 +250,8 @@ function createMobileOrbMenu() {
 
     const menu = document.createElement('div');
     menu.id = 'mobile-orb-menu';
-    menu.className = 'orb-menu';
+    // The Archive's colours by class: liftOutOfBody() can move the menu out of <body data-section>
+    menu.className = `orb-menu${document.body.dataset.section === 'archive' ? ' orb-menu--archive' : ''}`;
     menu.innerHTML = `
         <div class="orb-menu__backdrop"></div>
         <nav id="orb-panel" class="orb-panel" aria-label="Site navigation" inert>
@@ -256,7 +259,8 @@ function createMobileOrbMenu() {
         </nav>
         <button id="main-orb-btn" class="orb-menu__button" type="button"
                 aria-label="Open navigation menu" aria-expanded="false" aria-controls="orb-panel">
-            <span id="main-orb-icon" class="orb-menu__icon material-symbols-outlined">explore</span>
+            <svg class="orb-menu__rose" aria-hidden="true"><use href="${MARKS}#rose"></use></svg>
+            <span class="orb-menu__icon material-symbols-outlined" aria-hidden="true">close</span>
         </button>
     `;
     document.body.appendChild(menu);
@@ -264,7 +268,6 @@ function createMobileOrbMenu() {
     liftOutOfBody(menu);
 
     const btn = menu.querySelector('#main-orb-btn');
-    const icon = menu.querySelector('#main-orb-icon');
     const panel = menu.querySelector('#orb-panel');
 
     function setOpen(open) {
@@ -272,7 +275,6 @@ function createMobileOrbMenu() {
         btn.classList.toggle('is-open', open);
         btn.setAttribute('aria-expanded', String(open));
         btn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
-        icon.textContent = open ? 'close' : 'explore';
         panel.toggleAttribute('inert', !open);
     }
 

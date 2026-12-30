@@ -1,66 +1,36 @@
-<!-- NavBar -->
-
-<nav
-    class="site-header">
-    <div class="site-header__glow">
-    </div>
-    <div class="site-header__bar">
-        <div class="site-header__brand">
-            <a href="index.html"
-                class="site-header__logo">
-                <span>E</span>
-                <span class="site-header__logo-word">raldom&nbsp;</span>
-                <span>A</span>
-                <span class="site-header__logo-word-late">rchive</span>
-            </a>
-        </div>
-        <div class="site-header__nav">
-            <a class="site-header__link nav-item"
-                href="world.html">
-                <span class="site-header__link-icon material-symbols-outlined"
-                    data-icon="public">public</span>
-                <span class="nav-label">Grand Atlas</span>
-            </a>
-            <a class="site-header__link nav-item"
-                href="library.html">
-                <span class="site-header__link-icon material-symbols-outlined"
-                    data-icon="library_books">library_books</span>
-                <span class="nav-label">Black Archive</span>
-            </a>
-            <a class="site-header__link nav-item"
-                href="scriptorium.html">
-                <span class="site-header__link-icon material-symbols-outlined"
-                    data-icon="history_edu">history_edu</span>
-                <span class="nav-label">Scriptorium</span>
-            </a>
-            <a class="site-header__link nav-item"
-                href="npc.html">
-                <span class="site-header__link-icon material-symbols-outlined"
-                    data-icon="groups">groups</span>
-                <span class="nav-label">Dramatis Personae</span>
-            </a>
-        </div>
-        <div class="site-header__tools">
-            <a class="site-header__tool"
-                href="https://app.fantasy-calendar.com/calendars/b6fb703993bf1b80ac7a00bb78f345a9">
-                <span class="site-header__tool-icon material-symbols-outlined"
-                    data-icon="calendar_month">calendar_month</span>
-                <div
-                    class="site-header__tooltip">
-                    Calendar
-                </div>
-            </a>
-
-
-            <a class="site-header__tool"
-                href="https://homebrewery.naturalcrit.com/share/PipSTq7aZVPn">
-                <span class="site-header__tool-icon material-symbols-outlined"
-                    data-icon="auto-stories">auto_stories</span>
-                <div
-                    class="site-header__tooltip">
-                    Lore Book
-                </div>
-            </a>
-        </div>
-    </div>
-</nav>
+<!-- The site's header, on every page: a strip of map. The Black Archive's pages
+     (<body data-section="archive">) turn it into a star chart: components.css.
+     The drawings: images/header/marks.svg. The links must point to the sections'
+     url in SITE_NAV (scripts/general-scripts.js).
+     Keep the space in the closing svg tags: Live Server (VS Code) looks for the
+     tag without it to add its reload script, and cuts the end of the file off. -->
+<div class="site-header">
+    <svg class="site-header__rose" viewBox="0 0 80 80" aria-hidden="true"><use href="images/header/marks.svg#rose"></use></svg >
+    <a href="index.html" class="site-header__brand">Eraldom Archive</a>
+    <nav class="site-header__nav" aria-label="Main">
+        <a class="site-header__link" href="world.html">
+            <svg class="site-header__mark" viewBox="0 0 56 44" aria-hidden="true"><use href="images/header/marks.svg#atlas"></use></svg >
+            <span>Grand Atlas</span>
+        </a>
+        <svg class="site-header__path" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 28C18 6 38 40 58 14"/><circle cx="2" cy="28" r="2"/><circle cx="58" cy="14" r="2"/></svg >
+        <a class="site-header__link" href="library.html">
+            <svg class="site-header__mark" viewBox="0 0 48 44" aria-hidden="true"><use href="images/header/marks.svg#archive"></use></svg >
+            <span>Black Archive</span>
+        </a>
+        <svg class="site-header__path" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 14C20 36 34 2 58 26"/><circle cx="2" cy="14" r="2"/><circle cx="58" cy="26" r="2"/></svg >
+        <a class="site-header__link" href="scriptorium.html">
+            <svg class="site-header__mark" viewBox="0 0 44 44" aria-hidden="true"><use href="images/header/marks.svg#scriptorium"></use></svg >
+            <span>Scriptorium</span>
+        </a>
+        <svg class="site-header__path" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 26C16 8 40 36 58 16"/><circle cx="2" cy="26" r="2"/><circle cx="58" cy="16" r="2"/></svg >
+        <a class="site-header__link" href="npc.html">
+            <svg class="site-header__mark" viewBox="0 0 48 44" aria-hidden="true"><use href="images/header/marks.svg#personae"></use></svg >
+            <span>The Armorial</span>
+        </a>
+    </nav>
+    <a class="site-header__link site-header__lore" title="Lore Book" aria-label="Lore Book"
+        href="https://homebrewery.naturalcrit.com/share/PipSTq7aZVPn">
+        <svg class="site-header__mark" viewBox="0 0 44 36" aria-hidden="true"><use href="images/header/marks.svg#lore"></use></svg >
+        <span>Lore Book</span>
+    </a>
+</div>

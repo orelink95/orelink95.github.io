@@ -2,7 +2,7 @@
    THE SCRIPTORIUM (scriptorium.html, scripts/scriptorium-scripts.js)
    The page title, the campaign drop-down and their look come from
    styles/personae.css (.personae-hero, .personae-picker), like the
-   Dramatis Personae pages.
+   the Armorial pages.
    - .scr-tabs     : Sessions · Journey · The full story · Leads (phones); it is also a
                      .personae-tabs, which gives the page the shared title and background
    - .scr-sessions : the timeline (.scr-entry, .scr-card)
@@ -16,7 +16,6 @@
    ===================================================================== */
 
 :root {
-    --site-header-h: 4rem;
     --scr-gold: var(--color-secondary);                                /* #e9c176 */
     --scr-gold-soft: color-mix(in srgb, var(--color-secondary) 45%, transparent);
     --scr-gold-faint: color-mix(in srgb, var(--color-secondary) 8%, transparent);
@@ -51,57 +50,23 @@ body.scr-locked {
     overflow: hidden;
 }
 
-/* ---------- Tabs: right under the fixed site header ---------- */
-
-.scr-tabs {
-    position: sticky;
-    top: var(--site-header-h);
-    z-index: 40;
-    display: flex;
-    justify-content: center;
-    width: 100%;
-    margin-top: var(--site-header-h);
-    padding: 0 0.5rem;
-    border-bottom: 1px solid var(--scr-line);
-    background-color: color-mix(in srgb, var(--color-surface) 92%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-}
+/* ---------- Tabs: right under the fixed site header ----------
+   The bar is .personae-tabs (personae.css), the look of its tabs is shared
+   with the other tab bars: components.css. */
 
 .scr-tab {
-    display: flex;
     flex: 1 1 0;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
     max-width: 13rem;
-    min-height: 48px;
-    margin-bottom: -1px;
     padding: 0 0.75rem;
-    border-bottom: 2px solid transparent;
-    font-family: var(--font-label);
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--color-on-surface-variant);
     cursor: pointer;
-    transition: color 150ms var(--ease), border-color 150ms var(--ease);
-}
-.scr-tab:hover {
-    color: #fff;
-}
-.scr-tab[aria-selected="true"] {
-    border-bottom-color: var(--scr-gold);
-    color: var(--scr-gold);
-}
-.scr-tab__icon {
-    font-size: 18px;
 }
 @media (max-width: 639.98px) {
     .scr-tab__icon,
     .scr-tab__long {
         display: none;
+    }
+    .scr-tab {
+        text-transform: capitalize;   /* "The full story" is just "Story" */
     }
 }
 /* The ledger is beside the timeline on wide screens: its tab is for phones */

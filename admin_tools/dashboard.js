@@ -95,6 +95,7 @@
         async write(path, text) { this.writes[path] = text; },
         async remove(path) { this.writes[path] = null; },
         async url(path) {
+            if (this.writes[path] instanceof Blob) return URL.createObjectURL(this.writes[path]);
             if (typeof this.writes[path] === 'string') return URL.createObjectURL(new Blob([this.writes[path]], { type: path.endsWith('.svg') ? 'image/svg+xml' : 'text/plain' }));
             return '../' + path;
         },
@@ -298,7 +299,11 @@
         for (const [type, def] of Object.entries(TYPES)) files[def.file] = JSON.stringify(publicRecords(type), null, 2) + '\n';
         for (const [name, def] of Object.entries(SINGLES)) files[def.file] = JSON.stringify(tidy(def.fields, S.singles[name] || {}, [], false, true), null, 2) + '\n';
         files[PRIVATE_FILE] = JSON.stringify(privateOverlay(), null, 2) + '\n';
-        for (const [p, t] of Object.entries(S.assets)) files[p] = t;
+        for (const [p, t] of Object.entries(S.assets)) {
+            // (a picture uploaded for a book, then taken off it: not written)
+            if (t instanceof Blob && !S.data.tome.some(r => r.cover === p)) continue;
+            files[p] = t;
+        }
         return files;
     }
     // [path, text] to write, and [path, null] to delete
@@ -1522,9 +1527,121 @@
         clearTimeout(S.tt); S.tt = setTimeout(loadThumbs, 400);
     }
 
+    // A book's cover (scripts/book-covers.js): a tile per design, artwork or condition, each drawn as
+    // the book will look, chips for the colours, and the emblems. The tiles are filled by redrawCovers
+    const COVERS = ATH.bookCovers;
+    function coverPick(f, value, p) {
+        const rec = curRecord() || {}, d = COVERS.DESIGNS[rec.coverDesign], cap = s => s[0].toUpperCase() + s.slice(1);
+        const list = {
+            design: () => [['', rec.cover ? 'Your picture' : 'Drawn by lot'], ...Object.entries(COVERS.DESIGNS).map(([id, x]) => [id, x.label])],
+            colour: () => Object.keys(d.colours).map(id => [id, cap(id)]),
+            art: () => [...Object.entries(d.art || {}), ...(d.own && rec.cover ? [['own', 'Your picture']] : [])],
+            emblem: () => COVERS.EMBLEMS.map(id => [id, cap(id)]),
+            wear: () => Object.entries(COVERS.WEAR).map(([id, l]) => [id === 'none' ? '' : id, l]),
+        }[f.coverPick]();
+        const on = f.coverPick === 'colour' ? COVERS.colourOf(rec) : f.coverPick === 'art' ? COVERS.artOf(rec) : value || (f.coverPick === 'emblem' ? 'book' : '');
+        const pic = id => {
+            if (f.coverPick === 'emblem') return COVERS.emblem(id, 'currentColor');
+            if (f.coverPick !== 'colour') return '';
+            const c = d.colours[id], few = c.length > 8 ? [c[0], c[3], c[5], c[8]] : c.slice(0, 4);
+            return `<i style="background:linear-gradient(90deg,${few.map((x, i) => `${x} ${i * 100 / few.length}% ${(i + 1) * 100 / few.length}%`).join(',')})"></i>`;
+        };
+        return `<div class="crest-pick cover-pick cover-pick--${esc(f.coverPick)}" role="radiogroup" aria-label="${esc(f.label)}">${list.map(([id, label]) => `<label title="${esc(label)}">
+            <input type="radio" name="cover-${esc(f.coverPick)}" data-path="${p}" data-kind="enum" value="${esc(id)}" aria-label="${esc(label)}" ${id === on ? 'checked' : ''}>
+            <span class="cover-pick__pic" ${['design', 'art', 'wear'].includes(f.coverPick) ? `data-cover="${esc(f.coverPick)}" data-cover-id="${esc(id)}"` : ''}>${pic(id)}</span>${['emblem', 'colour'].includes(f.coverPick) ? '' : `<span>${esc(label)}</span>`}</label>`).join('')}</div>`;
+    }
+    // The sigil: copied from a folio, a recipe file or a shared circle
+    function sigilPick(value) {
+        const folios = (S.data.folio || []).filter(r => r.recipe && r.recipe.seed);
+        return `<div class="row sigil-pick">
+            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span><button class="btn" data-action="sigil-clear">Remove</button>` : ''}
+            ${folios.length ? `<select data-sigil-folio aria-label="From a folio"><option value="">From a folio…</option>${folios.map(r => `<option value="${esc(r.id)}">${esc(r.name || r.id)}</option>`).join('')}</select>` : ''}
+            <button class="btn" data-action="sigil-file">Load a recipe…</button>
+            <input data-sigil-link placeholder="or paste a circle’s link" aria-label="A circle’s link" autocomplete="off">
+            <a class="btn" href="../sigil-maker.html" target="_blank" rel="noopener" title="Draw a circle there, then “Copy link”">Sigil Maker</a></div>`;
+    }
+    function takeSigil(o) {
+        const G = ATH.sigil, rec = curRecord();
+        o = o && JSON.parse(JSON.stringify(o));
+        if (o && Array.isArray(o.rings) && G) o.rings.forEach(r => { if (r) r.id = r.id || G.uid(); });
+        if (!rec || !G || !G.validState(o)) { toast('That is not a circle of the Sigil Maker.'); return; }
+        delete o.fonts;   // (a font of one's own would weigh more than the site)
+        rec.coverSigil = G.normalise(o);
+        edited(true);
+    }
+    async function sigilFromLink(text) {
+        const m = /#circle=([\w-]+)/.exec(text);
+        let o = null;
+        try {
+            const bytes = ATH.sigil.b64ToAb(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+            o = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());
+        } catch (e) { toast('That link holds no circle. In the Sigil Maker: Copy link.'); return; }
+        takeSigil(o);
+    }
+    function sigilFile() {
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = '.json,application/json';
+        input.onchange = async () => {
+            let o = null;
+            try { o = JSON.parse(await input.files[0].text()); } catch (e) { /* said by takeSigil */ }
+            takeSigil(o);
+        };
+        input.click();
+    }
+    // Every tile and the preview, once the fonts and the Sigil Maker's engine are here
+    function redrawCovers() {
+        if (S.view.key !== 'tome' || !COVERS) return;
+        S.coversReady = S.coversReady || COVERS.prepare(Object.keys(COVERS.DESIGNS).map(id => ({ coverDesign: id })));
+        S.coversReady.then(() => {
+            const rec = curRecord();
+            if (!rec || S.view.key !== 'tome') return;
+            const picture = src => `data-thumb="${esc(src)}"`;
+            const variant = {
+                design: id => ({ ...rec, coverWear: '', coverDesign: id, ...(id === (rec.coverDesign || '') ? {} : { coverColour: '', coverArt: '' }) }),
+                art: id => ({ ...rec, coverWear: '', coverArt: id }),
+                wear: id => ({ ...rec, coverWear: id }),
+            };
+            $$('[data-cover]').forEach(el => {
+                const pick = el.dataset.cover, G = ATH.sigil;
+                if (pick === 'sigil') el.innerHTML = G ? G.sceneSVG(G.normalise(JSON.parse(JSON.stringify(rec.coverSigil))), { mode: 'light', bg: 'none', thumb: true }) : '';
+                else if (pick === 'preview') el.innerHTML = COVERS.html(rec, { picture });
+                else el.innerHTML = COVERS.html(variant[pick](el.dataset.coverId), { picture, thumb: true });
+            });
+            loadThumbs($('#editor'));
+            COVERS.paint($('#editor'), { url: thumbUrl });
+        });
+    }
+    // A picture from the computer: a copy goes into the site's folder, written on save
+    function uploadPicture(path, dir) {
+        const input = document.createElement('input');
+        input.type = 'file'; input.accept = 'image/*';
+        input.onchange = async () => {
+            const file = input.files[0]; if (!file) return;
+            const src = URL.createObjectURL(file);
+            try {
+                const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That picture could not be opened.')); i.src = src; });
+                const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+                c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                const blob = await new Promise(res => c.toBlob(res, 'image/webp', .88));
+                const taken = new Set([...(await io.list(dir).catch(() => null) || []), ...Object.keys(S.assets).map(p => p.split('/').pop())]);
+                const ext = blob.type === 'image/webp' ? 'webp' : 'png', base = slug(file.name.replace(/\.[^.]+$/, '')) || curRecord().id;
+                let name = `${base}.${ext}`;
+                for (let n = 2; taken.has(name); n++) name = `${base}-${n}.${ext}`;
+                S.assets[`${dir}/${name}`] = blob; S.thumbs.delete(`${dir}/${name}`);
+                setAt(curRecord(), path, `${dir}/${name}`);
+                edited(true);
+                toast('Picture added. It is copied into the site when you save.');
+            } catch (e) { toast(e.message); }
+            finally { URL.revokeObjectURL(src); }
+        };
+        input.click();
+    }
+
     // The bare control of a simple field (also used in the cells of a table)
     function controlHtml(f, value, path, id) {
         const p = pathAttr(path), idA = id ? `id="${id}"` : '';
+        if (f.coverPick && COVERS) return coverPick(f, value, p);
         switch (f.kind) {
             case 'text':
             case 'url': {
@@ -1628,8 +1745,9 @@
             case 'image':
                 return wrap(f, `${labelHtml(f, key, id)}<div class="row img-row">
                     <img class="thumb" data-thumb="${esc(value)}" alt="">
-                    <input id="${id}" data-path="${pathAttr(path)}" data-kind="text" value="${esc(value)}" placeholder="images/…">
+                    <input id="${id}" data-path="${pathAttr(path)}" data-kind="text" value="${esc(value)}" placeholder="${f.upload ? 'images/… or https://…' : 'images/…'}">
                     ${io === folderIO ? `<button class="btn" data-action="pick-image" data-path="${pathAttr(path)}">Choose…</button>` : ''}
+                    ${f.upload ? `<button class="btn" data-action="upload-image" data-path="${pathAttr(path)}" data-dir="${esc(f.upload)}">Upload…</button>` : ''}
                 </div>${help}`);
             case 'list': {
                 const arr = Array.isArray(value) ? value : [];
@@ -1675,6 +1793,7 @@
                     <p class="help">Written on save from “${esc((curDef().fields[f.from] || {}).label || f.from)}” and “${esc((curDef().fields[f.password] || {}).label || f.password)}”. Players see the secret only after typing the password.</p>`);
             }
             case 'json':
+                if (f.coverPick && COVERS) return wrap({ width: 'full' }, `${labelHtml(f, key)}${sigilPick(value)}${help}`);
                 return wrap({ width: 'full' }, `${labelHtml(f, key, id)}<textarea id="${id}" class="mono auto" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(JSON.stringify(value ?? [], null, 2))}</textarea>${help}`);
             default:
                 return wrap({ width: 'full' }, `${labelHtml(f, key)}<em>Unknown field kind "${esc(f.kind)}"</em>`);
@@ -2212,6 +2331,7 @@
             if (S.view.key === 'feature') light.unshift(givenTo(rec));
             if (S.view.key === 'hero') light.unshift(heroSheets(rec));
             if (S.view.key === 'deity' && ATH.deityCard) parts.unshift(deityPreview(rec), sealStatus(rec));
+            if (S.view.key === 'tome' && COVERS && rec.kind === 'Book') parts.unshift('<div class="box cover-prev"><h4>On the shelf</h4><div data-cover="preview"></div></div>');
             if (S.view.key === 'plane') parts.unshift(planePreview(rec), planeSeal(rec));
             if (S.view.key === 'item' && ATH.deityCard) parts.unshift(artifactOf(rec));
             if (ATH.fortuneCard && ATH.divination) parts.unshift(...divinationPreview(rec));
@@ -2230,6 +2350,7 @@
         applySide();
         if (['item', 'deity', 'creature', 'fortuneCard', 'deck', 'prophecy', 'spread', 'omen', 'plane', 'practice', 'pieceSet', 'castPiece'].includes(S.view.key)) loadThumbs();
         if (S.view.key === 'spell') loadSymbols();
+        redrawCovers();
         if (isSingle() && S.view.key === 'homepage') loadThumbs();
         if (S.view.key === 'poi' || S.view.key === 'creature') applyLookPreview(rec);
     }
@@ -3619,6 +3740,7 @@
         if (/^(https?:)?\/\//.test(src) || src.startsWith('data:')) return src;
         const path = src.replace(/^\.?\//, '');
         // a picture made here and not saved yet (a new map icon)
+        if (!S.thumbs.has(src) && S.assets[path] instanceof Blob) S.thumbs.set(src, Promise.resolve(URL.createObjectURL(S.assets[path])));
         if (!S.thumbs.has(src) && typeof S.assets[path] === 'string') S.thumbs.set(src, Promise.resolve(URL.createObjectURL(new Blob([S.assets[path]], { type: path.endsWith('.svg') ? 'image/svg+xml' : 'application/octet-stream' }))));
         if (!S.thumbs.has(src)) S.thumbs.set(src, io.url(path).catch(() => ''));
         return S.thumbs.get(src);
@@ -5011,6 +5133,7 @@
         setAt(holder, path, v);
         if (S.view.key === 'plane' && ['iconScale', 'iconX', 'iconY'].includes(path[path.length - 1])) nudgePlanePreview(holder);
         if (S.view.key === 'faction' && /^(name|crest)/.test(path[0])) redrawCrests(holder);
+        if (S.view.key === 'tome' && /^(name|author|category|cover|spineText)/.test(path[0])) { clearTimeout(S.ct); S.ct = setTimeout(redrawCovers, 250); }
         if (path[path.length - 1] === 'cardIcon') { const cp = $('[data-card-prev]'); if (cp) cp.textContent = el.value.trim() || 'location_on'; }
         if (el.dataset.kind === 'markdown') {
             const prev = document.querySelector(`[data-preview="${CSS.escape(JSON.stringify(path))}"]`);
@@ -5040,6 +5163,8 @@
         const el = e.target;
         if (el.dataset.tint) el.className = tintCls(el.dataset.tint, el.value);
         if (el.dataset.gridF) { (S.gridF[S.view.key] = S.gridF[S.view.key] || {})[el.dataset.gridF] = el.value; renderGridBody(); $('#grid-scroll').scrollTop = 0; return; }
+        if ('sigilFolio' in el.dataset) { const r = S.data.folio.find(x => x.id === el.value); if (r) takeSigil(r.recipe); return; }
+        if ('sigilLink' in el.dataset) { if (el.value.trim()) sigilFromLink(el.value); return; }
         if (!el.dataset.path || !holderOf(el)) return;
         // a cell of the grid, on the record open beside it: the form follows
         const row = el.closest('#board [data-rec]');
@@ -5376,6 +5501,9 @@
             }
             case 'place': placeOnMap(path); break;
             case 'pick-image': pickImage(path); break;
+            case 'upload-image': uploadPicture(path, t.dataset.dir); break;
+            case 'sigil-file': sigilFile(); break;
+            case 'sigil-clear': delete rec.coverSigil; edited(true); break;
             case 'read-size': readSize(path); break;
             case 'move-record': moveRecord(Number(t.dataset.dir)); break;
             case 'schedule-add': scheduleAdd(); break;

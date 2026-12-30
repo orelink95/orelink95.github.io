@@ -39,7 +39,7 @@
 }
 @media (min-width: 900px) {
     .deity-layout { grid-template-columns: minmax(300px, 380px) 1fr; gap: 4rem; }
-    .deity-layout__card { position: sticky; top: 6rem; }
+    .deity-layout__card { position: sticky; top: calc(var(--site-header-h) + 4rem); }
 }
 .deity-layout__card {
     display: flex;

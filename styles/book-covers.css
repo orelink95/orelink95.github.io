@@ -1,0 +1,154 @@
+/* Drawn book covers (scripts/book-covers.js): the Library's shelf and the dashboard.
+   Every size is in cqw, a share of the book's width, so a cover looks the same at any size.
+   --min: the smallest text allowed (a thumbnail sets it to 1px). */
+
+.bk { container-type: inline-size; position: relative; aspect-ratio: 2/3; overflow: hidden; border-radius: 2px 4px 4px 2px; box-shadow: 0 14px 30px rgb(0 0 0/.7),0 2px 5px rgb(0 0 0/.6); line-height: 1.1; }
+.bk-img { aspect-ratio: auto; }
+.bk-img img { display: block; width: 100%; }
+.bk h3, .bk p { margin: 0; }
+.bk h3 { text-wrap: balance; }
+.bk .bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bk .hinge { position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(90deg,rgb(255 255 255/.16) 0,rgb(255 255 255/.04) 1.500%,transparent 3%,rgb(0 0 0/.34) 4.200%,rgb(255 255 255/.12) 5.200%,transparent 6.500%); box-shadow: inset 0 0 0 1px rgb(255 255 255/.1); }
+.bk .au { font-size: max(5.4cqw,var(--min,10px)); }
+
+/* Raven Press */
+.bk .rv-art { position: absolute; top: 0; left: 0; width: 100%; height: 69.36%; object-fit: cover; }
+.bk-raven { aspect-ratio: 800/1224; background: #000; }
+.bk .rv-band { position: absolute; left: 0; top: 69.36%; width: 100%; height: 4.82%; }
+.bk .rv-foot { position: absolute; inset: 74.18% 0 0; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.8cqw; text-align: center; }
+.bk .rv-foot p { font: 400 max(4.75cqw,var(--min,10px))/1.15 Jost; letter-spacing: .14em; text-transform: uppercase; }
+.bk .rv-foot h3 { font-family: "Crimson Text"; font-style: italic; font-weight: 400; letter-spacing: .05em; line-height: 1.15; max-width: 86cqw; }
+
+/* Raven Classics */
+.bk .bd { height: 100%; display: flex; flex-direction: column; text-align: center; }
+.bk .bd-top { flex: 0 0 25%; background: var(--a); display: grid; place-items: center; }
+.bk .bd-top span { background: var(--p); color: var(--i); border-radius: 50%; padding: 3cqw 9cqw; font: 500 6.500cqw/1.050 "EB Garamond"; letter-spacing: .04em; }
+.bk .bd-mid { flex: 1; background: var(--p); color: var(--i); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.500cqw; padding: 0 7cqw 0 9cqw; }
+.bk .bd-mid h3 { font-family: "Josefin Sans"; font-weight: 700; line-height: 1.08; }
+.bk .bd-mid i { width: 22cqw; height: 1px; background: var(--i); }
+.bk .bd-mid .au { font-family: "Josefin Sans"; font-weight: 400; font-size: max(6cqw,var(--min,10px)); }
+.bk .bd-low { flex: 0 0 27%; background: var(--a); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; font: 600 max(4.600cqw,var(--min,9px)) "Josefin Sans"; letter-spacing: .14em; text-transform: uppercase; }
+.bk .bd-low svg { height: 20cqw; width: 16cqw; flex: none; }
+.bk .bd-low span { color: var(--p); }
+
+/* Runebridge */
+.bk .rbk { height: 100%; display: flex; flex-direction: column; color: #fff; font-family: Questrial; }
+.bk .rbk-head { flex: 1; padding: 6cqw 7cqw 3cqw 9cqw; display: flex; flex-direction: column; }
+.bk .rbk small { font-size: max(4.600cqw,var(--min,9px)); letter-spacing: .06em; color: var(--a); margin-bottom: auto; }
+.bk .rbk h3 { font-weight: 400; line-height: 1.12; margin-bottom: auto; }
+.bk .rbk-plate { flex: 0 0 47%; }
+.bk .rbk-plate svg { width: 100%; height: 100%; }
+.bk .rbk-foot { flex: 0 0 15%; display: flex; flex-direction: column; justify-content: center; gap: 1.500cqw; padding: 0 7cqw 0 9cqw; }
+.bk .rbk-foot b { color: var(--a); font-weight: 400; font-size: max(5cqw,var(--min,10px)); }
+
+/* Athenæum Press */
+.bk-athenaeum { aspect-ratio: 1041/1465; }
+.bk .at-signs { position: absolute; left: 0; top: 0; width: 61.48%; height: 73.72%; -webkit-mask: url(../images/bookcovers/presses/athenaeum-signs.png) 0 0/100% 100%; mask: url(../images/bookcovers/presses/athenaeum-signs.png) 0 0/100% 100%; }
+.bk .at-tab { position: absolute; left: 87.22%; top: 0; width: 10.66%; height: 16.31%; }
+
+/* Gilt leather */
+.bk .gl { position: absolute; inset: 15% 11.500% 49% 16%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; text-align: center; font-family: Cinzel; }
+.bk .gl h3 { font-weight: 700; text-transform: uppercase; line-height: 1.15; }
+.bk .gl .au { font-family: "EB Garamond"; font-style: italic; font-size: max(6.200cqw,var(--min,11px)); }
+.bk .gl:not(.gl-corners) { inset: 13% 11.5% 55% 16%; gap: 3cqw; }
+.bk .gl.gl-lozenge { top: 18%; }
+
+/* Penny novel */
+.bk .nv { position: absolute; inset: 6% 5% auto 8%; text-align: center; }
+.bk .nv h3 { font-family: "Berkshire Swash"; font-weight: 400; color: var(--p); line-height: 1.02; -webkit-text-stroke: 2.600cqw var(--s); paint-order: stroke fill; }
+.bk .nv .au { position: absolute; left: 0; right: 0; top: calc(150cqw - 23cqw); font: 400 max(7cqw,var(--min,11px)) "Berkshire Swash"; color: var(--p); }
+
+/* Pulp novel */
+.bk .pp { position: absolute; inset: 0; color: var(--i); font-family: "Barlow Condensed"; text-transform: uppercase; text-align: center; }
+.bk .pp-top { position: absolute; left: 4cqw; right: 0; top: 0; height: 12.5cqw; display: grid; place-items: center; font-weight: 700; font-size: max(6.2cqw, var(--min, 10px)); letter-spacing: .16em; }
+.bk .pp-ti { position: absolute; left: 3cqw; right: 0; top: 14cqw; height: 54cqw; display: grid; place-items: center; }
+.bk .pp h3 { font-family: "Bowlby One"; font-weight: 400; line-height: 1.02; color: var(--t); transform: rotate(-5deg); text-shadow: .5cqw .5cqw 0 var(--i), 1cqw 1cqw 0 var(--i), 1.5cqw 1.5cqw 0 var(--i); -webkit-text-stroke: 1.4cqw var(--i); paint-order: stroke fill; }
+.bk .pp-sub { position: absolute; left: 3cqw; right: 0; top: 65cqw; margin: 0 auto; width: fit-content; max-width: 84cqw; padding: 1cqw 3cqw; background: var(--b); color: var(--p); font-weight: 600; font-size: max(5cqw, var(--min, 9px)); letter-spacing: .06em; }
+.bk .pp-au { position: absolute; left: 6cqw; right: 5cqw; bottom: 0; height: 18cqw; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: max(7.4cqw, var(--min, 11px)); letter-spacing: .08em; line-height: 1; color: var(--p); }
+.bk .pp-au.long { font-size: max(5.4cqw, var(--min, 9px)); letter-spacing: .04em; }
+
+/* Chapbook */
+.bk .cb { position: absolute; inset: 8% 9% 50% 13%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.bk .cb h3 { font-family: "Grenze Gotisch"; font-weight: 700; line-height: .95; }
+.bk .cb .au { position: absolute; top: calc(150cqw*.775); left: -6cqw; right: -6cqw; font: 500 max(6.500cqw,var(--min,11px)) "Grenze"; color: var(--a); }
+
+/* Grimoire */
+.bk .gm { position: absolute; inset: 66% 7% 5% 10%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; text-align: center; }
+.bk .gm h3 { font-family: "Metamorphous"; font-weight: 400; line-height: 1.08; }
+.bk .gm .au { font-family: "EB Garamond"; font-style: italic; color: var(--a); font-size: max(6.200cqw,var(--min,11px)); }
+
+/* Stamped cloth */
+.bk .cl { position: absolute; inset: 13.500% 16% 53%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; text-align: center; font-family: Federo; }
+.bk .cl h3 { font-weight: 400; line-height: 1.1; }
+.bk .cl .au { font-size: max(5.800cqw,var(--min,10px)); }
+
+/* Marbled */
+.bk .nb { position: absolute; inset: 23% 13% 46% 30.500%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.500cqw; text-align: center; color: #23305a; font-family: Caveat; }
+.bk .nb h3 { font-weight: 700; line-height: .98; }
+.bk .nb .au { font-size: max(6.500cqw,var(--min,11px)); font-weight: 600; }
+
+/* Plain series */
+.bk .pl { position: absolute; inset: 11% 10% 12% 14%; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: "Old Standard TT"; }
+.bk .pl .au { font-size: max(6.200cqw,var(--min,11px)); }
+.bk .pl h3 { font-weight: 400; line-height: 1.1; margin: 11cqw 0 auto; }
+.bk .pl b { font-weight: 400; letter-spacing: .12em; text-transform: uppercase; font-size: max(4.600cqw,var(--min,9px)); }
+
+/* Geometric */
+.bk .ge { position: absolute; inset: 5% 6% 52% 10%; display: flex; flex-direction: column; font-family: "Space Grotesk"; }
+.bk .ge h3 { font-weight: 700; line-height: 1; letter-spacing: -.02em; margin-top: 4cqw; }
+.bk .ge .au { font-weight: 500; }
+
+/* Illuminated */
+.bk .il { position: absolute; inset: 53% 7% 10% 24%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; text-align: center; font-family: Almendra; }
+.bk .il h3 { font-weight: 700; line-height: 1.04; }
+.bk .il .au { color: var(--a); font-size: max(6.4cqw,var(--min,11px)); font-weight: 700; }
+
+/* Clasped tome */
+.bk .cp { position: absolute; inset: 15% 11% 54% 15%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3cqw; text-align: center; }
+.bk .cp h3 { font-family: Metamorphous; font-weight: 400; line-height: 1.08; }
+.bk .cp .au { font-family: "EB Garamond"; font-style: italic; font-size: max(6.2cqw,var(--min,11px)); }
+
+/* Field guide */
+.bk .fg { position: absolute; inset: 4% 7% 62% 11%; display: flex; flex-direction: column; justify-content: center; gap: 3cqw; font-family: "Crimson Text"; }
+.bk .fg h3 { font-weight: 700; line-height: 1.08; }
+.bk .fg .au { font-style: italic; font-size: max(6.4cqw,var(--min,11px)); }
+
+/* Wear and tear, over any cover */
+.bk .wr { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bk .wr-m { mix-blend-mode: multiply; }
+
+/* Brightend Library */
+.bk .wd-art { position: absolute; left: 7%; top: 0; width: 86%; height: 86%; object-fit: cover; }
+.bk .wd-sh { position: absolute; inset: 0 0 50%; background: linear-gradient(#1b1b1ed0,#1b1b1e90 45%,transparent); }
+.bk .wd-tint { position: absolute; left: 7%; top: 0; width: 86%; height: 86%; mix-blend-mode: multiply; }
+.bk .wd-art.is-tinted { filter: grayscale(1) brightness(1.5) contrast(1.15); }
+.bk .wd { position: absolute; inset: 0; color: #f3f1ec; font-family: Marcellus; text-transform: uppercase; text-shadow: 0 0 1.5cqw #1b1b1e,0 0 3cqw #1b1b1e; }
+.bk .wd-top { position: absolute; left: 11cqw; right: 9cqw; top: 8cqw; }
+.bk .wd.mid .wd-top { text-align: center; }
+.bk .wd h3 { font-weight: 400; line-height: 1.12; letter-spacing: .045em; text-wrap: balance; }
+.bk .wd .sub { margin-top: 2.6cqw; font-size: max(4.7cqw,var(--min,9px)); line-height: 1.25; letter-spacing: .05em; text-wrap: balance; }
+.bk .wd .au { margin-top: 3.8cqw; font-size: max(4.5cqw,var(--min,9.5px)); letter-spacing: .06em; line-height: 1.25; }
+.bk .wd-foot { position: absolute; left: 4cqw; right: 0; bottom: 5.2cqw; text-align: center; font-size: max(3.9cqw,var(--min,8px)); line-height: 1.45; letter-spacing: .2em; }
+
+/* Botanical */
+.bk .fl { position: absolute; left: 21%; width: 62%; top: 16.5%; height: 41.6%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4cqw; text-align: center; color: var(--f); }
+.bk .fl h3 { font-family: Cinzel; font-weight: 600; text-transform: uppercase; line-height: 1.14; max-width: 39cqw; text-wrap: balance; }
+.bk .fl .au { font-family: Jost; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; font-size: max(3.7cqw,var(--min,7px)); line-height: 1.2; color: #fff; max-width: 36cqw; }
+.bk .fl.lt .au { color: var(--f); }
+
+/* Cantoris Press */
+.bk .ca-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bk .ca { position: absolute; inset: 0; color: #fff; font-family: "Sorts Mill Goudy"; }
+.bk .ca .veil { position: absolute; inset: 0 0 auto 0; background: var(--v1); }
+.bk .ca .top { position: relative; padding: 3.2cqw 6cqw 2.8cqw; background: var(--v2); text-align: right; text-transform: uppercase; letter-spacing: .06em; font-size: max(5.2cqw,var(--min,10px)); line-height: 1.1; }
+.bk .ca .mid { position: relative; background: var(--v1); padding: 4.5cqw 5.500cqw 5.500cqw 24cqw; text-align: right; }
+.bk .ca h3 { font-weight: 400; color: var(--t); line-height: 1.0; -webkit-text-stroke: .35cqw var(--t); text-wrap: balance; }
+.bk .ca h3 i { font-style: italic; }
+.bk .ca .sub { position: relative; background: var(--v2); padding: 2.4cqw 6cqw 2.6cqw 20cqw; text-align: right; text-transform: uppercase; font-size: max(4.3cqw,var(--min,9px)); letter-spacing: .06em; line-height: 1.3; }
+.bk .ca .pr { position: absolute; left: 0; bottom: 0; background: var(--v3); padding: 2.6cqw 4.5cqw 2.8cqw 7cqw; font-size: max(5cqw,var(--min,10px)); font-variant: small-caps; letter-spacing: .03em; }
+
+/* A painting fades in once drawn */
+.bk [data-cover-art] { opacity: 0; transition: opacity 400ms; }
+.bk [data-cover-art][data-painted] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .bk [data-cover-art] { transition: none; } }
+.bk:empty { background: rgb(255 255 255 / .05); }

@@ -19,7 +19,7 @@
     justify-content: center;
     min-height: 100vh;
     overflow: hidden;
-    padding-top: 5rem;
+    padding-top: calc(var(--site-header-h) + 1rem);
 }
 
 .hero__backdrop {

@@ -38,21 +38,6 @@
     background: #333533;
 }
 
-/* Navigation Hover Animation */
-.nav-item .nav-label {
-    max-width: 0;
-    opacity: 0;
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    overflow: hidden;
-    white-space: nowrap;
-}
-
-.nav-item:hover .nav-label {
-    max-width: 200px;
-    opacity: 1;
-    margin-left: 0.5rem;
-}
-
 /* Modal logic: the footer's pop-ups (toggleModal in general-scripts.js) */
 #not-see-modal.hidden,
 #guild-modal.hidden {

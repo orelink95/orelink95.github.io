@@ -58,7 +58,7 @@
   },
   {
     "id": "notes-on-the-everlasting-book",
-    "name": "Notes on The Everlasting (Book)"
+    "name": "Notes on The Everlasting "
   },
   {
     "id": "meditations-on-the-way-of-the-lizard-book",
@@ -182,6 +182,7 @@
   {
     "id": "book-of-ravens",
     "name": "The Book of Ravens",
+    "type": "Book",
     "rarity": "Unknown",
     "cost": "?",
     "weight": "as heavy as a book"

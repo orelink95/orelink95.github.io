@@ -4,7 +4,7 @@
    deityTier enum in data/schema.js, in its order). A card opens the god's
    page (deity.html). Elder gods not revealed in the chosen campaign
    (deity.revealedIn) are sealed slots: no name, no link.
-   The campaign drop-down is shared with Dramatis Personae (scripts/personae.js).
+   The campaign drop-down is shared with the Armorial (scripts/personae.js).
    Cards: scripts/deity-card.js. Sky: scripts/core/sky.js. Styles: styles/pages/pantheon.css.
    ===================================================================== */
 document.addEventListener('DOMContentLoaded', async () => {

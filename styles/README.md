@@ -22,16 +22,17 @@ Every page loads `tokens.css`, `base.css` and `components.css` first (most also 
 | `looks.css` | The look of ONE page: themes, textures, frames and banner of a POI, a creature or a plane, set per record in the dashboard (card **Look**, `record.look`). Its header lists the `--look-*` variables and how to add a theme. Loaded last. | `poi.html`, `beast.html`, `plane.html` | `scripts/core/look.js`; plane decorations `scripts/plane-themes.js` |
 | `atlas-style.css` | Leaflet popups, the small country/settlement pins, the popup button and the "Read the lore" link of narrow screens. | Atlas pages, `plane.html`, `npc.html`, `404.html` | `scripts/atlas-common.js` |
 | `atlas.css` | The look the nine Atlas pages share: title and filters, the one rounded panel (`.atlas-panel`), map beside text (`.atlas-split`, `.map-frame`, `.lore-panel`), lists of names (`.atlas-rows`), pills, and the list pages (`.place-*`). | the nine Atlas pages | `scripts/atlas-common.js`, `scripts/atlas-index-scripts.js` |
-| `personae.css` | What Dramatis Personae's three pages share: the centred page title (`.personae-hero`) and the NPCs · Heroes · Factions tab bar (`.personae-tabs`, written out in each page: keep them in step). | `npc.html`, `heroes.html`, `hero.html`, `factions.html`, `scriptorium.html` | `scripts/personae.js` |
+| `personae.css` | What the Armorial's three pages share: the centred page title (`.personae-hero`) and the NPCs · Heroes · Factions tab bar (`.personae-tabs`, written out in each page: keep them in step). | `npc.html`, `heroes.html`, `hero.html`, `factions.html`, `scriptorium.html` | `scripts/personae.js` |
 | `notice-board.css` | The cork board and its pinned notes. | `settlement.html` (Town Board), `poi.html` (Board tab), dashboard preview | `scripts/notice-board.js` |
 | `games.css` | The gaming table (Games tab): bone dice, table chrome and game picker (`.gt-*`), the purse bar, stakes screen and Double Down, the pot, the ledger, Liar's Dice (`.ld-*`) and Knucklebones (`.kb-*`). Crown and Dagger uses the table chrome (`.gt-*`) only. | `poi.html` | `scripts/games/` |
 | `pit.css` | The fighting pit (The Pit tab): tonight's card (`.pit-bout`), the fight (`.pit-corner`, `.pit-hp`, `.pit-log`), the wager (`.pit-chip`), the roster (`.pit-roster`). Ember red, so it never reads as a tavern. Buttons reuse `.poi-button`, `.gt-back`, `.gt-link`. | `poi.html` | `scripts/pit.js` |
 | `fortune-card.css` | The readings of a seer: tarot-sized cards (70 × 120) that turn over, the spreads they are laid in, omens, casts and their cloth, the reading dialog. | `poi.html` (Readings tab), dashboard previews | `scripts/fortune-card.js`, draws in `scripts/divination.js` |
 | `loot-card.css` | The item cards (front and opened, rarity colours). | `vault.html`, dashboard preview and printing | `scripts/loot-card.js` |
 | `spell-card.css` | The spell cards (one hue per school: `.school--<name>`, symbols, level banner, materials tooltip) and their pop-ups. Also declares the Rieven Uncial font. School symbols and the back's art (`card-back.png`) are in `images/spells/`. | `spellbook.html` (Tome of Shadows), `hero.html`, dashboard | `scripts/spell-card.js` |
+| `book-covers.css` | The drawn book covers, one block per design; every size is a share of the book's width (`cqw`). The pressmarks are in `images/bookcovers/presses/`. | `tomes.html`, dashboard | `scripts/book-covers.js` (designs), `scripts/book-art.js` (paintings, filter, wear) |
 | `deity-card.css` | The gods' cards, one frame per tier (Creators, Great Pantheon, Minor Gods, Primordials, Elder Gods) plus the sealed slot of an unrevealed Elder god. The card scales with its box (sizes in % and `cqw`). | `pantheon.html`, `deity.html`, dashboard preview | `scripts/deity-card.js` (markup and SVG frames) |
 
-A new value in some enums of `data/schema.js` needs CSS here too: a spell school (`spell-card.css`), a page theme, texture or frame (`looks.css`), a faction tag tone (`pages/factions.css`), a deity tier (`deity-card.css` + `deity-card.js`).
+A new value in some enums of `data/schema.js` needs CSS here too: a spell school (`spell-card.css`), a page theme, texture or frame (`looks.css`), a faction tag tone (`pages/factions.css`), a deity tier (`deity-card.css` + `deity-card.js`), a book design (`book-covers.css` + `book-covers.js`).
 
 ## Page sheets (`pages/`)
 
@@ -42,7 +43,7 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 | Home | `index.css` (upcoming sessions cards, Today in Eraldom, gateways) |
 | Grand Atlas | `continent.css`, `settlement.css`; the rest is in `atlas.css` and `poi-style.css` (see below) |
 | Black Archive | `archive.css` (one level up: the night sky, the shared page head and its fields), `library.css` (the doors), `pantheon.css`, `deity.css`, `planes.css` (the orrery), `plane.css` (a plane's page), `timeline.css` (the Book of Days), `bestiary.css`, `beast.css`, `tomes.css`, `spellbook.css` (Tome of Shadows), `vault.css`, `handouts.css` |
-| Dramatis Personae | `npc.css`, `heroes.css` (the party and a hero's sheet, `hero.html`), `factions.css` (with `personae.css`) |
+| The Armorial | `npc.css`, `heroes.css` (the party and a hero's sheet, `hero.html`), `factions.css` (with `personae.css`) |
 | Scriptorium | `scriptorium.css` (with `personae.css`) |
 | Other | `404.css` |
 
@@ -59,7 +60,9 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 - Breakpoints follow the old Tailwind ones: 640px (sm), 768px (md), 1024px (lg), 1280px (xl), 1536px (2xl).
 - **Every page has a phone layout.** A new or changed page is designed for phones too. (The dashboard is the exception: PC only, its styles are in `admin_tools/dashboard.html`.)
 
-The library pages share `components.css` (library header, footer and the tab bar) like the atlas pages do. They say so with `<body data-section="archive">`: `general-scripts.js` then loads the library header and footer (`components/library-header.html`, `library-footer.html`). Their tab bar is `<nav class="section-tabs" data-section="archive">` (left out of `library.html`, whose cards lead everywhere).
+**The header** (`components/header.html`, `components.css`) is a strip of map: one markup for every page, two colour schemes (`--map-*`), drawings and backgrounds in `images/header/` (`marks.svg` holds the sections' icons, used by the mobile menu too). Its height is `--site-header-h`: place whatever sticks or starts under it from that variable, never from a number. The fonts of the header and of the tab bars are in `tokens.css` (`--font-map`, `--font-map-caps`, `--font-submenu`) and loaded at the top of `components.css`. Below 1024px the sections are in the mobile menu.
+
+The library pages share `components.css` (header, their own footer and the tab bar) like the atlas pages do. They say so with `<body data-section="archive">`: the header then turns from a map into a star chart, and `general-scripts.js` loads their footer (`components/library-footer.html`). Their tab bar is `<nav class="section-tabs" data-section="archive">` (left out of `library.html`, whose cards lead everywhere).
 
 ## The Atlas
 

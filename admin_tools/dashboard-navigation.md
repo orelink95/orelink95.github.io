@@ -135,3 +135,9 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 - **Warnings** in words, with names instead of ids (`plainIssue`); on Home, records with the same warning share a line.
 - **Home** adds how the last session of the top bar's campaign ended, and its party.
 - **Fixes**: “Read from the image” ran over the map's size; short fields opening a row (a glossary term's kind, a session's number) now line up with the others.
+
+# Book covers — 30 Dec 2026
+
+- **Look** of a tome: a tile per design, artwork and condition, each drawn with the book's own title; colour chips; emblems. Only what the chosen design can show is listed. The finished cover is in the side panel.
+- **Your own picture**: “Upload…” takes one from the computer (copied into `images/bookcovers/` on save); a link works too.
+- **Sigil in its place**: from a folio, a recipe file, or a circle's link pasted.

@@ -17,6 +17,7 @@
     <link href="../styles/deity-card.css" rel="stylesheet" />
     <link href="../styles/fortune-card.css" rel="stylesheet" />
     <link href="../styles/looks.css" rel="stylesheet" />
+    <link href="../styles/book-covers.css" rel="stylesheet" />
     <!-- fonts of the page looks -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturMaguntia&family=MedievalSharp&family=Uncial+Antiqua&family=Metamorphous&family=Noto+Sans+Runic&family=Noto+Sans+Ogham&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Noto+Sans+Glagolitic&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&display=swap"
@@ -1796,6 +1797,69 @@
         .crest-pick__pic {
             width: 42px;
             height: 49px;
+        }
+
+        /* Book covers: small books, colour chips, emblems (scripts/book-covers.js) */
+        .cover-pick {
+            grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+            align-items: start;
+        }
+
+        .cover-pick .bk {
+            box-shadow: 0 1px 4px rgb(0 0 0 / .5);
+        }
+
+        .cover-pick__pic {
+            --min: 1px;
+            display: block;
+            width: 100%;
+        }
+
+        .cover-pick--colour {
+            grid-template-columns: repeat(auto-fill, 58px);
+        }
+
+        .cover-pick--colour i {
+            display: block;
+            height: 26px;
+            border-radius: 3px;
+        }
+
+        .cover-pick--emblem {
+            grid-template-columns: repeat(auto-fill, 46px);
+        }
+
+        .cover-pick--emblem svg {
+            display: block;
+            width: 100%;
+        }
+
+        .sigil-pick {
+            flex-wrap: wrap;
+        }
+
+        .sigil-pick__pic {
+            width: 64px;
+            height: 64px;
+            border-radius: var(--r);
+            background: #efe6cf;
+        }
+
+        .sigil-pick__pic svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .sigil-pick select,
+        .sigil-pick input {
+            flex: 1 1 170px;
+            width: auto;
+        }
+
+        .cover-prev [data-cover] {
+            max-width: 280px;
+            margin: 0 auto;
+            padding-bottom: 24px;
         }
 
         .img-row .thumb {
@@ -5744,6 +5808,8 @@
     <script src="../scripts/alchemy-engine.js"></script>
     <script src="../scripts/loot-card.js"></script>
     <script src="../scripts/crest.js"></script>
+    <script src="../scripts/book-art.js"></script>
+    <script src="../scripts/book-covers.js"></script>
     <script src="../scripts/spell-card.js"></script>
     <script src="../scripts/deity-card.js"></script>
     <script src="../scripts/upcoming-sessions.js"></script>

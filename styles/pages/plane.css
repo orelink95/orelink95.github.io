@@ -579,7 +579,7 @@ body:not(.pp-themed) .pp-main {
     display: flex;
     gap: 16px;
     padding: 16px 18px;
-    scroll-margin-top: 8rem;
+    scroll-margin-top: calc(var(--site-header-h) + 4rem);
 }
 
 .pp-placecard__img {
@@ -630,7 +630,7 @@ body:not(.pp-themed) .pp-main {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    scroll-margin-top: 8rem;
+    scroll-margin-top: calc(var(--site-header-h) + 4rem);
 }
 
 .pp-res__pic {

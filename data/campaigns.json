@@ -816,16 +816,64 @@
             "text": "Asked to investigate old ruins in the Wolf's Cradle, Eli and Maevik are taken through the Wildlands by a group of mercenaries. Upon arrival they discover a strange underground temple in far worse shape than expected."
           },
           {
-            "text": "Their investigation quickly led them to realize that itself wasn't flowing properly there. After being stuck in a sort of time loop, plagued by strange dreams, the brave scholars discover what looks like a small study in a demi-plane. There they find copious work written by Doleris Scholars and a strange artifact : The Last Sigil."
+            "text": "Their investigation quickly led them to realize that time itself wasn't flowing properly there. After being stuck in a sort of time loop, plagued by strange dreams, the brave scholars discover what looks like a small study in a demi-plane. There they find copious work written by Doleris Scholars and a strange artifact : The Last Sigil."
+          },
+          {
+            "text": "But the Sigil was crumbling, and magic and the world itself would break with it. Searching the study from top to bottom, the scholars learned from its many books that the Sigil could still be stabilized. It would take three quests: for a solid Ethyria catalyst, for an amulet that they would find in **Balageal**, and for an Awakened Dream Crystal, which only the Dreamlands could give them."
           },
           {
             "text": "Taking their discovery back to the Athenaeum, they are sent to Runebridge, in search of an eminent scholar who might be able to help them decypher it all... only to find him missing. With the Dean of Runebridge particularly suspect, they decide to flee and keep on investigating, on their own."
           },
           {
-            "text": "Their adventures took the heroes to the confines of the Dreamlands, where they obtained a powerful magic ingredient  - a crystallized memory -  that they will hopefully combine with nihilium, in a ritual ti restore the Sigil. The final ingredient, the actual know-how that they need to perform the ritual is apparently held by a missing scholar, Sam Eredil."
+            "text": "Their journey to Runebridge had not been for nothing, however. The scholars had worked out that nihilium could take the place of the Ethyria catalyst, and on the way, after escaping an underground dwarven city, they had got their hands on some **nihilium crystals**."
           },
           {
-            "text": "On their way to Sam, the heroes discovered, in the middle of the inhabited wildlands, that a settlement exists. From there, they will attempt to find Sam, before time runs out."
+            "text": "Their adventures took the heroes to the confines of the Dreamlands, where they obtained a powerful magic ingredient  - a crystallized memory -  that they will hopefully combine with nihilium, in a ritual to restore the Sigil. The final ingredient, the actual know-how that they need to perform the ritual is apparently held by a missing scholar, Sam Eredil."
+          },
+          {
+            "text": "The crystal came at a price. It can only be obtained through a very particular ritual, in which someone gives up one of their own memories, and that memory is wiped from their mind for good. It was Eli who chose to pay, and he forgot that he had ever had a brother.",
+            "sessions": [
+              "just-a-dream"
+            ]
+          },
+          {
+            "text": "Parting from the Otters high on the mountain slopes, with the Sigil decaying a little more each day, the party chose speed over caution. Their reckless descent through a chute of loose basalt ended at the edge of a three-hundred-foot rift, bleeding the cold of the Void and bending gravity around it. Eli was leaning over the abyss to fill a phial with its air when they saw a man being dragged towards it. They hauled him back: Jerry, a scout, who offered to guide them through the woods below. There an **Ulnorya** lay in ambush, and it nearly ended their quest before an Eldritch Blast helped bring it down.",
+            "sessions": [
+              "sigil-session-9"
+            ]
+          },
+          {
+            "text": "On their way to Sam, the heroes discovered, in the middle of the uninhabited wildlands, that a settlement exists. From there, they will attempt to find Sam, before time runs out."
+          },
+          {
+            "text": "Silverbrook, wiped out during the war, had been patched together and was alive again. At the Stoat and Cellar, over a hearty meal and an intense game of knucklebones, Rowan Larkspur gave them the lead they needed: Sam had passed through, and had been seen heading for the ruined temple of **Halvermere**. They spent the last of their coin on supplies and set out again.",
+            "sessions": [
+              "sigil-session-9"
+            ]
+          },
+          {
+            "text": "Beyond a treacherous swamp, they found the temple sunk in murky water. Its washed-out murals showed Heimdal, but not as anyone knows him: the father of Orcs looked vaguely human, and in place of the Watcher's symbol was an eye circled by two orbiting spheres. A Befouled Water Weird barred the way. Beyond it, every room held more unfamiliar images of the god, and more questions than answers.",
+            "sessions": [
+              "where-time-flows--stone"
+            ]
+          },
+          {
+            "text": "Then came a hall split in two, each side the mirror of the other, lined with statues no words could describe, at once wholly animal and unmistakably humanoid. Eli could not look away, and each one cost him a little of his sanity. At the far end, behind a tall stele, an old man sat in the stagnant water, rocking back and forth, his eyes fixed on the writing before him. After days in a trance, **Sam Eredil** had been found.",
+            "sessions": [
+              "where-time-flows--stone"
+            ]
+          },
+          {
+            "text": "Once Eli and Maevik had woken him, the professor told them what he had come for: the **Rex Formulae**, an ancient mathemagical proof said to lie in the temple's vault. Curiosity won, and they went deeper together, towards the source of the stench that filled the place. In a room thick with corpse flies waited a Bloated Hive, a wretched body eaten from within by its own swarm. With the help of Sam's mastery of Ethyria they brought it down, and its last breath sounded, horribly, like relief.",
+            "sessions": [
+              "where-time-flows--stone"
+            ]
+          },
+          {
+            "text": "Now the party stands before an intricately carved door. Sam is with them at last, but the Sigil is still crumbling, and above the door only half a sentence survives.\n\n> \"*on y the worthy s......... her......... or....*\"",
+            "sessions": [
+              "where-time-flows--stone"
+            ]
           }
         ]
       }

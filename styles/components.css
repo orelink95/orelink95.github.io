@@ -160,6 +160,39 @@
     pointer-events: none;
 }
 
+/* On the right: the Lore Book and the search (scripts/site-search.js) */
+.site-header__tools {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.site-header__find {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: color 150ms var(--ease);
+}
+.site-header__find svg {
+    width: 27px;
+    height: 27px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+}
+.site-header__find:hover,
+.site-header__find.is-open {
+    color: var(--map-accent);
+}
+
 /* The route: dashes on the map, a constellation's line on the star chart */
 .site-header__path {
     flex: none;
@@ -186,7 +219,7 @@
     stroke: none;
 }
 
-.site-header a:focus-visible {
+.site-header :is(a, button):focus-visible {
     outline: 2px solid var(--map-accent);
     outline-offset: 2px;
 }
@@ -211,8 +244,8 @@
         width: 20px;
         margin: 0 5px;
     }
-    .site-header__lore span {
-        display: none;
+    .site-header__tools {
+        gap: 6px;
     }
 }
 /* Below 1024px the sections are in the mobile menu (.orb-menu) */
@@ -238,6 +271,238 @@
         width: 92px;
         height: 92px;
     }
+}
+
+/* ---------- The search panel (scripts/site-search.js) ----------
+   A small drop-down under the magnifier; under the whole header on a phone.
+   It sits outside <body>, so it brings its own reset. */
+.site-find {
+    --find-ink: #e9e2c3;
+    --find-accent: #f0cd84;
+    --find-line: rgb(221 213 173 / 0.35);
+    --find-ground: #10281b;
+    position: fixed;
+    top: calc(var(--site-header-h) + 8px);
+    right: 1.25rem;
+    z-index: 110;   /* over an opened NPC or item card */
+    width: 350px;
+    overflow: hidden;
+    border: 1px solid var(--find-line);
+    border-radius: 10px;
+    background: var(--find-ground);
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.55);
+    font-family: var(--font-body);
+    color: var(--find-ink);
+}
+.site-find--archive {
+    --find-ink: #dcdaf2;
+    --find-line: rgb(183 177 224 / 0.35);
+    --find-ground: #170e33;
+}
+.site-find[hidden],
+.site-find [hidden] {
+    display: none;
+}
+.site-find *,
+.site-find {
+    box-sizing: border-box;
+    margin: 0;
+}
+.site-find__field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 14px;
+}
+.site-find__field svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--find-accent);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+.site-find .site-find__input,
+.site-find .site-find__input:focus {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+    font: 18px var(--font-body);
+    color: inherit;
+}
+.site-find__input::placeholder {
+    color: inherit;
+    opacity: 0.6;
+}
+.site-find__key {
+    font: 12px var(--font-label);
+    opacity: 0.65;
+}
+.site-find__list {
+    padding: 6px;
+    border-top: 1px solid var(--find-line);
+    list-style: none;
+}
+.site-find__link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 6px 8px;
+    border-radius: 7px;
+    color: inherit;
+    text-decoration: none;
+}
+.site-find__link.is-active {
+    background: rgb(255 255 255 / 0.09);
+}
+.site-find__pic {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.3);
+    color: var(--find-accent);
+}
+.site-find__pic .material-symbols-outlined {
+    font-size: 19px;
+}
+.site-find__pic img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--find-ground);
+    object-fit: cover;
+}
+.site-find__text {
+    flex: 1;
+    min-width: 0;
+}
+.site-find__name,
+.site-find__about {
+    display: block;
+    overflow: hidden;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.site-find__name {
+    font-family: var(--font-headline);
+    font-size: 16px;
+}
+.site-find__name b {
+    font-weight: 600;
+    color: var(--find-accent);
+}
+.site-find__about {
+    font-size: 14.5px;
+    opacity: 0.75;
+}
+.site-find__none {
+    padding: 12px 14px;
+    border-top: 1px solid var(--find-line);
+    font-size: 16px;
+}
+@media (max-width: 1023.98px) {
+    .site-find {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: 480px;
+        margin-left: auto;
+    }
+    .site-find__link {
+        padding: 8px;
+    }
+}
+@media (hover: none) {
+    .site-find__key {
+        display: none;
+    }
+}
+
+/* ---------- “Appears in”: the sessions that name a record (scripts/appears-in.js) ---------- */
+.seen {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.seen li + li {
+    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.seen__link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 0;
+    color: inherit;
+    text-decoration: none;
+}
+.seen__number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid color-mix(in srgb, var(--seen-accent, var(--color-secondary)) 50%, transparent);
+    border-radius: 50%;
+    font: 600 13px var(--font-headline);
+    color: var(--seen-accent, var(--color-secondary));
+}
+.seen__text {
+    flex: 1;
+    min-width: 0;
+}
+.seen__name,
+.seen__about {
+    display: block;
+    line-height: 1.35;
+}
+.seen__name {
+    font-family: var(--font-headline);
+    font-size: 1rem;
+    color: var(--seen-ink, #f1ead9);
+    transition: color 150ms var(--ease);
+}
+.seen__about {
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--seen-dim, #a4aaa0);
+}
+.seen__arrow {
+    flex: none;
+    font-size: 18px;
+    color: var(--seen-accent, var(--color-secondary));
+    transition: transform 150ms var(--ease);
+}
+.seen__link:hover .seen__name,
+.seen__link:focus-visible .seen__name {
+    color: var(--seen-accent, var(--color-secondary));
+}
+.seen__link:hover .seen__arrow {
+    transform: translateX(3px);
+}
+.seen__more {
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    font: 14px var(--font-label);
+    color: var(--seen-accent, var(--color-secondary));
+    cursor: pointer;
+}
+.seen__more:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
 }
 
 /* ---------- Section tab bars (renderSectionTabs in general-scripts.js) ----------

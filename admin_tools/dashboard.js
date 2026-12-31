@@ -1491,7 +1491,7 @@
     const SECTION_ICONS = {
         Essentials: 'badge', Details: 'tune', Lore: 'auto_stories', Map: 'map', 'On the page': 'web', Institution: 'account_balance', Tavern: 'sports_bar', 'Gaming table': 'casino', 'Fighting pit': 'sports_mma', Shop: 'storefront', Temple: 'brightness_7', Alchemist: 'science',
         Identity: 'person', 'Where & ties': 'pin_drop', Campaigns: 'flag', Biography: 'history_edu', 'DM only': 'lock', Dossier: 'folder_open', Relations: 'handshake',
-        Intelligence: 'visibility', 'Field evidence': 'folder_supervised', Look: 'palette', Text: 'subject', 'Picture & file': 'image', Stats: 'monitoring', 'Field notes': 'edit_note',
+        Intelligence: 'visibility', 'Field evidence': 'folder_supervised', Look: 'palette', Pages: 'menu_book', Text: 'subject', 'Picture & file': 'image', Stats: 'monitoring', 'Field notes': 'edit_note',
         Card: 'style', Description: 'subject', Story: 'auto_stories', Quests: 'flag', Party: 'groups', Allegiances: 'handshake', Spellbooks: 'webhook', Overview: 'summarize',
         Transcript: 'history_edu', 'People & places': 'diversity_3', 'Loot & leads': 'explore', Backstory: 'menu_book', Statistics: 'monitoring', Secret: 'key', Artifact: 'diamond',
         Rumour: 'record_voice_over', Notice: 'push_pin', 'The Loom of Fate': 'event_upcoming', Settings: 'tune',
@@ -1624,16 +1624,16 @@
             return `<i style="background:linear-gradient(90deg,${few.map((x, i) => `${x} ${i * 100 / few.length}% ${(i + 1) * 100 / few.length}%`).join(',')})"></i>`;
         };
         return `<div class="crest-pick cover-pick cover-pick--${esc(f.coverPick)}" role="radiogroup" aria-label="${esc(f.label)}">${list.map(([id, label]) => `<label title="${esc(label)}">
-            <input type="radio" name="cover-${esc(f.coverPick)}" data-path="${p}" data-kind="enum" value="${esc(id)}" aria-label="${esc(label)}" ${id === on ? 'checked' : ''}>
+            <input type="radio" name="${p}" data-path="${p}" data-kind="enum" value="${esc(id)}" aria-label="${esc(label)}" ${id === on ? 'checked' : ''}>
             <span class="cover-pick__pic" ${['design', 'art', 'wear', 'fade'].includes(f.coverPick) ? `data-cover="${esc(f.coverPick)}" data-cover-id="${esc(id)}"` : ''}>${pic(id)}</span>${['emblem', 'colour'].includes(f.coverPick) ? '' : `<span>${esc(label)}</span>`}</label>`).join('')}</div>`;
     }
     // The sigil: copied from a folio, a recipe file or a shared circle. A folio with parts taken out
     // (its Puzzle tab) also offers its players' copy, named first
-    const inText = path => path[0] === 'circles';
+    const inText = path => path[0] === 'circles', inBook = path => inText(path) || path[0] === 'exlibris';
     function sigilPick(value, path) {
         const folios = (S.data.folio || []).filter(r => r.recipe && r.recipe.rings).flatMap(r => [...(r.gaps ? [[`${r.id}|players`, `${r.name || r.id}, players’ copy`]] : []), [r.id, `${r.name || r.id}${r.gaps ? ', nothing missing' : ''}`]]);
         return `<div class="row sigil-pick" data-sigil="${pathAttr(path)}">
-            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span>${inText(path) ? '<button class="btn" data-action="circle-insert">Put it in the text</button>' : ''}<button class="btn" data-action="sigil-clear">Remove</button>` : ''}
+            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span>${inText(path) ? `<button class="btn" data-action="mark-insert" data-kind="circle" data-index="${path[1]}">${COVERS.placed(curRecord(), curRecord().circles[path[1]].name) ? 'Move it to the cursor' : 'Put it in the text'}</button>` : ''}<button class="btn" data-action="sigil-clear">Remove</button>` : ''}
             ${folios.length ? `<select data-sigil-folio aria-label="From a folio"><option value="">From a folio…</option>${folios.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>` : ''}
             <button class="btn" data-action="sigil-file">Load a recipe…</button>
             <input data-sigil-link placeholder="or paste a circle’s link" aria-label="A circle’s link" autocomplete="off">
@@ -1649,7 +1649,7 @@
         delete o.fonts;   // (a font of one's own would weigh more than the site)
         o = G.normalise(o);
         const own = fonts || G.allRings(o.rings).some(r => /^font-/.test(r.p.script || r.p.set || ''));
-        if (inText(path)) {   // players can read data/tomes.json: only what is drawn goes in it
+        if (inBook(path)) {   // players can read data/tomes.json: only what is drawn goes in it
             const { full, ...only } = G.playersCopy(o, null); o = only;
             o.rings.forEach(r => { r.id = G.uid(); });
         }
@@ -1664,14 +1664,18 @@
         const { full, ...o } = ATH.sigil.playersCopy(ATH.sigil.normalise(JSON.parse(JSON.stringify(r.recipe))), r.gaps);
         takeSigil(o, path);
     }
-    // [circle: Name] on a line of its own, where the cursor last was in the text
-    function circleInsert(i) {
-        const rec = curRecord(), c = rec.circles[i], ta = $('#editor textarea[data-kind="markdown"]');
-        if (COVERS.placed(rec, c.name)) { toast('It is in the text already.'); return; }
-        const at = ta && ta.selectionStart ? ta.selectionStart : (rec.body || '').length, text = rec.body || '';
-        const a = text.slice(0, at).replace(/\s+$/, ''), b = text.slice(at).replace(/^\s+/, '');
-        rec.body = `${a}${a ? '\n\n' : ''}[circle: ${c.name}]${b ? `\n\n${b}` : ''}`;
-        edited(true); toast(`Written in the text: [circle: ${c.name}]`);
+    // [circle: Name] or [image: Name] on a line of its own, where the cursor last was in the text (at its end before
+    // that); one already in the text moves there
+    function markInsert(kind, i) {
+        const rec = curRecord(), name = (rec[`${kind}s`][i].name || '').trim(), ta = $('#editor textarea[data-kind="markdown"]');
+        if (!name) { toast('Give it a name first.'); return; }
+        const text = rec.body || '', at = S.textAt && S.textAt.id === rec.id ? S.textAt.at : ta && ta.selectionStart ? ta.selectionStart : text.length;
+        const out = s => s.split('\n').filter(l => !COVERS.placed({ body: l }, name, kind)).join('\n');
+        // (never in the middle of a paragraph: before it)
+        const cut = at >= text.length ? text.length : Math.max(0, text.lastIndexOf('\n\n', at));
+        const a = out(text.slice(0, cut)).trimEnd(), b = out(text.slice(cut)).trim();
+        rec.body = `${a}${a ? '\n\n' : ''}[${kind}: ${name}]${b ? `\n\n${b}` : ''}`.replace(/\n{3,}/g, '\n\n');
+        edited(true); toast(`Written in the text: [${kind}: ${name}]`);
     }
     async function sigilFromLink(text, path) {
         const m = /#circle=([\w-]+)/.exec(text);
@@ -1748,12 +1752,13 @@
     function controlHtml(f, value, path, id) {
         const p = pathAttr(path), idA = id ? `id="${id}"` : '';
         if (f.coverPick && COVERS) return coverPick(f, value, p);
+        if (f.pagePick) return bookFields.html(f, path);
         switch (f.kind) {
             case 'text':
             case 'url': {
                 if (f.long) return `<textarea ${idA} rows="2" class="auto" data-path="${p}" data-kind="text">${esc(value)}</textarea>`;
-                if (f.color) return `<div class="row"><input type="color" class="swatch" data-color-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(value || '') ? esc(value) : '#000000'}" title="Pick a colour">
-                    <input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" placeholder="#e9c176"></div>`;
+                if (f.color) return `<div class="row"><input type="color" class="swatch" data-color-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(value || '') ? esc(value) : f.chips ? bookFields.colourOf(path) : '#000000'}" title="Pick a colour">
+                    <input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" placeholder="${f.chips ? bookFields.colourOf(path) : '#e9c176'}">${f.chips ? bookFields.chips(f, id) : ''}</div>`;
                 if (f.focus) {
                     const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(value || '');
                     const [x, y] = m ? [m[1], m[2]] : [50, 30];
@@ -1900,6 +1905,7 @@
             }
             case 'json':
                 if ((f.coverPick || f.circlePick) && COVERS) return wrap({ width: 'full' }, `${labelHtml(f, key)}${sigilPick(value, path)}${help}`);
+                if (f.pagePick) return ATH.bookPages.styleOf(curRecord()).pageCaps === 'illuminated' ? wrap({ width: 'full' }, `${labelHtml(f, key)}${bookFields.html(f, path)}${help}`) : '';
                 return wrap({ width: 'full' }, `${labelHtml(f, key, id)}<textarea id="${id}" class="mono auto" rows="8" data-path="${pathAttr(path)}" data-kind="json">${esc(JSON.stringify(value ?? [], null, 2))}</textarea>${help}`);
             default:
                 return wrap({ width: 'full' }, `${labelHtml(f, key)}<em>Unknown field kind "${esc(f.kind)}"</em>`);
@@ -2085,10 +2091,19 @@
             <span class="t ${value ? '' : 'none'}">${value ? esc(iconName(value)) + (bad ? ' — no such icon' : '') : 'Choose an icon…'}</span>
             <span class="material-symbols-outlined">expand_more</span></button>`;
     }
-    const drawPreviewCircles = () => { const rec = curRecord(); if (COVERS && rec) $$('#editor .md-preview').forEach(el => COVERS.circles(el, rec, { dark: true, missing: true })); };
+    // The circles, images and notes of a tome's text, in its preview
+    const drawPreviewCircles = () => {
+        const rec = curRecord();
+        if (S.view.key === 'tome' && COVERS && rec) $$('#editor .md-preview').forEach(async el => { await ATH.bookPages.figures(el, rec, thumbUrl, true); COVERS.circles(el, rec, { dark: true, missing: true }); });
+    };
+    const bookFields = ATH.bookPages && ATH.bookFields({
+        $, $$, esc, getAt, setAt, enumOpts, fieldAt, pathAttr, thumbUrl, toast, loadThumbs, edited: s => edited(s),
+        record: () => (S.view.key === 'tome' ? curRecord() : null),
+        text: md => S.store.autolink(S.store.md(md, { dropCap: true, book: true }), { exclude: S.sel }),
+    });
     function renderMd(text) {
         const id = isSingle() ? null : S.sel;
-        return S.store.autolink(S.store.md(text || '', { dropCap: true }), { exclude: id }) || `<em class="muted">Nothing yet.</em><p class="muted small">${esc(MD_HELP)}</p>`;
+        return S.store.autolink(S.store.md(text || '', { dropCap: true, book: S.view.key === 'tome' }), { exclude: id }) || `<em class="muted">Nothing yet.</em><p class="muted small">${esc(MD_HELP)}</p>`;
     }
 
     // Suggestions of a tag / link input
@@ -2240,6 +2255,7 @@
         const allSecs = sectionsOf(def);
         // absent optional blocks: no card, offered in the "+ Add" menu of the section index
         const secs = allSecs.filter(sec => { const o = optionalBlock(sec); return !o || rec[o[0]] != null; });
+        const empty = new Set();   // (the cards that have nothing to show for this record)
         const addable = allSecs.filter(sec => { const o = optionalBlock(sec); return o && rec[o[0]] == null; });
         const base = isSingle() ? [] : [
             fieldHtml({ kind: 'text', label: 'Name', required: true }, 'name', rec.name, ['name'], rec),
@@ -2259,8 +2275,8 @@
                 body = `${helpHtml(f)}<div class="grid">${fieldsGrid(f.fields, v || {}, [key])}${comp.length ? fieldsGrid(Object.fromEntries(comp), rec, []) : ''}</div>`;
             } else {
                 const inner = fieldsGrid(Object.fromEntries(sec.fields), rec, [], sec.first ? base : []);
-                if (!inner.trim()) return '';
-                body = `<div class="grid">${inner}</div>`;
+                if (!inner.trim()) { empty.add(sec); return ''; }
+                body = `${S.view.key === 'tome' && sec.title === 'Pages' ? bookFields.preview : ''}<div class="grid">${inner}</div>`;
             }
             return `<section class="sec ${collapsed ? 'collapsed' : ''}" id="${secId(sec.title)}">
                 <header class="sec-head" data-action="collapse" data-key="${esc(k)}">
@@ -2270,7 +2286,7 @@
             </section>`;
         }).filter(Boolean);
         // A hero: its sheets (one per campaign) right after Identity
-        const idxTitles = secs.map(s => ({ title: s.title, role: !!optionalBlock(s) }));
+        const idxTitles = secs.filter(s => !empty.has(s)).map(s => ({ title: s.title, role: !!optionalBlock(s) }));
         if (S.view.key === 'hero') {
             const sheets = heroSheetCards(rec);
             cards.splice(1, 0, ...sheets.map(x => x.html));
@@ -2322,6 +2338,7 @@
         autosizeAll();
         updateHeader();
         watchSections();
+        if (S.view.key === 'tome') bookFields.redraw(50);
         if (S.refocus) {
             const box = $(`[data-chips][data-path="${CSS.escape(S.refocus)}"]`);
             S.refocus = null;
@@ -5213,10 +5230,11 @@
         const path = JSON.parse(el.dataset.path);
         setAt(holder, path, v);
         // A book turned into a scroll, or back: the look of the one doesn't suit the other
-        if (S.view.key === 'tome' && path[0] === 'kind') ['coverDesign', 'coverColour', 'coverArt'].forEach(k => delete holder[k]);
+        if (S.view.key === 'tome' && path[0] === 'kind') ['coverDesign', 'coverColour', 'coverArt', ...(v === 'Scroll' ? Object.keys(curDef().fields).filter(k => curDef().fields[k].section === 'Pages') : [])].forEach(k => delete holder[k]);
         if (S.view.key === 'plane' && ['iconScale', 'iconX', 'iconY'].includes(path[path.length - 1])) nudgePlanePreview(holder);
         if (S.view.key === 'faction' && /^(name|crest)/.test(path[0])) redrawCrests(holder);
         if (S.view.key === 'tome' && /^(name|author|category|cover|spineText)/.test(path[0])) { clearTimeout(S.ct); S.ct = setTimeout(redrawCovers, 250); }
+        if (S.view.key === 'tome') bookFields.redraw(500, path);
         if (path[path.length - 1] === 'cardIcon') { const cp = $('[data-card-prev]'); if (cp) cp.textContent = el.value.trim() || 'location_on'; }
         if (el.dataset.kind === 'markdown') {
             const prev = document.querySelector(`[data-preview="${CSS.escape(JSON.stringify(path))}"]`);
@@ -5242,6 +5260,8 @@
         }
         edited(false);
     });
+    // Where the cursor last was in a tome's text, for the marks put there
+    document.addEventListener('focusout', e => { if (S.view.key === 'tome' && e.target.dataset.kind === 'markdown') S.textAt = { id: S.sel, at: e.target.selectionStart }; });
     document.addEventListener('change', e => {
         const el = e.target;
         if (el.dataset.tint) el.className = tintCls(el.dataset.tint, el.value);
@@ -5586,14 +5606,14 @@
                 break;
             }
             case 'obj-add': {
-                setAt(rec, path, emptyFor(fieldAt(path)));
+                setAt(rec, path, { ...emptyFor(fieldAt(path)), ...fieldAt(path).start });
                 edited(true); break;
             }
             case 'place': placeOnMap(path); break;
             case 'pick-image': pickImage(path); break;
             case 'upload-image': uploadPicture(path, t.dataset.dir); break;
             case 'sigil-file': sigilFile(sigilPath(t)); break;
-            case 'circle-insert': circleInsert(sigilPath(t)[1]); break;
+            case 'mark-insert': markInsert(t.dataset.kind, +t.dataset.index); break;
             case 'sigil-clear': { const p = sigilPath(t); delete getAt(rec, p.slice(0, -1))[p[p.length - 1]]; edited(true); break; }
             case 'read-size': readSize(path); break;
             case 'move-record': moveRecord(Number(t.dataset.dir)); break;

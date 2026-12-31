@@ -91,7 +91,9 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById('sheet').innerHTML = Athenaeum.lootCard.sheet(item, store);
         // A book that is also in the Library (its “Item card” in data/tomes.json)
         const tome = store.backrefs(item, 'tome', 'item').find(t => !t.draft);
-        document.getElementById('sheet-note').innerHTML = [hero ? `Attuned to ${esc(hero.name)}` : '', tome ? `<a class="vault-modal__read" href="tomes.html?id=${esc(tome.id)}"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span><u>Read it in the Library</u></a>` : ''].filter(Boolean).join('<br>');
+        // The session it was found in, in this campaign
+        const session = Athenaeum.appearsIn.sessions(store, id).filter(s => !campaign || s.campaign === campaign.id).pop();
+        document.getElementById('sheet-note').innerHTML = [session ? `<span class="vault-modal__found">Found in session ${Athenaeum.appearsIn.roman(session.number || 0)}, <a href="${esc(store.url(session))}">${esc(session.name)}</a></span>` : '', hero ? `Attuned to ${esc(hero.name)}` : '', tome ? `<a class="vault-modal__read" href="tomes.html?id=${esc(tome.id)}"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span><u>Read it in the Library</u></a>` : ''].filter(Boolean).join('<br>');
         // A potion shows its bottle (drawn from the recipe) instead of a picture, a book of the Library itself
         const bottle = Athenaeum.lootCard.potionArt(item, store, {
             uid: 'open', title: item.name, width: 300, height: 390,

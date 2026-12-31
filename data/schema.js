@@ -48,6 +48,9 @@ layers    map: offers the world map's layer (continents only)
 noPin     help shown instead of the pin when the parent has no map of its own
 create    ref: a “New” button beside it makes a record of that type, links it here and opens it
 
+pagePick  the inside of a book: how it is chosen (admin_tools/book-fields.js)          chips  text with color: the set of inks offered beside it
+start     object, optional: what it holds when it is added
+
 ※ DASHBOARD ONLY, per type or one-object file ※
 workspace  where it sits in the dashboard: 'atlas' (places, one tree) · 'cast' · 'chronicle' · 'codex' ·
            'tables' (pools, edited as a grid) · 'site' (behind the gear). None = 'tables'.
@@ -331,6 +334,22 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 { id: 'elements', label: 'Elements' }, { id: 'aspects', label: 'Astral aspects' }, { id: 'hermetic', label: 'Hermetic signs' },
             ],   // the sets of scripts/sigil-engine.js
             circleSize: [{ id: 'text', label: 'In the text' }, { id: 'small', label: 'Small, the text beside it' }, { id: 'full', label: 'A page of its own' }],
+            /* The inside of a book: drawn by scripts/book-pages.js and page-art.js, which hold one drawing per id */
+            pagePaper: [{ id: 'cream', label: 'Cream' }, { id: 'white', label: 'White' }, { id: 'yellowed', label: 'Yellowed' }, { id: 'grey', label: 'Grey' }, { id: 'pulp', label: 'Pulp' }, { id: 'vellum', label: 'Dark vellum' }, { id: 'ruled', label: 'Ruled' }, { id: 'squared', label: 'Squared' }],
+            pageWear: [{ id: 'none', label: 'As new' }, { id: 'worn', label: 'Worn' }, { id: 'battered', label: 'Battered' }, { id: 'water', label: 'Water-stained' }, { id: 'scorched', label: 'Scorched' }, { id: 'clawed', label: 'Clawed' }],
+            pageFont: [{ id: 'book', label: 'Book' }, { id: 'scholar', label: 'Scholar' }, { id: 'print', label: 'Old print' }, { id: 'uncial', label: 'Uncial' }, { id: 'hand', label: 'Notebook hand' }, { id: 'letter', label: 'Letter hand' }, { id: 'type', label: 'Typewriter' }, { id: 'carved', label: 'Inscription' }],
+            pageSize: [{ id: 'small', label: 'Small' }, { id: 'medium', label: 'Medium' }, { id: 'large', label: 'Large' }],
+            pageColumns: [{ id: 'one', label: 'One' }, { id: 'two', label: 'Two' }],
+            pageAlign: [{ id: 'left', label: 'Ragged' }, { id: 'justify', label: 'Justified' }],
+            pageCaps: [{ id: 'none', label: 'None' }, { id: 'plain', label: 'Plain' }, { id: 'uncial', label: 'Uncial' }, { id: 'illuminated', label: 'Illuminated' }],
+            pageBorder: [{ id: 'none', label: 'None' }, { id: 'rule', label: 'Thin rule' }, { id: 'double', label: 'Double' }, { id: 'ornate', label: 'Ornate' }],
+            pageOrnament: [{ id: 'leaf', label: 'Leaf' }, { id: 'vine', label: 'Vine' }, { id: 'rule', label: 'Rule' }, { id: 'stars', label: 'Stars' }, { id: 'moons', label: 'Moons' }, { id: 'wave', label: 'Wave' }],
+            titleStyle: [{ id: 'classic', label: 'Classic' }, { id: 'ornate', label: 'Ornate' }, { id: 'hand', label: 'By hand' }, { id: 'none', label: 'None' }],
+            endpaper: [{ id: 'red', label: 'Red' }, { id: 'blue', label: 'Blue' }, { id: 'green', label: 'Green' }, { id: 'brown', label: 'Brown' }, { id: 'violet', label: 'Violet' }, { id: 'black', label: 'Black' }, { id: 'plain', label: 'Plain' }],
+            stampShape: [{ id: 'round', label: 'Round' }, { id: 'oval', label: 'Oval' }, { id: 'rect', label: 'Rectangular' }],
+            stampPlace: [{ id: 'title', label: 'Title page' }, { id: 'first', label: 'First page of text' }, { id: 'last', label: 'Last page' }],
+            imageSize: [{ id: 'small', label: 'Small' }, { id: 'medium', label: 'Medium' }, { id: 'wide', label: 'Full width' }, { id: 'page', label: 'Whole page' }],
+            imageSpot: ['top', 'middle', 'bottom', 'passage'].flatMap(y => ['left', 'centre', 'right'].map(x => ({ id: `${y}-${x}`, label: `${y === 'passage' ? 'Beside its passage' : y[0].toUpperCase() + y.slice(1)}, ${x}` }))),
             bookFilter: [{ id: 'etched', label: 'Etched' }, { id: 'twotone', label: 'Two-tone' }, { id: 'none', label: 'Off' }],
             bookWear: [
                 { id: 'worn', label: 'Worn' }, { id: 'battered', label: 'Battered' }, { id: 'water', label: 'Water-stained' }, { id: 'scorched', label: 'Scorched' }, { id: 'clawed', label: 'Clawed' },
@@ -1091,7 +1110,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 label: 'Tome', plural: 'Tomes', icon: 'menu_book', group: 'Library', workspace: 'codex',
                 file: 'data/tomes.json',
                 page: 'tomes.html?id={id}',
-                sections: ['Essentials', 'Look', 'Text'],
+                sections: ['Essentials', 'Look', 'Pages', 'Text'],
                 fields: {
                     draft: { kind: 'boolean', label: 'Draft', help: 'Not shown on the site.' },
                     author: { kind: 'text', label: 'Author' },
@@ -1114,7 +1133,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     coverFont: { kind: 'enum', enum: 'scrollFont', label: 'Title', section: 'Look', width: 'full', coverPick: 'font', showIf: { key: 'coverDesign', is: ['sealed', 'open', 'hand', 'charter', 'hanging'] } },
                     coverFade: { kind: 'enum', enum: 'scrollFade', label: 'Colours over time', section: 'Look', width: 'full', coverPick: 'fade', showIf: { key: 'coverDesign', is: ['sealed', 'open', 'hand', 'charter', 'hanging'] } },
                     coverWear: { kind: 'enum', enum: 'bookWear', label: 'Condition', section: 'Look', width: 'full', coverPick: 'wear' },
-                    body: { kind: 'markdown', label: 'Text', section: 'Text', help: 'As long as you like. “# Title” starts a chapter on a new page, “## Title” a section, “### Title” a smaller one; “---” draws an ornament. A book with two chapters or more gets a table of contents. “[circle: Name]” on a line of its own places one of the circles below.' },
+                    body: { kind: 'markdown', label: 'Text', section: 'Text', help: 'As long as you like. “# Title” starts a chapter on a new page, “## Title” a section, “### Title” a smaller one; “---” draws an ornament. A book with two chapters or more gets a table of contents. “[circle: Name]” or “[image: Name]” on a line of its own places a circle or an image from below. A reader’s marks: ==underlined==, ==red: underlined in red==, ~~crossed out~~, [note green: a note in the margin] (red, green, blue, violet, pencil). [^: Text] makes a footnote.' },
                     circles: {
                         kind: 'objects', label: 'Magic circles', itemLabel: 'name', section: 'Text',
                         help: 'Circles of the Sigil Maker, drawn in the text. The tome keeps its own copy, without the seed or the folio’s words: players can read this file. One that the text does not place comes at its end.',
@@ -1124,6 +1143,61 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                             caption: { kind: 'text', label: 'Caption', width: 'full', help: 'Under the circle, in italics. Empty = none.' },
                             recipe: { kind: 'json', label: 'Circle', circlePick: true },
                             draws: { kind: 'boolean', label: 'Draws itself', help: 'Ring by ring, when a reader reaches it.' },
+                        },
+                    },
+                    pagePaper: { kind: 'enum', enum: 'pagePaper', label: 'Paper', section: 'Pages', width: 'full', pagePick: 'paper', showIf: { key: 'kind', is: ['Book'] } },
+                    pageWear: { kind: 'enum', enum: 'pageWear', label: 'Condition of the pages', section: 'Pages', width: 'full', pagePick: 'wear', showIf: { key: 'kind', is: ['Book'] } },
+                    pageFont: { kind: 'enum', enum: 'pageFont', label: 'Writing', section: 'Pages', width: 'full', pagePick: 'font', showIf: { key: 'kind', is: ['Book'] } },
+                    pageSize: { kind: 'enum', enum: 'pageSize', label: 'Size', section: 'Pages', width: 'full', pagePick: 'seg', showIf: { key: 'kind', is: ['Book'] } },
+                    pageColumns: { kind: 'enum', enum: 'pageColumns', label: 'Columns', section: 'Pages', width: 'full', pagePick: 'seg', help: 'On a phone, always one.', showIf: { key: 'kind', is: ['Book'] } },
+                    pageAlign: { kind: 'enum', enum: 'pageAlign', label: 'Lines', section: 'Pages', width: 'full', pagePick: 'seg', showIf: { key: 'kind', is: ['Book'] } },
+                    pageCaps: { kind: 'enum', enum: 'pageCaps', label: 'Drop caps', section: 'Pages', width: 'full', pagePick: 'caps', showIf: { key: 'kind', is: ['Book'] } },
+                    pageInitial: { kind: 'json', label: 'Illuminated initial', section: 'Pages', pagePick: 'initial', help: 'Drawn by Initialis (initialis.azlen.me), for the first letter of each chapter, A to Z. The first one is the site’s own.', showIf: { key: 'pageCaps', is: ['illuminated', '', undefined] } },   // (and only when the caps are illuminated, by choice or by the cover)
+                    pageCapColour: { kind: 'text', color: true, chips: 'ink', label: 'Second colour', section: 'Pages', width: 'full', help: 'Of the drop caps, and of an ornate title.', showIf: { key: 'kind', is: ['Book'] } },
+                    pageBorder: { kind: 'enum', enum: 'pageBorder', label: 'Border', section: 'Pages', width: 'full', pagePick: 'border', showIf: { key: 'kind', is: ['Book'] } },
+                    pageOrnament: { kind: 'enum', enum: 'pageOrnament', label: 'Ornament', section: 'Pages', width: 'full', pagePick: 'ornament', help: 'Where the text has “---”.', showIf: { key: 'kind', is: ['Book'] } },
+                    titleStyle: { kind: 'enum', enum: 'titleStyle', label: 'Title page', section: 'Pages', width: 'full', pagePick: 'seg', showIf: { key: 'kind', is: ['Book'] } },
+                    titlePublisher: { kind: 'text', label: 'Publisher, town', section: 'Pages', width: 'half', showIf: { key: 'kind', is: ['Book'] } },
+                    titleDate: { kind: 'text', label: 'Date', section: 'Pages', width: 'half', showIf: { key: 'kind', is: ['Book'] } },
+                    titleEpigraph: { kind: 'text', long: true, label: 'Epigraph', section: 'Pages', width: 'full', showIf: { key: 'kind', is: ['Book'] } },
+                    titlePicture: { kind: 'image', label: 'Picture of the title page', section: 'Pages', width: 'full', upload: 'images/books', help: 'In place of the ornament.', showIf: { key: 'kind', is: ['Book'] } },
+                    ribbon: { kind: 'text', color: true, chips: 'ribbon', label: 'Ribbon', section: 'Pages', width: 'full', showIf: { key: 'kind', is: ['Book'] } },
+                    endpaper: { kind: 'enum', enum: 'endpaper', label: 'Endpaper', section: 'Pages', width: 'full', pagePick: 'marble', help: 'The page inside the cover. Without one, a book with an ex-libris gets a marbled paper of its own.', showIf: { key: 'kind', is: ['Book'] } },
+                    exlibris: {
+                        kind: 'object', label: 'Ex-libris', optional: true, start: { heading: 'Ex Libris' }, section: 'Pages', help: 'The label of its owner, pasted inside the cover.', showIf: { key: 'kind', is: ['Book'] },
+                        fields: {
+                            owner: { kind: 'text', label: 'Owner', width: 'half' },
+                            heading: { kind: 'text', label: 'Heading', width: 'half', help: 'Empty = Ex Libris.' },
+                            motto: { kind: 'text', label: 'Motto', width: 'full' },
+                            hand: { kind: 'enum', enum: 'pageFont', label: 'Handwriting', width: 'full', pagePick: 'hand', help: 'Of the owner’s name.' },
+                            paper: { kind: 'text', color: true, chips: 'label', label: 'Label', width: 'full' },
+                            ink: { kind: 'text', color: true, chips: 'ink', label: 'Ink', width: 'full' },
+                            emblem: { kind: 'enum', enum: 'bookEmblem', label: 'Emblem', width: 'full', coverPick: 'emblem' },
+                            sigil: { kind: 'json', label: 'Sigil in its place', coverPick: 'sigil', help: 'A circle of the Sigil Maker instead of the emblem. The tome keeps its own copy, as the players see it.' },
+                            picture: { kind: 'image', label: 'Or a picture', width: 'full', upload: 'images/books' },
+                        },
+                    },
+                    stamps: {
+                        kind: 'objects', label: 'Library stamps', itemLabel: ['line1', 'line2', 'top'], section: 'Pages', showIf: { key: 'kind', is: ['Book'] },
+                        fields: {
+                            top: { kind: 'text', label: 'Round the top', width: 'half' },
+                            bottom: { kind: 'text', label: 'Round the bottom', width: 'half' },
+                            line1: { kind: 'text', label: 'Middle, first line', width: 'half' },
+                            line2: { kind: 'text', label: 'Middle, second line', width: 'half' },
+                            colour: { kind: 'text', color: true, chips: 'stamp', label: 'Ink', width: 'full' },
+                            shape: { kind: 'enum', enum: 'stampShape', label: 'Shape', width: 'full', pagePick: 'seg' },
+                            place: { kind: 'enum', enum: 'stampPlace', label: 'Page', width: 'full', pagePick: 'seg' },
+                        },
+                    },
+                    images: {
+                        kind: 'objects', label: 'Images', itemLabel: 'name', section: 'Text',
+                        help: '“[image: Name]” on a line of its own in the text says on which page an image goes. One that the text does not place comes at its end.',
+                        fields: {
+                            name: { kind: 'text', label: 'Name', required: true, width: 'full', help: 'For the text: [image: Name].' },
+                            src: { kind: 'image', label: 'Picture', required: true, width: 'full', upload: 'images/books' },
+                            caption: { kind: 'text', label: 'Caption', width: 'full' },
+                            size: { kind: 'enum', enum: 'imageSize', label: 'Size', width: 'full', pagePick: 'seg' },
+                            spot: { kind: 'enum', enum: 'imageSpot', label: 'Place', width: 'full', pagePick: 'spot' },
                         },
                     },
                 },

@@ -198,6 +198,37 @@ function renderSectionTabs() {
     });
 }
 
+// ==========================================
+// --- SEARCH (scripts/site-search.js) ---
+// The header's magnifier and Ctrl K / Cmd K. The search is fetched the first
+// time it is opened, with the data store on the few pages that do not have it.
+// ==========================================
+let searchLoading = null;
+function openSearch() {
+    const load = path => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = SITE_ROOT + path;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(`Could not load ${path}`));
+        document.head.appendChild(script);
+    });
+    const loadAll = async () => {
+        if (!(window.Athenaeum && Athenaeum.ready)) {
+            for (const path of ['data/schema.js', 'scripts/core/markdown.js', 'scripts/core/store.js']) await load(path);
+        }
+        await load('scripts/site-search.js');
+    };
+    searchLoading = searchLoading || loadAll();
+    searchLoading.then(() => Athenaeum.search.toggle())
+        .catch(error => { searchLoading = null; console.error(error); });
+}
+document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'k') return;
+    if (!document.querySelector('.site-header') || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    openSearch();
+});
+
 // Start the fetch process when the page loads
 document.addEventListener("DOMContentLoaded", () => {
     renderSectionTabs();

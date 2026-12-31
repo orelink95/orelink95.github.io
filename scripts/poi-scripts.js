@@ -190,8 +190,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (games.length) tabs.push({ id: 'games', label: 'Games', icon: 'casino' });
     if (postedAll.length) tabs.push({ id: 'board', label: 'Board', icon: 'push_pin' });
 
+    /* ---------- The sessions set here: under the lore, or in the column the tabs leave empty ---------- */
+    const seen = Athenaeum.appearsIn.fill($('poi-sessions'), store, [poi, ...store.descendants(poi, 'poi')].map(p => p.id));
+    $('poi-sessions-section').hidden = !seen;
+
     if (!tabs.length) {
-        $('poi-grid').classList.add('poi-grid--single');
+        $('poi-grid').classList.add(seen ? 'poi-grid--sessions' : 'poi-grid--single');
+        if (seen) {
+            const col = document.createElement('div');
+            col.className = 'poi-col';
+            col.append($('poi-sessions-section'));
+            $('poi-grid').append(col);
+        }
         return;
     }
 

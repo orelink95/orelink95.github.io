@@ -10,7 +10,7 @@ Every page loads `tokens.css`, `base.css` and `components.css` first (most also 
 |---|---|
 | `tokens.css` | Colours (`--color-*`: surface, primary, secondary, tertiary, error, outline, void, ethereal…), fonts (`--font-headline`, `--font-body`, `--font-label`) and the shared easing (`--ease`). Change a colour here and it changes everywhere. The fonts themselves are loaded by the Google Fonts link in each page's `<head>`. |
 | `base.css` | Browser reset, form defaults, the `.hidden` helper and the shared `@keyframes` (pulse, float, glow…). |
-| `components.css` | Pieces used on every page: header, section tab bars (Grand Atlas, Black Archive), the Atlas place line and neighbour cards, footer and its pop-ups, mobile orb menu, creature threat tones (`.threat--*`). |
+| `components.css` | Pieces used on every page: header, section tab bars (Grand Atlas, Black Archive), the Atlas place line and neighbour cards, footer and its pop-ups, mobile orb menu, the search panel (`.site-find`), the “Appears in” lists (`.seen`), creature threat tones (`.threat--*`). |
 | `chrome.css` | For standalone pages with their own complete stylesheet (`sigil-maker.html`): what the header, footer, footer pop-ups and orb menu need from `base.css` and `main-style.css`, scoped to them so the page's own look is untouched. Such a page also sets `<body class="has-site-chrome">` to clear the fixed header. |
 | `main-style.css`, `poi-style.css` | Older hand-written styles: lore text, keyword links (`.kw-*`), POI entries, `.poi-button`. |
 
@@ -30,6 +30,7 @@ Every page loads `tokens.css`, `base.css` and `components.css` first (most also 
 | `loot-card.css` | The item cards (front and opened, rarity colours). | `vault.html`, dashboard preview and printing | `scripts/loot-card.js` |
 | `spell-card.css` | The spell cards (one hue per school: `.school--<name>`, symbols, level banner, materials tooltip) and their pop-ups. Also declares the Rieven Uncial font. School symbols and the back's art (`card-back.png`) are in `images/spells/`. | `spellbook.html` (Tome of Shadows), `hero.html`, dashboard | `scripts/spell-card.js` |
 | `book-covers.css` | The drawn book covers and scrolls, one block per design; every size is a share of the book's width (`cqw`). The pressmarks are in `images/bookcovers/presses/`. | `tomes.html`, dashboard | `scripts/book-covers.js` (designs), `scripts/scroll-shapes.js` (scrolls), `scripts/book-art.js` (paintings, filter, wear, materials) |
+| `book-pages.css` | The open book: boards, pages, title page, endpaper and ex-libris, notes, stamps; and the images, circles and notes of a scroll. The paper, inks, font and measures are variables set by the script. | `tomes.html`, dashboard | `scripts/book-pages.js`, `scripts/page-art.js` (papers, borders, stamps…), `scripts/initials.js` |
 | `deity-card.css` | The gods' cards, one frame per tier (Creators, Great Pantheon, Minor Gods, Primordials, Elder Gods) plus the sealed slot of an unrevealed Elder god. The card scales with its box (sizes in % and `cqw`). | `pantheon.html`, `deity.html`, dashboard preview | `scripts/deity-card.js` (markup and SVG frames) |
 
 A new value in some enums of `data/schema.js` needs CSS here too: a spell school (`spell-card.css`), a page theme, texture or frame (`looks.css`), a faction tag tone (`pages/factions.css`), a deity tier (`deity-card.css` + `deity-card.js`), a book design (`book-covers.css` + `book-covers.js`).
@@ -61,6 +62,8 @@ One per page, named after it: `pages/npc.css` for `npc.html`. Everything specifi
 - **Every page has a phone layout.** A new or changed page is designed for phones too. (The dashboard is the exception: PC only, its styles are in `admin_tools/dashboard.html`.)
 
 **The header** (`components/header.html`, `components.css`) is a strip of map: one markup for every page, two colour schemes (`--map-*`), drawings and backgrounds in `images/header/` (`marks.svg` holds the sections' icons, used by the mobile menu too). Its height is `--site-header-h`: place whatever sticks or starts under it from that variable, never from a number. The fonts of the header and of the tab bars are in `tokens.css` (`--font-map`, `--font-map-caps`, `--font-submenu`) and loaded at the top of `components.css`. Below 1024px the sections are in the mobile menu.
+
+**The search** (magnifier of the header, Ctrl K) is `scripts/site-search.js`, fetched by `openSearch()` in `general-scripts.js` the first time it is opened. What it searches is its `TYPES` list, in the order equal matches are shown.
 
 The library pages share `components.css` (header, their own footer and the tab bar) like the atlas pages do. They say so with `<body data-section="archive">`: the header then turns from a map into a star chart, and `general-scripts.js` loads their footer (`components/library-footer.html`). Their tab bar is `<nav class="section-tabs" data-section="archive">` (left out of `library.html`, whose cards lead everywhere).
 

@@ -441,6 +441,20 @@
     max-width: 900px;
 }
 
+/* No tabs, but sessions set here: they take the right-hand column */
+@media (min-width: 1100px) {
+    .poi-grid--sessions {
+        grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    }
+}
+
+/* “Appears in” (components.css, .seen) in the colours of the page */
+#poi-sessions {
+    --seen-accent: var(--poi-gold);
+    --seen-ink: var(--look-ink, #f1ead9);
+    --seen-dim: var(--poi-ink-dim);
+}
+
 .poi-root.is-danger .poi-eyebrow {
     color: #ffb4ab;
 }

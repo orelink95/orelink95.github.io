@@ -28,9 +28,14 @@
             <span>The Armorial</span>
         </a>
     </nav>
-    <a class="site-header__link site-header__lore" title="Lore Book" aria-label="Lore Book"
-        href="https://homebrewery.naturalcrit.com/share/PipSTq7aZVPn">
-        <svg class="site-header__mark" viewBox="0 0 44 36" aria-hidden="true"><use href="images/header/marks.svg#lore"></use></svg >
-        <span>Lore Book</span>
-    </a>
+    <div class="site-header__tools">
+        <a class="site-header__link site-header__lore" title="Lore Book" aria-label="Lore Book"
+            href="https://homebrewery.naturalcrit.com/share/PipSTq7aZVPn">
+            <svg class="site-header__mark" viewBox="0 0 44 36" aria-hidden="true"><use href="images/header/marks.svg#lore"></use></svg >
+        </a>
+        <!-- scripts/site-search.js -->
+        <button type="button" class="site-header__find" title="Search (Ctrl K)" aria-label="Search the site" aria-expanded="false" onclick="openSearch()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.6"/><path d="M15 15.2 21 21.4"/></svg >
+        </button>
+    </div>
 </div>

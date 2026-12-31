@@ -50,6 +50,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
     });
 
+    $('town-sessions-section').hidden = !Athenaeum.appearsIn.fill($('town-sessions'), store, [settlement, ...store.descendants(settlement)].map(p => p.id));
+
     // The overview: the settlement's text, then the district's under its name
     function overview(dist) {
         const parts = [];

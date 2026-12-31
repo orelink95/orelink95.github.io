@@ -182,3 +182,11 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 - **Sigil Maker and folios**: **Behind the signs** (paper, nothing with the lines stopping at the edge, or nothing with the lines running on), for one ring or for all; three **states for a battle map** (dormant, active, spent); **Reveal**, full screen, and an SVG that draws itself; 52 more mottoes, by language, with their meaning and source. **New circle** draws them too, by lot: an old seed typed in again gives the same circle, but often with other words (a saved circle keeps its own).
 - **Magic circles** of a tome (Text): add one, pick a folio or its players' copy, **Put it in the text**. The preview shows them.
 - **Inner circle → Circle**: a small circle drawn from a seed, or one of your own, from a recipe file, a link or (in a folio) another folio. It is a copy, with its own inks or those of the circle around it, without its hidden rings, faded or smeared areas. A circle of yours that holds another works too, two levels deep.
+
+# The inside of the books: pages, images — 30 Dec 2026
+
+- A tome has a new card, **Pages**, under an open book that follows every change (turn its pages with the arrows): paper, condition, writing, size, columns, drop caps, border, ornament, title page, ribbon, endpaper, **ex-libris** and **library stamps**, with their own words and inks. **As the cover** = what suits the cover design.
+- **Illuminated initial**: eighteen styles of Initialis, drawn with the book's own first letter. **Show me others**, **More like this one**, or paste the link of one from its site.
+- **Images**, at the end of **Text**: upload, caption, size, and the place: click a dot on the little page, or choose **Beside its passage**. **Put it in the text** writes `[image: Name]` before the paragraph the cursor is in, and moves it there later.
+- The help of **Text** lists the new marks: underlined, crossed out, notes in the margin, footnotes.
+- These fields are in `admin_tools/book-fields.js`; the drawings are the site's own (`scripts/book-pages.js`).

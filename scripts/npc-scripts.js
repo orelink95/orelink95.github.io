@@ -246,6 +246,9 @@ document.addEventListener("DOMContentLoaded", async () => {
             ? entries.map(e => `<li class="npc-modal__campaign">${campaignName(e.campaign)}${pill(e.value || npc.rec.relation || 'Unknown')}</li>`).join('')
             : `<li class="npc-modal__campaign">Every campaign${pill(npc.rec.relation || 'Unknown')}</li>`;
 
+        // The sessions they were met in
+        document.getElementById('npc-sessions').hidden = !Athenaeum.appearsIn.fill(document.getElementById('modal-npc-sessions'), store, id);
+
         secretsBox.classList.remove('is-revealed');
         if (npc.secrets && npc.secrets.trim() !== '') {
             document.getElementById('modal-npc-secrets').innerHTML = npc.secrets;

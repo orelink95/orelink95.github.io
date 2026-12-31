@@ -23,8 +23,10 @@
 
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
+    <script src="scripts/core/calendar.js"></script>
     <script src="scripts/core/store.js"></script>
     <script src="scripts/personae.js"></script>
+    <script src="scripts/appears-in.js"></script>
 
     <script src="scripts/npc-scripts.js"></script>
 </head>
@@ -159,6 +161,11 @@
                 <div id="modal-npc-body"
                     class="npc-modal__body">
                 </div>
+
+                <section class="npc-modal__sessions" id="npc-sessions">
+                    <h3 class="npc-modal__section-title">Appears in</h3>
+                    <div id="modal-npc-sessions"></div>
+                </section>
 
                 <div class="npc-secrets" id="npc-secrets" tabindex="0" role="button" aria-label="Reveal the secrets">
                     <h3

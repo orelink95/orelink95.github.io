@@ -37,6 +37,7 @@
     <script src="scripts/core/store.js"></script>
     <script src="scripts/core/look.js"></script>
     <script src="scripts/atlas-common.js"></script>
+    <script src="scripts/appears-in.js"></script>
     <script src="scripts/institution.js"></script>
     <script src="scripts/tavern-menu.js"></script>
     <script src="scripts/market.js"></script>
@@ -121,6 +122,12 @@
                     <section id="poi-services-section" class="poi-panel" hidden>
                         <h3 class="poi-panel-title">Services</h3>
                         <ul id="poi-services" class="poi-services"></ul>
+                    </section>
+
+                    <!-- the sessions set here (scripts/appears-in.js); beside the lore when the place has no tabs -->
+                    <section id="poi-sessions-section" class="poi-panel" hidden>
+                        <h3 class="poi-panel-title">Appears in</h3>
+                        <div id="poi-sessions"></div>
                     </section>
                 </div>
 

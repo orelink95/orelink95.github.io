@@ -29,8 +29,10 @@
     <script src="scripts/general-scripts.js"></script>
     <script src="data/schema.js"></script>
     <script src="scripts/core/markdown.js"></script>
+    <script src="scripts/core/calendar.js"></script>
     <script src="scripts/core/store.js"></script>
     <script src="scripts/atlas-common.js"></script>
+    <script src="scripts/appears-in.js"></script>
     <script src="scripts/tavern-menu.js"></script>
     <script src="scripts/market.js"></script>
     <script src="scripts/notice-board.js"></script>
@@ -82,6 +84,12 @@
                     <span id="dynamic-npc-count" class="residents__count"></span>
                 </div>
                 <div id="dynamic-npc-list" class="residents__list"></div>
+            </section>
+
+            <!-- the sessions set in the settlement, its districts and their places (scripts/appears-in.js) -->
+            <section id="town-sessions-section" class="atlas-section" hidden>
+                <h2 class="atlas-heading">Appears in</h2>
+                <div id="town-sessions"></div>
             </section>
         </div>
 

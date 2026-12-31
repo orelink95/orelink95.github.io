@@ -399,7 +399,7 @@ async function engine() {
    [circle: Name] (core/markdown.js makes a <figure> of it); those it does not name come at its end.
    dark: on dark paper. inks: {primary, gilt, ink} in place of its own. missing: say so where a name fits no circle (the dashboard), else the figure goes. */
 let circleN = 0;
-const placed = (t, name) => new RegExp(`^\\s*\\[circle:\\s*${String(name || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\]\\s*$`, 'im').test(t.body || '');
+const placed = (t, name, kind = 'circle') => new RegExp(`^\\s*\\[${kind}:\\s*${String(name || '').trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\]\\s*$`, 'im').test(t.body || '');
 const withCircles = t => [t.body || '', ...(t.circles || []).filter(c => c.recipe && !placed(t, c.name)).map(c => `[circle: ${c.name}]`)].filter(Boolean).join('\n\n');
 function circles(root, t, { dark = false, inks = null, missing = false } = {}) {
     const key = s => String(s || '').trim().toLowerCase(), figures = [];
@@ -423,6 +423,12 @@ function circles(root, t, { dark = false, inks = null, missing = false } = {}) {
         }), { threshold: .35 });
         figures.forEach(([f]) => seen.observe(f));
     });
+}
+// One circle in one ink, in an element (the ex-libris of a book)
+async function inkSigil(el, recipe, ink) {
+    await once('engine', engine);
+    const S = ATH.sigil, rec = S && S.validState(recipe) && S.normalise(JSON.parse(JSON.stringify(recipe)));
+    if (rec) el.innerHTML = S.sceneSVG({ ...rec, wash: false, inkOverride: { primary: ink, gilt: ink, ink } }, { mode: 'light', bg: 'transparent', key: `b${++circleN}` });
 }
 function prepare(tomes) {
     const jobs = [];
@@ -485,5 +491,5 @@ async function board(t, url = src => src) {
     catch (e) { return ''; }   // (a picture this page may not read)
 }
 
-ATH.bookCovers = { circles, withCircles, placed, board, ornament: (a, b) => svg(Scrolls.fleuron(0, 0, 1, a, b), '', '-46 -10 92 20'), FONTS: Scrolls.FONTS, FADES: Scrolls.FADES, reader, DESIGNS, EMBLEMS: Object.keys(SYM), WEAR: Art.WEAR, emblem: (id, colour) => svg(sym(id, 0, 0, 1, colour, 1.5), '', '-19 -19 38 38'), html, prepare, paint: paintAll, designOf, colourOf, artOf };
+ATH.bookCovers = { circles, withCircles, placed, inkSigil, board, fonts: family => once(`font-${family}`, () => fontsOf(family)), ornament: (a, b) => svg(Scrolls.fleuron(0, 0, 1, a, b), '', '-46 -10 92 20'), FONTS: Scrolls.FONTS, FADES: Scrolls.FADES, reader, DESIGNS, EMBLEMS: Object.keys(SYM), WEAR: Art.WEAR, emblem: (id, colour) => svg(sym(id, 0, 0, 1, colour, 1.5), '', '-19 -19 38 38'), html, prepare, paint: paintAll, designOf, colourOf, artOf };
 })(window.Athenaeum);

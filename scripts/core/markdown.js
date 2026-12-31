@@ -19,6 +19,11 @@
    options.book      the marks of a tome's text (scripts/book-pages.js):
                        ==underlined==  ==red: in a colour==  ~~crossed out~~
                        [note: a reader's note]  [note red: …]  [^: a footnote]
+                     and what a scholar needs:
+                       | a | b |      a table; |---|---| under its first row makes that row the head
+                       (1) orvin dal-et             a numbered example: the words, their gloss set
+                       shepherd sleep-PFV           under them word by word (capitals become small
+                       ‘The shepherd slept.’        capitals), a translation in quotation marks
    options.dropCap   wrap the first letter of the first paragraph in
                      <span class="drop-cap"> for the page to style.
    ===================================================================== */
@@ -48,7 +53,23 @@
             .replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>')
             .replace(/(^|[^_\w])_([^_\s][^_]*?)_(?!\w)/g, '$1<em>$2</em>')
             .replace(/( {2,}|\\)\n/g, '<br>\n');
+        if (book) s = s.replace(/<em>([^\s<]*[-=][^\s<]*)<\/em>/g, '<em class="bk-form">$1</em>');   // (a form such as -ash or hal-o=sa stays on one line)
         return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+    }
+
+    const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+    function table(rows, write) {
+        const head = /^[\s|:-]+$/.test(rows[1] || ''), row = (l, tag) => `<tr>${cells(l).map(c => `<${tag}>${write(c)}</${tag}>`).join('')}</tr>`;
+        return `<table class="bk-table">${head ? `<thead>${row(rows[0], 'th')}</thead>` : ''}<tbody>${rows.slice(head ? 2 : 0).map(l => row(l, 'td')).join('')}</tbody></table>`;
+    }
+
+    // A numbered example of two lines or more: each word stands over its gloss
+    const EXAMPLE = /^\((\d+\w?)\)\s+(\S.*)$/;
+    function example(lines, write) {
+        const [, n, first] = EXAMPLE.exec(lines[0]), said = lines.slice(1).filter(l => /^\s*[‘'“"]/.test(l)), rows = [first, ...lines.slice(1).filter(l => !said.includes(l))].map(l => l.trim().split(/\s+/));
+        const text = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), small = s => text(s).replace(/(?<![A-Za-z])(?:[123](?:SG|PL|DU)?|[A-Z]{1,5})(?![a-z])/g, a => `<small>${a.toLowerCase()}</small>`);
+        const words = Array.from({ length: Math.max(...rows.map(r => r.length)) }, (_, i) => `<span>${rows.map((r, k) => (k ? `<span>${small(r[i] || '')}</span>` : `<i>${text(r[i] || '')}</i>`)).join('')}</span>`).join(' ');
+        return `<div class="bk-example"><b>(${n})</b><div><div class="bk-example__words">${words}</div>${said.map(l => `<div>${write(l.trim())}</div>`).join('')}</div></div>`;
     }
 
     const PLACE = /^\s*\[(circle|image):\s*([^\]\n]+?)\s*\]\s*$/i;
@@ -105,11 +126,18 @@
                 continue;
             }
 
+            if (options.book && line.startsWith('|')) {
+                const rows = [];
+                while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+                out.push(table(rows, write));
+                continue;
+            }
+
             const para = [];
             while (i < lines.length && !isBlank(lines[i]) && !(para.length && startsBlock(lines[i]))) {
                 para.push(lines[i]); i++;
             }
-            out.push(`<p>${write(para.join('\n'))}</p>`);
+            out.push(options.book && para.length > 1 && EXAMPLE.test(para[0]) ? example(para, write) : `<p>${write(para.join('\n'))}</p>`);
         }
 
         let html = out.join('\n');
@@ -130,6 +158,7 @@
             .replace(/==(?:(?:red|green|blue|violet|pencil):\s*)?([^=\n]+)==/g, '$1')
             .replace(/~~[^~]+~~\s*/g, '')
             .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+            .replace(/^\|.*$/gm, '')
             .replace(/[*_`>#]/g, '')
             .replace(/\s+/g, ' ')
             .trim();

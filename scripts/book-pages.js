@@ -354,7 +354,7 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
         // Each chapter has its drop cap, like the opening of the book
         const heads = [...box.children].filter(e => e.matches('h2,h3')), list = heads.filter(h => h.matches('h2'));
         list.forEach(h => {
-            const p = h.nextElementSibling;
+            let p = h.nextElementSibling; if (p?.matches('h4')) p = p.nextElementSibling;   // (after the name of the chapter's author)
             if (!p || !p.matches('p') || p.querySelector('.drop-cap')) return;
             const first = document.createTreeWalker(p, NodeFilter.SHOW_TEXT).nextNode();
             if (!first || !/^\p{L}/u.test(first.data)) return;

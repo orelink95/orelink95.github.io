@@ -224,6 +224,70 @@ img.bk-ini {   /* (drawn with a margin of its own) */
     font-style: italic;
     font-weight: 600;
 }
+.bp__text :is(h2, h3) + h4 {   /* the author of a chapter */
+    padding: 0 0 calc(0.4 * var(--lh));
+    font-weight: 400;
+    text-align: center;
+}
+.bp__text h2 + h4 {
+    margin-top: calc(-0.7 * var(--lh));
+    padding-bottom: var(--lh);
+}
+.bk-form {
+    white-space: nowrap;
+}
+
+/* Tables, and the numbered examples of a linguist: each word over its gloss */
+.bk-table {
+    margin: calc(0.5 * var(--lh)) auto;
+    border-collapse: collapse;
+    border-block: 1.5px solid;
+    font-size: 0.94em;
+    line-height: 1.3;
+    hyphens: none;
+}
+.bk-table :is(th, td) {
+    padding: 0.16em 0.45em;
+    white-space: nowrap;
+    text-align: left;
+    vertical-align: baseline;
+}
+.bk-table th {
+    border-bottom: 1px solid;
+    font-weight: 400;
+    font-style: italic;
+}
+.bk-table :is(tr:first-child td, th) {
+    padding-top: 0.35em;
+}
+.bk-table tr:last-child td {
+    padding-bottom: 0.35em;
+}
+.bk-example {
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    padding: calc(0.25 * var(--lh)) 0 calc(0.2 * var(--lh));
+    line-height: 1.3;
+    text-align: left;
+    hyphens: none;
+}
+.bk-example > b {
+    font-weight: 400;
+}
+.bk-example__words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.9em;
+}
+.bk-example__words > span > * {
+    display: block;
+}
+.bk-example small {
+    font-size: 1em;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.03em;
+}
+
 .bp__text .bk-hr {
     padding: calc(0.5 * var(--lh)) 0;
     text-align: center;

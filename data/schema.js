@@ -38,6 +38,8 @@ width     'quarter' | 'third' | 'half' | 'full' (default: set by the kind)
 showIf    { key, is: [values] } | { key, set: true } | { key, empty: true }, with or: {…} for a second case — shown only when the
           sibling field `key` has one of these values / has a value / has none. Hidden fields keep their value.
 lines     list: one item per line in a text box, instead of tags
+auto      text: written by the dashboard, not shown
+leads     objects: a session's leads, and the older ones it settles (admin_tools/lead-fields.js)
 color     text: adds a colour picker            icon  text: Material Symbols name, previewed
 short     the heading of its column in a grid (default: the label)
 drawn     text holding an SVG path: its grid shows the drawing, in this viewBox
@@ -367,7 +369,9 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             featureActivation: [{ id: 'action', label: 'Action' }, { id: 'bonus', label: 'Bonus action' }, { id: 'reaction', label: 'Reaction' }, { id: 'longer', label: 'Longer (1 minute or more)' }, { id: 'passive', label: 'Passive (always on)' }],
             spellAbility: [{ id: 'int', label: 'Intelligence' }, { id: 'wis', label: 'Wisdom' }, { id: 'cha', label: 'Charisma' }],
             spellSchool: ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation', 'Illusion', 'Necromancy', 'Transmutation', 'Blood', 'Chaos', 'Void'],
-            questStatus: ['Primary', 'Secondary'],
+            questStatus: [{ id: 'Primary', label: 'Main quest' }, { id: 'Secondary', label: 'Side quest' }],
+            /* How a quest or a lead ended (empty = still open) */
+            questState: ['Done', 'Failed', 'Dropped'],
             /* Festivals of the calendar (the Book of Days' Calendar tab) */
             festivalKind: [
                 { id: 'festival', label: 'Festival' },
@@ -1439,11 +1443,17 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 page: 'scriptorium.html?campaign={id}',
                 sections: ['Story', 'Quests', 'Party', 'Allegiances', 'Hero sheets'],
                 fields: {
+                    /* The scriptorium's Quests tab. A quest's leads are written in the sessions (session.futureLeads) */
                     quests: {
-                        kind: 'objects', label: 'Active quests', itemLabel: 'title', section: 'Quests', fields: {
-                            title: { kind: 'text', label: 'Title' },
+                        kind: 'objects', label: 'Quests', itemLabel: 'title', section: 'Quests', help: 'Their leads are written in the sessions, under “New leads”.', fields: {
+                            title: { kind: 'text', label: 'Title', required: true },
+                            status: { kind: 'enum', enum: 'questStatus', label: 'Kind', width: 'half' },
+                            state: { kind: 'enum', enum: 'questState', label: 'Ended', width: 'half', help: 'Empty = still open. Done stamps the page “Fulfilled”.' },
+                            closedIn: { kind: 'ref', to: ['session'], label: 'Ended in session', showIf: { key: 'state', set: true } },
                             description: { kind: 'text', label: 'Description', long: true },
-                            status: { kind: 'enum', enum: 'questStatus', label: 'Status' },
+                            people: { kind: 'refs', to: ['npc', 'hero'], label: 'People' },
+                            places: { kind: 'refs', to: ['poi', 'district', 'settlement', 'country', 'continent', 'plane'], label: 'Places' },
+                            id: { kind: 'text', label: 'Id', auto: true },
                         }
                     },
                     partyName: { kind: 'text', label: 'Party name', section: 'Party', help: 'Empty = the campaign’s name.' },
@@ -1552,7 +1562,16 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     loot: { kind: 'refs', to: ['item'], label: 'Loot obtained', section: 'Loot & leads' },
                     accomplished: { kind: 'list', label: 'Things accomplished', lines: true, section: 'Loot & leads' },
                     leadsPursued: { kind: 'list', label: 'Leads pursued', lines: true, section: 'Loot & leads' },
-                    futureLeads: { kind: 'list', label: 'Future leads', lines: true, section: 'Loot & leads' },
+                    /* A lead is settled in a later session: the form of that session writes `state`, `settledIn` and `outcome` here */
+                    futureLeads: {
+                        kind: 'objects', label: 'New leads', itemLabel: 'text', section: 'Loot & leads', leads: true, help: 'What the party could look into next, and the quest it belongs to.', fields: {
+                            text: { kind: 'text', label: 'Lead', required: true },
+                            quest: { kind: 'text', label: 'Quest' },
+                            state: { kind: 'enum', enum: 'questState', label: 'Ended' },
+                            settledIn: { kind: 'ref', to: ['session'], label: 'Settled in session' },
+                            outcome: { kind: 'text', label: 'What came of it' },
+                        }
+                    },
                     keywords: { kind: 'list', label: 'Search keywords' },
                     body: { kind: 'markdown', label: 'Transcript', section: 'Transcript' },
                     /* The scriptorium's “Previously on…” card shows the latest session's recap

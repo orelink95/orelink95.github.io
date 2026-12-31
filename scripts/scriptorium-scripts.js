@@ -3,17 +3,18 @@
    Four tabs (body[data-view]):
    - sessions : the timeline of the sessions, newest first, grouped by arc,
                 with the next session planned on top (data/schedule.json, the
-                homepage's cards) and the ledger (leads, finds) beside it on
-                wide screens
+                homepage's cards) and the ledger (quests, finds) beside it on
+                wide screens; on phones, the finds are under it
+   - quests   : the quest journal (scripts/scriptorium-quests.js)
    - journey  : the places visited, on the maps (scripts/scriptorium-journey.js)
    - story    : the full story, one chapter per arc (campaign.chapters)
-   - ledger   : leads and finds on their own (phones only)
    A session opens in its folio (<dialog id="scr-folio">). Beside the title: the
    "Previously on…" button (<dialog id="scr-recap">: the latest session's recap).
    Under the finds: a memorable quote of the campaign (session.quotes), at random.
    The campaign is the one the Armorial pages share
    (scripts/personae.js): ?campaign=…, else the last one picked, else
-   settings.currentCampaign. ?session=… opens that session's folio.
+   settings.currentCampaign. ?session=… opens that session's folio, ?quest=…
+   that quest's page (with ?campaign=…).
    Styles: styles/pages/scriptorium.css
    ===================================================================== */
 document.addEventListener('DOMContentLoaded', async () => {
@@ -25,7 +26,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const els = {
         title: $('scr-title'), meta: $('scr-meta'), picker: $('scr-campaign'),
         search: $('scr-search'), arcs: $('scr-arcs'), count: $('scr-count'), timeline: $('scr-timeline'),
-        quests: $('scr-quests'), finds: $('scr-finds'), findsFoot: $('scr-finds-foot'),
+        active: $('scr-active'), quests: $('scr-quests'), finds: $('scr-finds'), findsFoot: $('scr-finds-foot'),
         story: $('scr-story'), folio: $('scr-folio'), folioBody: $('folio-body'), folioLabel: $('folio-label'),
         days: $('folio-days'), quote: $('scr-quote'), recapBtn: $('scr-recap-btn'),
         recap: $('scr-recap'), recapBody: $('recap-body'), journey: $('scr-journey'),
@@ -155,7 +156,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             s.name, s.summary, s.region, s.arc, s.body,
             ...(s.keywords || []), ...placesOf(s).map(p => p.name),
             ...npcsOf(s).map(x => [x.npc.name, ...(x.npc.aliases || [])].join(' ')),
-            ...names(s.loot), ...(s.accomplished || []), ...(s.leadsPursued || []), ...(s.futureLeads || []),
+            ...names(s.loot), ...(s.accomplished || []), ...(s.leadsPursued || []), ...(s.futureLeads || []).map(l => l.text),
             s.recap, ...(s.quotes || []).map(q => [q.text, speakerName(q)].join(' ')), ...names(s.handouts),
         ].filter(Boolean).join(' \n ').toLowerCase();
     }
@@ -174,6 +175,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderHero();
         renderArcs();
         renderTimeline();
+        quests.load(campaign, sessions);
         renderLedger();
         renderStory();
         if (journey) journey.load(sessions);
@@ -315,13 +317,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     /* ---------------- the ledger ---------------- */
 
     function renderLedger() {
-        const quests = current.quests || [];
-        els.quests.innerHTML = quests.length ? quests.map(q => {
-            const primary = q.status === 'Primary';
-            return `<div class="scr-quest${primary ? ' is-primary' : ''}">
-                <div><h3 class="scr-quest__title">${esc(q.title)}${primary ? '<span class="scr-quest__tag">Primary</span>' : ''}</h3>
-                ${q.description ? `<p class="scr-quest__text">${linked(q.description)}</p>` : ''}</div></div>`;
-        }).join('') : '<p class="scr-panel__none">No lead is being followed.</p>';
+        const active = quests.active();
+        els.active.innerHTML = active.length ? active.map(q =>
+            `<button type="button" class="scr-quest" data-quest="${esc(q.id)}">${esc(q.title)}<span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>`).join('')
+            : '<p class="scr-panel__none">No quest is being followed.</p>';
 
         const ids = [...new Set(sessions.flatMap(s => s.loot || []))];
         const found = sessions.filter(s => (s.loot || []).length).length;
@@ -448,7 +447,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     return `<li>${pic}<span>${name}${h.category ? `<small>${esc(h.category)}</small>` : ''}</span></li>`;
                 }).join('')}</ul>`) : '',
             (s.leadsPursued || []).length ? section('folio-sec--pursued', 'Leads followed', listOf(s.leadsPursued, 'folio-list')) : '',
-            (s.futureLeads || []).length ? section('folio-sec--future', 'Still open', listOf(s.futureLeads, 'folio-list')) : '',
+            (s.futureLeads || []).length ? section('folio-sec--future', 'New leads',
+                `<ul class="folio-list">${s.futureLeads.map(l => `<li${l.state ? ' class="is-settled"' : ''}>${linked(l.text)}</li>`).join('')}</ul>`) : '',
         ].join('');
 
         return `
@@ -519,7 +519,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             <div class="recap__text story-text">${s.recap ? linked(s.recap, { markdown: true }) : `<p>${linked(s.summary || '')}</p>`}</div>
             ${(s.futureLeads || []).length || loot.length ? `<div class="recap__cols">
                 ${(s.futureLeads || []).length ? `<section class="recap__leads"><h3 class="recap__h">Where things stand</h3>
-                    <ul>${s.futureLeads.map(t => `<li>${linked(t)}</li>`).join('')}</ul></section>` : ''}
+                    <ul>${s.futureLeads.map(l => `<li>${linked(l.text)}</li>`).join('')}</ul></section>` : ''}
                 ${loot.length ? `<section class="recap__finds"><h3 class="recap__h">New in the Vault</h3>
                     <div class="recap__grid">${loot.map(item => recLink(item, `recap__find${item.image ? '' : ' recap__find--plain'}`,
             `${item.image ? `<img src="${esc(item.image)}" alt="" loading="lazy">` : `<span class="material-symbols-outlined" aria-hidden="true">${itemIcon(item)}</span>`}<span class="recap__find-name">${esc(item.name)}</span>`)).join('')}</div></section>` : ''}
@@ -540,6 +540,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.body.classList.remove('scr-printing');
     });
 
+    /* ---------------- the quest journal ---------------- */
+
+    const face = (rec, cls) => (faceSrc(rec) ? `<img class="${cls}" src="${esc(faceSrc(rec))}" alt="" loading="lazy">`
+        : `<span class="${cls} ${cls}--initials" aria-hidden="true">${esc(initials(rec.name))}</span>`);
+    const quests = Athenaeum.quests({ store, el: els.quests, esc, linked, recLink, face, roman });
+
     /* ---------------- the journey ---------------- */
 
     const journey = Athenaeum.journey ? Athenaeum.journey({ store, el: els.journey, roman, esc, recLink, partLink, planePlace }) : null;
@@ -557,7 +563,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
     tabs.forEach(t => {
-        t.addEventListener('click', () => { setView(t.dataset.view); window.scrollTo({ top: 0 }); });
+        t.addEventListener('click', () => { quests.list(); setView(t.dataset.view); window.scrollTo({ top: 0 }); });
         t.addEventListener('keydown', e => {
             if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
             const visible = tabs.filter(x => x.offsetParent !== null);
@@ -602,6 +608,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.addEventListener('click', e => {
         const open = e.target.closest('[data-open]');
         if (open) { openFolio(open.dataset.open); return; }
+        const quest = e.target.closest('[data-quest]');
+        if (quest) {
+            setView('quests');
+            quests.open(quest.dataset.quest);
+            window.scrollTo({ top: 0 });
+            return;
+        }
         const follow = e.target.closest('[data-journey]');
         if (follow && journey) {
             closeFolio();
@@ -641,8 +654,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         campaigns, value: first.id, allowAll: false,
         onChange: id => { closeFolio(); loadCampaign(campaigns.find(c => c.id === id)); },
     });
-    if (['story', 'journey'].includes(params.get('view'))) setView(params.get('view'));
+    if (['quests', 'story', 'journey'].includes(params.get('view'))) setView(params.get('view'));
     loadCampaign(first);
+    if (quests.has(params.get('quest'))) { setView('quests'); quests.open(params.get('quest')); }
 
     // ?session=…: its card glows, then its folio opens
     if (linkedSession && sessions.includes(linkedSession)) {

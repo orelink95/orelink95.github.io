@@ -707,6 +707,12 @@
                 if (seenNumbers.has(key)) warnings.push(`[session] ${s.id}.number: ${s.number} is also used by ${seenNumbers.get(key)} in the same campaign`);
                 else seenNumbers.set(key, s.id);
             }
+            for (const s of byType.session || []) {
+                const quests = ((byId.get(s.campaign) || {}).quests || []).map(q => q.id);
+                (s.futureLeads || []).forEach((l, i) => {
+                    if (l && l.quest && !quests.includes(l.quest)) warnings.push(`[session] ${s.id}.futureLeads[${i}]: no quest "${l.quest}" in this campaign (shown among the loose ends)`);
+                });
+            }
             for (const s of byType.spell || []) {
                 if (typeof s.level === 'number' && !(Number.isInteger(s.level) && s.level >= 0 && s.level <= 9)) errors.push(`[spell] ${s.id}.level: must be a whole number from 0 (cantrip) to 9`);
                 if (s.materials && !s.material) warnings.push(`[spell] ${s.id}.materials: written, but "material" is not ticked, so the card hides them`);

@@ -195,7 +195,7 @@ function pour(blocks, geo, foot) {
             const top = col.getBoundingClientRect().top, limit = top + H;
             const mine = pins.filter(p => p.col === c || p.col < 0).sort((a, b) => a.y - b.y);
             // A drop cap comes before the holes below it: a float never sits higher than an earlier one
-            const cap = queue.slice(0, 2).find(q => q.node.matches('.has-drop-cap')), later = cap ? mine.filter(p => p.y >= lh * (cap === queue[0] ? 3 : 7)) : [], early = mine.filter(p => !later.includes(p));
+            const cap = queue.slice(0, 2).find(q => q.node.matches('.has-drop-cap')), later = cap ? mine.filter(p => p.y >= lh * ((cap === queue[0] ? 0 : 4) + (p.side === 'right' ? 1 : 3))) : [], early = mine.filter(p => !later.includes(p));
             const prev = { left: 0, right: 0, top: 0 }; let waiting = later.length > 0;
             col.append(holes(early, 0, prev));
             const placed = [];

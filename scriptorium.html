@@ -27,26 +27,28 @@
     <script src="scripts/personae.js"></script>
     <script src="scripts/hero-sheet.js"></script>
     <script src="scripts/upcoming-sessions.js"></script>
+    <script src="scripts/scriptorium-quests.js"></script>
     <script src="scripts/scriptorium-journey.js"></script>
     <script src="scripts/scriptorium-scripts.js"></script>
 </head>
 
 <!-- data-view: which tab is shown (scripts/scriptorium-scripts.js).
-     sessions = the timeline (+ the ledger beside it on wide screens),
+     sessions = the timeline, with the ledger (quests, finds) beside it, or under it on phones,
+     quests = the quest journal (scripts/scriptorium-quests.js),
      journey = the places visited, on the maps (scripts/scriptorium-journey.js),
-     story = the full story, ledger = leads and finds (phones only). -->
+     story = the full story. -->
 <body class="page archival-bg" data-view="sessions">
     <div id="header-placeholder"></div>
 
     <nav class="scr-tabs personae-tabs" role="tablist" aria-label="The Scriptorium">
         <button id="tab-sessions" class="scr-tab" role="tab" data-view="sessions" aria-controls="scr-sessions" aria-selected="true">
             <span class="scr-tab__icon material-symbols-outlined" aria-hidden="true">history_edu</span>Sessions</button>
+        <button id="tab-quests" class="scr-tab" role="tab" data-view="quests" aria-controls="scr-quests" aria-selected="false" tabindex="-1">
+            <span class="scr-tab__icon material-symbols-outlined" aria-hidden="true">explore</span>Quests</button>
         <button id="tab-journey" class="scr-tab" role="tab" data-view="journey" aria-controls="scr-journey" aria-selected="false" tabindex="-1">
             <span class="scr-tab__icon material-symbols-outlined" aria-hidden="true">route</span>Journey</button>
         <button id="tab-story" class="scr-tab" role="tab" data-view="story" aria-controls="scr-story" aria-selected="false" tabindex="-1">
             <span class="scr-tab__icon material-symbols-outlined" aria-hidden="true">auto_stories</span><span><span class="scr-tab__long">The full </span>story</span></button>
-        <button id="tab-ledger" class="scr-tab scr-tab--phone" role="tab" data-view="ledger" aria-controls="scr-ledger" aria-selected="false" tabindex="-1">
-            <span class="scr-tab__icon material-symbols-outlined" aria-hidden="true">stylus_note</span>Leads</button>
     </nav>
 
     <main class="scr-main">
@@ -77,11 +79,11 @@
                 <div id="scr-timeline" class="scr-timeline"></div>
             </section>
 
-            <!-- Leads and finds: beside the timeline on wide screens, a tab on phones -->
-            <aside id="scr-ledger" class="scr-ledger" role="tabpanel" aria-labelledby="tab-ledger">
-                <section class="scr-panel">
-                    <h2 class="scr-panel__title">Leads</h2>
-                    <div id="scr-quests" class="scr-quests"></div>
+            <!-- Quests and finds: beside the timeline on wide screens, finds alone under it on phones -->
+            <aside id="scr-ledger" class="scr-ledger" aria-label="Quests and finds">
+                <section class="scr-panel scr-panel--quests">
+                    <h2 class="scr-panel__title">Quests</h2>
+                    <div id="scr-active"></div>
                 </section>
                 <section class="scr-panel scr-panel--finds">
                     <h2 class="scr-panel__title">Finds</h2>
@@ -90,6 +92,9 @@
                 </section>
                 <figure id="scr-quote" class="scr-quote" hidden></figure>
             </aside>
+
+            <!-- The quest journal -->
+            <section id="scr-quests" class="scr-quests" role="tabpanel" aria-labelledby="tab-quests"></section>
 
             <!-- The journey -->
             <section id="scr-journey" class="scr-journey" role="tabpanel" aria-labelledby="tab-journey"></section>

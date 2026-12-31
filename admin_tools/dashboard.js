@@ -1514,6 +1514,7 @@
     })([...Object.values(TYPES), ...Object.values(SINGLES)].map(d => d.fields));
 
     function shown(f, holder) {
+        if (f.auto) return false;
         const c = f.showIf;
         if (!c) return true;
         if (c.or && shown({ showIf: c.or }, holder)) return true;
@@ -1897,7 +1898,7 @@
                     <div class="sub-head">${labelHtml(f, key)}${f.optional ? `<button class="btn sm danger" data-action="remove" data-path="${pathAttr(path)}">Remove</button>` : ''}</div>${help}
                     <div class="grid">${fieldsGrid(f.fields, value || {}, path)}</div></div>`);
             }
-            case 'objects': return wrap({ width: 'full' }, objectsHtml(f, key, value, path));
+            case 'objects': return f.leads ? leadFields.html(f, key, value, path) : wrap({ width: 'full' }, objectsHtml(f, key, value, path));
             case 'sealed': {
                 const rec = curRecord();
                 return wrap({ width: 'full' }, `${labelHtml(f, key)}<p class="sealed-status">${esc(rec ? sealedStatus(f, rec, key) : '')}</p>
@@ -1992,7 +1993,7 @@
     // The line of a card: its title and, when folded, its opening words (or how many entries it holds)
     function cardTitle(f, item, i) {
         const inTitle = [].concat(f.itemLabel || []), subs = Object.entries(f.fields || {}).filter(([k]) => !inTitle.includes(k));
-        const text = subs.filter(([k, sf]) => ['text', 'markdown'].includes(sf.kind) && !sf.icon && !sf.color && item && item[k]).sort((a, b) => (b[1].long || b[1].kind === 'markdown' ? 1 : 0) - (a[1].long || a[1].kind === 'markdown' ? 1 : 0))[0];
+        const text = subs.filter(([k, sf]) => ['text', 'markdown'].includes(sf.kind) && !sf.auto && !sf.icon && !sf.color && item && item[k]).sort((a, b) => (b[1].long || b[1].kind === 'markdown' ? 1 : 0) - (a[1].long || a[1].kind === 'markdown' ? 1 : 0))[0];
         const words = text ? String(item[text[0]]).replace(/[*_#>`]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 180)
             : subs.filter(([k, sf]) => sf.kind === 'objects' && item && (item[k] || []).length).map(([k, sf]) => `${item[k].length} ${lc(sf.label || k)}`).join(' · ');
         return `<span class="material-symbols-outlined chev">expand_more</span><span class="card-t">${esc(cardLabel(f, item) || `Entry ${i + 1}`)}</span>${words ? `<span class="card-x">${esc(words)}</span>` : ''}`;
@@ -2096,6 +2097,7 @@
         const rec = curRecord();
         if (S.view.key === 'tome' && COVERS && rec) $$('#editor .md-preview').forEach(async el => { await ATH.bookPages.figures(el, rec, thumbUrl, true); COVERS.circles(el, rec, { dark: true, missing: true }); });
     };
+    const leadFields = ATH.leadFields({ $, esc, data: () => S.data, record: () => curRecord(), nameOf, recById, setAt, enumOpts, pathAttr, controlHtml, labelHtml, helpHtml, wrap, fid, modal, closeModal, edited: s => edited(s) });
     const bookFields = ATH.bookPages && ATH.bookFields({
         $, $$, esc, getAt, setAt, enumOpts, fieldAt, pathAttr, thumbUrl, toast, loadThumbs, edited: s => edited(s),
         record: () => (S.view.key === 'tome' ? curRecord() : null),

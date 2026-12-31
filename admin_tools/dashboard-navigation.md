@@ -191,3 +191,10 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 - **Images**, at the end of **Text**: upload, caption, size, and the place: click a dot on the little page, or choose **Beside its passage**. **Put it in the text** writes `[image: Name]` before the paragraph the cursor is in, and moves it there later.
 - The help of **Text** lists the new marks: underlined, crossed out, notes in the margin, footnotes.
 - These fields are in `admin_tools/book-fields.js`; the drawings are the site's own (`scripts/book-pages.js`).
+
+# Quests and leads — 31 Dec 2026
+
+- **Session › Loot & leads.** *Future leads* is now **New leads**: one line per lead, with its quest (or **+ New quest…**, written on the spot in the campaign). Above it, **Settled this session** lists the leads of the earlier sessions that are still open: tick the ones that ended, choose Done, Failed or Dropped, and say what came of it.
+- A ticked lead is changed in the session where it came up, so that session is marked unsaved too.
+- **Campaign › Quests.** A quest also has a kind (main, side), how and in which session it ended, and the people and places tied to it.
+- These fields are in `admin_tools/lead-fields.js`.

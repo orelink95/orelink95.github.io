@@ -5,18 +5,58 @@
     "quests": [
       {
         "title": "Find the Commentary",
+        "status": "Primary",
         "description": "The Ninefold commentary was stolen from Maera Voss's study. It needs to be found, quickly... and then, dealt with accordingly. Who shall inherit the coveted tome ?",
-        "status": "Primary"
+        "people": [
+          "maeravoss",
+          "shade-hand"
+        ],
+        "places": [
+          "maeras-study",
+          "roost"
+        ],
+        "id": "find-the-commentary"
       },
       {
         "title": "Exfiltration",
+        "status": "Primary",
         "description": "Help Maera escape Brightend and offer her self passage to the Athenaeum.",
-        "status": "Primary"
+        "people": [
+          "maeravoss"
+        ],
+        "id": "exfiltration"
       },
       {
         "title": "A String of Thefts",
+        "status": "Secondary",
         "description": "Brightend has been plagued by a string of mysterious thefts, according to The Wardens.\nAll seem to be connected to a mysterious group - the Talons, operating from their secret Roost.\nWhat connects all the thefts ?",
-        "status": "Secondary"
+        "people": [
+          "wardenfoll",
+          "sephet",
+          "eland-carwen"
+        ],
+        "places": [
+          "roost",
+          "warden-fort"
+        ],
+        "id": "a-string-of-thefts"
+      },
+      {
+        "title": "The Missing Scholar",
+        "status": "Primary",
+        "state": "Done",
+        "closedIn": "echoes-session-3",
+        "description": "Hired by Lord White, the party set out to find Maera Voss and her tome.",
+        "people": [
+          "maeravoss",
+          "lordwhite",
+          "ovan"
+        ],
+        "places": [
+          "oddmoss-librarium",
+          "maeras-study"
+        ],
+        "id": "the-missing-scholar"
       }
     ],
     "partyName": "Tulcuvaina",
@@ -748,18 +788,26 @@
     "quests": [
       {
         "title": "Perform the Ritual",
+        "status": "Primary",
         "description": "Stabilize the Last Sigil before it collapses upon itself.",
-        "status": "Primary"
+        "id": "perform-the-ritual"
       },
       {
         "title": "Finding Sam",
+        "status": "Secondary",
+        "state": "Done",
+        "closedIn": "where-time-flows--stone",
         "description": "Sam Eredil, a brilliant researcher in mathemagics, has gone missing. Thanks to some helpful students, it might be possible to find him.",
-        "status": "Secondary"
+        "people": [
+          "sam-eredil"
+        ],
+        "id": "finding-sam"
       },
       {
         "title": "Understand Ruin",
+        "status": "Secondary",
         "description": "Ever since you discovered the concept of Ruin, it has haunted you and pushed your quest in a direction you didn't expect.",
-        "status": "Secondary"
+        "id": "understand-ruin"
       }
     ],
     "partyName": "EM&M",

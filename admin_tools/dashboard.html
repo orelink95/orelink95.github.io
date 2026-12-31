@@ -2862,6 +2862,81 @@
             }
         }
 
+        /* A session's leads (lead-fields.js): the older ones it settles, then its own */
+        .leads {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fld:has(> .leads) {
+            align-items: start;
+        }
+
+        .fld:has(> .leads)>label {
+            padding-top: 13px;
+        }
+
+        .lead {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 200px 28px;
+            gap: 4px 8px;
+            align-items: center;
+            padding: 4px 0;
+        }
+
+        .lead small {
+            grid-column: 1 / -1;
+            padding: 0 9px 4px;
+            font-size: var(--fs-s);
+            color: var(--ink-faint);
+        }
+
+        .lead--old {
+            grid-template-columns: 18px minmax(0, 1fr) auto 110px;
+            gap: 4px 10px;
+            min-height: 38px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .lead--old label {
+            font-size: var(--fs);
+            font-weight: 400;
+            line-height: 1.35;
+            color: var(--ink);
+        }
+
+        .lead--old small {
+            grid-column: auto;
+            padding: 0;
+            text-align: right;
+        }
+
+        .lead--old:not(.on) small {
+            grid-column: 3 / -1;
+        }
+
+        .lead--old.on label {
+            text-decoration: line-through;
+            color: var(--ink-faint);
+        }
+
+        .lead--old .lead__outcome {
+            grid-column: 2 / -1;
+            margin-bottom: 5px;
+        }
+
+        @container (max-width: 560px) {
+            .lead--old {
+                grid-template-columns: 18px minmax(0, 1fr) 110px;
+            }
+
+            .lead--old:is(.lead--old) small {
+                grid-column: 2;
+                grid-row: 2;
+                text-align: left;
+            }
+        }
+
         .hs-list {
             display: flex;
             flex-direction: column;
@@ -6200,6 +6275,7 @@
     <div id="tip" hidden></div>
 
     <script src="book-fields.js"></script>
+    <script src="lead-fields.js"></script>
     <script src="dashboard.js"></script>
 </body>
 

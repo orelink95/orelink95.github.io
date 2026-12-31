@@ -185,7 +185,8 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 
 # The inside of the books: pages, images — 30 Dec 2026
 
-- A tome has a new card, **Pages**, under an open book that follows every change (turn its pages with the arrows): paper, condition, writing, size, columns, drop caps, border, ornament, title page, ribbon, endpaper, **ex-libris** and **library stamps**, with their own words and inks. **As the cover** = what suits the cover design.
+- A tome has a new card, **Pages**, under an open book that follows every change (turn its pages with the arrows on either side; the count is under it): paper, condition, writing, size, columns, drop caps, border, ornament, title page, ribbon, endpaper, **ex-libris** and **library stamps**, with their own words and inks. **As the cover** = what suits the cover design.
+- **Title page**: eleven styles, shown with the book's own title. **Endpaper**: eleven patterns, each in ten colours (**Its colours**).
 - **Illuminated initial**: eighteen styles of Initialis, drawn with the book's own first letter. **Show me others**, **More like this one**, or paste the link of one from its site.
 - **Images**, at the end of **Text**: upload, caption, size, and the place: click a dot on the little page, or choose **Beside its passage**. **Put it in the text** writes `[image: Name]` before the paragraph the cursor is in, and moves it there later.
 - The help of **Text** lists the new marks: underlined, crossed out, notes in the margin, footnotes.

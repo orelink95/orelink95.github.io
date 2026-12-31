@@ -619,10 +619,258 @@ img.bk-ini {   /* (drawn with a margin of its own) */
     color: var(--second);
 }
 
+.bp__plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+/* Portico: the title between the columns, the publisher on the plinth */
+.open-book__title--portico {
+    inset: 9.4rem 5.6rem 9.25rem;
+    gap: 0.9rem;
+}
+.open-book__title--portico h2 {
+    font-family: 'IM Fell English', serif;
+    font-weight: 400;
+    line-height: 1.15;
+}
+.open-book__title--portico .open-book__author {
+    font-size: 1.125rem;
+    font-style: italic;
+}
+.open-book__title--portico > .open-book__kind {
+    margin-top: 0 !important;
+}
+.open-book__title--portico .open-book__press {
+    position: absolute;
+    top: calc(100% + 1.75rem);
+    right: 0;
+    left: 0;
+    display: grid;
+    height: 3.75rem;
+    margin: 0 !important;
+    place-items: center;
+    line-height: 1.35;
+}
+/* Cartouche: a frame of scrolls that fits its title */
+.title-frame {
+    position: relative;
+    display: flex;
+    min-width: 78%;
+    max-width: 100%;
+    padding: 2.6rem 2.6rem 2.75rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+}
+.title-frame::before,
+.title-frame::after {
+    content: '';
+    position: absolute;
+    inset: 7px 59px;
+    border-block: 6px double var(--line);
+}
+.title-frame::after {
+    inset: 59px 7px;
+    border-block: 0;
+    border-inline: 6px double var(--line);
+}
+.title-frame > svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60px;
+    height: 60px;
+}
+.title-frame > svg:nth-of-type(even) {
+    right: 0;
+    left: auto;
+}
+.title-frame > svg:nth-of-type(n + 3) {
+    top: auto;
+    bottom: 0;
+}
+/* Incunable: blackletter and red ink, the printer's mark */
+.open-book__title--incunable h2 {
+    font-family: 'UnifrakturCook', serif;
+    line-height: 1.05;
+}
+.open-book__title--incunable h2 b {
+    color: var(--cap);
+}
+.open-book__title--incunable .open-book__kind {
+    font-style: normal;
+    color: var(--cap);
+}
+.is-dark .open-book__title--incunable :is(h2 b, .open-book__kind) {
+    color: var(--accent);
+}
+.title-device {
+    width: 6rem;
+    min-height: 3rem;
+    flex: 0 1 8rem;
+}
+/* Broadside: a poster, every great word as wide as the page */
+.open-book__title--broadside {
+    gap: 0.85rem;
+}
+.open-book__title--broadside h2 {
+    width: 100%;
+    font-family: 'Playfair Display SC', serif;
+    font-weight: 900;
+    line-height: 1.06;
+    text-transform: lowercase;
+}
+.open-book__title--broadside h2 span {
+    display: block;
+    white-space: nowrap;
+}
+.open-book__title--broadside h2 .is-little {
+    font-family: 'Newsreader', serif;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--cap);
+}
+.is-dark .open-book__title--broadside h2 .is-little {
+    color: var(--accent);
+}
+.title-rule {
+    width: 100%;
+    flex: none;
+}
+.open-book__title--broadside .open-book__kind {
+    font-family: 'Playfair Display SC', serif;
+    font-style: normal;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+}
+/* Celestial: the title in the wheel of the heavens */
+.bp__plate + .open-book__title--celestial {
+    inset: 0;
+    display: block;
+}
+.title-wheel,
+.title-under {
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+}
+.title-under {
+    gap: 0.4rem;
+    padding: 0 4.5rem;
+}
+.title-under .open-book__author {
+    font-size: 1rem;
+    line-height: 1.3;
+}
+.title-under .open-book__epigraph {
+    max-width: none;
+    font-size: 1rem;
+    line-height: 1.3;
+}
+.title-under .open-book__press {
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    margin: 0 !important;
+}
+.open-book__title--celestial h2 {
+    max-width: calc(var(--r) * 1.32);
+    font-family: 'IM Fell English SC', 'IM Fell English', serif;
+    font-weight: 400;
+    line-height: 1.12;
+}
+.title-wheel > img {
+    max-width: var(--r);
+    max-height: 38%;
+    border-radius: 2px;
+}
+.open-book:not(.is-dark) .title-wheel > img {
+    mix-blend-mode: multiply;
+}
+.title-wheel > :is(.open-book__kind, .open-book__author) {
+    max-width: calc(var(--r) * 1.1);
+    font-size: 1.0625rem;
+    line-height: 1.2;
+}
+/* Modern: large, ragged right, one bar of colour */
+.open-book__title--modern {
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+}
+.open-book__title--modern h2 {
+    padding-top: 1.4rem;
+    border-top: 6px solid var(--cap);
+    font-family: 'Newsreader', serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+}
+.is-dark .open-book__title--modern h2 {
+    border-color: var(--accent);
+}
+.open-book__title--modern .open-book__author {
+    margin-top: 0 !important;
+}
+.open-book__title--modern .open-book__press {
+    font-family: 'Newsreader', serif;
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+/* Typescript: typed on a form */
+.open-book__title--typescript,
+.open-book__title--typescript :is(h2, p) {
+    font-family: 'Special Elite', monospace;
+}
+.open-book__title--typescript {
+    align-items: stretch;
+    gap: 1.6rem;
+    text-align: left;
+}
+.open-book__title--typescript h2 {
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--ink);
+    font-weight: 400;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+.open-book__title--typescript dl {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    font-size: 1.0625rem;
+}
+.open-book__title--typescript dl > div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+.open-book__title--typescript dt {
+    color: var(--second);
+}
+.open-book__title--typescript dd {
+    margin: 0;
+    border-bottom: 1px dotted var(--second);
+}
+.open-book__title--typescript .open-book__epigraph {
+    max-width: none;
+    font-style: normal;
+}
+.open-book__title--typescript > :is(img, .tome-vault) {
+    align-self: flex-start;
+}
+
 .bp__marble {
     position: absolute;
     inset: 0;
-    background-size: 100% 100%;
 }
 .bk-exl {
     position: absolute;
@@ -862,6 +1110,19 @@ img.bk-ini {   /* (drawn with a margin of its own) */
 }
 .is-single .bp__border + .open-book__title {
     inset: 3rem 2.4rem 5rem;
+}
+.is-single .open-book__title--portico {
+    inset: 8.75rem 3.5rem 9.9rem;
+}
+.is-single .open-book__title--portico .open-book__press {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+}
+.is-single .title-frame {
+    padding-inline: 1.9rem;
+}
+.is-single .title-under {
+    padding: 0 2rem;
 }
 .is-single .open-book__turn--back {
     left: 0.5rem;

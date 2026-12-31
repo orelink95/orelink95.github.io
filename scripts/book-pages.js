@@ -1,22 +1,22 @@
 /* The inside of a book: an open tome (tomes.html), and its preview in the dashboard.
-   Look: styles/book-pages.css. Drawings: scripts/page-art.js.
+   Look: styles/book-pages.css. Drawings: scripts/page-art.js, page-plates.js.
 
    A tome's fields (data/schema.js, cards Pages and Text):
      pagePaper, pageFont, pageSize, pageWear, pageCaps, pageCapColour, pageBorder, pageOrnament,
      pageColumns, pageAlign       empty = what suits its cover design (STYLES)
      pageInitial                  a style of scripts/initials.js for the illuminated drop caps
      titleStyle, titlePublisher, titleDate, titleEpigraph, titlePicture
-     endpaper, exlibris, stamps, ribbon
+     endPattern, endpaper (its dye), exlibris, stamps, ribbon
      images                       [{name, src, caption, size, spot}], placed by [image: Name] in the text
 
    ATH.bookPages:
      open(el, tome, opts)   fills el with the open book; returns { turn(way), resize() }
                             opts: text(tome) -> HTML, vault (HTML, title page), close (HTML), url(src) -> promise,
-                            keepAt (the page to open at), onpage(n), missing (say so where a picture has no name)
+                            keepAt (the page to open at), onpage(n, of), missing (say so where a picture has no name)
      figures(root, tome, url)   the pictures and notes of a scroll, which has no pages
      styleOf(tome)          its settings, the empty ones filled in
      tile(kind, id, tome)   a small drawing of one choice (the dashboard)
-     PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS, MARBLES   the choices: id -> [label, …]
+     PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS, ENDPAPERS, DYES, TITLES   the choices: id -> [label, …]
 
    The text is cut into real pages (pour): each page is filled block by block, and a block that
    runs over is split at the end of a line. A picture with a spot leaves a hole in the text (a float
@@ -263,30 +263,67 @@ function fontsFor(t, s, html) {
     if (s.pageCaps === 'uncial' || s.pageCaps === 'illuminated') names.add(FONTS.uncial[2]);
     if (/bk-note/.test(html)) { names.add('Reenie+Beanie'); for (const [k, x] of Object.entries(TONES)) if (html.includes(`data-tone="${k}"`)) names.add(x[2]); }
     if (t.exlibris) { names.add((FONTS[t.exlibris.hand] || FONTS.letter)[2]); names.add(FONTS.print[2]); }
+    if (TITLES[s.titleStyle]?.[1]) names.add(TITLES[s.titleStyle][1]);
     if (s.titleStyle === 'hand') names.add((HANDS.includes(s.pageFont) ? FONTS[s.pageFont] : FONTS.hand)[2]);
     return Promise.all([...names].map(font));
 }
 const HANDS = ['hand', 'letter'];
 const HEX = /^#[0-9a-f]{6}$/i;
 
-function titlePage(t, s, vault, picture) {
-    const c = inks(s), hand = s.titleStyle === 'hand', orn = Art.ornament(s.pageOrnament === 'leaf' ? 'vine' : s.pageOrnament, c.line, c.accent);
-    const foot = [t.titlePublisher, t.titleDate].filter(Boolean).map(esc).join(' · ');
-    return `<section class="open-book__title open-book__title--${esc(s.titleStyle)}"${hand ? ` style="font-family:${(HANDS.includes(s.pageFont) ? FONTS[s.pageFont] : FONTS.hand)[1]}"` : ''}>
-        <p class="open-book__kind">${esc(t.category || t.kind)}</p>
-        <h2 id="tome-modal-title">${esc(t.name)}</h2>
-        <p class="open-book__author">${esc(t.author || 'An unknown hand')}</p>
-        ${picture ? `<img src="${esc(picture)}" alt="">` : hand ? '' : orn}
-        ${t.titleEpigraph ? `<p class="open-book__epigraph">${esc(t.titleEpigraph).replace(/\n/g, '<br>')}</p>` : ''}
-        ${foot ? `<p class="open-book__press">${foot}</p>` : ''}
-        ${vault || ''}</section>`;
+// Title pages: id -> label, the fonts it needs
+const TITLES = {
+    classic: ['Classic'], ornate: ['Ornate'], portico: ['Portico', 'IM+Fell+English:ital@0;1'], cartouche: ['Cartouche'], incunable: ['Incunable', 'UnifrakturCook:wght@700'], broadside: ['Broadside', 'Playfair+Display+SC:wght@700;900'],
+    celestial: ['Celestial', 'IM+Fell+English+SC'], modern: ['Modern'], typescript: ['Typescript', 'Special+Elite'], hand: ['By hand'], none: ['None'],
+};
+// The largest size at which a title keeps to `lines` lines of `room` px (wide: a letter's mean width)
+function fitted(name, room, max, lines, wide = .66) {
+    const words = String(name || '').split(/\s+/);
+    for (let size = max; size > 14; size--) {
+        let n = 1, at = 0;
+        for (const w of words) { const l = w.length * size * wide; if (l > room) { n = 99; break; } if (at && at + l + size * .3 > room) { n++; at = 0; } at += l + size * .3; }
+        if (n <= lines) return size;
+    }
+    return 14;
 }
+// A poster's title: each great word as wide as the page lets it be, the little ones between two of them. A long title fills whole lines
+function poster(name, room, high) {
+    const little = /^(the|of|and|an?|in|on|to|or|for|by|with|from|at|as|its?|de|la|le|les|du|des|et|un|une)$/i;
+    let lines = [];
+    for (const most of [9, 16, 22, 30]) {
+        lines = [];
+        for (const w of name.split(/\s+/)) { const small = most === 9 && little.test(w), last = lines[lines.length - 1]; if (last && last.small === small && last.text.length + w.length < most) last.text += ` ${w}`; else lines.push({ small, text: w }); }
+        if (lines.length < 7) break;
+    }
+    const size = l => (l.small ? 20 : Math.min(room * .22, room / (l.text.length * .74))), k = Math.min(1, high / lines.reduce((sum, l) => sum + size(l) * 1.12, 0));
+    return lines.map(l => `<span class="${l.small ? 'is-little' : ''}" style="font-size:${Math.round(size(l) * k)}px">${esc(l.text)}</span>`).join(' ');
+}
+function titlePage(t, s, vault, picture, w, h) {
+    const c = inks(s), style = TITLES[s.titleStyle] ? s.titleStyle : 'classic', hand = style === 'hand', small = w < 420, name = String(t.name || ''), paper = Art.PAPERS[s.pagePaper][1];
+    const colours = { line: c.line, accent: c.accent, paper }, orn = Art.ornament(s.pageOrnament === 'leaf' ? 'vine' : s.pageOrnament, c.line, c.accent), rule = Art.titleRule(c.line, c.accent);
+    const press = [t.titlePublisher, t.titleDate].filter(Boolean).map(esc).join(' · '), room = w - (small ? 70 : 120), author = esc(t.author || 'An unknown hand');
+    const p = (cls, html) => (html ? `<p class="open-book__${cls}">${html}</p>` : ''), h2 = (size, html = esc(name)) => `<h2 id="tome-modal-title"${size ? ` style="font-size:${size}px"` : ''}>${html}</h2>`;
+    const img = picture ? `<img src="${esc(picture)}" alt="">` : '', kind = p('kind', esc(t.category || t.kind)), by = p('author', author), epigraph = p('epigraph', esc(t.titleEpigraph || '').replace(/\n/g, '<br>')), foot = p('press', press), end = vault || '';
+    const field = (label, v) => (v ? `<div><dt>${label}</dt><dd>${v}</dd></div>` : '');
+    const inside = {
+        portico: () => `${kind}${h2(fitted(name, w - (small ? 150 : 200), small ? 26 : 34, 5, .52))}${by}${img || orn}${epigraph}${end}${foot}`,
+        cartouche: () => `<div class="title-frame">${['', 'scale(-1, 1)', 'scale(1, -1)', 'scale(-1, -1)'].map(k => `<svg aria-hidden="true" viewBox="0 0 60 60" style="transform:${k || 'none'}"><g fill="none" stroke="${c.line}" stroke-linecap="round"><path d="M60 8H38C30 8 27 14 30 19s11 4 11-2-8-6-9-1M8 60V38c0-8 6-11 11-8s4 11-2 11-6-8-1-9M30 19C28 27 27 28 19 30" stroke-width="2"/><path d="M60 12H46M12 60V46" stroke-width="2"/><path d="M18 18C12 18 6 13 5 5c8 1 13 7 13 13z" fill="${c.accent}"/></g></svg>`).join('')}${kind}${h2(fitted(name, w - (small ? 130 : 210), small ? 26 : 34, 5))}${by}</div>${img || orn}${epigraph}${end}${foot}`,
+        incunable: () => `${kind}${h2(fitted(name, room, small ? 38 : 54, 4, .5), esc(name).replace(/^./, x => `<b>${x}</b>`))}${by}${img || Art.device(esc((/\p{L}/u.exec(t.author || name) || ['A'])[0].toUpperCase()), c.line, c.accent)}${epigraph}${end}${foot}`,
+        broadside: () => `${kind}${rule}${h2(0, poster(name, room + 10, h * (t.titleEpigraph || picture ? .34 : .46)))}${rule}${by}${img}${epigraph}${end}${foot}`,
+        celestial: () => { const { r, y } = Art.wheel(w, h), low = small && author.length > 24; return `<div class="title-wheel" style="top:${y - r}px;height:${2 * r}px;--r:${r}px">${img}${kind}${h2(fitted(name, r * 1.25, small ? 24 : 32, 5, .6))}${low ? '' : by}</div><div class="title-under" style="top:${Math.min(h - 96, y + r + 58)}px">${low ? by : ''}${epigraph}${foot}${end}</div>`; },
+        modern: () => `${by}${h2(fitted(name, room, small ? 42 : 58, 6, .52))}${kind}${img}${epigraph}${end}${foot}`,
+        typescript: () => `${h2(fitted(name, room - 20, small ? 22 : 27, 6, .62))}<dl>${field('Subject', esc(t.category || t.kind))}${field('Author', author)}${field('Issued by', esc(t.titlePublisher))}${field('Date', esc(t.titleDate))}</dl>${img}${epigraph}${end}`,
+    }[style] || (() => `${kind}${h2(name.length > 45 && fitted(name, room, small ? 25 : 31, 5))}${by}${img || (hand ? '' : orn)}${epigraph}${foot}${end}`);
+    return `${Art.plate(style, w, h, colours)}<section class="open-book__title open-book__title--${style}" style="--line:${c.line}${hand ? `;font-family:${esc((HANDS.includes(s.pageFont) ? FONTS[s.pageFont] : FONTS.hand)[1])}` : ''}">${inside()}</section>`;
+}
+// A tome's endpaper: its pattern and its dye. ('plain' was once among the dyes; a plain one without a dye is of the pages' paper)
+const endOf = t => { const plain = t.endpaper === 'plain', pattern = Art.ENDPAPERS[t.endPattern] ? t.endPattern : plain ? 'plain' : 'comb'; return { pattern, dye: pattern === 'plain' && !Art.DYES[t.endpaper] ? '' : Art.dyeOf(t.endpaper, t.id) }; };
+const hasEnd = t => !!(t.exlibris || t.endpaper || t.endPattern);
 function endpaper(t, w, h, picture) {
-    const x = t.exlibris, plain = t.endpaper === 'plain', paper = HEX.test(x?.paper) ? x.paper : '#efe5cb', ink = HEX.test(x?.ink) ? x.ink : '#33261a';
-    const back = plain ? '' : `background-image:url(${Art.marble(Math.round(w * .8), Math.round(h * .8), t.id || 'book', t.endpaper)})`;
+    const x = t.exlibris, paper = HEX.test(x?.paper) ? x.paper : '#efe5cb', ink = HEX.test(x?.ink) ? x.ink : '#33261a', { pattern, dye } = endOf(t);
+    const back = pattern === 'plain' && !dye ? '' : `background:${['comb', 'stone', 'peacock', 'paste', 'silk'].includes(pattern) ? '' : 'var(--tile) 0 0/300px, '}${Art.endpaper(pattern, dye, Math.round(w * .8), Math.round(h * .8), t.id || 'book')};background-blend-mode:multiply,normal`;
     let art = '';
     if (x) art = picture ? `<img src="${esc(picture)}" alt="">` : x.sigil ? '<span class="bk-exl__sigil"></span>' : Covers.emblem(Covers.EMBLEMS.includes(x.emblem) ? x.emblem : 'book', ink);
-    return `<div class="bp__marble" style="${back}"></div>${x ? `<div class="bk-exl" style="background-color:${paper};color:${ink}">${Art.border('double', 208, 278, ink, ink).replace('bp__border', 'bk-exl__border')}
+    return `<div class="bp__marble" style="${esc(back)}"></div>${x ? `<div class="bk-exl" style="background-color:${paper};color:${ink}">${Art.border('double', 208, 278, ink, ink).replace('bp__border', 'bk-exl__border')}
         <b>${esc(x.heading || 'Ex Libris')}</b><div class="bk-exl__art">${art}</div><div><i style="font-family:${(FONTS[x.hand] || FONTS.letter)[1]}">${esc(x.owner)}</i>${x.motto ? `<p>${esc(x.motto)}</p>` : ''}</div></div>` : ''}`;
 }
 
@@ -356,10 +393,10 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
         strip.replaceChildren(); strip.style.cssText = vars;
         const ruled = Art.PAPERS[s.pagePaper][4], drawBorder = Art.border(border, Math.round(w - (one ? 1.6 : 3.75) * R), Math.round(h - (one ? 4.6 : 5.1) * R), c.line, c.accent);
         const add = (cls, from) => { const p = el('section', `bp ${cls}`), i = strip.children.length; p.dataset.side = one || i % 2 ? 'right' : 'left'; p.dataset.from = from; strip.append(p); return p; };
-        const lead = tome.exlibris || tome.endpaper;
+        const lead = hasEnd(tome);
         if (lead) add('bp--end', -2).innerHTML = endpaper(tome, w, h, art.exlibris);
         if (s.titleStyle === 'none') root.insertAdjacentHTML('beforeend', $('#tome-modal-title') ? '' : `<h2 id="tome-modal-title" class="bk-hidden">${esc(tome.name)}</h2>`);
-        else { const p = add('bp--title', -1); p.innerHTML = `${s.titleStyle === 'ornate' && border === 'none' ? Art.border('ornate', Math.round(w - (one ? 1.6 : 3.75) * R), Math.round(h - (one ? 4.6 : 5.1) * R), c.line, c.accent) : drawBorder}${titlePage(tome, s, vault, art.title)}`; }
+        else { const p = add('bp--title', -1); p.innerHTML = `${s.titleStyle === 'ornate' && border === 'none' ? Art.border('ornate', Math.round(w - (one ? 1.6 : 3.75) * R), Math.round(h - (one ? 4.6 : 5.1) * R), c.line, c.accent) : Art.plate(s.titleStyle, w, h, {}) ? '' : drawBorder}${titlePage(tome, s, vault, art.title, w, h)}`; }
         for (const sheet of sheets) {
             const p = add('bp--text', sheet.from), left = p.dataset.side === 'left', x = left ? outer : inner;
             if (ruled) p.style.setProperty('--rulings', Art.rulings(ruled, lh, top % lh - Math.round(lh * .2)));
@@ -453,7 +490,7 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
         toContents.hidden = !at || !contents || Math.floor(pageOf(contents) / shown()) === at;
         // what is on another page is out of reach of the keyboard
         [...strip.children].forEach((p, i) => { p.inert = Math.floor(i / shown()) !== at; });
-        onpage(at);
+        onpage(at, views);
         return views;
     }
     const turn = way => go(at + way);
@@ -487,12 +524,11 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
         const fonts = fontsFor(tome, s, html);
         source = await prepare();
         bubbles(strip, notes.margin, s.dark);
-        await Promise.race([fonts, new Promise(r => setTimeout(r, 2500))]);
+        let late = true; await Promise.race([fonts.then(() => { late = false; }), new Promise(r => setTimeout(r, 2500))]);
         if (!root.contains(strip)) return;
         layout(); at = keepAt; show(); root.classList.add('is-ready');
-        // a font that came late: the lines have changed
-        let late = true; setTimeout(() => { late = false; }); await fonts; if (late || !root.contains(strip)) return;
-        done = ''; resize();
+        // a font that comes late changes the lines
+        if (late) fonts.then(() => { if (root.contains(strip)) { done = ''; resize(); } });
     })();
     return { turn, resize, ready };
 }
@@ -519,9 +555,15 @@ function tile(kind, id, t) {
     if (kind === 'caps') return page(id === 'none' ? lines().replace(/(<i.*?<\/i>){3}$/, '') : `<b class="page-tile__cap" style="color:${s.pageCapColour};font-family:${id === 'uncial' ? FONTS.uncial[1] : FONTS[s.pageFont][1]}">${id === 'illuminated' ? Art.initial('M', ['#253a6b', '#8e2f3a', '#d9b566', '#140f1a'], 'Uncial Antiqua') : 'M'}</b>${[14, 26, 38].map(y => row(y, c.ink, 62)).join('')}${[52, 64, 76].map(y => row(y, c.ink)).join('')}`);
     if (kind === 'border') return page(Art.border(id, id === 'ornate' ? 330 : 100, id === 'ornate' ? 410 : 124, c.line, c.accent));
     if (kind === 'ornament') return flat(Art.ornament(id, c.line, c.accent));
-    if (kind === 'marble') return `<span class="page-tile page-tile--flat" style="background:${id === 'plain' ? P[1] : `url(${Art.marble(160, 110, 'tile', id)}) center/cover`}"></span>`;
+    const end = (pattern, dye) => `<span class="page-tile page-tile--flat" style="background:${esc(pattern === 'plain' && !dye ? P[1] : Art.endpaper(pattern, dye, 180, 90, 'tile', .5))}"></span>`;
+    if (kind === 'end') return end(id, id === 'plain' && !Art.DYES[t.endpaper] ? '' : endOf(t).dye || Art.dyeOf(t.endpaper, t.id));
+    if (kind === 'dye') return end(endOf(t).pattern, id || endOf({ ...t, endPattern: endOf(t).pattern, endpaper: '' }).dye);
+    if (kind === 'title') {   // the page itself, made small
+        const W = 512, H = 624, look = { ...s, titleStyle: id }, c = inks(s), sample = { ...t, titleEpigraph: '', titlePicture: '' };
+        return page(id === 'none' ? lines() : `<span class="title-small${s.dark ? ' is-dark' : ''}" style="--w:${W}px;--h:${H}px;--paper:${P[1]};--ink:${c.ink};--second:${c.second};--accent:${c.accent};--cap:${s.pageCapColour};--text:${esc(FONTS[s.pageFont][1])}">${id === 'ornate' ? Art.border('ornate', 452, 542, c.line, c.accent) : ''}${titlePage(sample, look, '', '', W, H).replace(' id="tome-modal-title"', '')}</span>`);
+    }
     return '';
 }
 
-ATH.bookPages = { open, figures, styleOf, tile, withImages, fontsFor: () => Promise.all(Object.values(FONTS).map(f => font(f[2]))), PAPERS: Art.PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS: Art.ORNAMENTS, MARBLES: Art.MARBLES };
+ATH.bookPages = { open, hasEnd, endOf, figures, styleOf, tile, withImages, fontsFor: () => Promise.all([...Object.values(FONTS).map(f => f[2]), ...Object.values(TITLES).map(x => x[1]).filter(Boolean)].map(font)), PAPERS: Art.PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS: Art.ORNAMENTS, ENDPAPERS: Art.ENDPAPERS, DYES: Art.DYES, TITLES };
 })(window.Athenaeum);

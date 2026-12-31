@@ -2332,7 +2332,7 @@
                 <div class="form">${cards.join('')}</div>
                 <aside class="side" id="side"></aside>
             </div>`;
-        ed.style.setProperty('--head-h', `${$('.ed-head', ed).offsetHeight}px`);
+        fitHead(); new ResizeObserver(fitHead).observe($('.ed-head', ed));   // (the title can wrap as it changes)
         renderSide();
         loadThumbs();
         autosizeAll();

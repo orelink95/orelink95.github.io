@@ -1,12 +1,12 @@
 /* The fields of a tome's cards Pages and Text that are chosen by looking (schema: pagePick, chips), and the
-   open book above them. The drawings come from scripts/book-pages.js, page-art.js and initials.js.
+   open book above them. The drawings come from scripts/book-pages.js, page-art.js, page-plates.js and initials.js.
 
    ATH.bookFields(app) -> { html(f, path), chips(f, id), colourOf(path), preview, redraw(delay, path) }
      app: what this file needs of dashboard.js (record, getAt, setAt, edited, thumbUrl, toast…)
    Each control is a <div data-book-field>, filled by redraw() from the record: its buttons only change the
    record. pagePick:
      seg                                             a row of words
-     paper wear font hand caps border ornament marble   a tile per choice, drawn as the book will look
+     paper wear font hand caps border ornament title end dye   a tile per choice, drawn as the book will look
      spot                                            a little page: where an image goes
      initial                                         the styles of Initialis */
 window.Athenaeum = window.Athenaeum || {};
@@ -37,9 +37,9 @@ ATH.bookFields = function (app) {
             return `<span class="seg">${enumOpts(f).map(o => button(o.id, o.id === on, esc(o.label))).join('')}</span>`;
         },
         tiles: (rec, path, f, value) => {
-            const kind = f.pagePick, own = { marble: rec.exlibris ? 'Drawn by lot' : 'None', hand: '' }[kind] ?? 'As the cover', auto = kind === 'wear' ? '' : BP.styleOf({ ...rec, [path[0]]: '' })[path[0]];
-            const owner = getAt(rec, [...path.slice(0, -1), 'owner']) || 'Owner', on = value || (kind === 'hand' ? DEFAULT.hand : '');
-            const tile = id => (kind === 'marble' && !id ? '<span class="page-tile page-tile--flat page-tile--none"></span>' : kind === 'hand' ? `<span class="page-tile page-tile--flat" style="background:#efe5cb;color:#33261a;font-family:${BP.FONTS[id][1].replace(/"/g, "'")};font-size:${Math.round(Math.min(17, 175 / owner.length) * BP.FONTS[id][3])}px">${esc(owner)}</span>` : BP.tile(kind, id || auto, rec));
+            const kind = f.pagePick, own = { end: rec.exlibris ? 'Drawn by lot' : 'None', dye: BP.endOf(rec).pattern === 'plain' ? 'As the pages' : 'Drawn by lot', hand: '' }[kind] ?? 'As the cover', auto = kind === 'wear' ? '' : BP.styleOf({ ...rec, [path[0]]: '' })[path[0]];
+            const owner = getAt(rec, [...path.slice(0, -1), 'owner']) || 'Owner', on = value || (kind === 'hand' ? DEFAULT.hand : kind === 'end' && BP.hasEnd(rec) && !rec.exlibris ? BP.endOf(rec).pattern : '');
+            const tile = id => (kind === 'end' && !id ? '<span class="page-tile page-tile--flat page-tile--none"></span>' : kind === 'hand' ? `<span class="page-tile page-tile--flat" style="background:#efe5cb;color:#33261a;font-family:${BP.FONTS[id][1].replace(/"/g, "'")};font-size:${Math.round(Math.min(17, 175 / owner.length) * BP.FONTS[id][3])}px">${esc(owner)}</span>` : BP.tile(kind, id || auto, rec));
             return [...(own ? [{ id: '', label: own }] : []), ...enumOpts(f)].map(o => button(o.id, o.id === on, `${tile(o.id)}<span>${esc(o.label)}</span>`)).join('');
         },
         spot: (rec, path, f, value) => {
@@ -133,7 +133,8 @@ ATH.bookFields = function (app) {
         });
         app.loadThumbs($('#editor'));
     }
-    const preview = '<div class="book-prev"><div data-book-prev></div></div>';
+    const arrow = (way, label, d) => `<button type="button" data-book-turn="${way}" title="${label}" aria-label="${label}" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg></button>`;
+    const preview = `<div class="book-prev">${arrow(-1, 'Previous pages', 'm15 5-7 7 7 7')}<div data-book-prev></div>${arrow(1, 'Next pages', 'm9 5 7 7-7 7')}<p data-book-count aria-live="polite"></p></div>`;
     let timer, turnOf = 0, shownId = null;
     async function drawBook() {
         const stage = $('[data-book-prev]'), rec = record();
@@ -144,10 +145,15 @@ ATH.bookFields = function (app) {
         const size = () => { box.style.setProperty('--k', stage.clientWidth / BOOK_W); };
         size();
         const book = BP.open(next, JSON.parse(JSON.stringify(rec)), {
-            text: t => app.text(BP.withImages(t)) || '<p>The pages of this copy are blank.</p>', url: thumbUrl, keepAt: turnOf, onpage: n => { if (stage.latest === mine) turnOf = n; }, missing: true,
+            text: t => app.text(BP.withImages(t)) || '<p>The pages of this copy are blank.</p>', url: thumbUrl, keepAt: turnOf, onpage: (n, of) => {
+                if (stage.latest !== mine) return;
+                turnOf = n; $('[data-book-count]').textContent = `Double page ${n + 1} of ${of}`;
+                $('[data-book-turn="-1"]').disabled = !n; $('[data-book-turn="1"]').disabled = n >= of - 1;
+            }, missing: true,
         });
         await book.ready;
         if (stage.latest !== mine) { box.remove(); return; }
+        stage.turn = book.turn;
         [...stage.children].forEach(c => c !== box && c.remove());
         box.classList.remove('is-waiting');
         stage.watch?.disconnect(); stage.watch = new ResizeObserver(size); stage.watch.observe(stage);
@@ -155,21 +161,23 @@ ATH.bookFields = function (app) {
     // path: what changed; the book opens where it shows
     function redraw(delay = 0, path = []) {
         if (!$('[data-book-field],[data-book-prev]')) return;
-        if (/^(title|exlibris|endpaper)/.test(path[0])) turnOf = 0;
-        if (/^page(Caps|Initial|CapColour)/.test(path[0])) turnOf = record().exlibris || record().endpaper ? 1 : 0;
+        if (/^(title|exlibris|end)/.test(path[0])) turnOf = 0;
+        if (/^page(Caps|Initial|CapColour)/.test(path[0])) turnOf = BP.hasEnd(record()) ? 1 : 0;
         if (path[0] === 'stamps') turnOf = { first: 1, last: 1e4 }[getAt(record(), [...path.slice(0, 2), 'place'])] || 0;
         fill();
         clearTimeout(timer); timer = setTimeout(drawBook, delay);
     }
 
     document.addEventListener('click', e => {
-        const b = e.target.closest('[data-book-field] [data-set]'), ink = e.target.closest('[data-ink]'), tool = e.target.closest('[data-initials]');
+        const b = e.target.closest('[data-book-field] [data-set]'), ink = e.target.closest('[data-ink]'), tool = e.target.closest('[data-initials]'), leaf = e.target.closest('[data-book-turn]');
+        if (leaf) { $('[data-book-prev]').turn?.(+leaf.dataset.bookTurn); return; }
         if (ink) { const t = document.getElementById(ink.dataset.inkFor); t.value = ink.dataset.ink; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
         if (tool) { tools[tool.dataset.initials](); return; }
         if (!b) return;
         const box = b.closest('[data-book-field]'), path = JSON.parse(box.dataset.fieldPath), v = b.dataset.set;
         setAt(record(), path, !v ? undefined : box.dataset.bookField === 'initial' ? JSON.parse(v) : v);
-        edited(path[0] === 'pageCaps');   // (the initials show only with illuminated caps)
+        if (path[0] === 'endPattern' && !v) setAt(record(), ['endpaper'], undefined);
+        edited(/^(pageCaps|endPattern)$/.test(path[0]));   // (the initials show only with illuminated caps, the colours with an endpaper)
         redraw(150, path);
     });
     document.addEventListener('change', async e => {

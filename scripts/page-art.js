@@ -1,9 +1,9 @@
 /* The drawings of an open book's pages (scripts/book-pages.js), made from a seed: the same book
    always gets the same stains. Needs book-art.js and scroll-shapes.js.
      PAPERS, WEAR       [name, paper, ink, second colour, rulings]; the damage a page can have
-     wear, marble       canvas paintings (data URLs): the damage over a page, a marbled endpaper
+     wear               a canvas painting (data URL): the damage over a page
      border, ornament, initial, stamp   SVG
-   Look: styles/book-pages.css. */
+   The endpapers and the plates of the title pages are in page-plates.js. Look: styles/book-pages.css. */
 window.Athenaeum = window.Athenaeum || {};
 (function (ATH) {
 const { rng, H, N, F, hex, mix, S } = ATH.bookArt.kit;
@@ -36,18 +36,6 @@ function wear(kind, w, h, seed, paper, flip) {
       if(D<0){col=[13,9,8];al=1}else if(D<9){col=mix([18,10,6],[64,34,16],D/9);al=.97}else{al=Math.max(al,.93*Math.exp(-(D-9)/17));al=Math.max(al,.4*Math.exp(-(D-9)/60));col=mix([44,22,10],[120,72,28],S(0,60,D))}}
     if(kind==='clawed'){for(let k=0;k<4;k++){const u=a+b*.42-w*.38-k*46-(F(b/40,k,s,2)-.5)*16,t=(b-h*.1-k*12)/(h*.66);if(t>0&&t<1){const W=7*Math.sin(Math.PI*t)**.6*(.7+f*.6);const D=Math.abs(u)-W;if(D<0){col=under;al=u>W-2.5?1:.96;if(u<-W+3)col=mix(under,[20,12,8],.6)}else if(D<2){col=[252,244,226];al=.75}}}}
     d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=Math.min(1,al)*255}
-  x.putImageData(im,0,0);return c.toDataURL('image/webp',.9)}
-
-/* ---------- Marbled endpapers ---------- */
-const MARBLES = {
-    red: ['Red and blue', ['#6f2b27', '#24404f', '#b8965a', '#33282a', '#8d4a38', '#3f5a55', '#cbb485']], blue: ['Blue', ['#1f3350', '#c9bfa0', '#2f5674', '#16202f', '#7d93a0', '#8a6a3a']],
-    green: ['Green', ['#24402f', '#c8b98a', '#4b6a4a', '#17241d', '#8a7a3e', '#6f2f2a']], brown: ['Brown', ['#4a2f20', '#c9ab78', '#7a5232', '#241710', '#96653c', '#d8c69c']],
-    violet: ['Violet', ['#3a2550', '#c2a86a', '#5d3f78', '#1a1224', '#8a6f9c', '#2f4460']], black: ['Black and gold', ['#17151a', '#a98a4a', '#2c2830', '#0c0b0e', '#5b4a2a', '#3a3440']],
-};
-function marble(w, h, seed, pal) {
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data,s=rng(seed)()*999|0,P=pal.map(hex);
-  for(let b=0;b<h;b++)for(let a=0;a<w;a++){const comb=Math.abs(((a/21+.18*F(a/40,b/40,s,2))%1)-.5)*2,v=b/13+comb*2.1+F(a/80,b/80,s+3,3)*4+F(a/14,b/14,s+6,2)*.5,q=((v%P.length)+P.length)%P.length,k=Math.floor(q),t=q-k,edge=S(.0,.07,t);
-    const col=mix(mix(P[k],P[(k+P.length-1)%P.length],1-edge),[255,246,220],t>.05&&t<.09?.35:0),g=(H(a,b,s)-.5)*12;const i=(b*w+a)*4;for(let z=0;z<3;z++)d[i+z]=col[z]+g;d[i+3]=255}
   x.putImageData(im,0,0);return c.toDataURL('image/webp',.9)}
 
 /* ---------- Borders, ornaments, initials ---------- */
@@ -88,8 +76,8 @@ function stamp({ top = '', bottom = '', line1 = '', line2 = '', colour, shape })
 const f1 = v => +v.toFixed(1);
 
 ATH.pageArt = {
-    PAPERS, MARBLES, ORNAMENTS, isDark, rulings, border, ornament, initial, stamp,
+    PAPERS, ORNAMENTS, isDark, rulings, border, ornament, initial, stamp,
     wear: (...a) => kept(a.join(), () => wear(...a)),
-    marble: (w, h, seed, id) => kept(['m', w, h, seed, id].join(), () => marble(w, h, seed, (MARBLES[id] || MARBLES.red)[1])),
+    kept,
 };
 })(window.Athenaeum);

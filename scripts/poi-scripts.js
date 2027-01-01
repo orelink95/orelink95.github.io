@@ -74,9 +74,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /* ---------- Hero ---------- */
     const roles = [inst && instKind.label, tavern && 'Tavern & Lodging', pit && 'Fighting Pit', den && 'Gambling Den', shop && M.shopKind(store, shop).label, bench && 'Alchemist', temple && 'Temple', seer && 'Seer'].filter(Boolean);
+    // A large picture fills the header, a small one stands beside the name (poi.header decides otherwise).
     // No picture: the name takes the whole width
-    if (poi.image) { $('poi-image').src = poi.image; $('poi-image').alt = poi.name; }
-    else { $('poi-image').parentElement.remove(); document.querySelector('.poi-hero').classList.add('poi-hero--plain'); }
+    const WIDE_FROM = 1280;     // px
+    const hero = document.querySelector('.poi-hero'), picture = $('poi-image');
+    const sized = !poi.image ? Promise.resolve(false) : new Promise(done => {
+        const wide = () => { const on = poi.header ? poi.header === 'wide' : picture.naturalWidth >= WIDE_FROM; hero.classList.toggle('poi-hero--wide', on); done(on); };
+        hero.classList.toggle('poi-hero--wide', poi.header !== 'beside');       // until its size is known
+        picture.addEventListener('load', wide, { once: true });
+        picture.addEventListener('error', wide, { once: true });
+        picture.src = poi.image;
+        picture.alt = poi.name;
+        picture.style.objectPosition = poi.imageFocus || '';
+    });
+    if (!poi.image) { picture.parentElement.remove(); hero.classList.add('poi-hero--plain'); }
     // Roles (institution, tavern, shop, temple) name the place; otherwise the label set by hand,
     // else the danger / featured flags. Nothing to say = "Point of interest".
     const typeLabel = String(poi.typeLabel || '').trim();
@@ -162,33 +173,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     const heardAll = tavern ? M.rumoursHeard(store, poi, 'all') : [];
     const postedAll = M.notices(store, poi.id, 'all');
     const foretold = seer ? D.prophecies(store, poi.id) : [];
-    let campaign = 'all';
+    let campaign = 'all', room = null;
     const withCampaigns = M.campaignsWith(store, [...heardAll, ...postedAll, ...foretold]);
     if (Athenaeum.personae && withCampaigns.campaigns.length) {
         const campaigns = store.all('campaign');
         campaign = Athenaeum.personae.choose(store, { campaigns });
         Athenaeum.personae.picker($('poi-campaign'), {
             campaigns, value: campaign,
-            onChange: value => { campaign = value; renderRumours(); renderBoard(); renderReading(); },
+            onChange: value => { campaign = value; if (room) room.render(); renderBoard(); renderReading(); },
         });
         $('poi-campaign-fact').hidden = $('poi-campaign').classList.contains('hidden');
     }
 
     /* ---------- Tabs ---------- */
     const tabs = [];
-    if (instMaps.length) tabs.push({ id: 'map', label: 'Map', icon: 'map' });
-    if (places.length) tabs.push({ id: 'places', label: 'Locations', icon: 'meeting_room' });
-    if (hasRoster) tabs.push({ id: 'people', label: 'People', icon: 'groups' });
-    if (tavern) tabs.push({ id: 'fare', label: 'Fare', icon: 'restaurant' });
-    if (shop) tabs.push({ id: 'wares', label: 'Wares', icon: 'storefront' });
-    if (bench) tabs.push({ id: 'bench', label: 'Workbench', icon: 'science' });
-    if (temple) tabs.push({ id: 'shrine', label: 'Shrine', icon: 'brightness_7' });
-    if (seer && D.practices(store, poi).length) tabs.push({ id: 'readings', label: 'Readings', icon: 'visibility' });
-    if (tavern && M.drawLimit(poi) > 0 && heardAll.length) tabs.push({ id: 'rumours', label: 'Rumours', icon: 'record_voice_over' });
-    if (pit) tabs.push({ id: 'pit', label: 'The Pit', icon: 'sports_mma' });
+    if (instMaps.length) tabs.push({ id: 'map', label: 'Map' });
+    if (places.length) tabs.push({ id: 'places', label: 'Locations' });
+    if (hasRoster) tabs.push({ id: 'people', label: 'People' });
+    if (tavern) tabs.push({ id: 'fare', label: 'Fare' });
+    if (shop) tabs.push({ id: 'wares', label: 'Wares' });
+    if (bench) tabs.push({ id: 'bench', label: 'Workbench' });
+    if (temple) tabs.push({ id: 'shrine', label: 'Shrine' });
+    if (seer && D.practices(store, poi).length) tabs.push({ id: 'readings', label: 'Readings' });
+    if (tavern && M.drawLimit(poi) > 0 && heardAll.length) tabs.push({ id: 'rumours', label: 'Rumours' });
+    if (pit) tabs.push({ id: 'pit', label: 'The Pit' });
     const games = T.tableOf(poi) && Athenaeum.games ? Athenaeum.games.gameNames(store, poi) : [];
-    if (games.length) tabs.push({ id: 'games', label: 'Games', icon: 'casino' });
-    if (postedAll.length) tabs.push({ id: 'board', label: 'Board', icon: 'push_pin' });
+    if (games.length) tabs.push({ id: 'games', label: 'Games' });
+    if (postedAll.length) tabs.push({ id: 'board', label: 'Board' });
 
     /* ---------- The sessions set here: under the lore, or in the column the tabs leave empty ---------- */
     const seen = Athenaeum.appearsIn.fill($('poi-sessions'), store, [poi, ...store.descendants(poi, 'poi')].map(p => p.id));
@@ -221,9 +232,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /* Fare */
     if (tavern) {
-        showKeepers('poi-tavern-keepers', tavern, 'Behind the bar');
-        $('poi-menu').innerHTML = priceList(T.buildMenu(store, poi, code));
-        $('poi-folio').textContent = T.folioLabel(code, poi.id);
+        const bar = (tavern.keepers || []).map(k => store.get(k)).filter(Boolean).map(npc => `<a href="${store.url(npc)}">${esc(npc.name)}</a>`);
+        Athenaeum.menuCard.mount($('poi-menu'), Athenaeum.menuCard.look(store, poi), {
+            cats: T.buildMenu(store, poi, code),
+            keepers: bar.length ? `Behind the bar: ${bar.join(', ')}` : '',
+            folio: T.folioLabel(code, poi.id),
+        });
         let services = T.buildServices(store, poi);
         // The gaming table is a (paid) service of the house; with games ticked, its line links to the Games tab.
         // A tavern with games but without the catalogue service gets the line anyway.
@@ -356,19 +370,32 @@ document.addEventListener('DOMContentLoaded', async () => {
         $('poi-rites').innerHTML = rites.length ? priceList(rites) : '';
     }
 
+    const practiceOffer = (p, i) => `
+        <label class="poi-offer">
+            <input type="radio" name="practice" value="${esc(p.id)}"${i ? '' : ' checked'}>
+            <span class="poi-item-line">
+                <span class="poi-item-name">${esc(p.name)}</span>
+                <span class="poi-leader" aria-hidden="true"></span>
+                <span class="poi-item-price">${esc(p.priceLabel)}${p.unit ? ` <span class="poi-unit">${esc(p.unit)}</span>` : ''}</span>
+            </span>
+            ${p.desc ? `<span class="poi-item-desc">${esc(p.desc)}</span>` : ''}
+        </label>`;
     /* Readings: choose a practice (and a spread), then today's reading opens in the dialog */
     const dialog = $('fortune-dialog'), dialogBody = $('fortune-body'), zoom = $('fortune-zoom');
     function renderReading() {
         if (!tabs.some(t => t.id === 'readings')) return;
         const box = $('poi-reading');
         const today = D.current(store, poi, campaign);
+        const offered = D.practices(store, poi).filter(p => D.ready(store, p));
+        const choice = !today && offered.length > 1;
+        // The prices: a list to read, or the choice itself when there are several practices
+        const prices = D.priceList(store, poi);
+        $('poi-practices').innerHTML = choice ? '' : priceList(prices);
         if (today) {
             const cast = today.method === 'cast';
             const faces = cast ? D.readOf(today) : [];
-            const fan = today.method === 'omen'
-                ? F.omen(today.omen, { tag: 'div', faceDown: !today.turned.has(0) })
-                : cast
-                    ? (today.thrown && faces.length ? faces.slice(0, 5) : today.slots.slice(0, 3)).map(s => F.piece(s.piece, today.set, { faceDown: !today.thrown || !s.up, reversed: s.reversed, shape: s.shape, cls: 'poi-reading-done__piece' })).join('')
+            const fan = today.method === 'omen' ? (today.turned.has(0) ? F.sign(today.omen) : '')
+                : cast ? (today.thrown ? faces.slice(0, 5).map(s => F.piece(s.piece, today.set, { reversed: s.reversed, shape: s.shape })).join('') : '')
                     : today.slots.map((s, i) => F.card(s.card, today.deck, { tag: 'div', faceDown: !today.turned.has(i), reversed: s.reversed })).join('');
             const total = today.method === 'omen' ? 1 : cast ? (today.thrown ? faces.length : Infinity) : today.slots.length;
             box.innerHTML = `
@@ -381,28 +408,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </button>
                     <p class="poi-blessing__note">The seer will read for you again tomorrow.</p>
                 </div>`;
-            $('poi-reading-open').addEventListener('click', openReading);
+            F.paint(box);
+            $('poi-reading-open').addEventListener('click', () => openReading());
             return;
         }
-        const offered = D.practices(store, poi).filter(p => D.ready(store, p));
         const fated = D.pendingProphecies(store, poi, campaign).length > 0;
         if (!offered.length && !fated) { box.innerHTML = '<p class="poi-muted poi-center">The seer is not reading today.</p>'; return; }
         box.innerHTML = `
             <div class="poi-reading-ask">
                 <p class="poi-prayer__lede">Cross the seer’s palm, ask your question, and see what answers.</p>
-                <div class="poi-reading-ask__fields">
-                    ${offered.length > 1 ? `<span class="poi-reading-ask__field">
-                        <label class="poi-prayer__label" for="poi-practice">Practice</label>
-                        <select id="poi-practice" class="poi-select">${offered.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
-                    </span>` : ''}
-                    <span id="poi-spread-field" class="poi-reading-ask__field"></span>
-                </div>
+                ${choice ? `<fieldset class="poi-offers" aria-label="Choose a practice">
+                    ${prices[0].items.filter(p => offered.some(o => o.id === p.id)).map(practiceOffer).join('')}
+                </fieldset>` : ''}
+                <span id="poi-spread-field" class="poi-reading-ask__field"></span>
                 <p id="poi-spread-desc" class="poi-reading-ask__spread-desc" hidden></p>
                 <button type="button" id="poi-seek" class="poi-button">
                     <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span> Seek a reading
                 </button>
             </div>`;
-        const practiceId = () => ($('poi-practice') ? $('poi-practice').value : (offered[0] || {}).id);
+        const practiceId = () => (choice ? box.querySelector('[name="practice"]:checked').value : (offered[0] || {}).id);
         // The spreads of the chosen practice (cards only); one spread = no choice to make
         function spreadField() {
             const practice = offered.find(p => p.id === practiceId());
@@ -414,71 +438,80 @@ document.addEventListener('DOMContentLoaded', async () => {
             $('poi-spread-field').hidden = spreads.length < 2;
             const describe = () => {
                 const sp = spreads.find(x => x.id === ($('poi-spread') ? $('poi-spread').value : '')) || spreads[0];
-                $('poi-spread-desc').textContent = (sp && sp.desc) || (practice && practice.desc) || '';
+                $('poi-spread-desc').textContent = (sp && sp.desc) || '';
                 $('poi-spread-desc').hidden = !$('poi-spread-desc').textContent;
             };
             describe();
             if ($('poi-spread')) $('poi-spread').addEventListener('change', describe);
         }
         spreadField();
-        if ($('poi-practice')) $('poi-practice').addEventListener('change', spreadField);
+        if (choice) box.querySelector('.poi-offers').addEventListener('change', spreadField);
         $('poi-seek').addEventListener('click', () => {
             const view = D.draw(store, poi, campaign, practiceId(), $('poi-spread') ? $('poi-spread').value : '');
             renderReading();
-            if (view) openReading();
+            if (view) openReading(true);
         });
     }
 
-    // The dialog: turning a card flips it, then its meaning is added under the spread
-    let settle = null;
-    function drawDialog(fresh, more = {}) {
+    /* The dialog. The table is laid once; then only the words change (F.words) and the
+       cards or pieces are marked (F.mark): state = the one being read, or the seer speaking */
+    const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let state = {}, settle = null;
+    function lay(more = {}) {
         const view = D.current(store, poi, campaign);
-        if (!view) { if (dialog.open) dialog.close(); return; }
-        dialogBody.innerHTML = F.reading(view, { fresh, ...more });
-        const added = fresh != null && document.getElementById(`fread-meaning-${fresh}`);
-        if (added) added.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        dialogBody.innerHTML = F.reading(view, { ...state, ...more });
+        F.mark(dialogBody, view, state);
+        F.paint(dialogBody);
     }
-    function openReading() {
-        if (!D.current(store, poi, campaign)) return;
-        drawDialog();
+    function tell() {
+        const view = D.current(store, poi, campaign), box = dialogBody.querySelector('.seer-words');
+        if (!view) { dialog.close(); return; }
+        const inside = box.contains(document.activeElement);
+        box.firstElementChild.innerHTML = F.words(view, state);
+        box.scrollTop = 0;
+        if (inside) box.focus();   // the button that was pressed is gone
+        F.mark(dialogBody, view, state);
+    }
+    function openReading(dealt) {
+        const view = D.current(store, poi, campaign);
+        if (!view) return;
+        state = { speak: true };   // once everything is read, it opens on what the seer said
+        $('fortune-title').textContent = view.practice.name;
         zoom.hidden = true;
         if (!dialog.open) dialog.showModal();
+        lay({ throwing: dealt && view.method === 'cards' });
     }
     if (seer && dialog) {
         dialog.addEventListener('click', e => {
-            // A click on the backdrop (outside the dialog's box) closes it too
-            const r = dialog.getBoundingClientRect();
-            const outside = e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
-            if (e.target.closest('[data-close]') || outside) { dialog.close(); return; }
+            if (e.target.closest('[data-close]')) { dialog.close(); return; }
             if (e.target.closest('#fortune-zoom')) { zoom.hidden = true; return; }
-            // A cast: the player throws the pieces (once), then reads the faces one by one
-            if (e.target.closest('[data-throw]')) {
-                D.throwCast(poi, campaign);
-                drawDialog(null, { throwing: !matchMedia('(prefers-reduced-motion: reduce)').matches });
-                return;
-            }
-            const btn = e.target.closest('[data-turn]');
-            if (!btn) return;
-            const i = Number(btn.dataset.turn);
             const view = D.current(store, poi, campaign);
-            if (!view) return;
-            if (view.method === 'cast') {
-                const fresh = !view.turned.has(i);
-                if (fresh) D.turn(poi, campaign, i);
-                drawDialog(fresh ? i : null, { chosen: i });
-                if (!fresh) { const m = document.getElementById(`fread-meaning-${i}`); if (m) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+            if (!view) { dialog.close(); return; }
+            const act = name => e.target.closest(`[data-${name}]`);
+            if (act('speak')) { state = { speak: true }; tell(); return; }
+            if (act('look')) { state = { chosen: Number(act('look').dataset.look) }; tell(); return; }
+            // The player throws the pieces (once): the purse empties, and they fly out of it
+            if (act('throw')) {
+                D.throwCast(poi, campaign);
+                state = {};
+                lay({ throwing: true });
+                dialogBody.querySelector('button.seer-piece')?.focus({ preventScroll: true });
                 return;
             }
-            if (!view.turned.has(i)) {
-                D.turn(poi, campaign, i);
-                btn.classList.remove('is-down');          // the flip plays on the card in place
-                clearTimeout(settle);
-                settle = setTimeout(() => drawDialog(i), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700);
-            } else if (view.method === 'cards') {
-                const s = view.slots[i];
-                zoom.innerHTML = F.card(s.card, view.deck, { tag: 'div', reversed: s.reversed });
+            const btn = act('turn');
+            if (!btn) return;
+            const i = Number(btn.dataset.turn), fresh = !view.turned.has(i);
+            if (fresh) D.turn(poi, campaign, i);
+            if (view.method === 'omen') { lay({ throwing: true }); return; }
+            if (!fresh && view.method === 'cards' && state.chosen === i) {
+                zoom.innerHTML = F.card(view.slots[i].card, view.deck, { tag: 'div', reversed: view.slots[i].reversed });
                 zoom.hidden = false;
+                return;
             }
+            state = { chosen: i };
+            clearTimeout(settle);
+            btn.classList.remove('is-down');   // a card turns over first
+            settle = setTimeout(tell, fresh && view.method === 'cards' && !still() ? 450 : 0);
         });
         // Esc closes the big card first
         dialog.addEventListener('cancel', e => { if (!zoom.hidden) { e.preventDefault(); zoom.hidden = true; } });
@@ -487,35 +520,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (seer) {
         showKeepers('poi-seer-keepers', seer, 'Reading the signs');
         if (seer.title) $('poi-readings-heading').textContent = seer.title;
-        const prices = D.priceList(store, poi);
-        $('poi-practices').innerHTML = prices.length ? priceList(prices) : '';
-    }
-
-    /* Rumours: buy a round, hear one more */
-    const rumourHtml = (r, fresh) => `
-        <blockquote class="poi-rumour${fresh ? ' poi-refresh' : ''}">
-            <p>${store.autolink(esc(r.text), { exclude: poi.id })}</p>
-            ${r.source ? `<footer>— ${esc(r.source)}</footer>` : ''}
-        </blockquote>`;
-    function renderRumours(freshId) {
-        if (!tabs.some(t => t.id === 'rumours')) return;
-        const state = M.rumours(store, poi, code, campaign);
-        const left = state.left;
-        const button = left
-            ? `<button type="button" id="poi-round" class="poi-button">
-                   <span class="material-symbols-outlined" aria-hidden="true">sports_bar</span> Buy the room a round
-               </button>
-               <p class="poi-rumours__left">${left} more round${left === 1 ? '' : 's'} worth buying tonight</p>`
-            : `<p class="poi-rumours__left">${state.total ? 'The room has told you all it will tonight. Come back another night.' : 'Nothing worth repeating tonight.'}</p>`;
-        $('poi-rumours').innerHTML = `
-            ${state.drawn.length ? '' : '<p class="poi-muted poi-center">Tongues loosen with drink.</p>'}
-            <div class="poi-rumours__list">${state.drawn.map(r => rumourHtml(r, r.id === freshId)).join('')}</div>
-            <div class="poi-rumours__action">${button}</div>`;
-        const btn = $('poi-round');
-        if (btn) btn.addEventListener('click', () => {
-            const next = M.drawRumour(store, poi, code, campaign);
-            renderRumours(next.fresh && next.fresh.id);
-        });
     }
 
     /* Board */
@@ -741,7 +745,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             </section>`).join('');
     }
 
-    renderRumours();
     renderBoard();
     renderReading();
     if (games.length) Athenaeum.games.mountTable($('poi-games'), store, poi);
@@ -754,11 +757,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const strip = $('poi-tabs');
     strip.innerHTML = tabs.map(t => `
         <button type="button" role="tab" id="tabbtn-${t.id}" class="poi-tab" data-tab="${t.id}" aria-controls="tab-${t.id}" aria-selected="false" tabindex="-1">
-            <span class="poi-tab__icon material-symbols-outlined" aria-hidden="true">${t.icon}</span>
-            <span class="poi-tab__label">${t.label}</span>
+            ${t.label}
         </button>`).join('');
     strip.hidden = tabs.length < 2;
-    $('poi-ledger').classList.toggle('poi-ledger--tabbed', tabs.length > 1);
+    // Plain on the page (whose look may have a texture), filled once it sticks
+    const stick = () => strip.classList.toggle('is-stuck', strip.getBoundingClientRect().top <= parseFloat(getComputedStyle(strip).top) + 1);
+    window.addEventListener('scroll', stick, { passive: true });
+    stick();
 
     function show(tabId, { focus = false, updateHash = true } = {}) {
         if (!tabs.some(t => t.id === tabId)) tabId = tabs[0].id;
@@ -771,6 +776,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             $(`tab-${t.id}`).hidden = !on;
             if (on && focus) btn.focus();
         }
+        // The menu and the rumours have a look of their own, without the card round them
+        $('poi-ledger').classList.toggle('poi-ledger--bare', ['fare', 'rumours'].includes(tabId));
+        if (room) room.show(tabId === 'rumours');
         // The map is built once its tab is visible, and measured again each time it comes back
         if (tabId === 'map') { if (atlas) atlas.refit(); else atlas = mountMap(); }
         if (updateHash && tabs.length > 1) history.replaceState(history.state, '', `${location.pathname.split('/').pop()}${location.search}#${tabId}`);
@@ -794,5 +802,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('poi-ledger').hidden = false;        // before show(): the map needs a visible box
     // A link to another tab of this page (…#people) only changes the hash
     window.addEventListener('hashchange', () => show(location.hash.slice(1), { updateHash: false }));
+    // Rumours are told in the picture of the header, once its shape is known
+    if (tabs.some(t => t.id === 'rumours')) sized.then(wide => {
+        room = Athenaeum.tavernRoom.mount({ panel: $('poi-rumours'), header: wide ? hero : null, store, poi, code, campaign: () => campaign });
+        room.show(!$('tab-rumours').hidden);
+    });
     show(location.hash.slice(1) || (params.get('spot') && instMaps.length ? 'map' : ''), { updateHash: false });
 });

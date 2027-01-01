@@ -371,6 +371,33 @@
         "bath",
         "stabling",
         "laundry"
+      ],
+      "patrons": [
+        {
+          "name": "The barkeep",
+          "x": 71,
+          "y": 33
+        },
+        {
+          "name": "An old man by the fire",
+          "x": 77.5,
+          "y": 48
+        },
+        {
+          "name": "A traveller at the counter",
+          "x": 65.5,
+          "y": 33
+        },
+        {
+          "name": "A farmhand at the long table",
+          "x": 30,
+          "y": 42
+        },
+        {
+          "name": "The barmaid",
+          "x": 38.5,
+          "y": 42
+        }
       ]
     },
     "gaming": {
@@ -426,11 +453,34 @@
           "price": 17,
           "unit": "per night"
         }
+      ],
+      "patrons": [
+        {
+          "name": "A hooded ranger",
+          "x": 72,
+          "y": 36
+        },
+        {
+          "name": "A red-bearded dwarf",
+          "x": 68,
+          "y": 49
+        },
+        {
+          "name": "An elf with a temper",
+          "x": 83,
+          "y": 38
+        },
+        {
+          "name": "A woman in a brown hood",
+          "x": 38,
+          "y": 48
+        }
       ]
     },
     "gaming": {
       "games": [
-        "crown-and-dagger"
+        "crown-and-dagger",
+        "smugglers-run"
       ]
     }
   },
@@ -439,7 +489,7 @@
     "name": "The Rusty Anchor",
     "parent": "the_docks",
     "body": "This squat, two-story structure is a masterpiece of neglect: its timbers are bowed and blackened by brine, the plaster is peeling in long, desaturated strips, and the windows are so encrusted with salt grime they appear opaque.\n\nA single, salt-stained lantern flickers weakly above the main entrance, casting long, nervous shadows across the uneven, muddy cobblestones. The inn’s sign, creaking precariously on rusted hinges, depicts a cracked ceramic flagon, its once-bright colors faded to murky greys and browns. Below it, the words “ALE & LODGING” are barely legible.\n\nThere are no inviting smells here, only the sharp tang of low-tide mud, old fish, and stale smoke. Figures bundled in heavy, oil-stained cloaks loiter in the deepest shadows near the door, their faces obscured, eyeing any newcomer with quiet suspicion. The air is thick with the low, muffled murmur of hushed conversations and the rhythmic, hollow slap of water against the rotting pilings of the docks nearby. If The Gilded Goldfinch is a warm embrace, The Rusty Anchor is a cold, indifferent stare.",
-    "image": "images/pois/rusty-anchor.jpg",
+    "image": "images/pois/rusty-anchor-inn.jpg",
     "map": {
       "x": 611,
       "y": 638,
@@ -447,7 +497,7 @@
     },
     "tavern": {
       "tier": "modest",
-      "hours": "11 am - 1 am",
+      "hours": "12 pm - 4 am",
       "picks": {
         "drinks": 3,
         "meals": 3,
@@ -464,13 +514,56 @@
       "services": [
         "bath",
         "room-common"
+      ],
+      "card": {
+        "material": "parchment",
+        "lettering": "chalk",
+        "title": "Ales and eats"
+      },
+      "patrons": [
+        {
+          "name": "A knight off duty",
+          "x": 5,
+          "y": 63
+        },
+        {
+          "name": "A hunter losing at cards",
+          "x": 57,
+          "y": 71
+        },
+        {
+          "name": "The old man with the good hand",
+          "x": 32,
+          "y": 61
+        },
+        {
+          "name": "The lute player",
+          "x": 94,
+          "y": 66
+        },
+        {
+          "name": "The barmaid",
+          "x": 40,
+          "y": 56
+        }
       ]
     },
     "gaming": {
       "games": [
         "knucklebones",
-        "crown-and-dagger"
-      ]
+        "crown-and-dagger",
+        "smugglers-run"
+      ],
+      "wealth": "worn",
+      "cloth": "#696259"
+    },
+    "divination": {
+      "practices": [
+        "bone-casting"
+      ],
+      "tier": "poor",
+      "clothColour": "#415871",
+      "ringColour": "#000000"
     }
   },
   {

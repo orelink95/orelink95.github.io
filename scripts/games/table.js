@@ -9,15 +9,22 @@
    A game is a file in scripts/games/ that calls
        Athenaeum.games.register({
            id: 'liars-dice',            // = its id in the tavernGame enum
-           kind: 'dice',                // 'dice' (default) or 'cards'
            blurb: 'One line for the picker',
            rules: '<p>…</p>',           // shown under "How to play"
            opponents: 3,                // bots it needs
-           mount(el, ctx) {}            // draws the game into el; returns { destroy() }
+           mount(ctx) {}                // starts the game; returns { render(), act(data), destroy() }
        });
-   ctx = { you, opponents: [seat…], onEnd(result, info), esc, dice, bank, coin, purseHtml(i) }
-   (purseHtml(i) = regular i's purse, to show next to their name; '' when nothing is at stake)
-   seat = { name, avatar, initial, npc, purse }   result = 'win' | 'loss' | 'draw'
+   The table fills the window (sit(), below): the regulars' seats round it, the cloth drawn by
+   scripts/games/stage.js, and one line of text with the controls at the foot of the screen.
+   ctx = { opponents: [seat…], stage, seats(list), say(text), controls(html), pot(x, y), onEnd(result, info),
+           bank, coin, esc }
+       stage       what lies on the table: stage.sync([…]), stage.roll(key, value)… (stage.js)
+       seats       [{ note, on, out }] in the order of ctx.opponents: the line under each name, whose turn
+                   it is, who has left the hand
+       pot(x, y)   the coins of the pot as items for stage.sync, heaped round x, y
+       render()    draws everything again from the game's state (also called when the window changes shape)
+       act(data)   a button of the controls or of the table was pressed: its data-* attributes
+   seat = { name, avatar, emblem, npc, purse }   result = 'win' | 'loss' | 'draw'
    info = { share, winners }
        share    on a draw, how many players (you included) split the pot
        winners  indexes (in ctx.opponents) of the regulars who take or share the pot;
@@ -55,46 +62,12 @@
     const TALLY_KEY = 'athenaeum.games';
 
     /* ---------- dice ---------- */
-    const PIPS = { 1: [5], 2: [3, 7], 3: [3, 5, 7], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+    const PIPS = { 1: [[0, 0]], 2: [[1, -1], [-1, 1]], 3: [[1, -1], [0, 0], [-1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
     const WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six'];
     const roll = () => 1 + Math.floor(Math.random() * 6);
-    // One die: a 3 x 3 grid of pips. value 0 = hidden (cup side).
-    function dieHtml(value, { cls = '', label = true } = {}) {
-        if (!value) return `<span class="die die--hidden ${cls}" aria-label="hidden die"></span>`;
-        const on = PIPS[value];
-        return `<span class="die die--${value} ${cls}" ${label ? `role="img" aria-label="${WORDS[value]}"` : 'aria-hidden="true"'}>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i${on.includes(i) ? ' class="on"' : ''}></i>`).join('')}</span>`;
-    }
-    // Tumbles a die element through random faces, then lands on `value`
-    function tumble(el, value, ms = 450) {
-        return new Promise(resolve => {
-            if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (el) el.outerHTML = dieHtml(value); resolve(); return; }
-            el.classList.add('is-rolling');
-            const t = setInterval(() => {
-                const face = roll();
-                el.className = `die die--${face} is-rolling`;
-                el.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<i${PIPS[face].includes(i) ? ' class="on"' : ''}></i>`).join('');
-            }, 70);
-            setTimeout(() => { clearInterval(t); el.outerHTML = dieHtml(value, { cls: 'is-landed' }); resolve(); }, ms);
-        });
-    }
-    ATH.dice = { roll, html: dieHtml, tumble, WORDS };
-
-    /* ---------- mini-cards for the game picker ---------- */
-    const PICK_SUITS = [
-        { sym: '♠', cls: 'ink' },
-        { sym: '♥', cls: 'crimson' },
-        { sym: '♦', cls: 'crimson' },
-        { sym: '♣', cls: 'ink' },
-    ];
-    const PICK_RANKS = ['A', 'K', 'Q', 'J', '10'];
-    function pickCardsHtml() {
-        const s1 = PICK_SUITS[Math.floor(Math.random() * PICK_SUITS.length)];
-        const s2 = PICK_SUITS[(PICK_SUITS.indexOf(s1) + 1 + Math.floor(Math.random() * 3)) % PICK_SUITS.length];
-        const r1 = PICK_RANKS[Math.floor(Math.random() * PICK_RANKS.length)];
-        const r2 = PICK_RANKS[Math.floor(Math.random() * PICK_RANKS.length)];
-        return `<span class="gt-pick__card gt-pick__card--${s1.cls}"><b>${r1}</b><i>${s1.sym}</i></span>` +
-            `<span class="gt-pick__card gt-pick__card--${s2.cls}"><b>${r2}</b><i>${s2.sym}</i></span>`;
-    }
+    // The face of a die, flat (bids and controls; the dice on the table are rendered: stage.js)
+    const faceHtml = v => `<svg class="gt-face" viewBox="-12 -12 24 24" role="img" aria-label="${WORDS[v]}"><rect x="-11" y="-11" width="22" height="22" rx="4.5"/>${PIPS[v].map(([x, y]) => `<circle cx="${x * 5.4}" cy="${y * 5.4}" r="2.25"/>`).join('')}</svg>`;
+    ATH.dice = { roll, face: faceHtml, WORDS };
 
     /* ---------- registry ---------- */
     const games = {
@@ -103,23 +76,18 @@
     };
 
     /* ---------- opponents ---------- */
-    const REGULARS = ['Old Brannoc', 'Mags the Fishwife', 'Tobin Quickfingers', 'Sister Ilse', 'Gerrit One-Ear', 'Wenna', 'Corporal Dask', 'Pell the Tinker', 'Yorra Saltbeard', 'Fenwick'];
+    // Each regular's emblem is on their medallion (images/games/pieces.webp)
+    const REGULARS = { 'Old Brannoc': 'oak', 'Mags the Fishwife': 'fish', 'Tobin Quickfingers': 'key', 'Sister Ilse': 'star', 'Gerrit One-Ear': 'daggers', 'Wenna': 'rose', 'Corporal Dask': 'helm', 'Pell the Tinker': 'kettle', 'Yorra Saltbeard': 'anchor', 'Fenwick': 'acorn' };
     function shuffle(list) {
         const a = [...list];
         for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
         return a;
     }
     function pickOpponents(store, poi, n) {
-        const npcs = shuffle(store.backrefs(poi, 'npc', 'home')).map(npc => ({
-            name: npc.name, avatar: npc.avatar || npc.portrait || '', npc,
-        }));
-        const others = shuffle(REGULARS).map(name => ({ name, avatar: '' }));
-        return [...npcs, ...others].slice(0, n).map(s => ({ ...s, initial: s.name.replace(/^(the|old|sister|corporal)\s+/i, '').charAt(0).toUpperCase() }));
+        const npcs = shuffle(store.backrefs(poi, 'npc', 'home')).map(npc => ({ name: npc.name, avatar: npc.avatar || npc.portrait || '', emblem: 'star', npc }));
+        const others = shuffle(Object.keys(REGULARS)).map(name => ({ name, avatar: '', emblem: REGULARS[name] }));
+        return [...npcs, ...others].slice(0, n);
     }
-    // A seat's portrait: the NPC's picture or a lettered token
-    const avatarHtml = seat => seat.avatar
-        ? `<img class="gt-avatar" src="${esc(seat.avatar)}" alt="">`
-        : `<span class="gt-avatar gt-avatar--letter" aria-hidden="true">${esc(seat.initial || '?')}</span>`;
 
     /* ---------- the purse and the ledger (this browser) ---------- */
     const PURSE_KEY = 'athenaeum.purse', LEDGER_KEY = 'athenaeum.ledger';
@@ -362,320 +330,269 @@
     // "A", "A and B", "A, B and C"
     const andList = list => list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
     const signed = (cp, coin) => `${cp > 0 ? '+' : cp < 0 ? '−' : ''}${coin(Math.abs(cp))}`;
-    const COINS_MAX = 14; // coins drawn in the pot, one per blind
 
-    // Draws the table into `el`: a picker when the tavern has several games, then the game.
+    // The tab: the house's table, its games and the ledger. Picking a game opens the table over the whole window.
     function mountTable(el, store, poi) {
-        const T = ATH.tavern;
-        const coin = T.formatCoin;
+        const T = ATH.tavern, coin = T.formatCoin;
         const ids = ((poi.gaming && poi.gaming.games) || []).filter(id => GAMES.has(id));
         const labels = Object.fromEntries(store.enumOptions('tavernGame').map(o => [o.id, o.label]));
-        const rules = T.gaming(store, poi);   // { houseCut, highTableWins, loanInterest }
-        let current = null;
-        let active = null; // the sitting in progress: { bank, begin, leave }
+        const look = ATH.stage.look(store, poi);
 
-        function picker() {
-            if (current) { current.destroy && current.destroy(); current = null; }
-            active = null;
-            if (ids.length === 1) return play(ids[0]);
+        el.innerHTML = `
+            <div class="gt-tab">
+                <div class="gt-tab__table" aria-hidden="true"></div>
+                <p class="gt-lede">Pull up a stool. The regulars are always up for a game. <span data-purse></span></p>
+                <div class="gt-games"></div>
+                <div class="gt-ledger"></div>
+            </div>`;
+        const $ = sel => el.querySelector(sel);
+        function draw() {
             const ledger = readLedger();
-            const betting = ids.some(id => GAMES.get(id).bet !== false);
-            el.innerHTML = `
-                <p class="gt-lede">Pull up a stool. The regulars are always up for a game.</p>
-                ${betting ? `<p class="gt-purseline"><span class="material-symbols-outlined" aria-hidden="true">savings</span> Your purse: <b>${esc(coin(readPurse(T.startingPurse(store)).cp))}</b></p>` : ''}
-                <div class="gt-picker">${ids.map(id => {
-                const game = GAMES.get(id);
-                const t = tally(id);
-                const row = ledgerRow(ledger.games[id]);
-                const isCards = game.kind === 'cards' || game.icon === 'cards';
-                const iconHtml = isCards
-                    ? `<span class="gt-pick__dice gt-pick__dice--cards" aria-hidden="true">${pickCardsHtml()}</span>`
-                    : `<span class="gt-pick__dice" aria-hidden="true">${dieHtml(roll(), { label: false })}${dieHtml(roll(), { label: false })}</span>`;
+            $('[data-purse]').innerHTML = ids.some(id => GAMES.get(id).bet !== false) ? `Your purse holds <b>${esc(coin(readPurse(T.startingPurse(store)).cp))}</b>.` : '';
+            $('.gt-games').innerHTML = ids.map(id => {
+                const t = tally(id), net = ledgerRow(ledger.games[id]).net;
+                const record = t.win + t.loss + t.draw ? `${t.win} won, ${t.loss} lost${t.draw ? `, ${t.draw} drawn` : ''}${net ? ` (${signed(net, coin)})` : ''}` : '';
                 return `<button type="button" class="gt-pick" data-game="${esc(id)}">
-                        ${iconHtml}
-                        <span class="gt-pick__name">${esc(labels[id] || id)}</span>
-                        <span class="gt-pick__blurb">${esc(game.blurb)}</span>
-                        ${t.win + t.loss + t.draw ? `<span class="gt-pick__tally">Your record: ${t.win} won · ${t.loss} lost${t.draw ? ` · ${t.draw} drawn` : ''}${row.hands ? ` · ${esc(signed(row.net, coin))}` : ''}</span>` : ''}
-                    </button>`;
-            }).join('')}</div>`;
+                    <span class="gt-pick__name">${esc(labels[id] || id)}</span>
+                    <span class="gt-pick__blurb">${esc(GAMES.get(id).blurb)}</span>
+                    ${record ? `<span class="gt-pick__record">${esc(record)}</span>` : ''}
+                </button>`;
+            }).join('');
+            $('.gt-ledger').innerHTML = ledgerHtml(ledger, poi, labels, coin);
         }
-
-        function play(id) {
-            const game = GAMES.get(id);
-            const name = labels[id] || id;
-            const opponents = pickOpponents(store, poi, game.opponents || 1);
-            // Someone to take the stool of a regular who is cleaned out
-            const replace = () => {
-                const seated = new Set(opponents.map(o => o.name));
-                return pickOpponents(store, poi, 99).find(s => !seated.has(s.name)) || null;
-            };
-            el.innerHTML = `
-                <div class="gt-head">
-                    ${ids.length > 1 ? '<button type="button" class="gt-back" data-back><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span> Games</button>' : ''}
-                    <h4 class="gt-title">${esc(name)}</h4>
-                    <span class="gt-tally" data-tally></span>
-                </div>
-                <div class="gt-leave" data-leave role="alertdialog" aria-labelledby="gt-leave-text" hidden>
-                    <p id="gt-leave-text" data-leave-text></p>
-                    <button type="button" class="gt-link" data-leave-no>Keep playing</button>
-                    <button type="button" class="gt-link gt-link--danger" data-leave-yes>Leave the table</button>
-                </div>
-                <div class="gt-bank" data-bank hidden>
-                    <div class="gt-bank__row">
-                        <span class="gt-bank__item"><span class="material-symbols-outlined" aria-hidden="true">savings</span><span class="gt-bank__label">Purse</span><b data-purse></b></span>
-                        <span class="gt-bank__item gt-bank__item--debt" data-debt-wrap hidden><span class="gt-bank__label">Owed to the house</span><b data-debt></b></span>
-                        <button type="button" class="gt-bank__refill" data-refill hidden></button>
-                    </div>
-                    <p class="gt-bank__news" data-news role="status"></p>
-                    <div class="gt-bank__stakes" data-stakes role="group" aria-label="Stakes" hidden></div>
-                    <p class="gt-bank__hint" data-hint role="status"></p>
-                </div>
-                <div class="gt-pot" data-pot hidden>
-                    <div class="gt-pot__plate">
-                        <div class="gt-pot__pile" data-pile aria-hidden="true"></div>
-                        <div class="gt-pot__amount"><span class="gt-bank__label" data-pot-label>Pot</span><b data-pot-amount></b></div>
-                    </div>
-                    <div class="gt-sum" data-sum role="status"></div>
-                </div>
-                <div class="gt-game" data-game-root></div>
-                <details class="gt-rules"><summary>How to play</summary>${game.rules}</details>
-                <details class="gt-rules gt-ledger" data-ledger hidden><summary>Your ledger</summary><div data-ledger-body></div></details>`;
-            const $ = sel => el.querySelector(sel);
-            const showTally = () => {
-                const t = tally(id);
-                $('[data-tally]').textContent = t.win + t.loss + t.draw ? `${t.win}–${t.loss}${t.draw ? `–${t.draw}` : ''}` : '';
-            };
-            showTally();
-            const root = $('[data-game-root]');
-            const bet = game.bet === false ? null : { raises: 0, ...(game.bet || {}) };
-            let seated = false;
-            let hint = '';      // why the stakes last tapped can't be picked
-
-            const bank = makeBank(bet ? {
-                start: T.startingPurse(store), options: T.stakes(store, poi), opponents, replace,
-                cut: rules.houseCut, interest: rules.loanInterest, highWins: rules.highTableWins, maxRaises: bet.raises,
-                tavern: poi.id, game: id, gameName: name, coin, notify: kind => drawBar(kind),
-            } : { betting: false });
-
-            /* The purse bar is built once and then only updated, so focus and the live regions survive */
-            if (bank.options) {
-                $('[data-stakes]').innerHTML = bank.options.map(o =>
-                    `<button type="button" class="gt-stake" data-stake="${esc(o.id)}"><span>${esc(o.label)}</span><small>${esc(coin(o.blind))}</small></button>`).join('') +
-                    '<button type="button" class="gt-stake gt-stake--free" data-stake="friendly"><span>For fun</span><small>no coin</small></button>';
-            }
-            function drawBar(kind) {
-                if (!bank.options) return;
-                $('[data-bank]').hidden = false;
-                $('[data-purse]').textContent = coin(bank.balance);
-                $('[data-debt-wrap]').hidden = !bank.debt;
-                $('[data-debt]').textContent = coin(bank.debt);
-                const refill = $('[data-refill]');
-                refill.hidden = !bank.canRefill;
-                refill.textContent = bank.interest > 0 ? `Borrow ${coin(bank.start)} from the house` : 'Fresh purse';
-                refill.title = bank.interest > 0 ? `You will owe ${coin(bank.owed)}. Half of every win goes to the house until it is repaid.` : '';
-                const news = bank.takeEvents();
-                if (news.length) $('[data-news]').textContent = news.join(' ');
-                else if (kind === 'ante' || kind === 'stakes') $('[data-news]').textContent = '';
-
-                // Stakes: the one in play, and why the others can't be picked
-                $('[data-stakes]').hidden = !seated;
-                if (kind !== 'why') hint = '';
-                el.querySelectorAll('[data-stake]').forEach(b => {
-                    const o = bank.options.find(x => x.id === b.dataset.stake);
-                    const on = o ? bank.enabled && bank.stake.id === o.id : !bank.enabled;
-                    const why = on ? '' : o ? bank.whyNot(o) : bank.live ? 'Stakes are fixed until this hand is settled.' : '';
-                    b.classList.toggle('is-on', on);
-                    b.classList.toggle('is-off', !!why);
-                    b.setAttribute('aria-pressed', on);
-                    b.setAttribute('aria-disabled', !!why);
-                    b.dataset.why = why;
-                    b.title = why || (o ? `Blind ${coin(o.blind)} per seat` : 'Nothing at stake');
-                });
-                $('[data-hint]').textContent = seated ? hint || (bank.live && bank.enabled ? 'Stakes are fixed until this hand is settled.' : '') : '';
-
-                if (!seated) drawGate();
-                else drawPot(kind);
-            }
-
-            /* The pot on the table: a pile of coins (one per blind), the amount, and how the last hand went */
-            const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-            let potTimer = 0;
-            function pile(n, { from = 'top' } = {}) {
-                const box = $('[data-pile]');
-                n = Math.min(COINS_MAX, Math.max(0, n));
-                while (box.children.length > n) box.lastChild.remove();
-                for (let i = box.children.length; i < n; i++) {
-                    const c = document.createElement('i');
-                    // Your coin comes up from your side of the table, the regulars' from theirs
-                    c.className = `gt-coin gt-coin--in-${from === 'mixed' ? (i === 0 ? 'bottom' : 'top') : from}`;
-                    c.style.setProperty('--i', i);
-                    box.appendChild(c);
-                }
-            }
-            function drawPot(kind) {
-                const pot = $('[data-pot]');
-                pot.hidden = !bank.enabled;
-                if (!bank.enabled) return;
-                if (kind === 'ante' || kind === 'stakes') $('[data-sum]').innerHTML = '';
-                clearTimeout(potTimer);
-                const box = $('[data-pile]');
-                box.className = 'gt-pot__pile';
-                const amount = bank.live ? bank.pot : bank.carry;
-                const coins = Math.ceil(amount / bank.blind);
-                // Between hands the plate only shows when coin was left on the table; the summary stays
-                el.querySelector('.gt-pot__plate').hidden = !amount && kind !== 'settle';
-                pot.hidden = !amount && !$('[data-sum]').innerHTML.trim() && kind !== 'settle';
-                $('[data-pot-label]').textContent = bank.live ? 'Pot' : bank.carry ? 'Left on the table' : 'Pot';
-                $('[data-pot-amount]').textContent = coin(amount);
-                if (kind === 'settle' && bank.last && !bank.last.unclaimed && !still() && box.children.length) {
-                    // The pot slides to whoever took it, then what is left on the table (if anything) is drawn
-                    const l = bank.last;
-                    box.classList.add(l.result === 'win' ? 'is-won' : l.result === 'draw' ? 'is-split' : 'is-lost');
-                    potTimer = setTimeout(() => {
-                        box.className = 'gt-pot__pile'; box.innerHTML = ''; pile(coins, { from: 'none' });
-                        el.querySelector('.gt-pot__plate').hidden = !amount;
-                    }, 520);
-                } else pile(coins, { from: still() ? 'none' : kind === 'ante' ? 'mixed' : kind === 'raise' ? 'mixed' : 'none' });
-                if (kind === 'raise' && !still()) { // the first new coin of a raise is yours
-                    const fresh = box.querySelectorAll('.gt-coin--in-top, .gt-coin--in-bottom');
-                    if (fresh.length) fresh[0].className = 'gt-coin gt-coin--in-bottom';
-                }
-                if (kind === 'settle' && bank.last) drawSummary(bank.last);
-            }
-            function drawSummary(l) {
-                const head = l.unclaimed ? 'Nobody takes the pot' : l.result === 'win' ? 'You take the pot' : l.result === 'draw' ? 'The pot is split' : 'You lose your stake';
-                const tone = l.net > 0 ? 'win' : l.net < 0 ? 'loss' : 'even';
-                const rows = [
-                    ['Your stake', coin(l.staked)],
-                    ['Pot', coin(l.pot)],
-                    l.cut ? ['House cut', coin(l.cut)] : null,
-                    l.result !== 'loss' ? ['Your take', coin(l.won)] : null,
-                    l.repaid ? ['To the house loan', coin(l.repaid)] : null,
-                    l.left ? ['Left on the table', coin(l.left)] : null,
-                ].filter(Boolean);
-                $('[data-sum]').innerHTML = `
-                    <strong class="gt-sum__head gt-sum__head--${tone}">${esc(head)}</strong>
-                    <dl class="gt-sum__rows">${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
-                        <div class="gt-sum__net gt-sum__net--${tone}"><dt>Net</dt><dd>${esc(l.net ? signed(l.net, coin) : 'even')}</dd></div></dl>`;
-            }
-
-            // The stakes screen, shown in place of the game until the player sits down
-            function drawGate() {
-                const tier = (poi.gaming && poi.gaming.tier) || (poi.tavern && poi.tavern.tier) ? T.tableTier(store, poi) : null;
-                const house = [
-                    tier && tier.mult !== 1 ? `This is a ${esc(tier.label.toLowerCase())} house, so the blinds are ×${tier.mult}.` : '',
-                    bank.cut ? `The house keeps ${bank.cut}% of every pot.` : '',
-                ].filter(Boolean).join(' ');
-                root.innerHTML = `
-                    <div class="gt-gate">
-                        <p class="gt-lede">Name your stakes. Every seat puts the blind in the pot each hand, and the winner takes it. ${house}</p>
-                        <div class="gt-picker">${bank.options.map(o => {
-                    const why = bank.whyNot(o);
-                    const risk = bank.maxRaises ? `${coin(o.blind)} a hand, up to ${coin(o.blind * (1 + bank.maxRaises))} if you raise` : `${coin(o.blind)} a hand`;
-                    return `
-                            <button type="button" class="gt-pick gt-sit" data-sit="${esc(o.id)}" ${why ? 'disabled' : ''}>
-                                <span class="gt-pick__name">${esc(o.label)}</span>
-                                <span class="gt-pick__blurb">Blind ${esc(coin(o.blind))}</span>
-                                <span class="gt-pick__tally">You risk ${esc(risk)}</span>
-                                <span class="gt-pick__tally">${bank.seats} seats · opening pot ${esc(coin(o.blind * bank.seats))}</span>
-                                ${why ? `<span class="gt-pick__why">${esc(why)}</span>` : `<span class="gt-pick__tally">Your purse covers ${Math.floor(bank.balance / o.blind)} hand${Math.floor(bank.balance / o.blind) === 1 ? '' : 's'}</span>`}
-                            </button>`;
-                }).join('')}
-                        </div>
-                        ${bank.broke ? `<p class="gt-gate__note">Your purse can’t cover the lowest blind.${bank.canRefill && bank.interest > 0 ? ` The house will lend you ${esc(coin(bank.start))}, to be repaid ${esc(coin(bank.owed))} out of your wins.` : ''}</p>` : ''}
-                        <p class="gt-gate__free"><button type="button" class="gt-link" data-sit="friendly">Play for fun, no coin at stake</button></p>
-                    </div>`;
-            }
-
-            // The ledger: how the staked hands went, in this house and everywhere
-            function drawLedger() {
-                if (!bank.options) return;
-                const l = readLedger(), here = ledgerRow(l.taverns[poi.id]);
-                const all = Object.values(l.taverns).map(ledgerRow).reduce((a, r) => ({ hands: a.hands + r.hands, wins: a.wins + r.wins, net: a.net + r.net, best: Math.max(a.best, r.best) }), ledgerRow());
-                $('[data-ledger]').hidden = !all.hands;
-                const line = (label, r) => `<tr><th scope="row">${esc(label)}</th><td>${r.hands}</td><td>${r.wins}</td><td>${esc(r.best ? coin(r.best) : '–')}</td><td class="gt-ledger__net--${r.net > 0 ? 'win' : r.net < 0 ? 'loss' : 'even'}">${esc(r.net ? signed(r.net, coin) : 'even')}</td></tr>`;
-                $('[data-ledger-body]').innerHTML = `
-                    <table class="gt-ledger__table">
-                        <thead><tr><th scope="col">Staked hands</th><th scope="col">Played</th><th scope="col">Won</th><th scope="col">Best pot</th><th scope="col">Net</th></tr></thead>
-                        <tbody>
-                            ${line('In this house', here)}
-                            ${Object.entries(l.games).filter(([g]) => labels[g]).map(([g, r]) => line(labels[g], ledgerRow(r))).join('')}
-                            ${line('At every table', all)}
-                        </tbody>
-                    </table>
-                    ${l.peak ? `<p class="gt-ledger__peak">Fattest your purse has been: <b>${esc(coin(l.peak))}</b></p>` : ''}`;
-            }
-
-            function begin() {
-                if (seated) return;
-                seated = true;
-                drawBar('stakes');
-                root.innerHTML = '';
-                current = game.mount(root, {
-                    you: { name: 'You', initial: '★', isYou: true },
-                    opponents, esc, dice: ATH.dice, avatarHtml, bank, coin,
-                    // A regular's purse, for the game to show next to their name ('' when nothing is at stake)
-                    purseHtml: i => bank.enabled && opponents[i] && Number.isFinite(opponents[i].purse)
-                        ? `<span class="gt-purse" title="${esc(opponents[i].name)}’s purse"><i class="gt-coin gt-coin--tiny" aria-hidden="true"></i>${esc(coin(opponents[i].purse))}</span>` : '',
-                    // Once per hand: a second call for the same hand is ignored
-                    onEnd(result, info) {
-                        if (bank.anted && !bank.live) return;
-                        tally(id, result);
-                        bank.settle(result, info || {});
-                        showTally();
-                        drawLedger();
-                    },
-                });
-            }
-            // Walking away from a live hand leaves your stake in the pot: asked in the page, not in a browser dialog
-            function leave(sure) {
-                const box = $('[data-leave]');
-                if (bank.live && bank.enabled && !sure) {
-                    $('[data-leave-text]').textContent = `Leave the table? Your ${coin(bank.staked)} stays in the pot.`;
-                    box.hidden = false;
-                    $('[data-leave-no]').focus();
-                    return;
-                }
-                bank.abandon();
-                picker();
-            }
-            active = { bank, begin, leave, why(text) { hint = text; drawBar('why'); } };
-
-            drawLedger();
-            // A game with nothing at stake starts at once; otherwise the player names their stakes first
-            if (!bank.options) return begin();
-            drawBar();
-        }
-
         el.addEventListener('click', e => {
             const pick = e.target.closest('[data-game]');
-            if (pick && el.contains(pick) && !e.target.closest('[data-game-root]')) return play(pick.dataset.game);
-            if (!active) return;
-            if (e.target.closest('[data-back]')) return active.leave(false);
-            if (e.target.closest('[data-leave-yes]')) return active.leave(true);
-            if (e.target.closest('[data-leave-no]')) {
-                el.querySelector('[data-leave]').hidden = true;
-                const back = el.querySelector('[data-back]');
-                if (back) back.focus();
-                return;
-            }
-            const sit = e.target.closest('[data-sit]');
-            if (sit && el.contains(sit) && !sit.disabled) { if (active.bank.choose(sit.dataset.sit)) active.begin(); return; }
-            const stake = e.target.closest('[data-stake]');
-            if (stake && el.contains(stake)) {
-                // Stakes that can't be picked stay focusable, and say why when tapped
-                if (stake.getAttribute('aria-disabled') === 'true') active.why(stake.dataset.why);
-                else active.bank.choose(stake.dataset.stake);
-                return;
-            }
-            if (e.target.closest('[data-refill]')) active.bank.refill();
+            if (pick) sit(store, poi, pick.dataset.game, labels[pick.dataset.game] || pick.dataset.game, look).then(() => { draw(); $(`[data-game="${pick.dataset.game}"]`).focus(); });
         });
-        // Closing or reloading the page mid-hand forfeits the stake: the browser asks first
-        root.addEventListener('beforeunload', e => {
-            if (active && active.bank.live && active.bank.enabled) { e.preventDefault(); e.returnValue = ''; }
+        draw();
+        // The picture of the table is only fetched when the tab is opened
+        new IntersectionObserver((seen, watch) => {
+            if (!seen.some(s => s.isIntersecting)) return;
+            watch.disconnect();
+            ATH.stage.paint(`table-${look.wealth}-wide`, look, 1200).then(picture => $('.gt-tab__table').replaceChildren(picture));
+        }).observe($('.gt-tab__table'));
+    }
+
+    // How the staked hands went, in this house and everywhere ('' before the first one)
+    function ledgerHtml(l, poi, labels, coin) {
+        const all = Object.values(l.taverns).map(ledgerRow).reduce((a, r) => ({ hands: a.hands + r.hands, wins: a.wins + r.wins, net: a.net + r.net, best: Math.max(a.best, r.best) }), ledgerRow());
+        if (!all.hands) return '';
+        const line = (label, r) => `<tr><th scope="row">${esc(label)}</th><td>${r.hands}</td><td>${r.wins}</td><td>${esc(r.best ? coin(r.best) : '–')}</td><td>${esc(r.net ? signed(r.net, coin) : 'even')}</td></tr>`;
+        return `<details><summary>Your ledger</summary>
+            <table>
+                <thead><tr><th scope="col">Staked hands</th><th scope="col">Played</th><th scope="col">Won</th><th scope="col">Best pot</th><th scope="col">Net</th></tr></thead>
+                <tbody>
+                    ${line('In this house', ledgerRow(l.taverns[poi.id]))}
+                    ${Object.entries(l.games).filter(([g]) => labels[g]).map(([g, r]) => line(labels[g], ledgerRow(r))).join('')}
+                    ${line('At every table', all)}
+                </tbody>
+            </table>
+            ${l.peak ? `<p>The fattest your purse has been: ${esc(coin(l.peak))}</p>` : ''}</details>`;
+    }
+
+    /* ---------- a sitting: the table over the whole window ---------- */
+    /* Where the regulars sit (px of the table's picture, the medallion's centre and width) */
+    const SEATS = {
+        wide: { 1: [[720, 74, 136]], 2: [[150, 192, 150], [1290, 192, 150]], 3: [[150, 192, 150], [720, 74, 136], [1290, 192, 150]] },
+        tall: { 1: [[195, 4, 88]], 2: [[72, 14, 88], [318, 14, 88]], 3: [[66, 14, 88], [195, 2, 88], [324, 14, 88]] },
+    };
+    // An amount as coins, in pieces enough to make a heap: 100 cp = a gold and nine silvers…
+    function heap(cp) {
+        const n = { gold: Math.floor(cp / 100), silver: Math.floor(cp % 100 / 10), copper: cp % 10 };
+        const count = () => n.gold + n.silver + n.copper;
+        while (count() < 8 && (n.silver || n.gold)) {
+            if (n.silver) { n.silver--; n.copper += 10; } else { n.gold--; n.silver += 10; }
+        }
+        return ['copper', 'silver', 'gold'].flatMap(k => Array(n[k]).fill(k)).slice(-30);
+    }
+    const STACKS = [[-0.9, 0.1], [0.1, 0.55], [1.1, 0.2], [-0.35, -0.45], [0.65, -0.5], [1.75, -0.3]];
+
+    // On a phone there is only room for the name itself: "Corporal Dask" -> "Dask", "Mags the Fishwife" -> "Mags"
+    const shortName = name => name.replace(/^(the|old|sister|brother|corporal|captain|master|mother|father|lady|lord)\s+/i, '').split(' ')[0];
+
+    async function sit(store, poi, id, name, look) {
+        const T = ATH.tavern, coin = T.formatCoin, game = GAMES.get(id);
+        const rules = T.gaming(store, poi);   // { houseCut, highTableWins, loanInterest }
+        const opponents = pickOpponents(store, poi, game.opponents || 1);
+        // Someone to take the stool of a regular who is cleaned out
+        const replace = () => {
+            const seated = new Set(opponents.map(o => o.name));
+            return pickOpponents(store, poi, 99).find(s => !seated.has(s.name)) || null;
+        };
+        const bank = makeBank(game.bet === false ? { betting: false } : {
+            start: T.startingPurse(store), options: T.stakes(store, poi), opponents, replace,
+            cut: rules.houseCut, interest: rules.loanInterest, highWins: rules.highTableWins, maxRaises: (game.bet || {}).raises || 0,
+            tavern: poi.id, game: id, gameName: name, coin, notify,
         });
-        if (ids.length) picker();
-        else el.innerHTML = '<p class="gt-lede">The gaming table is empty tonight.</p>';
+
+        const room = document.createElement('dialog');
+        room.className = 'gt-hall';
+        room.setAttribute('aria-label', name);
+        room.innerHTML = `
+            <div class="gt-room" ${poi.image ? `style="background-image:url('${esc(encodeURI(poi.image).replace(/'/g, '%27'))}')"` : ''}></div>
+            <header class="gt-head">
+                <h2>${esc(name)}</h2>
+                <p data-purse></p>
+                <button type="button" class="gt-quiet" data-do="rules">How to play</button>
+                <button type="button" class="gt-quiet" data-do="leave">Leave<span> the table</span></button>
+            </header>
+            <div class="gt-stage"></div>
+            <footer class="gt-foot">
+                <p class="gt-say" role="status"></p>
+                <p class="gt-news" role="status"></p>
+                <div class="gt-controls"></div>
+            </footer>
+            <div class="gt-note" hidden></div>`;
+        document.body.append(room);
+        const $ = sel => room.querySelector(sel);
+        room.showModal();
+        document.documentElement.classList.add('is-gaming');
+
+        let current = null, news = [], summary = '', stage = null, pots = 0;
+        const say = text => { $('.gt-say').textContent = text; };
+        const controls = html => {
+            // Redrawn at every move: whoever plays with the keyboard keeps their place
+            const had = document.activeElement && document.activeElement.closest('.gt-controls') ? document.activeElement.dataset : null;
+            $('.gt-controls').innerHTML = html;
+            if (!had) return;
+            const same = [...$('.gt-controls').querySelectorAll('button')].find(b => JSON.stringify(b.dataset) === JSON.stringify(had));
+            (same && !same.disabled ? same : $('.gt-controls button:not(:disabled)') || room).focus();
+        };
+
+        function notify(kind) {
+            news = kind === 'settle' ? news : bank.takeEvents();
+            if (kind !== 'settle') summary = '';
+            drawHead();
+        }
+        function drawHead() {
+            $('[data-purse]').innerHTML = bank.options ? `${bank.enabled ? `<i>${esc(bank.stake.label)}.</i> ` : ''}Your purse: <b>${esc(coin(bank.balance))}</b>${bank.debt ? `, and you owe the house ${esc(coin(bank.debt))}` : ''}` : '';
+            $('.gt-news').textContent = [summary, ...news].filter(Boolean).join(' ');
+        }
+        // The regulars, each behind their medallion; `list` = what the game says of them
+        let seatInfo = [];
+        function seats(list = seatInfo) {
+            seatInfo = list;
+            const places = SEATS[stage.view][opponents.length];
+            let box = $('.gt-seats');
+            if (!box) { box = document.createElement('div'); box.className = 'gt-seats'; $('.gs').append(box); }
+            box.innerHTML = opponents.map((o, i) => {
+                const [x, y, w] = places[i], s = list[i] || {};
+                const note = [bank.enabled && Number.isFinite(o.purse) ? coin(o.purse) : '', s.note].filter(Boolean).join(' · ');
+                return `<div class="gt-seat${s.on ? ' is-on' : ''}${s.out ? ' is-out' : ''}" style="left:${x}px;top:${y}px;--w:${w}px">
+                    <span class="gt-seat__medal">${o.avatar ? `<img src="${esc(o.avatar)}" alt="">` : `<i data-emblem="${o.emblem}"></i>`}</span>
+                    <span class="gt-seat__plate"><b>${esc(stage.view === 'tall' ? shortName(o.name) : o.name)}</b><span>${esc(note) || '&nbsp;'}</span></span>
+                </div>`;
+            }).join('');
+            box.querySelectorAll('[data-emblem]').forEach(i => stage.emblem(i, `m-${i.dataset.emblem}`));
+        }
+        // The pot, heaped round (x, y); new coins come from the players
+        function pot(x, y, { s = stage.view === 'tall' ? 1.35 : 1, label = [2.6, 0] } = {}) {
+            const amount = bank.live ? bank.pot : bank.carry;
+            if (!amount) return [];
+            const list = heap(amount).map((kind, i) => {
+                const [dx, dy] = STACKS[i % STACKS.length], level = Math.floor(i / STACKS.length), side = i % (bank.seats || 1);
+                return {
+                    key: `coin-${pots}-${i}`, piece: `c-${kind}${i % 2}`, s, z: 0.05 + level * 0.087 * s,
+                    x: x + dx * s + ((i * 37) % 7 - 3) * 0.011, y: y + dy * s + ((i * 53) % 7 - 3) * 0.011,
+                    from: side ? [[-7, 4], [0, 8], [7, 4]][side - 1] : [0, -6],
+                };
+            });
+            return [...list, { key: 'pot', html: `${esc(coin(amount))} ${bank.live ? 'in the pot' : 'left on the table'}`, cls: 'gt-pot', x: x + label[0] * s, y: y + label[1] }];
+        }
+
+        /* The stakes are named at the table, in place of the controls */
+        function gate() {
+            if (current) { current.destroy(); current = null; }
+            summary = '';
+            stage.sync(pot(0, 1));
+            seats([]);
+            if (!bank.options) return begin();
+            const tier = T.tableTier(store, poi);
+            say('Name your stakes.');
+            news = [...bank.takeEvents(), `Every seat puts the blind in the pot, and the winner takes it.${tier.mult !== 1 ? ` This is a ${tier.label.toLowerCase()} house: the blinds are ×${tier.mult}.` : ''}${bank.cut ? ` The house keeps ${bank.cut}% of every pot.` : ''}`,
+                bank.canRefill && bank.interest ? `Your purse can’t cover the lowest blind. A loan of ${coin(bank.start)} costs ${coin(bank.owed)}, taken from your wins.` : ''];
+            drawHead();
+            controls(`${bank.options.map(o => {
+                const why = bank.whyNot(o);
+                return `<button type="button" class="gt-button" data-sit="${esc(o.id)}" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${esc(o.label)} <small>${esc(coin(o.blind))}</small></button>`;
+            }).join('')}
+                ${bank.canRefill ? `<button type="button" class="gt-button" data-do="borrow">${bank.interest ? `Borrow ${esc(coin(bank.start))}` : 'Take a fresh purse'}</button>` : ''}
+                <button type="button" class="gt-quiet" data-sit="friendly">Play for fun</button>`);
+        }
+        function begin() {
+            news = [];
+            current = {};
+            drawHead();
+            current = game.mount({
+                opponents, stage, seats, say, pot, esc, bank, coin, dice: ATH.dice,
+                controls: html => controls(html + (bank.options && !bank.live ? '<button type="button" class="gt-quiet" data-do="stakes">Change the stakes</button>' : '')),
+                // Once per hand: a second call for the same hand is ignored
+                onEnd(result, info = {}) {
+                    if (bank.anted && !bank.live) return;
+                    const taken = bank.pot;
+                    tally(id, result);
+                    bank.settle(result, info);
+                    const l = bank.last;
+                    if (!l || !taken) return;
+                    const to = result === 'win' ? [0, -7] : result === 'draw' ? [0, 1] : { 1: [[0, 8]], 2: [[-7, 5], [7, 5]], 3: [[-7, 5], [0, 8], [7, 5]] }[opponents.length][(info.winners || [])[0]];
+                    if (to && !l.unclaimed) { stage.sweep('coin-', ...to); pots++; }
+                    summary = l.unclaimed ? `Your stake was ${coin(l.staked)}.` : [
+                        `The pot was ${coin(l.pot)}${l.cut ? `, less ${coin(l.cut)} for the house` : ''}.`,
+                        result === 'loss' ? `You lose ${coin(l.staked)}.` : `You take ${coin(l.won)}${l.net ? ` (${signed(l.net, coin)})` : ''}.`,
+                        l.repaid ? `${coin(l.repaid)} goes to your loan.` : '', l.left ? `${coin(l.left)} stays on the table.` : ''].filter(Boolean).join(' ');
+                    drawHead();
+                },
+            });
+        }
+
+        /* A sheet of paper over the table: the rules, or the question asked before leaving a live hand */
+        function note(html) {
+            $('.gt-note').innerHTML = `<div class="gt-paper">${html}</div>`;
+            $('.gt-note').hidden = false;
+            $('.gt-paper button').focus();
+        }
+        const closeNote = () => { $('.gt-note').hidden = true; };
+
+        return new Promise(done => {
+            const close = () => {
+                bank.abandon();
+                if (current && current.destroy) current.destroy();
+                if (stage) stage.close();
+                removeEventListener('beforeunload', warn);
+                document.documentElement.classList.remove('is-gaming');
+                room.close();
+                room.remove();
+                done();
+            };
+            // Walking away from a live hand leaves your stake in the pot
+            const leave = () => bank.live && bank.enabled
+                ? note(`<p>Leave now and your ${esc(coin(bank.staked))} stays in the pot.</p><button type="button" class="gt-button" data-do="stay">Keep playing</button> <button type="button" class="gt-quiet" data-do="go">Leave the table</button>`)
+                : close();
+            const warn = e => { if (bank.live && bank.enabled) { e.preventDefault(); e.returnValue = ''; } };
+            addEventListener('beforeunload', warn);
+            room.addEventListener('cancel', e => { e.preventDefault(); if ($('.gt-note').hidden) leave(); else closeNote(); });
+            room.addEventListener('click', e => {
+                if (e.target.matches('.gt-note')) return closeNote();
+                const b = e.target.closest('button');
+                if (!b || b.disabled) return;
+                const d = b.dataset;
+                if (d.why) { news = [d.why]; return drawHead(); }
+                if (d.sit) { if (bank.choose(d.sit)) begin(); return; }
+                if (!d.do) { if (current && current.act) current.act(d); return; }
+                ({
+                    leave, go: close, stay: closeNote, stakes: gate,
+                    borrow: () => { bank.refill(); gate(); },
+                    rules: () => note(`<h3>${esc(name)}</h3>${game.rules}<button type="button" class="gt-button" data-do="stay">Back to the table</button>`),
+                })[d.do]();
+            });
+            say('The candles are being lit…');
+            ATH.stage.open($('.gt-stage'), look).then(s => {
+                if (!room.isConnected) return s.close();
+                stage = s;
+                stage.onView = () => { seats(); if (current && current.render) current.render(); else gate(); };
+                gate();
+            }).catch(err => { console.error(err); say('The table could not be drawn. Check the connection and try again.'); });
+        });
     }
 
     // Names of the games of a tavern, for its "Gaming table" service line.
@@ -692,5 +609,5 @@
     // The purse, for the other ways of losing it (the fighting pit, scripts/pit.js)
     const purse = { read: readPurse, write: writePurse };
 
-    ATH.games = { ...games, mountTable, gameNames, avatarHtml, noBank: NO_BANK, andList, purse, _test: { makeBank, readLedger } };
+    ATH.games = { ...games, mountTable, gameNames, noBank: NO_BANK, andList, purse, _test: { makeBank, readLedger } };
 })(typeof window !== 'undefined' ? window : globalThis);

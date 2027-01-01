@@ -1,0 +1,220 @@
+/* A tavern's menu (scripts/menu-card.js): the words, over a rendered picture of what they are written on.
+   Everything inside is sized after the card itself, so it reads the same on the page and in the dashboard. */
+.mc {
+    --mc-font: 'IM Fell English', serif;
+    --mc-title: 'IM Fell English SC', serif;
+    --mc-size: 1;
+    position: relative;
+    container-type: inline-size;
+    color: var(--mc-ink);
+}
+
+/* The picture stretches a little: its height goes by planks or by turns of the vine */
+.mc__back,
+.mc__back canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.mc__back canvas {
+    filter: drop-shadow(0 0.6cqi 1.2cqi rgb(0 0 0 / 0.45));
+}
+
+.mc.is-plain .mc__back {
+    background: #201b14;
+}
+
+.mc__text {
+    position: relative;
+    padding: var(--mc-pad);
+    font-family: var(--mc-font);
+    font-size: calc(clamp(0.9375rem, 2.55cqi, 1.25rem) * var(--mc-size));
+    line-height: 1.3;
+}
+
+.mc__title {
+    margin: 0;
+    font-family: var(--mc-title);
+    font-size: 2.1em;
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: center;
+    text-wrap: balance;
+}
+
+.mc__sub {
+    margin: 0.35em 0 0;
+    font-style: italic;
+    text-align: center;
+    opacity: 0.85;
+}
+
+.mc__cats {
+    margin-top: 1.6em;
+}
+
+.mc__cats section {
+    break-inside: avoid;
+    margin-bottom: 1.5em;
+}
+
+.mc .mc__cats h4 {
+    margin: 0 0 0.6em;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid color-mix(in srgb, var(--mc-accent) 45%, transparent);
+    font-family: var(--mc-title);
+    font-size: 1.3em;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--mc-accent);
+}
+
+.mc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mc li + li {
+    margin-top: 0.65em;
+}
+
+.mc__line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+    margin: 0;
+}
+
+.mc__line i {
+    flex: 1;
+    min-width: 1em;
+    border-bottom: 2px dotted color-mix(in srgb, currentColor 45%, transparent);
+    transform: translateY(-0.2em);
+}
+
+.mc__line b {
+    font-weight: inherit;
+    white-space: nowrap;
+}
+
+.mc__desc {
+    margin: 0;
+    font-size: 0.86em;
+    font-style: italic;
+    line-height: 1.25;
+    opacity: 0.8;
+}
+
+.mc__foot {
+    margin: 1em 0 0;
+    font-size: 0.86em;
+    text-align: center;
+}
+
+.mc__foot a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+}
+
+.mc__foot a:hover {
+    color: var(--mc-accent);
+}
+
+@container (min-width: 620px) {
+    .mc__cats {
+        columns: 2;
+        column-gap: 5cqi;
+    }
+}
+
+/* ---------- What it is written on ---------- */
+.mc--slate {
+    --mc-pad: 12cqi 12cqi 14cqi;
+}
+
+/* chalk catches on the grain of the stone */
+.mc--slate .mc__text {
+    filter: url(#mc-chalk);
+}
+
+.mc--parchment {
+    --mc-pad: 12cqi 13cqi 11cqi;
+}
+
+.mc--wood {
+    --mc-pad: 20cqi 19cqi 17cqi;
+}
+
+/* painted letters, a hair above the wood */
+.mc--wood .mc__text {
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.75), 0 0 6px rgb(0 0 0 / 0.35);
+}
+
+.mc--book {
+    --mc-pad: 16cqi 16cqi 15cqi;
+}
+
+.mc--gilt {
+    --mc-pad: 17cqi 11.5cqi 15cqi;
+}
+
+.mc--gilt .mc__cats h4 {
+    border: 0;
+    text-align: center;
+}
+
+/* ---------- Lettering (menuLettering in data/schema.js) ---------- */
+.mc-font--chalk {
+    --mc-font: 'Kalam', cursive;
+    --mc-title: 'Kalam', cursive;
+    --mc-size: 0.93;
+}
+
+.mc.mc-font--chalk :is(.mc__title, .mc__cats h4) {
+    font-weight: 700;
+}
+
+.mc-font--court {
+    --mc-font: 'Cormorant Garamond', serif;
+    --mc-title: 'Cormorant Garamond', serif;
+    --mc-size: 1.08;
+}
+
+.mc-font--court .mc__text {
+    font-weight: 500;
+}
+
+.mc.mc-font--court :is(.mc__title, .mc__cats h4) {
+    font-weight: 600;
+}
+
+.mc-font--sign {
+    --mc-font: 'Almendra', serif;
+    --mc-title: 'Almendra SC', serif;
+}
+
+.mc-font--black {
+    --mc-font: 'IM Fell English', serif;
+    --mc-title: 'Pirata One', serif;
+}
+
+.mc-font--quill {
+    --mc-title: 'Tangerine', cursive;
+}
+
+.mc-font--quill .mc__title {
+    font-size: 3.2em;
+    font-weight: 700;
+    line-height: 0.95;
+}
+
+.mc.mc-font--quill .mc__cats h4 {
+    font-size: 2em;
+    font-weight: 700;
+    line-height: 1;
+}

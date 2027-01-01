@@ -51,12 +51,20 @@
         return lead <= 8 || nerve < 0.25;
     }
 
-    function mount(el, ctx) {
-        const { esc, dice: D, avatarHtml } = ctx;
-        const bank = ctx.bank || ATH.games.noBank;   // the purse and the pot (table.js)
+    /* Where things lie (units of the table, stage.js): the two boards face each other, yours nearer.
+       A column fills from the middle of the table outwards. */
+    const PLACES = {
+        wide: { pitch: 1.25, you: -1.5, bot: 3.25, hand: [3.9, -1.3], theirs: [-3.9, 3.4], pot: [4.4, 1.9], label: [0, -1.1], die: 1 },
+        tall: { pitch: 1.42, you: -2.2, bot: 3.05, hand: [4.05, -0.9], theirs: [4.05, 1.6], pot: [-4.1, 0.3], label: [0, -1.3], die: 1.2, coin: 0.7 },
+    };
+    const RIM = 0.35;       // the top of the boards, where the dice stand out of their squares
+
+    function mount(ctx) {
+        const { esc, dice: D, bank, stage } = ctx;
         const sit = () => ({ ...ctx.opponents[0], care: 0.8 + Math.random() * 1.2 });
         let bot = sit();
-        const S = { you: [[], [], []], bot: [[], [], []], turn: 'you', die: 0, message: '', over: false, landed: null };
+        // Each die keeps its number from the roll to the board, so it can be seen moving there
+        const S = { you: [[], [], []], bot: [[], [], []], ids: { you: [[], [], []], bot: [[], [], []] }, turn: 'you', die: 0, id: 0, message: '', over: false };
         let alive = true;
         const timers = [];
         const later = (fn, ms) => timers.push(setTimeout(() => alive && fn(), ms));
@@ -70,14 +78,16 @@
                 return;
             }
             if (bot.name !== ctx.opponents[0].name) bot = sit();   // a regular who is cleaned out leaves; another sits down
-            S.you = [[], [], []]; S.bot = [[], [], []]; S.over = false; S.landed = null;
+            S.you = [[], [], []]; S.bot = [[], [], []]; S.over = false; S.die = 0;
+            S.ids = { you: [[], [], []], bot: [[], [], []] };
             S.turn = Math.random() < 0.5 ? 'you' : 'bot';
             nextTurn();
         }
         function nextTurn() {
-            S.die = D.roll();
+            S.die = D.roll(); S.id++;
             S.message = S.turn === 'you' ? 'Your roll. Choose a column.' : `${bot.name} rolls…`;
-            render({ rolling: true });
+            render();
+            stage.roll(`die-${S.id}`, S.die);
             if (S.turn === 'bot') later(() => {
                 const c = botColumn(S.bot, S.you, S.die, bot.care);
                 put('bot', c);
@@ -89,9 +99,11 @@
             const v = S.die;
             const { me, them, knocked } = place(mine, theirs, c, v);
             if (who === 'you') { S.you = me; S.bot = them; } else { S.bot = me; S.you = them; }
-            S.landed = { who, c, row: me[c].length - 1 };
+            const ids = S.ids[who][c], facing = S.ids[who === 'you' ? 'bot' : 'you'];
+            facing[c] = facing[c].filter((_, i) => theirs[c][i] !== v);
+            ids.push(S.id);
             const name = who === 'you' ? 'You' : bot.name;
-            S.message = `${name} put${who === 'you' ? '' : 's'} a ${v} in column ${c + 1}${knocked ? ` and knock${who === 'you' ? '' : 's'} out ${knocked} of ${who === 'you' ? `${bot.name}’s` : 'your'} dice!` : '.'}`;
+            S.message = `${name} put${who === 'you' ? '' : 's'} a ${v} in the ${['left', 'middle', 'right'][c]} column${knocked ? ` and knock${who === 'you' ? '' : 's'} out ${knocked} of ${who === 'you' ? `${bot.name}’s` : 'your'} dice!` : '.'}`;
             S.die = 0;
             if (isFull(me)) return finish();
             S.turn = who === 'you' ? 'bot' : 'you';
@@ -124,51 +136,43 @@
         }
 
         /* ---------- drawing ---------- */
-        function board(who) {
-            const cols = S[who];
-            const mine = who === 'you';
-            const canPlay = mine && S.turn === 'you' && S.die && !S.over;
-            return `<div class="kb-board kb-board--${who}">${cols.map((col, c) => {
-                const n = {}; col.forEach(v => { n[v] = (n[v] || 0) + 1; });
-                const slots = Array.from({ length: SIZE }, (_, r) => {
-                    const v = col[r];
-                    if (!v) return '<span class="kb-slot"></span>';
-                    const landed = S.landed && S.landed.who === who && S.landed.c === c && S.landed.row === r;
-                    return `<span class="kb-slot">${D.html(v, { cls: `${n[v] > 1 ? `is-x${n[v]}` : ''}${landed ? ' is-landed' : ''}` })}</span>`;
-                }).join('');
-                const score = `<span class="kb-colscore">${columnScore(col) || ''}</span>`;
-                const full = col.length >= SIZE;
-                return mine
-                    ? `<button type="button" class="kb-col" data-col="${c}" ${canPlay && !full ? '' : 'disabled'} aria-label="Column ${c + 1}, ${columnScore(col)} points${full ? ', full' : ''}">${score}<span class="kb-stack">${slots}</span></button>`
-                    : `<div class="kb-col" aria-label="${esc(bot.name)}’s column ${c + 1}, ${columnScore(col)} points"><span class="kb-stack">${slots}</span>${score}</div>`;
-            }).join('')}</div>`;
-        }
-        function render({ rolling = false } = {}) {
+        function render() {
             if (!alive) return;
-            const you = { ...ctx.you };
-            el.innerHTML = `<div class="kb${S.turn === 'you' && !S.over ? ' is-your-turn' : ''}">
-                <div class="kb-player">${avatarHtml(bot)}<span class="kb-player__name">${esc(bot.name)}</span>${ctx.purseHtml ? ctx.purseHtml(0) : ''}<span class="kb-total">${boardScore(S.bot)}</span></div>
-                ${board('bot')}
-                <div class="kb-mid">
-                    <span class="kb-hand kb-hand--${S.turn}">${S.die ? D.html(S.die, { cls: 'kb-hand__die' }) : '<span class="die die--empty"></span>'}</span>
-                    <p class="kb-message" aria-live="polite">${esc(S.message)}</p>
-                </div>
-                ${board('you')}
-                <div class="kb-player kb-player--you">${avatarHtml(you)}<span class="kb-player__name">You</span>${!S.over && bank.enabled && bank.raises < bank.maxRaises ? `<button type="button" class="poi-button kb-double" data-act="double" ${S.turn === 'you' && S.die && bank.canRaise() ? '' : 'disabled'} title="${esc(S.turn === 'you' && !bank.canRaise() ? bank.raiseWhy() : 'Once a match: add a blind. Your rival matches it or concedes.')}">Double <small>+${esc(ctx.coin(bank.blind))}</small></button>` : ''}<span class="kb-total">${boardScore(S.you)}</span></div>
-                ${S.over ? '<div class="ld-controls ld-controls--end"><button type="button" class="poi-button" data-act="again">Play again</button></div>' : ''}
-            </div>`;
-            if (rolling && S.die) D.tumble(el.querySelector('.kb-hand__die'), S.die);
+            const at = PLACES[stage.view], { pitch } = at, yours = S.turn === 'you' && S.die && !S.over, items = [];
+            for (const who of ['bot', 'you']) {
+                const out = who === 'you' ? -1 : 1;      // the way a column grows
+                items.push({ key: `tray-${who}`, piece: `tray-${stage.view}${who === 'you' ? 0 : 1}`, x: 0, y: at[who], under: true });
+                S[who].forEach((col, c) => {
+                    const x = (c - 1) * pitch, n = v => col.filter(q => q === v).length;
+                    col.forEach((v, r) => items.push({
+                        key: `die-${S.ids[who][c][r]}`, piece: `b-${v}`, x, y: at[who] + out * (r - 1) * pitch, z: RIM, s: pitch / 1.25, cls: n(v) > 1 ? `is-pair is-x${n(v)}` : '',
+                    }));
+                    if (col.length) items.push({ key: `score-${who}-${c}`, html: String(columnScore(col)), x, y: at[who] - pitch * 1.66, z: RIM, cls: 'gt-score' });   // on the near edge of the board
+                    if (who === 'you') items.push({
+                        key: `col-${c}`, order: 2, x, y: at[who], cls: 'gt-column',
+                        flat: `<button type="button" tabindex="-1" data-col="${c}" ${yours && col.length < SIZE ? '' : 'disabled'} aria-label="Column ${c + 1}, ${columnScore(col)} points${col.length < SIZE ? '' : ', full'}"></button>`,
+                    });
+                });
+            }
+            if (S.die) {
+                const [x, y] = S.turn === 'you' ? at.hand : at.theirs;
+                items.push({ key: `die-${S.id}`, piece: `d-${S.die}0`, x, y, s: at.die, from: S.turn === 'you' ? [x + 1, y - 5] : [x, y + 5] });
+            }
+            stage.sync([...items, ...ctx.pot(...at.pot, { s: at.coin, label: at.label })]);
+            ctx.seats([{ note: `${boardScore(S.bot)} points`, on: S.turn === 'bot' && !S.over }]);
+            ctx.say(S.message);
+            ctx.controls(S.over ? '<button type="button" class="gt-button is-main" data-act="again">Play again</button>' : `
+                ${[0, 1, 2].map(c => `<button type="button" class="gt-button" data-col="${c}" ${yours && S.you[c].length < SIZE ? '' : 'disabled'}>${['Left', 'Middle', 'Right'][c]}</button>`).join('')}
+                ${bank.enabled && bank.raises < bank.maxRaises ? `<button type="button" class="gt-button" data-act="double" ${yours && bank.canRaise() ? '' : 'disabled'} title="${esc(yours && !bank.canRaise() ? bank.raiseWhy() : 'Once a match: add a blind. Your rival matches it or concedes.')}">Double <small>${esc(ctx.coin(bank.blind))}</small></button>` : ''}
+                <span class="gt-sum">You have ${boardScore(S.you)}</span>`);
         }
-
-        el.addEventListener('click', e => {
-            const b = e.target.closest('button');
-            if (!b || b.disabled || !el.contains(b)) return;
-            if (b.dataset.col !== undefined && S.turn === 'you' && S.die) put('you', +b.dataset.col);
-            if (b.dataset.act === 'double') double();
-            if (b.dataset.act === 'again') start();
-        });
+        function act({ act, col }) {
+            if (col !== undefined && S.turn === 'you' && S.die && !S.over) put('you', +col);
+            else if (act === 'double') double();
+            else if (act === 'again') start();
+        }
         start();
-        return { destroy() { alive = false; timers.forEach(clearTimeout); } };
+        return { render, act, destroy() { alive = false; timers.forEach(clearTimeout); } };
     }
 
     ATH.games.register({

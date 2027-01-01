@@ -112,8 +112,8 @@
     // Short code-derived label, so the table can check everyone sees the same menu.
     function folioLabel(code, poiId) {
         code = normaliseCode(code);
-        if (!code) return 'House Bill of Fare';
-        return `Bill of Fare · Folio ${hash(`folio|${code}|${poiId}`) % 900 + 100}`;
+        if (!code) return '';
+        return `Folio ${hash(`folio|${code}|${poiId}`) % 900 + 100}`;
     }
 
     /* ---------- gaming stakes (scripts/games/table.js and the dashboard) ---------- */

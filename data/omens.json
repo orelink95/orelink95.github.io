@@ -1,9 +1,122 @@
 [
   {
-    "id": "omen-path",
-    "name": "Lost Path",
+    "id": "omen-leviathan",
+    "name": "The Leviathan",
     "practice": "star-reading",
-    "text": "A constellation is crossed by a shooting star and a new star line appears.",
-    "meaning": "At a crossroads ahead, you'll find answers along an unexpected path."
+    "stars": "M1 30L9 23L22 14L39 15L53 25L65 39L78 43L88 34L94 23M88 34L96 45M9 23L25 29L40 31L51 41L65 39",
+    "text": "It lies along the whole of the southern sky, and its back is the last thing to set.",
+    "meaning": "Something old and very large is moving beneath your plans. It does not know you are there, and that is your only advantage.",
+    "counsel": "Make no splash.",
+    "tone": "dark"
+  },
+  {
+    "id": "omen-path",
+    "name": "The Lost Path",
+    "practice": "star-reading",
+    "stars": "M4 50L18 40L30 46L40 30L52 34M66 18L80 24L94 8",
+    "text": "It breaks off halfway and goes on further up. Tonight there is a line across the gap that I have not seen before.",
+    "meaning": "At a crossroads ahead, you’ll find answers along an unexpected path.",
+    "counsel": "Take the road that wasn’t there yesterday.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-white-elk",
+    "name": "The White Elk",
+    "practice": "star-reading",
+    "stars": "M22 58L30 40L62 38L72 58M62 38L68 30M30 40L24 24L13 28M24 24L16 11L6 6M16 11L21 1M24 24L35 13L32 1M35 13L46 6",
+    "text": "It is standing with its head up. Most nights it is grazing.",
+    "meaning": "Something wild has noticed you, and it hasn’t run. Very few people are given that.",
+    "counsel": "Stand still. Let it come or go.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-labyrinth",
+    "name": "The Labyrinth",
+    "practice": "star-reading",
+    "stars": "M50 30L62 30L62 41L38 41L38 18L75 18L75 53L24 53L24 5",
+    "text": "Count its stars and you will get a different number each time. Syr-Rion thinks that is funny.",
+    "meaning": "You are going in circles, and each circle is a little smaller. You are not lost. You are nearly at the middle.",
+    "counsel": "Keep one hand on the wall, and go on.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-dragon",
+    "name": "The Dragon",
+    "practice": "star-reading",
+    "stars": "M4 46L17 35L31 43L46 32L61 38L77 25L88 31L96 19M46 32L34 9L53 15L61 38",
+    "text": "Its wings are open tonight. I have known years when they stayed shut.",
+    "meaning": "Gagiel’s sign. There is a power over this business that is not yours, and it is in a good mood for now.",
+    "counsel": "Ask for what you want while it lasts, and ask politely.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-cat",
+    "name": "The Cat",
+    "practice": "star-reading",
+    "stars": "M40 56L35 37L44 24L40 7L49 14L58 14L67 7L63 24L71 41L66 56L40 56M66 56L82 53L88 39",
+    "text": "It sits with its back to us. It always does.",
+    "meaning": "One of Pholtos’s, so it goes where it likes, and it likes you. There will be a piece of luck you did nothing for.",
+    "counsel": "Leave the door open, and don’t call it.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-scales",
+    "name": "The Scales",
+    "practice": "star-reading",
+    "stars": "M50 9L50 53M37 57L50 53L63 57M18 17L50 9L82 15M18 17L8 40L28 40L18 17M82 15L72 37L92 37L82 15",
+    "text": "The left pan hangs lower. It was level at midsummer.",
+    "meaning": "Your accounts are being gone over, and not by you. One thing you did quietly is going to weigh a great deal.",
+    "counsel": "Add something to the other side before they finish.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-scythe",
+    "name": "The Scythe",
+    "practice": "star-reading",
+    "stars": "M32 58L44 38L55 20L62 6L45 3L27 8L12 24M44 38L54 43",
+    "text": "It rises late, and it follows the harvest. Doldorn’s people set their calendar by it.",
+    "meaning": "Something has stood in the field long enough. It will be cut whether you are ready or not, so see that it is cut clean.",
+    "counsel": "End it yourself, this week.",
+    "tone": "dark"
+  },
+  {
+    "id": "omen-watcher",
+    "name": "The Watcher",
+    "practice": "star-reading",
+    "stars": "M4 30L24 14L50 6L76 14L96 30L76 46L50 54L24 46L4 30M41 30L50 21L59 30L50 39L41 30",
+    "text": "It never sets. Travellers find it first, and then they find the road.",
+    "meaning": "You are being watched over, or simply watched. From here the two look the same.",
+    "counsel": "Behave as if it were a friend. It may become one.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-key",
+    "name": "The Key",
+    "practice": "star-reading",
+    "stars": "M86 29L77 18L64 20L59 31L67 42L80 40L86 29M59 31L36 32L12 33L13 49M25 32L26 44",
+    "text": "Six stars make the ring. The teeth are faint, and not everybody sees them.",
+    "meaning": "There is a locked thing in your life that you have stopped trying. Try it again. Somebody has changed the lock.",
+    "counsel": "Knock first. It may be open.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-crown",
+    "name": "The Crown",
+    "practice": "star-reading",
+    "stars": "M10 52L6 16L28 32L50 6L72 32L94 16L90 52L50 57L10 52",
+    "text": "It is lying on its side. Crowns do, in the end.",
+    "meaning": "Somebody is about to be put in charge. If it’s you, you will find it heavy; if it isn’t, you will find it worse.",
+    "counsel": "Decide now what you would refuse to do for it.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-sleeper",
+    "name": "The Sleeper",
+    "practice": "star-reading",
+    "stars": "M5 39L8 27L18 23L27 32L19 43L5 39M27 32L48 36L66 22L80 42L96 45M35 34L31 50L46 53",
+    "text": "It lies on the horizon, and you could swear it breathes.",
+    "meaning": "The answer is in a dream you have already had. Melior showed it to you, and you got up and made breakfast.",
+    "counsel": "Sleep on it. I mean that exactly.",
+    "tone": "neutral"
   }
 ]

@@ -27,7 +27,13 @@
     "method": "omen",
     "basePrice": 1000,
     "unit": "per question",
-    "icon": "star"
+    "icon": "star",
+    "desc": "The seer puts out the lamp, waits, and points at the sky. What is up there tonight is for you.",
+    "openings": [
+      "Wait until your eyes get used to it. There.",
+      "Don’t look at me, look up.",
+      "Stand here. No, here. Now follow my hand."
+    ]
   },
   {
     "id": "rune-casting",
@@ -86,7 +92,6 @@
     "unit": "per cast",
     "icon": "skull",
     "pieceSet": "casting-bones",
-    "clothColour": "#4a3626",
     "rings": [
       {
         "name": "The heart",

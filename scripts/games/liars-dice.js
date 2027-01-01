@@ -58,15 +58,20 @@
         return nerve < 0.35 + 0.65 * botDice / Math.max(1, yourDice);
     }
 
-    function mount(el, ctx) {
-        const { esc, dice: D, avatarHtml } = ctx;
-        const bank = ctx.bank || ATH.games.noBank;   // the purse and the pot (table.js)
+    const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+
+    /* Where things lie (units of the table, stage.js). The three cups stand before the regulars;
+       a bid is a slip of paper beside the cup it was made from. */
+    const PLACES = {
+        wide: { cups: [[-5.75, 3.7], [0, 5.2], [5.75, 3.7]], cup: 1, slips: [[-3.6, 2.7], [2.1, 3.9], [3.9, 1.3]], dice: [0, -2.7, 1.6, 1], shown: 0.62, pot: [-0.3, 1.1], label: [0.4, -1.3], mine: [-3.6, -0.9] },
+        tall: { cups: [[-3.75, 4.5], [0, 5.7], [3.75, 4.5]], cup: 1.3, slips: [[-3.5, 1.9], [0, 3.3], [3.5, 1.9]], dice: [0, -2.3, 1.92, 1.26], shown: 0.74, pot: [-0.3, 1.55], coin: 1.1, label: [0.3, -1.25], mine: [0, -4.5] },
+    };
+
+    function mount(ctx) {
+        const { esc, dice: D, bank, stage } = ctx;
         const temper = o => ({ ...o, doubt: 0.2 + Math.random() * 0.15, bluff: 0.08 + Math.random() * 0.25 });
-        const players = [
-            { ...ctx.you, isYou: true },
-            ...ctx.opponents.map(temper),
-        ].map((p, i) => ({ ...p, i, dice: [], said: null }));
-        const S = { turn: 0, bid: null, phase: 'bidding', reveal: null, message: '', qty: 1, face: 2, over: false };
+        const players = [{ name: 'You', isYou: true }, ...ctx.opponents.map(temper)].map((p, i) => ({ ...p, i, dice: [], said: null }));
+        const S = { turn: 0, bid: null, phase: 'bidding', reveal: null, message: '', qty: 1, face: 2, over: false, round: 0 };
         let alive = true;
         const timers = [];
         const later = (fn, ms) => timers.push(setTimeout(() => alive && fn(), ms));
@@ -75,17 +80,17 @@
         const total = () => active().reduce((n, p) => n + p.dice.length, 0);
         const you = players[0];
         const nextActive = i => { for (let k = 1; k <= players.length; k++) { const p = players[(i + k) % players.length]; if (p.dice.length) return p.i; } return i; };
-        const bidText = b => `${b.qty} × ${b.face}`;
-        const bidHtml = (b, small) => `<span class="ld-bid${small ? ' ld-bid--small' : ''}"><b>${b.qty}</b> × ${D.html(b.face, { cls: 'die--sm' })}</span>`;
+        const bidText = b => `${NUMBERS[b.qty] || b.qty} ${b.face}${b.qty === 1 ? '' : 's'}`;
 
         /* ---------- flow ---------- */
         function newRound(starter) {
-            S.bid = null; S.reveal = null; S.phase = 'bidding';
+            S.bid = null; S.reveal = null; S.phase = 'bidding'; S.round++;
             for (const p of players) { p.said = null; p.dice = p.dice.map(() => D.roll()).sort(); }
             S.turn = players[starter].dice.length ? starter : nextActive(starter);
             S.message = `${players[S.turn].isYou ? 'You open' : `${players[S.turn].name} opens`} the bidding. ${total()} dice on the table.`;
             S.qty = 1; S.face = 2;
-            render({ rolling: true });
+            render();
+            you.dice.forEach((v, i) => stage.roll(`die-${S.round}-0-${i}`, v, i));
             step();
         }
         function step() {
@@ -102,7 +107,7 @@
         function placeBid(p, bid) {
             S.bid = { ...bid, by: p.i };
             p.said = bid;
-            S.message = `${p.isYou ? 'You bid' : `${p.name} bids`} ${bidText(bid)}s.`;
+            S.message = `${p.isYou ? 'You bid' : `${p.name} bids`} ${bidText(bid)}.`;
             S.turn = nextActive(p.i);
             step();
         }
@@ -114,8 +119,9 @@
             S.phase = 'reveal';
             S.reveal = { bid, n, loser: loser.i };
             const who = p => p.isYou ? 'You' : p.name;
-            S.message = `${who(caller)} call${caller.isYou ? '' : 's'} ${bidder.isYou ? 'you' : bidder.name} a liar! There ${n === 1 ? 'is' : 'are'} ${n} × ${bid.face} (ones count). ` +
+            S.message = `${who(caller)} call${caller.isYou ? '' : 's'} ${bidder.isYou ? 'you' : bidder.name} a liar! There ${n === 1 ? 'is' : 'are'} ${bidText({ qty: n, face: bid.face })}, counting the ones. ` +
                 (loser === caller ? `${who(caller)} lose${caller.isYou ? '' : 's'} a die.` : `${who(bidder)} lose${bidder.isYou ? '' : 's'} a die.`);
+            S.shown = players.map(p => [...p.dice]);
             loser.dice.pop();
             const left = active();
             if (!you.dice.length || left.length === 1) {
@@ -162,69 +168,68 @@
         }
 
         /* ---------- drawing ---------- */
-        function seat(p) {
-            const showing = S.phase === 'reveal';
-            const mine = p.isYou;
-            const turn = S.phase === 'bidding' && S.turn === p.i && !S.over;
-            const isLoser = showing && S.reveal.loser === p.i;
-            const diceRow = p.dice.map(d => (showing || mine)
-                ? D.html(d, { cls: `${mine ? '' : 'die--sm'} ${showing && matches(d, S.reveal.bid.face) ? 'is-match' : ''}` })
-                : D.html(0, { cls: 'die--sm' })).join('');
-            const said = p.said ? (p.said.liar ? '<span class="ld-said ld-said--liar">Liar!</span>' : `<span class="ld-said">${bidHtml(p.said, true)}</span>`) : '';
-            return `<div class="ld-seat${mine ? ' ld-seat--you' : ''}${turn ? ' is-turn' : ''}${!p.dice.length ? ' is-out' : ''}${isLoser ? ' is-loser' : ''}">
-                <div class="ld-seat__who">${avatarHtml(p)}<span class="ld-seat__label"><span class="ld-seat__name">${esc(p.name)}</span>${mine || !ctx.purseHtml ? '' : ctx.purseHtml(p.i - 1)}${turn && !mine ? '<span class="ld-thinking" aria-hidden="true"><i></i><i></i><i></i></span>' : ''}${said}</span></div>
-                <div class="ld-dice" data-dice="${p.i}">${p.dice.length ? diceRow : '<span class="ld-out">out</span>'}</div>
-            </div>`;
+        function render() {
+            if (!alive) return;
+            const at = PLACES[stage.view], showing = S.phase === 'reveal', items = [];
+            const match = (p, d) => showing ? matches(d, S.reveal.bid.face) ? 'is-match' : 'is-dim' : '';
+            for (const p of players.slice(1)) {
+                const k = p.i - 1, [x, y] = at.cups[k], dice = showing ? S.shown[p.i] : p.dice;
+                if (!dice.length) continue;
+                if (showing) dice.forEach((d, i) => items.push({
+                    key: `die-${S.round}-${p.i}-${i}`, piece: `d-${d}${(i + p.i) % 3}`, s: at.shown, cls: match(p, d),
+                    x: x + (i < 3 ? (i - (Math.min(3, dice.length) - 1) / 2) : (i - 3 - (dice.length - 4) / 2)) * at.shown * 1.55, y: y + (i < 3 ? 0.5 : -0.5) * at.shown * 1.6,
+                }));
+                else items.push({ key: `shade-${k}`, piece: `shade${k}`, x, y, s: at.cup, under: true }, { key: `cup-${k}`, piece: `cup${k}`, x, y, s: at.cup, cls: 'is-cup' });
+            }
+            const [mx, my, gap, s] = at.dice, mine = showing ? S.shown[0] : you.dice;
+            mine.forEach((d, i) => items.push({
+                key: `die-${S.round}-0-${i}`, piece: `d-${d}${(i * 2 + S.round) % 3}`, s, cls: match(you, d), x: mx + (i - (mine.length - 1) / 2) * gap, y: my + (i % 2 ? 0.3 : 0), from: [mx + 1.5, my - 4],
+            }));
+            for (const p of players) {
+                if (!p.said) continue;
+                const [x, y] = p.isYou ? at.mine : at.slips[p.i - 1], last = p.said.liar || (S.bid && S.bid.by === p.i);
+                if (p.isYou && stage.view === 'tall' && !p.said.liar) continue;   // no room for it on a phone: the line below says it
+                items.push({
+                    key: `slip-${p.i}-${S.round}`, x, y, cls: `gt-slip${last ? ' is-last' : ''}${p.said.liar ? ' is-liar' : ''}`,
+                    html: p.said.liar ? '<span style="--t:3deg">Liar!</span>' : `<span style="--t:${[-2, -5, 3, -3][p.i]}deg">${p.said.qty} × ${D.face(p.said.face)}</span>`,
+                });
+            }
+            stage.sync([...items, ...ctx.pot(...at.pot, { s: at.coin, label: at.label })]);
+            ctx.seats(players.slice(1).map(p => ({
+                note: p.dice.length ? `${p.dice.length} ${p.dice.length === 1 ? 'die' : 'dice'}` : 'out', out: !p.dice.length, on: S.phase === 'bidding' && S.turn === p.i && !S.over,
+            })));
+            ctx.say(S.message + (S.phase === 'bidding' && S.turn === 0 && !S.over && S.bid ? ' Raise it, or call it a lie.' : ''));
+            ctx.controls(controls());
         }
         function controls() {
-            if (S.over) return `<div class="ld-controls ld-controls--end"><button type="button" class="poi-button" data-act="again">Play again</button></div>`;
-            if (S.phase === 'reveal') return `<div class="ld-controls ld-controls--end"><button type="button" class="poi-button" data-act="next">Next round</button></div>`;
-            const yours = S.turn === 0;
+            if (S.over) return '<button type="button" class="gt-button is-main" data-act="again">Play again</button>';
+            if (S.phase === 'reveal') return '<button type="button" class="gt-button is-main" data-act="next">Next round</button>';
+            const yours = S.turn === 0, off = no => no ? 'disabled' : '';
             const valid = higher({ qty: S.qty, face: S.face }, S.bid);
-            return `<div class="ld-controls"${yours ? '' : ' aria-disabled="true"'}>
-                <div class="ld-qty" role="group" aria-label="How many">
-                    <button type="button" class="ld-step" data-act="less" ${!yours || S.qty <= 1 ? 'disabled' : ''} aria-label="Fewer">−</button>
-                    <output class="ld-qty__n" aria-live="polite">${S.qty}</output>
-                    <button type="button" class="ld-step" data-act="more" ${!yours || S.qty >= total() ? 'disabled' : ''} aria-label="More">+</button>
+            return `<div class="gt-bid${yours ? '' : ' is-waiting'}">
+                    <span class="gt-count" role="group" aria-label="How many dice">
+                        <button type="button" data-act="less" ${off(!yours || S.qty <= 1)} aria-label="Fewer">−</button>
+                        <output aria-live="polite">${S.qty}</output>
+                        <button type="button" data-act="more" ${off(!yours || S.qty >= total())} aria-label="More">+</button>
+                    </span>
+                    <span class="gt-faces" role="radiogroup" aria-label="Face">${FACES.map(f => `<button type="button" role="radio" aria-checked="${S.face === f}" data-face="${f}" ${off(!yours)}>${D.face(f)}</button>`).join('')}</span>
                 </div>
-                <span class="ld-times" aria-hidden="true">×</span>
-                <div class="ld-faces" role="radiogroup" aria-label="Face">
-                    ${FACES.map(f => `<button type="button" class="ld-face${S.face === f ? ' is-on' : ''}" role="radio" aria-checked="${S.face === f}" data-face="${f}" ${yours ? '' : 'disabled'}>${D.html(f, { cls: 'die--sm' })}</button>`).join('')}
-                </div>
-                <div class="ld-actions">
-                    <button type="button" class="poi-button" data-act="bid" ${yours && valid ? '' : 'disabled'}>Bid</button>
-                    <button type="button" class="poi-button ld-liar" data-act="liar" ${yours && S.bid ? '' : 'disabled'}>Liar!</button>
-                    ${bank.enabled && bank.raises < bank.maxRaises ? `<button type="button" class="poi-button ld-raise" data-act="raise" ${yours && bank.canRaise() ? '' : 'disabled'} title="${esc(yours && !bank.canRaise() ? bank.raiseWhy() : 'Once a game: add a blind. Each regular matches it or throws in their dice.')}">Raise <small>+${esc(ctx.coin(bank.blind))}</small></button>` : ''}
-                </div>
-            </div>`;
+                <div class="gt-moves">
+                    <button type="button" class="gt-button is-main" data-act="bid" ${off(!yours || !valid)}>Bid ${bidText(S)}</button>
+                    <button type="button" class="gt-button" data-act="liar" ${off(!yours || !S.bid)}>Liar!</button>
+                    ${bank.enabled && bank.raises < bank.maxRaises ? `<button type="button" class="gt-button" data-act="raise" ${off(!yours || !bank.canRaise())} title="${esc(yours && !bank.canRaise() ? bank.raiseWhy() : 'Once a game: add a blind. Each regular matches it or throws in their dice.')}">Raise <small>${esc(ctx.coin(bank.blind))}</small></button>` : ''}
+                </div>`;
         }
-        function render({ rolling = false } = {}) {
-            if (!alive) return;
-            el.innerHTML = `<div class="ld">
-                <div class="ld-table">${players.slice(1).map(seat).join('')}</div>
-                <div class="ld-centre">
-                    <div class="ld-current">${S.bid ? `<span class="ld-current__label">Bid on the table</span>${bidHtml(S.bid)}` : '<span class="ld-current__label">No bid yet</span>'}</div>
-                    <p class="ld-message" aria-live="polite">${esc(S.message)}</p>
-                </div>
-                ${seat(you)}
-                ${controls()}
-            </div>`;
-            if (rolling) el.querySelectorAll(`[data-dice="0"] .die`).forEach((d, i) => D.tumble(d, you.dice[i]));
-        }
-
-        el.addEventListener('click', e => {
-            const b = e.target.closest('button');
-            if (!b || b.disabled || !el.contains(b)) return;
-            const act = b.dataset.act;
-            if (b.dataset.face) { S.face = +b.dataset.face; if (!higher({ qty: S.qty, face: S.face }, S.bid)) S.qty = minQty(S.face, S.bid); render(); return; }
-            if (act === 'less') { S.qty--; render(); }
+        function act({ act, face }) {
+            if (face) { S.face = +face; if (!higher({ qty: S.qty, face: S.face }, S.bid)) S.qty = minQty(S.face, S.bid); render(); }
+            else if (act === 'less') { S.qty--; render(); }
             else if (act === 'more') { S.qty++; render(); }
             else if (act === 'bid' && S.turn === 0) placeBid(you, { qty: S.qty, face: S.face });
             else if (act === 'liar' && S.turn === 0) challenge(you);
             else if (act === 'raise') raiseStakes();
             else if (act === 'next') newRound(S.reveal.loser);
             else if (act === 'again') start();
-        });
+        }
 
         function start() {
             // The whole table plays for one pot: every seat puts the blind in, the last with dice takes it
@@ -241,7 +246,7 @@
             newRound(Math.floor(Math.random() * players.length));
         }
         start();
-        return { destroy() { alive = false; timers.forEach(clearTimeout); } };
+        return { render, act, destroy() { alive = false; timers.forEach(clearTimeout); } };
     }
 
     ATH.games.register({

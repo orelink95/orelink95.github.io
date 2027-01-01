@@ -1,256 +1,9 @@
-/* The gaming table of a tavern (Games tab of poi.html): bone dice, the game
-   picker, the purse bar and stakes screen (.gt-bank, .gt-stake, .gt-gate), the pot on the
-   table and the hand summary (.gt-pot, .gt-coin, .gt-sum), the ledger (.gt-ledger), Liar's Dice (.ld-*) and Knucklebones (.kb-*).
-   Scripts: scripts/games/. Buttons reuse .poi-button (poi-style.css). */
+/* The gaming table: the Games tab of a tavern or a gambling den (poi.html), and the
+   table itself, which takes the whole window.
+   Scripts: scripts/games/. The pictures (table, cups, dice, coins) are in images/games/;
+   their colours are put in by scripts/games/stage.js. */
 
-/* ---------- Dice ---------- */
-.die {
-    --die: 2.6rem;
-    display: inline-grid;
-    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-    width: var(--die);
-    height: var(--die);
-    padding: calc(var(--die) * 0.14);
-    gap: calc(var(--die) * 0.04);
-    flex: 0 0 auto;
-    border-radius: 20%;
-    background: linear-gradient(145deg, #f6eedb, #d8c7a2);
-    box-shadow: inset -2px -3px 0 rgba(120, 90, 50, 0.35), inset 1px 1px 0 rgba(255, 255, 255, 0.7), 0 3px 6px rgba(0, 0, 0, 0.45);
-    vertical-align: middle;
-}
-
-.die i {
-    display: block;
-    border-radius: 50%;
-}
-
-.die i.on {
-    background: radial-gradient(circle at 35% 35%, #5a3b22, #1f140b);
-}
-
-.die--sm {
-    --die: 1.6rem;
-}
-
-.die--hidden {
-    background: repeating-linear-gradient(45deg, #4a3624 0 4px, #3d2c1d 4px 8px);
-    box-shadow: inset 0 0 0 1px rgba(233, 193, 118, 0.25), 0 2px 4px rgba(0, 0, 0, 0.4);
-}
-
-.die--empty {
-    display: inline-block;
-    width: var(--die, 2.6rem);
-    height: var(--die, 2.6rem);
-    border: 2px dashed rgba(233, 193, 118, 0.25);
-    border-radius: 20%;
-    background: none;
-    box-shadow: none;
-}
-
-/* Matching dice in a Knucklebones column, and the counted dice of a Liar's Dice reveal */
-.die.is-x2 {
-    background: linear-gradient(145deg, #fbe7a6, #e2bb5c);
-}
-
-.die.is-x3 {
-    background: linear-gradient(145deg, #d6e5ff, #8fb1ea);
-}
-
-.die.is-match {
-    box-shadow: 0 0 0 2px #e9c176, 0 0 14px rgba(233, 193, 118, 0.7);
-}
-
-.die.is-rolling {
-    animation: die-tumble 140ms linear infinite;
-}
-
-.die.is-landed {
-    animation: die-land 260ms cubic-bezier(.2, 1.6, .4, 1);
-}
-
-@keyframes die-tumble {
-    0% {
-        transform: rotate(-12deg) translateY(-2px);
-    }
-
-    50% {
-        transform: rotate(10deg) translateY(1px);
-    }
-
-    100% {
-        transform: rotate(-12deg) translateY(-2px);
-    }
-}
-
-@keyframes die-land {
-    from {
-        transform: scale(1.35);
-    }
-
-    to {
-        transform: scale(1);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .die.is-rolling,
-    .die.is-landed {
-        animation: none;
-    }
-}
-
-/* ---------- Table chrome ---------- */
-.gt-lede {
-    margin: 0 0 1.25rem;
-    text-align: center;
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    color: var(--poi-ink-dim);
-}
-
-.gt-picker {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-}
-
-.gt-pick {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 1.25rem 1rem;
-    border: 1px solid rgba(233, 193, 118, 0.25);
-    border-radius: 0.375rem;
-    background: rgba(0, 0, 0, 0.2);
-    color: var(--poi-ink);
-    text-align: center;
-    cursor: pointer;
-    transition: border-color .2s, background-color .2s, transform .2s;
-}
-
-.gt-pick:hover,
-.gt-pick:focus-visible {
-    border-color: rgba(233, 193, 118, 0.6);
-    background: rgba(233, 193, 118, 0.06);
-    transform: translateY(-2px);
-    outline: none;
-}
-
-.gt-pick__dice {
-    display: flex;
-    gap: 0.4rem;
-    margin-bottom: 0.3rem;
-}
-
-.gt-pick__dice .die:nth-child(1) {
-    transform: rotate(-10deg);
-}
-
-.gt-pick__dice .die:nth-child(2) {
-    transform: rotate(8deg) translateY(4px);
-}
-
-.gt-pick__name {
-    font-family: 'Noto Serif', serif;
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--poi-gold);
-}
-
-.gt-pick__blurb {
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    color: var(--poi-ink-dim);
-}
-
-.gt-pick__tally {
-    font-family: 'Manrope', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
-}
-
-/* Picker Fanned Mini-Cards */
-.gt-pick__dice--cards {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-}
-
-.gt-pick__card {
-    width: 28px;
-    height: 38px;
-    background: #e8dec8;
-    color: #231d16;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
-    display: inline-flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 3px 4px;
-    font-family: serif;
-    line-height: 1;
-    user-select: none;
-    transition: transform 0.2s ease;
-}
-
-.gt-pick__card:first-child {
-    transform: rotate(-10deg) translateX(3px);
-}
-
-.gt-pick__card:last-child {
-    transform: rotate(10deg) translateX(-3px);
-}
-
-.gt-pick:hover .gt-pick__card:first-child {
-    transform: rotate(-15deg) translateX(1px) translateY(-2px);
-}
-
-.gt-pick:hover .gt-pick__card:last-child {
-    transform: rotate(15deg) translateX(-1px) translateY(-2px);
-}
-
-.gt-pick__card b {
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-align: left;
-}
-
-.gt-pick__card i {
-    font-style: normal;
-    font-size: 0.95rem;
-    text-align: center;
-    margin-bottom: 1px;
-}
-
-.gt-pick__card--crimson {
-    color: #8a1c1c;
-}
-
-.gt-pick__card--ink {
-    color: #231d16;
-}
-
-.gt-head {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1rem;
-}
-
-.gt-title {
-    flex: 1;
-    margin: 0;
-    font-family: 'Noto Serif', serif;
-    font-size: 1.15rem;
-    color: var(--poi-gold);
-}
-
+/* ---------- Shared with the fighting pit (pit.css) ---------- */
 .gt-back {
     display: inline-flex;
     align-items: center;
@@ -276,831 +29,6 @@
     font-size: 18px;
 }
 
-.gt-tally {
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--poi-outline);
-}
-
-.gt-tally:not(:empty)::before {
-    content: 'Won–lost ';
-}
-
-.gt-rules {
-    margin-top: 1.5rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(233, 193, 118, 0.12);
-    color: var(--poi-ink-dim);
-    font-family: 'Newsreader', serif;
-    font-size: 1rem;
-    line-height: 1.5;
-}
-
-.gt-rules summary {
-    cursor: pointer;
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--poi-gold);
-    min-height: 32px;
-}
-
-.gt-rules p {
-    margin: 0.6rem 0 0;
-}
-
-.gt-rules b {
-    color: var(--poi-ink);
-}
-
-.gt-avatar {
-    flex: 0 0 auto;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1px solid rgba(233, 193, 118, 0.35);
-    filter: grayscale(0.4);
-}
-
-.gt-avatar--letter {
-    display: grid;
-    place-items: center;
-    background: #3a2a1b;
-    color: var(--poi-gold);
-    font-family: 'Noto Serif', serif;
-    font-weight: 700;
-}
-
-/* ---------- Liar's Dice ---------- */
-.ld {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.ld-table {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-}
-
-.ld-seat {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    padding: 0.75rem;
-    border: 1px solid rgba(233, 193, 118, 0.15);
-    border-radius: 0.375rem;
-    background: rgba(0, 0, 0, 0.2);
-    transition: border-color .2s, box-shadow .2s, opacity .2s;
-}
-
-.ld-seat.is-turn {
-    border-color: rgba(233, 193, 118, 0.7);
-    box-shadow: 0 0 18px rgba(233, 193, 118, 0.18);
-}
-
-.ld-seat.is-out {
-    opacity: 0.4;
-}
-
-.ld-seat.is-loser {
-    border-color: #c0574b;
-    box-shadow: 0 0 18px rgba(192, 87, 75, 0.35);
-}
-
-.ld-seat__who {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-}
-
-/* Name, then the last thing said; the bubble drops under the name when space runs out */
-.ld-seat__label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.25rem 0.4rem;
-    min-width: 0;
-    flex: 1 1 auto;
-}
-
-.ld-seat__name {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-family: 'Noto Serif', serif;
-    font-weight: 700;
-    color: var(--poi-ink);
-}
-
-.ld-dice {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3rem;
-    min-height: 1.6rem;
-}
-
-.ld-out {
-    font-family: 'Manrope', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
-}
-
-.ld-said {
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(233, 193, 118, 0.12);
-}
-
-.ld-said--liar {
-    background: rgba(192, 87, 75, 0.25);
-    color: #ffb4a8;
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.ld-bid {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: 'Noto Serif', serif;
-    color: var(--poi-ink);
-    font-size: 1.6rem;
-}
-
-.ld-bid b {
-    color: var(--poi-gold);
-}
-
-.ld-bid--small {
-    font-size: 0.95rem;
-    gap: 0.25rem;
-}
-
-.ld-bid--small .die {
-    --die: 1.1rem;
-}
-
-.ld-bid:not(.ld-bid--small) .die {
-    --die: 2.2rem;
-}
-
-.ld-thinking {
-    display: inline-flex;
-    gap: 3px;
-}
-
-.ld-thinking i {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--poi-gold);
-    animation: ld-dot 1s infinite ease-in-out;
-}
-
-.ld-thinking i:nth-child(2) {
-    animation-delay: .15s;
-}
-
-.ld-thinking i:nth-child(3) {
-    animation-delay: .3s;
-}
-
-@keyframes ld-dot {
-
-    0%,
-    80%,
-    100% {
-        opacity: .2;
-    }
-
-    40% {
-        opacity: 1;
-    }
-}
-
-.ld-centre {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.75rem 0;
-    text-align: center;
-}
-
-.ld-current {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.3rem;
-}
-
-.ld-current__label {
-    font-family: 'Manrope', sans-serif;
-    font-size: 10px;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
-}
-
-.ld-message {
-    margin: 0;
-    min-height: 3em;
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    font-size: 1.05rem;
-    line-height: 1.45;
-    color: var(--poi-ink-dim);
-}
-
-.ld-seat--you {
-    border-color: rgba(233, 193, 118, 0.3);
-    background: rgba(233, 193, 118, 0.04);
-}
-
-.ld-seat--you .ld-dice {
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-.ld-controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem 1rem;
-}
-
-.ld-controls[aria-disabled="true"] {
-    opacity: 0.45;
-}
-
-.ld-controls--end {
-    padding-top: 0.25rem;
-}
-
-.ld-qty {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid rgba(233, 193, 118, 0.3);
-    border-radius: 999px;
-}
-
-.ld-step {
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--poi-gold);
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-
-.ld-step:disabled {
-    color: var(--poi-outline);
-    cursor: default;
-    opacity: .5;
-}
-
-.ld-qty__n {
-    min-width: 2ch;
-    text-align: center;
-    font-family: 'Noto Serif', serif;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--poi-ink);
-}
-
-.ld-times {
-    font-size: 1.3rem;
-    color: var(--poi-outline);
-}
-
-.ld-faces {
-    display: inline-flex;
-    gap: 0.25rem;
-}
-
-.ld-face {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid transparent;
-    border-radius: 0.375rem;
-    background: none;
-    cursor: pointer;
-}
-
-.ld-face .die {
-    --die: 1.9rem;
-}
-
-.ld-face.is-on {
-    border-color: var(--poi-gold);
-    background: rgba(233, 193, 118, 0.12);
-}
-
-.ld-face:disabled {
-    cursor: default;
-}
-
-.ld-actions {
-    display: inline-flex;
-    gap: 0.5rem;
-}
-
-.poi-button:disabled {
-    opacity: 0.4;
-    cursor: default;
-    box-shadow: none;
-}
-
-.ld-liar {
-    border-color: rgba(220, 110, 95, 0.6);
-    color: #ffb4a8;
-    background: rgba(192, 87, 75, 0.12);
-}
-
-.ld-liar:hover:not(:disabled) {
-    background: rgba(192, 87, 75, 0.25);
-    color: #ffd2cb;
-}
-
-/* Phones: opponents as compact rows, your controls stacked */
-@media (max-width: 639px) {
-    .ld-table {
-        grid-template-columns: 1fr;
-        gap: 0.5rem;
-    }
-
-    .ld-seat:not(.ld-seat--you) {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.5rem 0.65rem;
-    }
-
-    .ld-seat:not(.ld-seat--you) .ld-seat__who {
-        flex: 1 1 auto;
-    }
-
-    .ld-seat:not(.ld-seat--you) .ld-dice {
-        flex: 0 0 auto;
-        gap: 0.2rem;
-    }
-
-    .ld-seat:not(.ld-seat--you) .die--sm {
-        --die: 1.3rem;
-    }
-
-    .ld-seat:not(.ld-seat--you) .gt-avatar {
-        width: 1.9rem;
-        height: 1.9rem;
-    }
-
-    .ld-seat--you .die {
-        --die: 2.4rem;
-    }
-
-    .ld-actions {
-        width: 100%;
-        justify-content: center;
-    }
-
-    .ld-actions .poi-button {
-        flex: 1 1 0;
-        justify-content: center;
-    }
-}
-
-/* ---------- Knucklebones ---------- */
-.kb {
-    --die: 3rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.6rem;
-}
-
-.kb .die:not(.kb-hand__die):not(.die--empty) {
-    --die: var(--kb-die, 3rem);
-}
-
-.kb-player {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    max-width: 22rem;
-}
-
-.kb-player__name {
-    flex: 1;
-    font-family: 'Noto Serif', serif;
-    font-weight: 700;
-    color: var(--poi-ink);
-}
-
-.kb-total {
-    font-family: 'Noto Serif', serif;
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--poi-gold);
-}
-
-.kb-board {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
-    width: 100%;
-    max-width: 22rem;
-}
-
-.kb-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.5rem 0.25rem;
-    border: 1px solid rgba(233, 193, 118, 0.15);
-    border-radius: 0.5rem;
-    background: rgba(0, 0, 0, 0.25);
-    color: inherit;
-    font: inherit;
-}
-
-.kb-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-}
-
-.kb-board--bot .kb-stack {
-    flex-direction: column-reverse;
-}
-
-/* both boards fill from the middle */
-.kb-slot {
-    display: grid;
-    place-items: center;
-    width: calc(var(--kb-die, 3rem) + 6px);
-    height: calc(var(--kb-die, 3rem) + 6px);
-    border-radius: 22%;
-    background: rgba(255, 255, 255, 0.025);
-}
-
-.kb-colscore {
-    min-height: 1.3em;
-    font-family: 'Noto Serif', serif;
-    font-weight: 700;
-    color: var(--poi-ink-dim);
-}
-
-button.kb-col {
-    cursor: default;
-}
-
-button.kb-col:not(:disabled) {
-    cursor: pointer;
-    border-color: rgba(233, 193, 118, 0.45);
-}
-
-button.kb-col:not(:disabled):hover,
-button.kb-col:not(:disabled):focus-visible {
-    background: rgba(233, 193, 118, 0.1);
-    box-shadow: 0 0 16px rgba(233, 193, 118, 0.2);
-    outline: none;
-}
-
-.kb-mid {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    max-width: 22rem;
-    min-height: 4.5rem;
-    padding: 0.4rem 0;
-}
-
-.kb-hand {
-    display: grid;
-    place-items: center;
-    width: 4rem;
-    height: 4rem;
-    flex: 0 0 auto;
-}
-
-.kb-hand .die {
-    --die: 3.4rem;
-}
-
-.kb-message {
-    margin: 0;
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    font-size: 1rem;
-    line-height: 1.4;
-    color: var(--poi-ink-dim);
-}
-
-@media (max-width: 399px) {
-    .kb {
-        --kb-die: 2.5rem;
-    }
-
-    .kb-hand .die {
-        --die: 2.9rem;
-    }
-}
-
-/* Card Table Layout */
-.gt-table--cards {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    padding: 0.5rem;
-}
-
-.gt-opponents {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    justify-content: space-around;
-}
-
-.gt-seat {
-    flex: 1 1 200px;
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
-    padding: 0.75rem;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.gt-seat.is-active {
-    border-color: #d4af37;
-    box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
-}
-
-.gt-seat--you {
-    background: rgba(212, 175, 55, 0.06);
-    border-color: rgba(212, 175, 55, 0.35);
-}
-
-.gt-seat__header {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin-bottom: 0.5rem;
-}
-
-.gt-seat__meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-}
-
-.gt-seat__name {
-    font-weight: 600;
-    font-size: 0.95rem;
-}
-
-/* Status Divider */
-.gt-felt-divider {
-    text-align: center;
-    padding: 0.5rem;
-    border-top: 1px dashed rgba(255, 255, 255, 0.15);
-    border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
-}
-
-.gt-status-line {
-    font-style: italic;
-    color: #e0d0b0;
-    font-size: 0.95rem;
-}
-
-/* Hands & Playing Cards */
-.gt-hand {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-    min-height: 85px;
-    align-items: center;
-}
-
-.gt-card {
-    position: relative;
-    width: 56px;
-    height: 80px;
-    background: #fbf7ee;
-    color: #1a1918;
-    border-radius: 5px;
-    box-shadow: 1px 2px 5px rgba(0, 0, 0, 0.45);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 3px 4px;
-    user-select: none;
-    font-family: inherit;
-    font-weight: 700;
-}
-
-.gt-card--crimson {
-    color: #8a1414;
-}
-
-.gt-card--gold {
-    color: #a16207;
-}
-
-.gt-card--ink {
-    color: #1c1917;
-}
-
-.gt-card--back {
-    background: #4a1515 linear-gradient(135deg, #350e0e 25%, #5e1c1c 100%);
-    border: 2px solid #8e622b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.gt-card__emblem {
-    font-size: 1.4rem;
-    color: #d4af37;
-    opacity: 0.8;
-}
-
-.gt-card__corner {
-    font-size: 0.72rem;
-    line-height: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.gt-card__corner--bot {
-    transform: rotate(180deg);
-}
-
-.gt-card__pip {
-    font-size: 1.15rem;
-    align-self: center;
-    line-height: 1;
-}
-
-/* Badges / Tags */
-.gt-tag {
-    font-size: 0.75rem;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(255, 255, 255, 0.12);
-}
-
-.gt-tag--subtle {
-    opacity: 0.7;
-}
-
-.gt-tag--gold {
-    background: #d4af37;
-    color: #1a160d;
-    font-weight: bold;
-}
-
-.gt-tag--bust {
-    background: #8a1414;
-    color: #fff;
-    font-weight: bold;
-}
-
-/* Control Buttons */
-.gt-controls {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 0.8rem;
-    justify-content: center;
-}
-
-.gt-btn {
-    padding: 0.5rem 1.4rem;
-    font-size: 0.95rem;
-    font-weight: bold;
-    border-radius: 4px;
-    border: 1px solid #735327;
-    background: #3b2614;
-    color: #f7eed8;
-    cursor: pointer;
-    transition: background 0.15s ease, filter 0.15s ease;
-}
-
-.gt-btn:hover {
-    filter: brightness(1.2);
-}
-
-.gt-btn--hit {
-    background: #1b382b;
-    border-color: #2b6149;
-}
-
-.gt-btn--stand {
-    background: #38241b;
-    border-color: #633a28;
-}
-
-/* ---------- Stakes: the purse bar, the stakes screen, Double Down ---------- */
-.gt-bank {
-    margin-bottom: 1rem;
-    padding: 0.6rem 0.9rem;
-    border: 1px solid rgba(233, 193, 118, 0.22);
-    border-radius: 0.375rem;
-    background: rgba(0, 0, 0, 0.22);
-    font-family: 'Manrope', sans-serif;
-}
-
-.gt-bank[hidden] {
-    display: none;
-}
-
-.gt-bank__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.4rem 1.25rem;
-}
-
-.gt-bank__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--poi-ink);
-}
-
-.gt-bank__item .material-symbols-outlined {
-    font-size: 18px;
-    color: var(--poi-gold);
-}
-
-.gt-bank__label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
-}
-
-.gt-bank__item b {
-    font-size: 0.95rem;
-    color: var(--poi-gold);
-}
-
-.gt-bank__item--pot b {
-    color: var(--poi-ink);
-}
-
-.gt-bank__item--debt b {
-    color: #e08a8a;
-}
-
-.gt-bank__news,
-.gt-bank__hint {
-    margin: 0.5rem 0 0;
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    font-size: 0.95rem;
-    line-height: 1.35;
-    color: var(--poi-ink-dim);
-}
-
-.gt-bank__hint {
-    color: #e0b48a;
-}
-
-.gt-bank__news:empty,
-.gt-bank__hint:empty {
-    display: none;
-}
-
-.gt-bank__refill {
-    margin-left: auto;
-}
-
-.gt-bank__refill,
 .gt-link {
     padding: 0.25rem 0.5rem;
     border: 0;
@@ -1116,465 +44,914 @@ button.kb-col:not(:disabled):focus-visible {
     cursor: pointer;
 }
 
-.gt-bank__refill:hover,
 .gt-link:hover {
     color: var(--poi-ink);
 }
 
-.gt-bank__stakes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.6rem;
-}
-
-.gt-stake {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 40px;
-    padding: 0.3rem 0.8rem;
-    border: 1px solid rgba(233, 193, 118, 0.25);
-    border-radius: 0.3rem;
-    background: rgba(0, 0, 0, 0.2);
-    color: var(--poi-ink-dim);
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    cursor: pointer;
-    transition: border-color .2s, background-color .2s;
-}
-
-.gt-stake small {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    color: var(--poi-outline);
-}
-
-.gt-stake:hover:not(.is-off),
-.gt-stake:focus-visible {
-    border-color: rgba(233, 193, 118, 0.6);
-}
-
-.gt-stake.is-on {
-    border-color: var(--poi-gold);
-    background: rgba(233, 193, 118, 0.12);
-    color: var(--poi-gold);
-}
-
-/* Stakes that can't be picked stay focusable (aria-disabled) and say why when tapped */
-.gt-stake.is-off {
-    opacity: 0.45;
-    cursor: help;
-}
-
-.gt-pick:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
-.gt-pick__why {
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    font-size: 0.9rem;
-    color: #e0a08a;
-}
-
-.gt-gate {
-    padding: 0.5rem 0;
-}
-
-.gt-gate__note {
-    margin: 1rem 0 0;
-    text-align: center;
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    color: #e08a8a;
-}
-
-.gt-gate__free {
-    margin: 1rem 0 0;
-    text-align: center;
-}
-
-.gt-btn--raise {
-    background: #3d3112;
-    border-color: #8a6a1f;
-    color: var(--poi-gold, #e9c176);
-}
-
-.gt-btn--raise small {
-    font-size: 0.75rem;
-    font-weight: 500;
-    opacity: 0.85;
-}
-
-.gt-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    filter: none;
-}
-
-/* ---------- The pot on the table ---------- */
-.gt-purseline {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    margin: -0.5rem 0 1.25rem;
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
-}
-
-.gt-purseline .material-symbols-outlined {
-    font-size: 18px;
-    color: var(--poi-gold);
-}
-
-.gt-purseline b {
-    color: var(--poi-gold);
-}
-
-.gt-pot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem 1.5rem;
-    margin-bottom: 1rem;
-    padding: 0.75rem 1rem;
-    border: 1px solid rgba(233, 193, 118, 0.18);
-    border-radius: 0.5rem;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(233, 193, 118, 0.1), transparent 70%),
-        linear-gradient(180deg, #20301f, #182418);
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
-    font-family: 'Manrope', sans-serif;
+/* ---------- The Games tab ---------- */
+.gt-tab__table {
+    aspect-ratio: 1440 / 620;
+    margin: -0.5rem 0 1rem;
     overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
 }
 
-.gt-pot[hidden] {
-    display: none;
+.gt-tab__table canvas {
+    display: block;
+    width: 100%;
+    animation: gt-appear 0.6s;
 }
 
-.gt-pot__plate {
-    display: flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-height: 2.5rem;
+.gt-lede {
+    max-width: 60ch;
+    margin: 0 0 1.25rem;
 }
 
-.gt-pot__plate[hidden] {
-    display: none;
+.gt-lede b {
+    color: var(--poi-gold);
 }
 
-.gt-pot__pile {
-    display: flex;
-    align-items: flex-end;
-    min-width: 1.4rem;
-    height: 2.2rem;
-    padding-left: 0.5rem;
+.gt-games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0 2rem;
 }
 
-.gt-pot__amount {
+.gt-pick {
     display: flex;
     flex-direction: column;
+    gap: 0.3rem;
+    padding: 1rem 0;
+    border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--poi-gold) 25%, transparent);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.gt-pick__name {
+    color: var(--poi-gold);
+    font-family: var(--look-font-title, 'IM Fell English'), serif;
+    font-size: 1.5rem;
     line-height: 1.2;
 }
 
-.gt-pot__amount b {
-    font-family: 'Noto Serif', serif;
-    font-size: 1.35rem;
-    color: var(--poi-gold);
+.gt-pick:hover .gt-pick__name {
+    color: var(--poi-gold-bright);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
 }
 
-/* One coin per blind in the pot; they overlap like a spilled stack */
-.gt-coin {
-    --i: 0;
-    display: inline-block;
-    flex: 0 0 auto;
-    width: 1.4rem;
-    height: 1.4rem;
-    margin-left: -0.5rem;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fbe7a6, #d9a441 55%, #8a6a1f);
-    box-shadow: inset 0 0 0 2px rgba(120, 84, 20, 0.55), 0 2px 3px rgba(0, 0, 0, 0.5);
+.gt-pick:focus-visible {
+    outline: 2px solid var(--poi-gold);
+    outline-offset: 4px;
 }
 
-.gt-pot__pile .gt-coin:nth-child(3n+2) {
-    margin-bottom: 0.22rem;
+.gt-pick__record {
+    font-size: 0.875rem;
+    opacity: 0.75;
 }
 
-.gt-pot__pile .gt-coin:nth-child(3n) {
-    margin-bottom: 0.44rem;
+.gt-ledger {
+    margin-top: 1rem;
+    font-size: 0.875rem;
 }
 
-.gt-coin--tiny {
-    width: 0.7rem;
-    height: 0.7rem;
-    margin: 0 0.3rem 0 0;
-    box-shadow: inset 0 0 0 1px rgba(120, 84, 20, 0.55);
-    vertical-align: -1px;
+.gt-ledger summary {
+    padding: 0.5rem 0;
+    cursor: pointer;
 }
 
-.gt-coin--in-top {
-    animation: gt-coin-top 0.45s cubic-bezier(.2, .8, .3, 1.2) backwards;
-    animation-delay: calc(var(--i) * 45ms);
+.gt-ledger details {
+    overflow-x: auto;
 }
 
-.gt-coin--in-bottom {
-    animation: gt-coin-bottom 0.45s cubic-bezier(.2, .8, .3, 1.2) backwards;
-    animation-delay: calc(var(--i) * 45ms);
+.gt-ledger table {
+    width: 100%;
+    border-collapse: collapse;
 }
 
-@keyframes gt-coin-top {
-    from { transform: translateY(-3.5rem) rotate(-120deg); opacity: 0; }
-}
-
-@keyframes gt-coin-bottom {
-    from { transform: translateY(3.5rem) rotate(120deg); opacity: 0; }
-}
-
-/* The pot slides to whoever took it: down to you, up to the regulars, apart on a split */
-.gt-pot__pile.is-won {
-    animation: gt-pot-won 0.5s ease-in forwards;
-}
-
-.gt-pot__pile.is-lost {
-    animation: gt-pot-lost 0.5s ease-in forwards;
-}
-
-.gt-pot__pile.is-split {
-    animation: gt-pot-split 0.5s ease-in forwards;
-}
-
-@keyframes gt-pot-won {
-    to { transform: translateY(4rem) scale(1.15); opacity: 0; }
-}
-
-@keyframes gt-pot-lost {
-    to { transform: translateY(-4rem) scale(0.85); opacity: 0; }
-}
-
-@keyframes gt-pot-split {
-    to { transform: scaleX(1.8); opacity: 0; }
-}
-
-/* A regular's purse next to their name */
-.gt-purse {
-    display: inline-flex;
-    align-items: center;
-    font-family: 'Manrope', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+.gt-ledger :is(th, td) {
+    padding: 0.4rem 0.75rem 0.4rem 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    font-weight: 400;
+    text-align: left;
     white-space: nowrap;
-    color: var(--poi-gold-soft, #dab36a);
 }
 
-/* How the last hand went */
-.gt-sum {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
+.gt-ledger thead th {
+    opacity: 0.7;
 }
 
-.gt-sum:empty {
+/* ---------- The room: the whole window ---------- */
+html.is-gaming {
+    overflow: hidden;
+}
+
+.gt-hall {
+    --gt-gold: #f0d08c;
+    --gt-ink: #f1e5cb;
+    position: fixed;
+    inset: 0;
     display: none;
-}
-
-.gt-sum__head {
-    font-family: 'Noto Serif', serif;
-    font-size: 1rem;
-    color: var(--poi-ink);
-}
-
-.gt-sum__head--win { color: #8fd3a4; }
-.gt-sum__head--loss { color: #e08a8a; }
-
-.gt-sum__rows {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.15rem 1rem;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
     margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: clip;
+    background: #0b0705;
+    color: var(--gt-ink);
+    font-family: 'IM Fell English', 'Newsreader', serif;
 }
 
-.gt-sum__rows div {
+.gt-hall[open] {
+    display: grid;
+    animation: gt-appear 0.35s;
+}
+
+.gt-room {
+    position: absolute;
+    inset: -30px;
+    background: #1a100a 50% 30% / cover;
+    filter: blur(9px) brightness(0.42) saturate(1.1);
+}
+
+.gt-room::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(75% 70% at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.7));
+}
+
+.gt-head {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: baseline;
-    gap: 0.35rem;
+    gap: 1.75rem;
+    padding: 1rem 1.75rem 0;
+    height: 2.75rem;
+    box-sizing: border-box;
+    text-shadow: 0 1px 4px #000;
 }
 
-.gt-sum__rows dt {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
+.gt-head h2 {
+    margin: 0 auto 0 0;
+    color: var(--gt-gold);
+    font: 400 1.75rem/1 'IM Fell English SC', 'IM Fell English', serif;
 }
 
-.gt-sum__rows dd {
+.gt-head p {
     margin: 0;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--poi-ink);
+    font-size: 1.1rem;
 }
 
-.gt-sum__net--win dd { color: #8fd3a4; }
-.gt-sum__net--loss dd { color: #e08a8a; }
+.gt-head b {
+    color: var(--gt-gold);
+    font-weight: 400;
+}
 
-/* Leaving a live hand: asked in the page */
-.gt-leave {
+.gt-stage {
+    position: relative;
+    min-height: 0;
+}
+
+/* ---------- The foot: one line of text, and the controls ---------- */
+.gt-foot {
+    position: relative;
+    z-index: 2;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     align-items: center;
-    gap: 0.25rem 0.75rem;
-    margin-bottom: 1rem;
-    padding: 0.6rem 0.9rem;
-    border: 1px solid rgba(224, 138, 138, 0.45);
-    border-radius: 0.375rem;
-    background: rgba(138, 20, 20, 0.18);
+    padding: 0 1.5rem 1.1rem;
+    text-align: center;
+    text-shadow: 0 1px 3px #000, 0 0 12px #000;
 }
 
-.gt-leave[hidden] {
-    display: none;
+.gt-foot::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -3rem 0 0;
+    background: linear-gradient(transparent, rgba(8, 5, 3, 0.88) 45%);
+    pointer-events: none;
 }
 
-.gt-leave p {
-    flex: 1 1 14rem;
+.gt-foot p {
     margin: 0;
-    font-family: 'Newsreader', serif;
-    font-style: italic;
-    color: var(--poi-ink);
 }
 
-.gt-link--danger {
-    color: #e08a8a;
+.gt-say {
+    min-height: 1.3em;
+    font-size: 1.35rem;
+    line-height: 1.3;
 }
 
-/* A regular who folded (Crown and Dagger); the raise buttons of the dice games */
-.gt-seat.is-folded .gt-hand {
-    opacity: 0.35;
-    filter: grayscale(1);
-}
-
-.ld-raise,
-.kb-double {
-    border-color: #8a6a1f;
-    color: var(--poi-gold);
-}
-
-.ld-raise small,
-.kb-double small {
-    margin-left: 0.35rem;
-    font-size: 0.75em;
-    font-weight: 500;
+.gt-news {
+    min-height: 1.4em;
+    font-size: 1.05rem;
+    line-height: 1.4;
     opacity: 0.85;
 }
 
-.kb-double {
-    min-height: 36px;
-    padding: 0.3rem 0.7rem;
-}
-
-/* ---------- The ledger ---------- */
-.gt-ledger[hidden] {
-    display: none;
-}
-
-.gt-ledger__table {
-    width: 100%;
+.gt-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem 0.75rem;
+    min-height: 3rem;
     margin-top: 0.6rem;
-    border-collapse: collapse;
-    font-family: 'Manrope', sans-serif;
-    font-size: 0.8rem;
 }
 
-.gt-ledger__table th,
-.gt-ledger__table td {
-    padding: 0.35rem 0.5rem;
-    border-bottom: 1px solid rgba(233, 193, 118, 0.1);
-    text-align: right;
+.gt-button,
+.gt-quiet,
+.gt-count button,
+.gt-faces button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 1.15rem/1.2 'IM Fell English', serif;
+    cursor: pointer;
+}
+
+.gt-button {
+    min-height: 2.75rem;
+    padding: 0.4rem 1.2rem;
+    border: 1px solid rgba(241, 229, 203, 0.3);
+    border-radius: 6px;
+    background: rgba(20, 13, 8, 0.72);
+    white-space: nowrap;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+.gt-button small {
+    margin-left: 0.3em;
+    color: var(--gt-gold);
+    font-size: 0.95em;
+}
+
+.gt-button:hover:not(:disabled, [aria-disabled]) {
+    border-color: rgba(241, 229, 203, 0.65);
+}
+
+.gt-button.is-main {
+    border-color: transparent;
+    background: #e3c88f;
+    color: #24160a;
+    text-shadow: none;
+}
+
+.gt-button.is-main:hover:not(:disabled) {
+    background: #f2dcab;
+}
+
+.gt-hall :is(button):is(:disabled, [aria-disabled]) {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.gt-quiet {
+    padding: 0.5rem 0.25rem;
+    text-decoration: underline;
+    text-decoration-color: rgba(241, 229, 203, 0.35);
+    text-underline-offset: 0.25em;
+}
+
+.gt-quiet:hover {
+    text-decoration-color: currentColor;
+}
+
+.gt-hall button:focus-visible {
+    outline: 2px solid var(--gt-gold);
+    outline-offset: 2px;
+}
+
+.gt-sum {
+    margin-left: 0.75rem;
+    font-size: 1.15rem;
+}
+
+/* Liar's Dice: how many, of which face */
+.gt-bid,
+.gt-moves,
+.gt-count,
+.gt-faces {
+    display: flex;
+    align-items: center;
+}
+
+.gt-bid {
+    gap: 1.25rem;
+    margin-right: 0.75rem;
+}
+
+.gt-bid.is-waiting {
+    opacity: 0.45;
+}
+
+.gt-moves {
+    gap: 0.6rem;
+}
+
+.gt-count button {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.6rem;
+}
+
+.gt-count output {
+    min-width: 1.4em;
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.gt-faces button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-bottom: 2px solid transparent;
+    opacity: 0.55;
+}
+
+.gt-faces [aria-checked="true"] {
+    border-color: var(--gt-gold);
+    opacity: 1;
+}
+
+.gt-faces button:hover:not(:disabled) {
+    opacity: 1;
+}
+
+.gt-face {
+    display: block;
+    width: 1.9rem;
+    fill: #24160a;
+}
+
+.gt-face rect {
+    fill: #f0e2c0;
+}
+
+/* ---------- The table ---------- */
+.gs {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.gs-table canvas {
+    display: block;
+    width: 100%;
+    animation: gt-appear 0.5s;
+}
+
+/* The far sides of the table fade into the room, and its near edge into the controls */
+.gs-table canvas {
+    --sides: transparent, #000 6%, #000 94%, transparent;
+    --foot: #000 85%, transparent;
+    -webkit-mask: linear-gradient(90deg, var(--sides)), linear-gradient(var(--foot));
+    -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, var(--sides)), linear-gradient(var(--foot));
+    mask-composite: intersect;
+}
+
+.gs:not(.is-inset) .gs-table canvas {
+    --sides: #000, #000;
+}
+
+.gs-object {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    animation: gt-appear 0.5s;
+}
+
+.gs-flame {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    margin: -210px;
+    background: radial-gradient(rgba(255, 176, 74, 0.34), rgba(255, 138, 42, 0.11) 40%, transparent 68%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: gt-flame 3.1s ease-in-out infinite alternate;
+}
+
+.gs-flame + .gs-flame {
+    animation-duration: 2.3s;
+}
+
+.gs[data-view="tall"] .gs-flame {
+    width: 230px;
+    height: 230px;
+    margin: -115px;
+}
+
+.gs-cloth,
+.gs-things {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+}
+
+.gs-cloth {
+    transform-origin: 0 0;
+}
+
+.gs-piece,
+.gs-flat,
+.gs-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1), opacity 0.35s, filter 0.3s, translate 0.45s;
+}
+
+.gs-piece {
+    pointer-events: none;
+}
+
+.gs-piece.is-new,
+.gs-face.is-new,
+.is-gone {
+    opacity: 0;
+}
+
+/* The cups are lifted to show the dice */
+.is-cup:is(.is-gone, .is-new) {
+    translate: 0 -150px;
+}
+
+.gs-piece.is-rolling {
+    animation: gt-tumble 0.5s ease-out;
+}
+
+/* Dice that count towards a bid, and matching dice of a column */
+.is-match {
+    filter: sepia(0.3) saturate(1.5) brightness(1.1);
+}
+
+.is-dim {
+    filter: brightness(0.5);
+}
+
+.is-pair {
+    filter: sepia(0.45) saturate(1.7) brightness(1.02);
+}
+
+.is-x3 {
+    filter: sepia(0.75) saturate(2.6) brightness(1);
+}
+
+/* ---------- The regulars ---------- */
+.gt-seat {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 0;
+    margin-top: calc(var(--w) / -2);
+    transition: filter 0.3s, opacity 0.3s;
+}
+
+.gt-seat__medal {
+    position: relative;
+    width: var(--w);
+    height: var(--w);
+    filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
+}
+
+.gt-seat__medal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--medal) center / 100% 100%;
+}
+
+.gt-seat__medal :is(img, i) {
+    position: absolute;
+    inset: 22%;
+    width: 56%;
+    height: 56%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.gt-seat__medal i {
+    filter: brightness(1.45);
+}
+
+.gt-seat__plate {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 172px;
+    margin-top: -20px;
+    padding: 2px 8px;
+    box-sizing: border-box;
+    border: 14px solid transparent;
+    border-width: 13px 15px;
+    border-image: var(--plate) 32 32 fill / 15px 15px / 3px stretch;
+    color: #eadcb8;
+    font-size: 16px;
+    line-height: 1.25;
+    text-shadow: 0 1px 2px #000, 0 0 5px rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
+    filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.65));
+}
+
+.gt-seat__plate b {
+    color: #ffe9bd;
+    font: 400 22px/1.1 'IM Fell English SC', 'IM Fell English', serif;
+}
+
+.gt-seat.is-on .gt-seat__medal {
+    filter: drop-shadow(0 0 14px rgba(255, 177, 75, 0.8)) brightness(1.15);
+}
+
+.gt-seat.is-out {
+    filter: grayscale(0.6) brightness(0.5);
+}
+
+.gs[data-view="tall"] .gt-seat__plate {
+    min-width: 112px;
+    margin-top: -13px;
+    padding: 0;
+    border-width: 8px 9px;
+    border-image-width: 10px;
+    font-size: 14px;
+}
+
+.gs[data-view="tall"] .gt-seat__plate b {
+    font-size: 16px;
+}
+
+/* ---------- Paper slips (bids, the worth of a hand) and the pot ---------- */
+.gt-slip {
+    filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.65));
+}
+
+.gt-slip:not(.is-last) {
+    opacity: 0.75;
+}
+
+.gt-slip > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px 9px;
+    transform: rotate(var(--t));
+    clip-path: polygon(1% 6%, 12% 0, 31% 4%, 52% 1%, 74% 5%, 90% 0, 99% 7%, 97% 34%, 100% 62%, 98% 95%, 84% 99%, 63% 96%, 41% 100%, 20% 96%, 3% 99%, 0 68%, 3% 38%);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.03 .05' numOctaves='5'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .24 0 0 0 0 .08 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(120% 160% at 30% 20%, #f6e7c3, #e0c48d 70%, #b98f54);
+    color: #2e1a0b;
+    font-size: 27px;
+    line-height: 1;
     white-space: nowrap;
 }
 
-.gt-ledger__table th:first-child {
-    text-align: left;
-    white-space: normal;
+.gt-slip .gt-face {
+    width: 30px;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
 
-.gt-ledger__table thead th {
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--poi-outline);
+.gt-slip.is-liar > span {
+    color: #8c1414;
 }
 
-.gt-ledger__table tbody th {
-    font-weight: 600;
-    color: var(--poi-ink);
+.gs[data-view="tall"] .gt-slip > span {
+    gap: 5px;
+    padding: 5px 11px 6px;
+    font-size: 19px;
 }
 
-.gt-ledger__net--win { color: #8fd3a4; }
-.gt-ledger__net--loss { color: #e08a8a; }
-
-.gt-ledger__peak b {
-    color: var(--poi-gold);
+.gs[data-view="tall"] .gt-slip .gt-face {
+    width: 21px;
 }
 
-@media (max-width: 639px) {
-    .gt-pot {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 0.6rem 0.75rem;
+.gt-pot {
+    color: #ffe3ae;
+    font-size: 20px;
+    font-style: italic;
+    text-shadow: 0 1px 3px #000, 0 0 10px #000, 0 0 10px #000;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.gs[data-view="tall"] .gt-pot {
+    font-size: 16px;
+}
+
+/* ---------- Knucklebones: on the cloth, 100px = one unit of the table ---------- */
+.gs-flat {
+    margin: 0;
+}
+
+.gt-column button {
+    display: block;
+    width: 120px;
+    height: 375px;
+    margin: -188px 0 0 -60px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.gt-column button:hover:not(:disabled) {
+    background: rgba(255, 214, 130, 0.22);
+}
+
+.gt-score {
+    color: #ffe9bd;
+    font-size: 21px;
+    line-height: 1;
+    text-shadow: 0 0 3px #000, 0 1px 3px #000, 0 0 8px #000;
+    pointer-events: none;
+}
+
+.gs[data-view="tall"] .gt-column button {
+    width: 136px;
+    height: 426px;
+    margin: -213px 0 0 -68px;
+}
+
+.gs[data-view="tall"] .gt-score {
+    font-size: 16px;
+}
+
+/* ---------- Cards (scripts/games/cards.js) lie on the cloth ---------- */
+.gt-card {
+    --card: #efe0ba;
+    position: relative;
+    width: 150px;
+    height: 210px;
+    margin: -105px 0 0 -75px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s;
+}
+
+.gt-card.is-hidden {
+    transform: rotateY(180deg);
+}
+
+.gt-card :is(.gt-card__face, .gt-card__back) {
+    position: absolute;
+    inset: 0;
+    border-radius: 11px;
+    backface-visibility: hidden;
+    box-shadow: 0 0 0 1px rgba(60, 35, 12, 0.55), 3px 5px 9px rgba(0, 0, 0, 0.55);
+}
+
+.gt-card__face {
+    background: radial-gradient(circle at 30% 20%, #f8edd0, var(--card) 65%, #d8c08c);
+}
+
+.gt-card__face text {
+    font: 400 27px 'IM Fell English', serif;
+}
+
+/* The long tail of the Fell Q would run into the picture */
+.gt-card__face .gt-card__q {
+    font-family: 'Newsreader', serif;
+}
+
+.gt-card__face .gt-card__title {
+    font: 400 17px 'IM Fell English SC', serif;
+}
+
+.gt-card__back {
+    transform: rotateY(180deg);
+    background: color-mix(in srgb, var(--cloth) 88%, #fff);
+    color: #e6d3a4;
+}
+
+.gt-card__back svg {
+    display: block;
+    width: 100%;
+    border-radius: 11px;
+    outline: 5px solid #e9d8ad;
+    outline-offset: -5px;
+}
+
+.is-folded {
+    opacity: 0.45;
+}
+
+/* Smuggler's Run: each card is turned over as it lands; the skulls that end a run stand out */
+.is-turned .gt-card {
+    animation: gt-turn 0.5s ease-out;
+}
+
+@keyframes gt-turn {
+    from {
+        transform: rotateY(180deg);
+    }
+}
+
+.is-lost .gt-card {
+    filter: brightness(0.5);
+}
+
+.is-caught .gt-card__face {
+    box-shadow: 0 0 0 5px #a3201c, 0 0 32px 10px rgba(190, 40, 20, 0.6);
+}
+
+/* ---------- A sheet of paper over the table: the rules, a question ---------- */
+.gt-note {
+    position: absolute;
+    z-index: 5;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(8, 5, 3, 0.66);
+}
+
+.gt-note[hidden] {
+    display: none;
+}
+
+.gt-paper {
+    max-width: 34rem;
+    max-height: 84vh;
+    padding: 1.75rem 2rem;
+    box-sizing: border-box;
+    overflow-y: auto;
+    border-radius: 3px;
+    background: radial-gradient(120% 120% at 30% 10%, #f5e8c8, #e3cb98 80%, #cba869);
+    box-shadow: 0 18px 50px #000;
+    color: #2e1a0b;
+    font: 1.05rem/1.5 'Newsreader', serif;
+}
+
+.gt-paper h3 {
+    margin: 0 0 0.75rem;
+    font: 400 1.75rem/1.1 'IM Fell English', serif;
+}
+
+.gt-paper :is(p, li) {
+    margin: 0 0 0.6rem;
+}
+
+.gt-paper ul {
+    margin: 0 0 0.6rem;
+    padding-left: 1.2rem;
+    list-style: disc;
+}
+
+.gt-paper ul ul {
+    margin-top: 0.4rem;
+}
+
+.gt-paper > p:first-child {
+    margin-top: 0;
+    font-size: 1.2rem;
+}
+
+.gt-paper .gt-button {
+    background: #3a2211;
+    color: #f5e8c8;
+}
+
+.gt-paper .gt-quiet {
+    margin-left: 0.75rem;
+    text-decoration-color: currentColor;
+}
+
+@keyframes gt-appear {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes gt-flame {
+    from {
+        opacity: 0.8;
+        scale: 0.96;
     }
 
-    .gt-pot__plate {
-        justify-content: center;
+    60% {
+        opacity: 1;
     }
 
-    .gt-sum {
-        align-items: center;
-        text-align: center;
+    to {
+        opacity: 0.88;
+        scale: 1.05;
+    }
+}
+
+@keyframes gt-tumble {
+    from {
+        translate: 0 -60px;
     }
 
-    .gt-sum__rows {
-        justify-content: center;
+    45% {
+        translate: 0 0;
     }
 
-    .gt-bank__refill {
-        margin-left: 0;
+    70% {
+        translate: 0 -16px;
     }
+}
 
-    .gt-bank__stakes .gt-stake {
-        flex: 1 1 40%;
-        min-height: 44px;
-    }
-
-    .gt-ledger__table {
-        font-size: 0.72rem;
-    }
-
-    .gt-ledger__table th,
-    .gt-ledger__table td {
-        padding: 0.3rem 0.25rem;
-    }
-
-    .ld-actions {
+/* ---------- Phones ---------- */
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+    .gt-head {
         flex-wrap: wrap;
+        gap: 0.15rem 1rem;
+        height: auto;
+        padding: 0.8rem 1rem 0;
+    }
+
+    .gt-head h2 {
+        font-size: 1.5rem;
+    }
+
+    .gt-head p {
+        order: 3;
+        width: 100%;
+        font-size: 1rem;
+    }
+
+    .gt-head .gt-quiet {
+        padding: 0.2rem 0;
+        font-size: 1rem;
+    }
+
+    .gt-head .gt-quiet span {
+        display: none;
+    }
+
+    .gt-foot {
+        padding: 0 0.75rem 1rem;
+    }
+
+    .gt-say {
+        display: grid;
+        align-items: end;
+        min-height: 2.6em;
+        font-size: 1.15rem;
+    }
+
+    .gt-news {
+        font-size: 0.95rem;
+    }
+
+    .gt-button {
+        padding-inline: 0.85rem;
+        font-size: 1.05rem;
+    }
+
+    .gt-bid {
+        gap: 0.5rem;
+        margin: 0;
+    }
+
+    .gt-faces button {
+        width: 2.5rem;
+    }
+}
+
+/* A phone on its side */
+@media (max-height: 480px) {
+    .gt-foot {
+        padding-bottom: 0.5rem;
+    }
+
+    .gt-say {
+        font-size: 1.1rem;
+    }
+
+    .gt-news:empty {
+        display: none;
+    }
+
+    .gt-controls {
+        margin-top: 0.25rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .gt-coin,
-    .gt-pot__pile {
+    .gt-hall *,
+    .gt-hall {
         animation: none !important;
+        transition: none !important;
     }
 }

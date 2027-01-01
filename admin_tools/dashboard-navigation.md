@@ -6,6 +6,9 @@ Follows `claude/dashboard-audit.md`. The rail had grown to 40 entries in 10 grou
 - **Top bar.** Breadcrumb · campaign switcher · Ctrl K · problems / unsaved / Save. The campaign switcher filters NPCs, heroes, factions, sessions, handouts, rumours and notices. It also sets the campaign of new sessions, rumours and notices.
 - **Home.** Next sessions, quick add, unsaved records, problems, recently opened, workspace tiles.
 - **Atlas.** One collapsible tree of every place. *+ … here* adds a child to the selected place; ▾ adds any other kind. Places can be dragged among their siblings, and the tree works from the keyboard (← → ↑ ↓ Enter).
+- **Gaming table.** At the foot of a POI's *Gaming table* card, *Look of the table* picks how rich it is (empty = after the tavern's tier) and *Cloth*, *Wood* and *Metal* recolour it. An empty colour shows the usual one. The picture below is the table players will see.
+- **Look of the menu.** In a POI's *Tavern* card: what it is written on, the lettering, the title, the line under it and five colours. Empty fields show what the material usually has. The side panel shows the menu as players see it.
+- **People on the picture.** In the *Tavern* card, click someone in the picture to add them, type who they are, drag the point to move it. They tell the rumours. The same click sets *Framing of the picture* in *Essentials*: the point that stays in view when the page crops the picture.
 - **POI roles.** Optional blocks a place doesn't have are hidden; **+ Role** adds one. Removing a block asks for confirmation.
 - **Tables.** The pools are grouped: Markets, Faith, Divination, Generators, Alchemy. Each one is a grid:
   - cells edited in place;

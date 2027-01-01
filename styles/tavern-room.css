@@ -1,0 +1,271 @@
+/* The Rumours tab of a tavern (scripts/tavern-room.js): the room, whoever is talking, and the rounds.
+   .is-telling is on the page's wide header (.poi-hero--wide) or on the tab's own picture (.room). */
+.room {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    background: #0c0a08;
+}
+
+.room img {
+    display: block;
+    width: 100%;
+    height: clamp(440px, 46vw, 560px);
+    object-fit: cover;
+}
+
+.room::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(8 6 4 / 0.9), rgb(8 6 4 / 0.1) 50%);
+    pointer-events: none;
+}
+
+.room-say,
+.room-round {
+    display: none;
+}
+
+.is-telling .room-round {
+    display: flex;
+}
+
+.is-telling .room-say:not([hidden]) {
+    display: block;
+}
+
+.is-telling img {
+    filter: brightness(0.72);
+    transition: object-position 0.9s cubic-bezier(0.3, 0, 0.2, 1), filter 0.5s;
+}
+
+/* ---------- What is said ---------- */
+.room-say {
+    position: absolute;
+    z-index: 3;
+    box-sizing: border-box;
+    width: min(27rem, 100% - 1.5rem);
+    margin: 0;
+    padding: 1rem 1.35rem 0.9rem;
+    border-radius: 1.1rem;
+    background: #f0e5cb;
+    color: #2a1d12;
+    box-shadow: 0 14px 34px rgb(0 0 0 / 0.5);
+}
+
+.room-say::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(var(--tail, 2rem) - 2px);
+    width: 20px;
+    height: 15px;
+    margin-top: -1px;
+    background: inherit;
+    clip-path: path('M0 0 H20 C14 3 7 8 1 15 C3 9 3 4 0 0 Z');
+}
+
+.room-say.is-under::after {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 -1px;
+    transform: scaleY(-1);
+}
+
+.room-say p {
+    margin: 0;
+    font-family: 'Newsreader', serif;
+    font-size: 1.1875rem;
+    font-style: italic;
+    line-height: 1.4;
+    text-wrap: pretty;
+}
+
+.room-say footer {
+    margin-top: 0.35rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #7a4a1d;
+}
+
+.room-say.is-new {
+    animation: room-say 0.45s 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+
+@keyframes room-say {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+}
+
+/* ---------- The rounds ---------- */
+.room-round {
+    position: relative;
+    z-index: 2;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 0.5rem 1.25rem;
+}
+
+.room > .room-round {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    left: 1.25rem;
+}
+
+.room-round p {
+    margin: 0;
+}
+
+.room-round__drinks {
+    display: flex;
+}
+
+/* two pictures side by side: full, then empty */
+.room-round__drinks i {
+    width: 92px;
+    height: 92px;
+    margin-left: -14px;
+    background-size: 200% 100%;
+    filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.5));
+}
+
+.room-round__drinks .is-drunk {
+    background-position: 100% 0;
+}
+
+.room-round__left {
+    font-family: 'Newsreader', serif;
+    font-size: 1.0625rem;
+    font-style: italic;
+    color: var(--hero-ink, var(--look-ink, #efe6d3));
+}
+
+.room-round__buy {
+    min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0 1.35rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--look-accent, #e3c78e);
+    color: #24180d;
+    font: 600 1rem 'Manrope', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.room-round__buy:hover {
+    background: var(--look-accent-bright, #f0d8a4);
+}
+
+.room-round__buy:focus-visible {
+    outline: 2px solid var(--look-accent-bright, #fff3d6);
+    outline-offset: 3px;
+}
+
+/* ---------- No picture of the tavern ---------- */
+.room--bare {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: 1.5rem;
+    background: var(--look-panel, #17130e);
+}
+
+.room--bare::after {
+    content: none;
+}
+
+.room--bare .room-say {
+    position: relative;
+    width: auto;
+}
+
+.room--bare > .room-round {
+    position: static;
+}
+
+/* ---------- What was told ---------- */
+.room-told h3 {
+    margin: 0 0 0.75rem;
+    font-family: var(--poi-font-title), serif;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    color: var(--look-ink, #f1ead9);
+}
+
+.room + .room-told {
+    margin-top: 1.75rem;
+}
+
+.room-told ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.room-told li {
+    padding: 0.9rem 0;
+    border-top: 1px solid rgb(255 255 255 / 0.09);
+}
+
+.room-told p {
+    margin: 0;
+    max-width: 65ch;
+    font-family: var(--poi-font-body), serif;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--poi-ink);
+}
+
+.room-told small {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.875rem;
+    color: var(--poi-outline);
+}
+
+.room-told .room-told__none {
+    font-style: italic;
+    color: var(--poi-ink-dim);
+}
+
+@media (max-width: 639.98px) {
+    .room-say {
+        padding: 0.85rem 1.1rem 0.75rem;
+    }
+
+    .room-say p {
+        font-size: 1.0625rem;
+    }
+
+    .room-round {
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .room-round__drinks {
+        padding-left: 14px;
+    }
+
+    .room-round__drinks i {
+        width: 72px;
+        height: 72px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .is-telling img {
+        transition: none;
+    }
+
+    .room-say.is-new {
+        animation: none;
+    }
+}

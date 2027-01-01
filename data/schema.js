@@ -439,12 +439,42 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 { id: 'wealthy', label: 'Wealthy', mult: 2.5 },
                 { id: 'aristocratic', label: 'Aristocratic', mult: 4 },
             ],
+            /* What a tavern's menu is written on (poi.tavern.card): one rendered picture each (images/menus/), the
+               tavern tiers that get it when nothing is picked, and its usual colours, lettering and words. */
+            menuMaterial: [
+                { id: 'slate', label: 'Slate', tiers: ['squalid', 'poor'], sheet: '#3a4045', frame: '#7a5230', trim: '#77736e', ink: '#ece8dc', accent: '#f0c766', lettering: 'chalk', title: 'Today', line: 'If there’s any left' },
+                { id: 'parchment', label: 'Nailed parchment', tiers: ['modest'], sheet: '#d3bb89', frame: '#6b4226', trim: '#8a8580', ink: '#2e2013', accent: '#8a2a1c', lettering: 'press', title: 'Bill of fare', line: 'What the kitchen has today' },
+                { id: 'wood', label: 'Carved board', tiers: ['comfortable'], sheet: '#6b4425', frame: '#8a5730', trim: '#c9a25a', ink: '#f6e6c4', accent: '#f0c063', lettering: 'sign', title: 'Our table', line: 'Served until the fire is out' },
+                { id: 'book', label: 'Leather-bound menu', tiers: [], sheet: '#d9cba8', frame: '#5a1f1c', trim: '#dba74c', ink: '#2b1d12', accent: '#7a1f1a', lettering: 'quill', title: 'Bill of fare', line: 'With the compliments of the house' },
+                { id: 'gilt', label: 'Gilt card', tiers: ['wealthy', 'aristocratic'], sheet: '#1d3b32', frame: '#5a2c1c', trim: '#f0c058', ink: '#f3ead2', accent: '#efc56c', lettering: 'court', title: 'Bill of Fare', line: 'From noon until the last candle' },
+            ],
+            /* The fonts of the menus: .mc-font--<id> in styles/menu-card.css */
+            menuLettering: [
+                { id: 'chalk', label: 'Chalk hand' },
+                { id: 'press', label: 'Old press' },
+                { id: 'sign', label: 'Sign painter' },
+                { id: 'black', label: 'Blackletter' },
+                { id: 'quill', label: 'Quill' },
+                { id: 'court', label: 'Court' },
+            ],
+            /* What a round of drinks is served in (poi.tavern.drink): images/menus/round-<id>.webp, and the tiers that pour it */
+            roundDrink: [
+                { id: 'mug', label: 'Wooden mug', tiers: ['squalid', 'poor'] },
+                { id: 'ale', label: 'Pewter tankard', tiers: ['modest', 'comfortable'] },
+                { id: 'goblet', label: 'Wine goblet', tiers: ['wealthy', 'aristocratic'] },
+                { id: 'whisky', label: 'Glass of whisky', tiers: [] },
+            ],
+            placeHeader: [
+                { id: 'wide', label: 'Wide picture' },
+                { id: 'beside', label: 'Picture beside the name' },
+            ],
             /* The games of a gaming table (poi.gaming.games: a tavern's or a gambling den's).
                Each id is a game in scripts/games/ (register one there to add a game). */
             tavernGame: [
                 { id: 'liars-dice', label: 'Liar’s Dice' },
                 { id: 'knucklebones', label: 'Knucklebones' },
-                { id: 'crown-and-dagger', label: 'Crown and dagger' }
+                { id: 'crown-and-dagger', label: 'Crown and dagger' },
+                { id: 'smugglers-run', label: 'Smuggler’s Run' }
             ],
             /* The stakes a player can sit down at (gaming table). `blind` is what each seat puts in the
                pot per hand, in cp, at a Modest table: the table's tier (poi.gaming.tier, else the tavern's) scales it.
@@ -453,6 +483,13 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 { id: 'low', label: 'Low stakes', blind: 5 },
                 { id: 'standard', label: 'Standard stakes', blind: 10 },
                 { id: 'high', label: 'High stakes', blind: 50 }
+            ],
+            /* How rich a gaming table looks (poi.gaming.wealth): one rendered table each (images/games/), its
+               usual colours, and the tavern tiers that get it when nothing is picked. */
+            tableWealth: [
+                { id: 'worn', label: 'Worn', tiers: ['squalid', 'poor'], cloth: '#5b4a33', wood: '#77604b', metal: '#8f8d89' },
+                { id: 'modest', label: 'Well kept', tiers: ['modest', 'comfortable'], cloth: '#1f5142', wood: '#8a5228', metal: '#dba74c' },
+                { id: 'rich', label: 'Lavish', tiers: ['wealthy', 'aristocratic'], cloth: '#5a1420', wood: '#5a2c1c', metal: '#f0c058' },
             ],
             /* Shops (poi.shop). Goods are sorted in these shelves, in this order. */
             shopCategory: [
@@ -652,7 +689,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             /* Divination (poi.divination): how a practice answers */
             divinationMethod: [
                 { id: 'cards', label: 'Cards (drawn from a deck, laid in a spread)' },
-                { id: 'omen', label: 'Omen (one sign drawn from its own pool)' },
+                { id: 'omen', label: 'Night sky (one sign drawn from its own pool, and what crosses it)' },
                 { id: 'cast', label: 'Cast (pieces of a set thrown on a cloth with rings)' },
             ],
             /* The look of a piece set (cast practices) */
@@ -703,6 +740,10 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             readingPattern: [
                 { id: 'card', label: 'A card (at a position)' },
                 { id: 'together', label: 'Cards drawn together' },
+                { id: 'beside', label: 'Two side by side (cards next to each other, pieces that touch)' },
+                { id: 'points', label: 'Cast: the first points at the second' },
+                { id: 'crossing', label: 'Night sky: what crosses the sign' },
+                { id: 'moon', label: 'Night sky: a moon, at its phase' },
                 { id: 'allReversed', label: 'Every card reversed (2+)' },
                 { id: 'mostReversed', label: 'Most cards reversed (3+)' },
                 { id: 'allUpright', label: 'Every card upright (3+)' },
@@ -716,6 +757,19 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 { id: 'bright', label: 'Closing: a bright reading' },
                 { id: 'mixed', label: 'Closing: a mixed reading' },
                 { id: 'dark', label: 'Closing: a dark reading' },
+            ],
+            /* Star readings: what is in the sign tonight; where a moon stands */
+            skyCrossing: [
+                { id: 'fallingStar', label: 'A falling star' },
+                { id: 'comet', label: 'A comet' },
+                { id: 'cloud', label: 'A cloud' },
+                { id: 'clear', label: 'Nothing: a clear sky' },
+            ],
+            moonPhase: [
+                { id: 'new', label: 'New' },
+                { id: 'waxing', label: 'Waxing' },
+                { id: 'full', label: 'Full' },
+                { id: 'waning', label: 'Waning' },
             ],
             cardOrientation: [
                 { id: 'upright', label: 'Upright' },
@@ -814,6 +868,8 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     codex: { ...PLACE_FIELDS.codex, help: 'Small capitals above the lore panel when its pin is clicked on a map.' },
                     danger: { ...PLACE_FIELDS.danger, help: 'Red pin, red page and a “Danger” tag.' },
                     image: { kind: 'image', label: 'Picture', help: 'Page header and POIs list card.' },
+                    header: { kind: 'enum', enum: 'placeHeader', label: 'Page header', showIf: { key: 'image', set: true }, help: 'Empty = wide when the picture is at least 1280 px wide, else beside the name.' },
+                    imageFocus: { kind: 'text', focus: true, onPicture: true, width: 'full', label: 'Framing of the picture', showIf: { key: 'image', set: true }, help: 'Click the part of the picture to keep in view when the header crops it.' },
                     typeLabel: { kind: 'text', label: 'Type label', help: 'Small capitals above the name on the page (e.g. “Ruins”, “Monument”, “Battlefield”). Only used when the place is not an institution, tavern, shop or temple, which name themselves. Empty = no label.' },
                     featured: { kind: 'boolean', label: 'Featured landmark', help: '“Featured” tag in the POIs list.' },
                     safe: { kind: 'boolean', label: 'Safe haven', help: '“Safe” tag in the POIs list.' },
@@ -851,6 +907,27 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                                     unit: { kind: 'text', label: 'Unit' },
                                 }
                             },
+                            card: {
+                                kind: 'object', label: 'Look of the menu', help: 'What is left empty follows the material, and the material follows the quality tier.', fields: {
+                                    material: { kind: 'enum', enum: 'menuMaterial', label: 'Written on' },
+                                    lettering: { kind: 'enum', enum: 'menuLettering', label: 'Lettering' },
+                                    title: { kind: 'text', label: 'Title', usual: 'menu' },
+                                    line: { kind: 'text', label: 'Line under the title', usual: 'menu' },
+                                    sheet: { kind: 'text', color: true, label: 'Sheet', usual: 'menu', help: 'The slate, the paper, the board or the card itself.' },
+                                    frame: { kind: 'text', color: true, label: 'Frame', usual: 'menu', help: 'The wood or the leather round it. The gilt card has none.' },
+                                    trim: { kind: 'text', color: true, label: 'Metal', usual: 'menu', help: 'Nails, corners, gilding.' },
+                                    ink: { kind: 'text', color: true, label: 'Ink', usual: 'menu' },
+                                    accent: { kind: 'text', color: true, label: 'Headings', usual: 'menu' },
+                                }
+                            },
+                            patrons: {
+                                kind: 'objects', label: 'People on the picture', help: 'They tell the rumours. Click the picture to add someone, drag a mark to move it. A rumour whose “Who tells it” is one of these names comes from them; the others are shared out.', itemLabel: 'name', onPicture: true, fields: {
+                                    name: { kind: 'text', label: 'Who', required: true },
+                                    x: { kind: 'number', label: 'Across (%)', required: true },
+                                    y: { kind: 'number', label: 'Down (%)', required: true },
+                                }
+                            },
+                            drink: { kind: 'enum', enum: 'roundDrink', label: 'A round is served in', help: 'Empty = after the quality tier.' },
                             rumourDraws: { kind: 'number', label: 'Rumours per player', help: 'How many a player can hear per market code. Empty = 3; 0 = no Rumours tab.' },
                         },
                     },
@@ -864,6 +941,10 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                             minStake: { kind: 'enum', enum: 'gameStakes', label: 'Lowest stakes', help: 'The cheapest stakes this table takes; lower ones are not offered. Empty = all of them. Playing for fun is always possible.' },
                             houseCut: { kind: 'number', label: 'House cut (%)', width: 'half', range: [0, 50], help: 'The share of every pot the house keeps when it is paid out (0 to 50). Empty = none.' },
                             highTableWins: { kind: 'number', label: 'Wins to open the high table', width: 'half', help: 'Staked hands a player must win here before the highest stakes can be picked. Empty or 0 = open to all.' },
+                            wealth: { kind: 'enum', enum: 'tableWealth', label: 'Look of the table', width: 'full', help: 'Worn: nailed wool on scarred planks. Well kept: gilt leather and brass. Lavish: gold, inlay and garnets. Empty = after the tavern’s tier.' },
+                            cloth: { kind: 'text', color: true, usual: 'table', label: 'Cloth', width: 'third', help: 'Empty = the table’s usual colour.' },
+                            wood: { kind: 'text', color: true, usual: 'table', label: 'Wood', width: 'third' },
+                            metal: { kind: 'text', color: true, usual: 'table', label: 'Metal', width: 'third', help: 'Nails, rims, gilding.' },
                         },
                     },
                     /* A fighting pit: bouts on fight nights, players bet from the gaming purse (scripts/pit.js) */
@@ -976,10 +1057,10 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                             title: { kind: 'text', label: 'Heading of the tab', help: 'Empty = “The Seer’s Table”.' },
                             tier: { kind: 'enum', enum: 'tavernTier', label: 'Wealth', help: 'Sets the prices. Empty = the tavern’s, else Modest.' },
                             hours: { kind: 'text', label: 'Hours' },
-                            /* The cloth of this seer's casts (cast practices); empty = the practice's own */
-                            clothColour: { kind: 'text', label: 'Cloth colour (casts)', color: true, help: 'The cloth this seer throws on. Empty = the practice’s cloth.' },
-                            clothImage: { kind: 'image', label: 'Cloth texture (casts)', help: 'Optional, square. Empty = the practice’s.' },
-                            ringColour: { kind: 'text', label: 'Rings colour (casts)', color: true, help: 'Empty = the practice’s, else gold.' },
+                            /* The cloth on this seer's table; empty = the practice's own */
+                            clothColour: { kind: 'text', label: 'Cloth colour', color: true, help: 'The cloth (or hide) on this seer’s table. Empty = the practice’s.' },
+                            clothImage: { kind: 'image', label: 'Cloth texture', help: 'Optional, square. Empty = the practice’s.' },
+                            ringColour: { kind: 'text', label: 'Embroidery colour', color: true, help: 'Empty = the practice’s.' },
                         },
                     },
                     /* A university, a great library…: its own maps, its key locations and its people.
@@ -1761,7 +1842,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     where: { kind: 'ref', to: ['poi', 'district', 'settlement', 'country', 'continent'], label: 'Heard in the taverns of', required: true, help: 'A tavern, or any place above it (all its taverns).' },
                     campaigns: { kind: 'refs', to: ['campaign'], label: 'Campaigns', help: 'None = every campaign.' },
                     text: { kind: 'text', label: 'The rumour', long: true, required: true, help: 'As the players hear it.' },
-                    source: { kind: 'text', label: 'Who tells it', help: 'A drunk sailor, the barmaid…' },
+                    source: { kind: 'text', label: 'Who tells it', suggest: true, help: 'A drunk sailor, the barmaid… Write the name of someone placed on a tavern’s picture and it comes from them.' },
                     truth: { kind: 'enum', enum: 'rumourTruth', label: 'Truth', private: true, section: 'DM only' },
                     note: { kind: 'text', label: 'DM note', long: true, private: true, section: 'DM only' },
                 },
@@ -1787,11 +1868,12 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
 
             /*-------------------------------------======= DIVINATION =======-------------------------------------*/
             /* A POI with a divination block offers practices. A card practice draws from a
-               deck into a spread the player picks; an omen practice draws one sign from its
+               deck into a spread the player picks; an omen practice draws one sign of the night sky from its
                own pool. One reading per player, per seer, per day (kept in the browser).
                A prophecy is a reading fixed by the DM: the next reading at its POI, in its
                campaign, is that one instead of a random draw. Scripts: scripts/divination.js
-               (draws) and scripts/fortune-card.js (markup, styles/fortune-card.css). */
+               (draws), scripts/fortune-card.js (the seer's table, styles/fortune-card.css) and
+               scripts/night-sky.js. */
             practice: {
                 label: 'Practice', plural: 'Practices', icon: 'visibility', group: 'Divination', workspace: 'tables',
                 file: 'data/practices.json',
@@ -1801,25 +1883,25 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     desc: { kind: 'text', label: 'Description', width: 'full', help: 'Under its name on the Readings tab.' },
                     basePrice: { kind: 'number', label: 'Base price (cp)', short: 'Price', help: '× the seer’s wealth. Empty = “Donation”.' },
                     unit: { kind: 'text', label: 'Unit', help: 'per reading, per question…' },
-                    icon: { kind: 'text', label: 'Icon', icon: true, help: 'Material Symbols name, on the omen tile. Empty = visibility.' },
+                    icon: { kind: 'text', label: 'Icon', icon: true, help: 'Material Symbols name, in the dashboard’s lists.' },
                     deck: { kind: 'ref', to: ['deck'], label: 'Deck', help: 'The cards it draws from.', showIf: { key: 'method', is: ['cards'] } },
                     spreads: { kind: 'refs', to: ['spread'], label: 'Spreads offered', short: 'Spreads', help: 'The player picks one. None = every spread.', showIf: { key: 'method', is: ['cards'] } },
                     /* Cast practices: pieces of a set thrown on a round cloth whose rings say what they speak of */
                     pieceSet: { kind: 'ref', to: ['pieceSet'], label: 'Piece set', help: 'The stones (or bones) it throws.', showIf: { key: 'method', is: ['cast'] } },
                     castCount: { kind: 'number', label: 'Pieces cast', help: 'Taken at random from the set. Empty = the whole set.', showIf: { key: 'method', is: ['cast'] } },
-                    clothColour: { kind: 'text', label: 'Cloth colour', color: true, help: 'The default cloth: each seer (POI) can set its own. Empty = deep violet.', showIf: { key: 'method', is: ['cast'] } },
-                    clothImage: { kind: 'image', label: 'Cloth texture', help: 'Optional, square; laid under the rings (the colour tints it).', showIf: { key: 'method', is: ['cast'] } },
-                    ringColour: { kind: 'text', label: 'Rings colour', color: true, help: 'The embroidered rings and their names. Empty = gold.', showIf: { key: 'method', is: ['cast'] } },
+                    clothColour: { kind: 'text', label: 'Cloth colour', color: true, help: 'The cloth under the cards and the stones, or the hide under the bones. Each seer (POI) can set its own. Empty = deep violet, or raw hide.', showIf: { key: 'method', is: ['cards', 'cast'] } },
+                    clothImage: { kind: 'image', label: 'Cloth texture', help: 'Optional, square; laid over the cloth.', showIf: { key: 'method', is: ['cards', 'cast'] } },
+                    ringColour: { kind: 'text', label: 'Embroidery colour', color: true, help: 'The thread and the fringe of the cloth, the paint on the hide. Empty = gold, or ochre red.', showIf: { key: 'method', is: ['cards', 'cast'] } },
                     rings: {
                         kind: 'objects', label: 'The cloth’s rings', itemLabel: 'name', showIf: { key: 'method', is: ['cast'] },
                         help: 'From the centre outwards, equal widths. Empty = The heart / Near / Far.',
                         fields: {
-                            name: { kind: 'text', label: 'Name', required: true, help: 'Shown on the cloth.' },
+                            name: { kind: 'text', label: 'Name', required: true, help: 'Said before the cast, and over each piece read.' },
                             desc: { kind: 'text', label: 'What it speaks of', help: 'what is, what draws close…' },
                             frames: { kind: 'list', label: 'How the seer reads a piece here', lines: true, help: 'One per line; one is chosen. {essence}, {card} = the piece’s name.' },
                         },
                     },
-                    openings: { kind: 'list', label: 'The seer’s first words', lines: true, help: 'One per line; one is chosen.', showIf: { key: 'method', is: ['cast'] } },
+                    openings: { kind: 'list', label: 'The seer’s first words', lines: true, help: 'One per line; one is chosen.', showIf: { key: 'method', is: ['cast', 'omen'] } },
                 },
             },
             deck: {
@@ -1828,7 +1910,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 columns: ['desc', 'noReversals'],
                 fields: {
                     desc: { kind: 'text', label: 'Description', width: 'full' },
-                    back: { kind: 'image', label: 'Back of the cards', help: 'Tarot size, upright (70 × 120). Empty = a plain patterned back.' },
+                    back: { kind: 'image', label: 'Back of the cards', help: 'Tarot size, upright (70 × 120). Empty = the usual back: an eye in a lattice.' },
                     noReversals: { kind: 'boolean', label: 'No reversed cards', help: 'Cards are always drawn upright.' },
                 },
             },
@@ -1851,6 +1933,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     reversedEssence: { kind: 'text', label: 'Essence (reversed)', long: true, section: 'In a reading', help: 'Empty = its reversed keywords.' },
                     counsel: { kind: 'text', label: 'Counsel (upright)', long: true, section: 'In a reading', help: 'The seer’s advice, a full sentence, when it lies in the spread’s key position.' },
                     reversedCounsel: { kind: 'text', label: 'Counsel (reversed)', long: true, section: 'In a reading' },
+                    beside: { kind: 'text', label: 'Of the card beside it', short: 'Beside', long: true, section: 'In a reading', help: 'What it says of a card next to it: “The Empress feeds {other}, and it will grow.” {other} = that card’s name. Said only when this one is upright. Two cards can have words of their own: a reading rule, “Two side by side”.' },
                     tone: { kind: 'enum', enum: 'readingTone', label: 'Tone (upright)', short: 'Tone', section: 'In a reading', help: 'Sets the closing words of the reading. Empty = neutral.' },
                     reversedTone: { kind: 'enum', enum: 'readingTone', label: 'Tone (reversed)', short: 'Reversed tone', section: 'In a reading', help: 'Empty = one step darker than upright.' },
                 },
@@ -1887,8 +1970,8 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 columns: ['desc', 'look', 'pieceColour', 'glyphColour', 'glyphGlow', 'noReversals'],
                 fields: {
                     desc: { kind: 'text', label: 'Description', width: 'full' },
-                    look: { kind: 'enum', enum: 'pieceLook', label: 'Look', help: 'The shape and shading of the pieces. Empty = rune stones.' },
-                    pieceColour: { kind: 'text', label: 'Piece colour', color: true, help: 'Empty = slate grey (stones) or bone white (bones).' },
+                    look: { kind: 'enum', enum: 'pieceLook', label: 'Look', help: 'Stones fall on a cloth, bones on a hide. Empty = rune stones.' },
+                    pieceColour: { kind: 'text', label: 'Piece colour', color: true, help: 'Empty = river stone as it is, or bone white (bones with no picture).' },
                     glyphColour: { kind: 'text', label: 'Glyph colour', color: true, help: 'Empty = gold (stones) or dark brown (bones).' },
                     glyphGlow: { kind: 'boolean', label: 'Glowing glyphs' },
                     noReversals: { kind: 'boolean', label: 'Never reversed', help: 'No merkstave in this set, whatever the pieces say.' },
@@ -1903,8 +1986,10 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 fields: {
                     pieceSet: { kind: 'ref', to: ['pieceSet'], label: 'Set', required: true },
                     number: { kind: 'number', label: 'Number', short: 'No.', help: 'Its order in the set.' },
-                    glyph: { kind: 'text', label: 'Glyph (drawn)', drawn: '-1 -1 12 18', short: 'Glyph', width: 'full', help: 'SVG path in a 10 × 16 box, stroked (M3 0V16M3 5L8 1…). Used when there is no picture.' },
-                    image: { kind: 'image', label: 'Glyph (picture)', help: 'An SVG or PNG, black on transparent: tinted with the set’s glyph colour.' },
+                    glyph: { kind: 'text', label: 'Glyph (drawn)', drawn: '-1 -1 12 18', short: 'Glyph', width: 'full', help: 'SVG path in a 10 × 16 box, stroked (M3 0V16M3 5L8 1…): it is cut in the stone.' },
+                    image: { kind: 'image', label: 'Glyph (picture)', help: 'An SVG or PNG, black on transparent: tinted with the set’s glyph colour. Used when there is no drawn glyph.' },
+                    picture: { kind: 'image', label: 'The piece itself', help: 'The whole thing seen from above, square, on transparent, in the middle of its picture (a bone, a charm): it takes the place of the stone, and never lies face down.' },
+                    facing: { kind: 'number', label: 'Points to (°)', help: 'For a piece with a head, a tip or a blade: where it points in its picture (0 = up, 90 = right). It then speaks of what lies straight ahead of it. Empty = it points at nothing.' },
                     symmetric: { kind: 'boolean', label: 'No merkstave', help: 'Looks the same upside down: never read reversed.' },
                     keywords: { kind: 'list', label: 'Keywords' },
                     meaning: { kind: 'text', label: 'Meaning', long: true, required: true, section: 'Meanings' },
@@ -1914,12 +1999,14 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     reversedEssence: { kind: 'text', label: 'Essence (merkstave)', long: true, section: 'In a reading' },
                     counsel: { kind: 'text', label: 'Counsel', long: true, section: 'In a reading', help: 'Given when it lies nearest the centre.' },
                     reversedCounsel: { kind: 'text', label: 'Counsel (merkstave)', long: true, section: 'In a reading' },
+                    beside: { kind: 'text', label: 'Of the piece it touches', short: 'Touching', long: true, section: 'In a reading', help: 'What it says of a piece it touches (or points at, when “Points to” is set): “Isaz freezes {other}.” {other} = that piece’s name. Said only when this one is not reversed. Two pieces can have words of their own: a reading rule, “Two side by side” or “The first points at the second”.' },
                     tone: { kind: 'enum', enum: 'readingTone', label: 'Tone', section: 'In a reading', help: 'Empty = neutral.' },
                     reversedTone: { kind: 'enum', enum: 'readingTone', label: 'Tone (merkstave)', section: 'In a reading', help: 'Empty = one step darker.' },
                 },
             },
             /* How the seer reads a spread as a whole, beyond each card: a rule's words are said
-               when its pattern is in the reading. At most two pattern rules are said (card and
+               when its pattern is in the reading. Two cards or pieces next to each other have their say first
+               (beside, points). At most two pattern rules are said (card and
                together rules first, then the others, in file order), then one closing, chosen
                by the reading's tone. Not used for prophecies. */
             readingRule: {
@@ -1930,23 +2017,29 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     when: { kind: 'enum', enum: 'readingPattern', label: 'When', required: true },
                     deck: { kind: 'ref', to: ['deck', 'pieceSet'], label: 'Deck or set', help: 'Empty = every deck and set. Card rules belong to their cards’ deck.', showIf: { key: 'when', is: ['allReversed', 'mostReversed', 'allUpright', 'rising', 'falling', 'heartEmpty', 'mostDown', 'twoReversed', 'offCloth', 'allDown', 'bright', 'mixed', 'dark'] } },
                     spreads: { kind: 'refs', to: ['spread'], label: 'Only in the spreads', short: 'Only in', help: 'Card readings. None = every spread.' },
-                    cards: { kind: 'refs', to: ['fortuneCard', 'castPiece'], label: 'Cards or pieces', short: 'Cards', help: 'A card rule: any of them. Together: all of them, anywhere in the reading (face up, for pieces).', showIf: { key: 'when', is: ['card', 'together'] } },
+                    cards: { kind: 'refs', to: ['fortuneCard', 'castPiece'], label: 'Cards or pieces', short: 'Cards', help: 'A card rule: any of them. Together: all of them, anywhere in the reading (face up, for pieces). Side by side, or pointing: two, both upright.', showIf: { key: 'when', is: ['card', 'together', 'beside', 'points'] } },
                     position: { kind: 'number', label: 'At position', short: 'At', help: '1 = the first laid (cards) or the first ring (casts). Empty = anywhere.', showIf: { key: 'when', is: ['card'] } },
                     orientation: { kind: 'enum', enum: 'cardOrientation', label: 'Drawn', help: 'Empty = either way.', showIf: { key: 'when', is: ['card'] } },
+                    crossing: { kind: 'enum', enum: 'skyCrossing', label: 'What crosses it', showIf: { key: 'when', is: ['crossing'] } },
+                    moon: { kind: 'text', label: 'Moon', help: 'Its name in the calendar: Mel’Tara, Ior’Tara.', showIf: { key: 'when', is: ['moon'] } },
+                    phase: { kind: 'enum', enum: 'moonPhase', label: 'Its phase', help: 'On the site’s date (Calendar).', showIf: { key: 'when', is: ['moon'] } },
                     texts: { kind: 'list', label: 'What the seer says', lines: true, required: true, help: 'One per line; one is chosen. {card} = the card or piece found (card rules); {n} = how many (pieces off the cloth).' },
-                    method: { kind: 'enum', enum: 'divinationMethod', label: 'Only for', help: 'Closings: cards or casts. Empty = both.', showIf: { key: 'when', is: ['bright', 'mixed', 'dark'] } },
+                    method: { kind: 'enum', enum: 'divinationMethod', label: 'Only for', help: 'Closings: cards, casts or the night sky. Empty = all.', showIf: { key: 'when', is: ['bright', 'mixed', 'dark'] } },
                 },
             },
             /* The pool of an omen practice: one is drawn per reading */
             omen: {
                 label: 'Omen', plural: 'Omens', icon: 'flare', group: 'Divination', workspace: 'tables',
                 file: 'data/omens.json',
-                columns: ['practice', 'text', 'meaning'],
+                columns: ['practice', 'stars', 'text', 'meaning', 'counsel', 'tone'],
                 fields: {
-                    practice: { kind: 'ref', to: ['practice'], label: 'Practice', required: true, help: 'An omen practice (bone casting, tea leaves…).' },
+                    practice: { kind: 'ref', to: ['practice'], label: 'Practice', required: true, help: 'A night sky practice. Its signs are drawn next to each other on the wheel, in file order.' },
+                    stars: { kind: 'text', label: 'Its stars', drawn: '-2 -2 104 64', width: 'full', help: 'A path in a 100 × 60 box: each point is a star, each L draws a line to it, each M starts again (M4 50L18 40L30 46M66 18L80 24).' },
                     text: { kind: 'text', label: 'What the seer sees', long: true, required: true },
-                    meaning: { kind: 'text', label: 'What it means', long: true, help: 'Shown under it.' },
-                    image: { kind: 'image', label: 'Picture', help: 'Square. Empty = the practice’s icon.' },
+                    meaning: { kind: 'text', label: 'What it means', long: true },
+                    counsel: { kind: 'text', label: 'Counsel', long: true, help: 'The seer’s advice, a full sentence.' },
+                    tone: { kind: 'enum', enum: 'readingTone', label: 'Tone', help: 'Sets the closing words. Empty = neutral.' },
+                    image: { kind: 'image', label: 'Picture', help: 'Square, shown round in the middle of the sky. Used when there are no stars.' },
                 },
             },
             /* A reading fixed by the DM for a campaign. A player of that campaign gets it at

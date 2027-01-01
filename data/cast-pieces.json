@@ -6,17 +6,22 @@
     "number": 1,
     "glyph": "M3 0V16M3 5L8 1M3 9L8 5",
     "keywords": [
-      "wealth",
-      "reward"
+      "cattle",
+      "money that moves"
     ],
-    "meaning": "Wealth won and wealth kept.",
-    "reversed": "Wealth slipping through your fingers.",
-    "essence": "wealth won and wealth kept",
-    "reversedEssence": "wealth slipping through your fingers",
-    "counsel": "Guard what you have earned.",
-    "reversedCounsel": "Spend nothing you cannot afford to lose.",
+    "meaning": "Money is coming, and it will not sit still. Spend some of it on other people while you have it.",
+    "reversed": "You are paying for something you no longer have. Count your purse, then count your friends.",
+    "essence": "money that comes in on its feet and leaves the same way",
+    "reversedEssence": "a purse with a hole in it",
+    "counsel": "Pay what you owe before you buy what you want.",
+    "reversedCounsel": "Count it again, in daylight, with someone you trust.",
     "tone": "bright",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Fehu feeds {other}: there will be means for it.",
+    "reversedKeywords": [
+      "a loss",
+      "a bad bargain"
+    ]
   },
   {
     "id": "rune-uruz",
@@ -25,17 +30,22 @@
     "number": 2,
     "glyph": "M2 16V0L8 4V16",
     "keywords": [
-      "strength",
-      "vigour"
+      "the wild ox",
+      "strength"
     ],
-    "meaning": "Raw strength, the aurochs’ charge.",
-    "reversed": "Strength misspent, a body worn down.",
-    "essence": "raw strength, the aurochs’ charge",
-    "reversedEssence": "strength misspent, a body worn down",
-    "counsel": "Trust your own strength.",
-    "reversedCounsel": "Rest before you break.",
+    "meaning": "You are stronger than the job in front of you. The danger is what you will knock over on the way.",
+    "reversed": "You have been pulling the wrong cart. Your body knew before you did.",
+    "essence": "an ox’s strength, and no gate to hold it",
+    "reversedEssence": "a strong back bent under the wrong load",
+    "counsel": "Put your weight behind one thing only.",
+    "reversedCounsel": "Put it down. Somebody else can pick it up.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Uruz puts its shoulder to {other}, and it will move.",
+    "reversedKeywords": [
+      "exhaustion",
+      "stubbornness"
+    ]
   },
   {
     "id": "rune-thurisaz",
@@ -44,17 +54,22 @@
     "number": 3,
     "glyph": "M3 0V16M3 4L7 8L3 12",
     "keywords": [
-      "thorn",
-      "force"
+      "a thorn",
+      "a warning"
     ],
-    "meaning": "A thorn, a force that harms and defends alike.",
-    "reversed": "A thorn turned inward, spite and recklessness.",
-    "essence": "a thorn, a force that harms and defends alike",
-    "reversedEssence": "a thorn turned inward, spite and recklessness",
-    "counsel": "Strike only when you must.",
-    "reversedCounsel": "Do not wound yourself to wound another.",
+    "meaning": "There is a thorn in the hedge, and it is there for a reason. Ask who planted it before you push through.",
+    "reversed": "The thorn is in your own hand, and you are the one closing your fist.",
+    "essence": "a hedge of thorns with somebody behind it",
+    "reversedEssence": "a grudge that only hurts the one who holds it",
+    "counsel": "Go round.",
+    "reversedCounsel": "Open your hand first. Then speak.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Thurisaz guards {other}: whoever reaches for it will bleed a little.",
+    "reversedKeywords": [
+      "spite",
+      "a self-inflicted wound"
+    ]
   },
   {
     "id": "rune-ansuz",
@@ -63,17 +78,22 @@
     "number": 4,
     "glyph": "M3 0V16M3 0L8 4M3 5L8 9",
     "keywords": [
-      "word",
-      "counsel"
+      "a voice",
+      "a message"
     ],
-    "meaning": "A word from above, counsel worth heeding.",
-    "reversed": "A word twisted, a lie in a wise mouth.",
-    "essence": "a word from above, counsel worth heeding",
-    "reversedEssence": "a word twisted, a lie in a wise mouth",
-    "counsel": "Listen to the one who speaks plainly.",
-    "reversedCounsel": "Doubt the sweetest voice in the room.",
+    "meaning": "Somebody is about to tell you something important in a very ordinary voice. Listen to the small talk.",
+    "reversed": "You have been told a story with one piece missing. The one who told it knows which.",
+    "essence": "a true word, said as if it were nothing",
+    "reversedEssence": "a story with a piece missing",
+    "counsel": "Let the other one finish the sentence.",
+    "reversedCounsel": "Ask the same question twice, to two people.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "dark",
+    "beside": "Ansuz speaks for {other}: you will hear about it before you see it.",
+    "reversedKeywords": [
+      "a lie",
+      "crossed words"
+    ]
   },
   {
     "id": "rune-raidho",
@@ -82,17 +102,22 @@
     "number": 5,
     "glyph": "M3 16V0L7 4L3 8L8 16",
     "keywords": [
-      "journey",
-      "the right road"
+      "the road",
+      "a journey"
     ],
-    "meaning": "A journey on the right road.",
-    "reversed": "A road that leads nowhere, delays and detours.",
-    "essence": "a journey on the right road",
-    "reversedEssence": "a road that leads nowhere, delays and detours",
-    "counsel": "Set out; the way is clear.",
-    "reversedCounsel": "Wait before you take the road.",
+    "meaning": "You will travel, and the road will matter more than the place. Heimdall watches those who set out early.",
+    "reversed": "You are riding in a circle, and you have passed this tree before.",
+    "essence": "a long road and a good horse",
+    "reversedEssence": "a road that brings you back where you started",
+    "counsel": "Leave early, and leave light.",
+    "reversedCounsel": "Stop and ask. It costs less than another day.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Raidho carries {other} along: it will not stay where it is.",
+    "reversedKeywords": [
+      "delay",
+      "the wrong turn"
+    ]
   },
   {
     "id": "rune-kenaz",
@@ -101,17 +126,22 @@
     "number": 6,
     "glyph": "M7 4L3 8L7 12",
     "keywords": [
-      "torch",
-      "knowledge"
+      "a torch",
+      "craft"
     ],
-    "meaning": "A torch in the dark, knowledge kindled.",
-    "reversed": "A fire gone out, or a fire out of hand.",
-    "essence": "a torch in the dark, knowledge kindled",
-    "reversedEssence": "a fire gone out, or a fire out of hand",
-    "counsel": "Bring light where others fear to look.",
-    "reversedCounsel": "Mind the flame you carry.",
+    "meaning": "A torch is being lit in a room you thought was empty. You will see how the thing is made, and then how to make it.",
+    "reversed": "The light is going and you have noticed. There is something in this room you would rather not see.",
+    "essence": "a torch in a dark workshop",
+    "reversedEssence": "a torch burning down to the hand",
+    "counsel": "Learn it with your hands, not your ears.",
+    "reversedCounsel": "Look now, while you still can.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "dark",
+    "beside": "Kenaz lights {other} from the side, and you will see its real shape.",
+    "reversedKeywords": [
+      "a flame going out",
+      "what you won’t look at"
+    ]
   },
   {
     "id": "rune-gebo",
@@ -121,13 +151,14 @@
     "glyph": "M1 2L9 14M9 2L1 14",
     "symmetric": true,
     "keywords": [
-      "gift",
-      "bond"
+      "a gift",
+      "a bond"
     ],
-    "meaning": "A gift given, a bond that binds both ways.",
-    "essence": "a gift given, a bond that binds both ways",
-    "counsel": "Give, and expect to be given to.",
-    "tone": "bright"
+    "meaning": "You will be given something. It is free, and it still binds you.",
+    "essence": "a gift that ties two people together",
+    "counsel": "Give something back before you are asked.",
+    "tone": "bright",
+    "beside": "Gebo ties you to {other}, and the knot is fair."
   },
   {
     "id": "rune-wunjo",
@@ -137,16 +168,21 @@
     "glyph": "M3 16V0L7 4L3 8",
     "keywords": [
       "joy",
-      "fellowship"
+      "good company"
     ],
-    "meaning": "Joy and fellowship, a feast among friends.",
-    "reversed": "A feast gone sour, friends turned strangers.",
-    "essence": "joy and fellowship, a feast among friends",
-    "reversedEssence": "a feast gone sour, friends turned strangers",
-    "counsel": "Gather your people close.",
-    "reversedCounsel": "Look again at those who share your table.",
+    "meaning": "An evening is coming that you will talk about for years. Nothing in it will seem important at the time.",
+    "reversed": "Everybody at the table is smiling, and one of them is counting.",
+    "essence": "one good evening among friends",
+    "reversedEssence": "a merry table with one cold seat",
+    "counsel": "Stay a little longer than you meant to.",
+    "reversedCounsel": "Notice who isn’t drinking.",
     "tone": "bright",
-    "reversedTone": "dark"
+    "reversedTone": "neutral",
+    "beside": "Wunjo takes the weight off {other}.",
+    "reversedKeywords": [
+      "a hollow smile",
+      "good cheer that hides something"
+    ]
   },
   {
     "id": "rune-hagalaz",
@@ -157,12 +193,13 @@
     "symmetric": true,
     "keywords": [
       "hail",
-      "ruin"
+      "a sudden blow"
     ],
-    "meaning": "Hail from a clear sky, ruin no one could stop.",
-    "essence": "hail from a clear sky, ruin no one could stop",
-    "counsel": "Shelter what matters; the storm will pass.",
-    "tone": "dark"
+    "meaning": "Hail. Something you were sure of will break before the month is out, and the field will be better for it.",
+    "essence": "hail on a ripe field",
+    "counsel": "Bring in what you can tonight.",
+    "tone": "dark",
+    "beside": "Hagalaz comes down on {other}: expect it to break first."
   },
   {
     "id": "rune-naudiz",
@@ -173,12 +210,13 @@
     "symmetric": true,
     "keywords": [
       "need",
-      "hardship"
+      "patience"
     ],
-    "meaning": "Need, a hardship that forges the will.",
-    "essence": "need, a hardship that forges the will",
-    "counsel": "Want teaches what plenty cannot.",
-    "tone": "neutral"
+    "meaning": "You will have to do without. You will also find out how little you needed it.",
+    "essence": "a cold night with one blanket",
+    "counsel": "Want less, for a while.",
+    "tone": "neutral",
+    "beside": "Naudiz starves {other}: there will be less of it than you hoped."
   },
   {
     "id": "rune-isaz",
@@ -191,10 +229,11 @@
       "ice",
       "stillness"
     ],
-    "meaning": "Ice, a stillness where nothing moves.",
-    "essence": "ice, a stillness where nothing moves",
-    "counsel": "Do nothing yet. The thaw will come.",
-    "tone": "neutral"
+    "meaning": "Everything stops. It is not over; it is only holding its breath.",
+    "essence": "a river stopped by the frost",
+    "counsel": "Wait. Walking on it now would break it.",
+    "tone": "neutral",
+    "beside": "Isaz freezes {other}: nothing will come of it until something thaws."
   },
   {
     "id": "rune-jera",
@@ -204,13 +243,14 @@
     "glyph": "M4 2L1 6L4 10M6 6L9 10L6 14",
     "symmetric": true,
     "keywords": [
-      "harvest",
-      "the year"
+      "the harvest",
+      "a year’s work"
     ],
-    "meaning": "The harvest, a year’s work bearing fruit.",
-    "essence": "the harvest, a year’s work bearing fruit",
-    "counsel": "Reap what you have sown, and be patient for the rest.",
-    "tone": "bright"
+    "meaning": "What you planted is coming up. It is exactly what you planted, so there is no use complaining.",
+    "essence": "a harvest that looks like its seed",
+    "counsel": "Finish the row you are in.",
+    "tone": "bright",
+    "beside": "Jera ripens {other}: give it its season, and it will come."
   },
   {
     "id": "rune-eihwaz",
@@ -220,13 +260,14 @@
     "glyph": "M5 0V16M5 0L8 3M5 16L2 13",
     "symmetric": true,
     "keywords": [
-      "yew",
+      "the yew",
       "endurance"
     ],
-    "meaning": "The yew, endurance between life and death.",
-    "essence": "the yew, endurance between life and death",
-    "counsel": "Hold fast; the yew outlives the storm.",
-    "tone": "neutral"
+    "meaning": "The yew is poison and it outlives kings. You will get through this by being harder to kill than it expects.",
+    "essence": "an old yew that has seen worse",
+    "counsel": "Hold on. That is the whole plan, and it is a good one.",
+    "tone": "neutral",
+    "beside": "Eihwaz roots {other} deep: it will last longer than you would like, or longer than you feared."
   },
   {
     "id": "rune-perthro",
@@ -235,17 +276,22 @@
     "number": 14,
     "glyph": "M2 0V16M2 0L6 4L9 1M2 16L6 12L9 15",
     "keywords": [
-      "lot-cup",
-      "fate"
+      "the dice cup",
+      "a secret"
     ],
-    "meaning": "The lot-cup, a fate not yet revealed.",
-    "reversed": "A secret spilled, a fate gone wrong.",
-    "essence": "the lot-cup, a fate not yet revealed",
-    "reversedEssence": "a secret spilled, a fate gone wrong",
-    "counsel": "Leave something to chance.",
-    "reversedCounsel": "Do not gamble what you cannot lose.",
+    "meaning": "The cup is turned over and nobody has lifted it yet. Syr-Rion already knows, and is enjoying this.",
+    "reversed": "The dice are loaded. You know who brought them.",
+    "essence": "a dice cup nobody has lifted",
+    "reversedEssence": "dice that always fall the same way",
+    "counsel": "Play as if it had already fallen badly.",
+    "reversedCounsel": "Ask for another pair.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Perthro shakes {other} in its cup: it could still come out either way.",
+    "reversedKeywords": [
+      "a secret kept too long",
+      "loaded dice"
+    ]
   },
   {
     "id": "rune-algiz",
@@ -254,17 +300,22 @@
     "number": 15,
     "glyph": "M5 0V16M5 8L1 3M5 8L9 3",
     "keywords": [
-      "ward",
-      "protection"
+      "shelter",
+      "a raised hand"
     ],
-    "meaning": "A ward raised against harm.",
-    "reversed": "A ward broken, defences down.",
-    "essence": "a ward raised against harm",
-    "reversedEssence": "a ward broken, defences down",
-    "counsel": "You are shielded; walk on.",
-    "reversedCounsel": "Guard yourself, for no one else will.",
+    "meaning": "Somebody is standing watch for you, and has not told you. You will sleep better than you deserve.",
+    "reversed": "A gate has been left unbarred, and it is one you were meant to close.",
+    "essence": "a hand raised between you and the blow",
+    "reversedEssence": "an unbarred gate at night",
+    "counsel": "Let yourself be protected, this once.",
+    "reversedCounsel": "Go back and check.",
     "tone": "bright",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Algiz stands over {other}: no harm will come to it.",
+    "reversedKeywords": [
+      "a door left open",
+      "lowered guard"
+    ]
   },
   {
     "id": "rune-sowilo",
@@ -274,13 +325,14 @@
     "glyph": "M7 0L2 6L8 10L3 16",
     "symmetric": true,
     "keywords": [
-      "sun",
+      "the sun",
       "victory"
     ],
-    "meaning": "The sun, victory and clarity.",
-    "essence": "the sun, victory and clarity",
-    "counsel": "Act in the light, and you will win.",
-    "tone": "bright"
+    "meaning": "The sun comes up on your side. Pholtos does not do that often, so get moving.",
+    "essence": "a clear morning with the sun behind you",
+    "counsel": "Do it today, in plain sight.",
+    "tone": "bright",
+    "beside": "Sowilo shines on {other}, and there will be nowhere to hide it."
   },
   {
     "id": "rune-tiwaz",
@@ -289,17 +341,22 @@
     "number": 17,
     "glyph": "M5 0V16M1 4L5 0L9 4",
     "keywords": [
-      "honour",
-      "sacrifice"
+      "justice",
+      "a price paid"
     ],
-    "meaning": "A just fight, honour paid in sacrifice.",
-    "reversed": "A cause betrayed, courage failing.",
-    "essence": "a just fight, honour paid in sacrifice",
-    "reversedEssence": "a cause betrayed, courage failing",
-    "counsel": "Stand for what is right, whatever it costs.",
-    "reversedCounsel": "Ask whose war you are fighting.",
-    "tone": "bright",
-    "reversedTone": "dark"
+    "meaning": "You can win this, and it will be fair, and it will cost you a hand. Decide now which one.",
+    "reversed": "You are right, and it will not help you. This is the wrong fight.",
+    "essence": "a just fight with a real price",
+    "reversedEssence": "a just cause in the wrong place",
+    "counsel": "Say what you are ready to lose, out loud.",
+    "reversedCounsel": "Be right somewhere else.",
+    "tone": "neutral",
+    "reversedTone": "dark",
+    "beside": "Tiwaz judges {other}, and the sentence will be fair.",
+    "reversedKeywords": [
+      "a fight for the wrong thing",
+      "lost nerve"
+    ]
   },
   {
     "id": "rune-berkano",
@@ -308,17 +365,22 @@
     "number": 18,
     "glyph": "M2 0V16M2 0L8 4L2 8L8 12L2 16",
     "keywords": [
-      "birch",
-      "new growth"
+      "the birch",
+      "a beginning"
     ],
-    "meaning": "The birch, birth and new growth.",
-    "reversed": "Growth stunted, a family strained.",
-    "essence": "the birch, birth and new growth",
-    "reversedEssence": "growth stunted, a family strained",
-    "counsel": "Nurture what is just beginning.",
-    "reversedCounsel": "Tend the roots before the branches.",
+    "meaning": "Something small is starting near you, in the warm, out of sight. It will need feeding.",
+    "reversed": "Something is being smothered with kindness. It may be you.",
+    "essence": "a green shoot nobody has noticed",
+    "reversedEssence": "a seedling kept too long in the dark",
+    "counsel": "Keep it quiet until it can stand.",
+    "reversedCounsel": "Open a window.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Berkano shelters {other}: it is young yet, and it will grow.",
+    "reversedKeywords": [
+      "a stifled start",
+      "worry at home"
+    ]
   },
   {
     "id": "rune-ehwaz",
@@ -327,17 +389,22 @@
     "number": 19,
     "glyph": "M2 16V0L5 4L8 0V16",
     "keywords": [
-      "horse",
+      "two horses",
       "trust"
     ],
-    "meaning": "The horse, trust between rider and mount.",
-    "reversed": "A mount that bolts, trust withdrawn.",
-    "essence": "the horse, trust between rider and mount",
-    "reversedEssence": "a mount that bolts, trust withdrawn",
-    "counsel": "Rely on your companions.",
-    "reversedCounsel": "Check the girth before you ride.",
+    "meaning": "You will not do this alone, and the one who rides with you is better at it than you think.",
+    "reversed": "You are pulling one way and your partner another. The cart is starting to creak.",
+    "essence": "two horses that keep the same pace",
+    "reversedEssence": "two horses pulling apart",
+    "counsel": "Match their pace instead of setting it.",
+    "reversedCounsel": "Stop, and agree on the road again.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "dark",
+    "beside": "Ehwaz runs beside {other}: neither will arrive without the other.",
+    "reversedKeywords": [
+      "a pair out of step",
+      "a broken promise"
+    ]
   },
   {
     "id": "rune-mannaz",
@@ -346,17 +413,22 @@
     "number": 20,
     "glyph": "M2 16V0L8 6M8 16V0L2 6",
     "keywords": [
-      "kin",
-      "the self"
+      "your own people",
+      "a mirror"
     ],
-    "meaning": "Kin and kind, the self among others.",
-    "reversed": "A self cut off, the crowd turned hostile.",
-    "essence": "kin and kind, the self among others",
-    "reversedEssence": "a self cut off, the crowd turned hostile",
-    "counsel": "Seek help; you are not alone in this.",
-    "reversedCounsel": "Know yourself before you judge others.",
+    "meaning": "You will see yourself in somebody you don’t like. They are about to do what you would have done.",
+    "reversed": "You have been keeping everybody out and calling it peace.",
+    "essence": "your own face on a stranger",
+    "reversedEssence": "a house with every chair turned to the wall",
+    "counsel": "Ask for help. They expected you to, long ago.",
+    "reversedCounsel": "Write to the one you have been avoiding.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "dark",
+    "beside": "Mannaz gives {other} a human face: somebody you know is behind it.",
+    "reversedKeywords": [
+      "being alone",
+      "a stranger to yourself"
+    ]
   },
   {
     "id": "rune-laguz",
@@ -365,17 +437,22 @@
     "number": 21,
     "glyph": "M3 0V16M3 0L8 4",
     "keywords": [
-      "water",
-      "intuition"
+      "deep water",
+      "a dream"
     ],
-    "meaning": "Water, the deep current of intuition.",
-    "reversed": "Dark water, fear and drifting.",
-    "essence": "water, the deep current of intuition",
-    "reversedEssence": "dark water, fear and drifting",
-    "counsel": "Go with the current.",
-    "reversedCounsel": "Do not swim where you cannot see the bottom.",
+    "meaning": "The water is deeper than it looks, and it is warm. Your dreams are ahead of you this week; follow them a little.",
+    "reversed": "You are being carried, and you call it swimming.",
+    "essence": "deep water under a quiet surface",
+    "reversedEssence": "a current you took for your own will",
+    "counsel": "Trust the feeling. Check the depth anyway.",
+    "reversedCounsel": "Get a foot on the bottom before you decide anything.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Laguz runs under {other}: there is more beneath it than you can see.",
+    "reversedKeywords": [
+      "a current",
+      "drowned judgement"
+    ]
   },
   {
     "id": "rune-ingwaz",
@@ -385,13 +462,14 @@
     "glyph": "M5 3L9 8L5 13L1 8Z",
     "symmetric": true,
     "keywords": [
-      "seed",
-      "potential"
+      "the seed",
+      "rest"
     ],
-    "meaning": "A seed, potential gathered and waiting.",
-    "essence": "a seed, potential gathered and waiting",
-    "counsel": "Finish one thing before you start the next.",
-    "tone": "bright"
+    "meaning": "It is finished, and it needs to lie in the ground for a while. Don’t dig it up to see how it is doing.",
+    "essence": "a seed shut in winter earth",
+    "counsel": "Leave it alone until the moon has turned.",
+    "tone": "bright",
+    "beside": "Ingwaz closes over {other}: it is growing where you can’t see it."
   },
   {
     "id": "rune-dagaz",
@@ -402,12 +480,13 @@
     "symmetric": true,
     "keywords": [
       "daybreak",
-      "change"
+      "a turning point"
     ],
-    "meaning": "Daybreak, a sudden turn toward the light.",
-    "essence": "daybreak, a sudden turn toward the light",
-    "counsel": "Wake; the day has come.",
-    "tone": "bright"
+    "meaning": "You will wake up one morning and it will simply be different. There will be no trumpet.",
+    "essence": "the hour when night turns to day",
+    "counsel": "Get up early. You will want to be there.",
+    "tone": "bright",
+    "beside": "Dagaz turns {other} into its opposite."
   },
   {
     "id": "rune-othala",
@@ -416,17 +495,22 @@
     "number": 24,
     "glyph": "M2 16L8 7L5 2L2 7L8 16",
     "keywords": [
-      "heritage",
-      "home"
+      "home",
+      "inheritance"
     ],
-    "meaning": "An inheritance, the home of those before you.",
-    "reversed": "A lost inheritance, a home closed to you.",
-    "essence": "an inheritance, the home of those before you",
-    "reversedEssence": "a lost inheritance, a home closed to you",
-    "counsel": "Look to where you come from.",
-    "reversedCounsel": "What you were given is not who you are.",
-    "tone": "bright",
-    "reversedTone": "dark"
+    "meaning": "There is a house in this, and people who were there before you. They left you more than the furniture.",
+    "reversed": "They are quarrelling over the house while the roof comes in.",
+    "essence": "an old house and what its dead left in it",
+    "reversedEssence": "a family quarrel under a leaking roof",
+    "counsel": "Go home, or decide where that is.",
+    "reversedCounsel": "Save what can be carried. Leave the rest.",
+    "tone": "neutral",
+    "reversedTone": "dark",
+    "beside": "Othala claims {other} for your family: it was theirs before it was yours.",
+    "reversedKeywords": [
+      "a quarrel over the past",
+      "a home you can’t go back to"
+    ]
   },
   {
     "id": "bone-raven-skull",
@@ -437,12 +521,15 @@
     "symmetric": true,
     "keywords": [
       "the dead",
-      "a message"
+      "a witness"
     ],
-    "meaning": "A message from the dead, or of a death.",
-    "essence": "a message from the dead, or of a death",
-    "counsel": "Listen for what the dead would tell you.",
-    "tone": "dark"
+    "meaning": "Somebody who died knows about this, and has an opinion.",
+    "essence": "a dead witness who still has something to say",
+    "counsel": "Ask the dead before you ask the living.",
+    "tone": "dark",
+    "beside": "The raven is looking at {other}. Someone dead knows about it.",
+    "picture": "images/divination/bones/raven-skull.webp",
+    "facing": 0
   },
   {
     "id": "bone-wolf-tooth",
@@ -455,10 +542,13 @@
       "the hunt",
       "a fight"
     ],
-    "meaning": "A hunter’s courage, and a fight coming.",
-    "essence": "a hunter’s courage, and a fight coming",
-    "counsel": "Bite first, if you must bite.",
-    "tone": "neutral"
+    "meaning": "Something is hunting, and it is quite possible that it is you.",
+    "essence": "a hunt that has already begun",
+    "counsel": "Find out which end of the hunt you are on.",
+    "tone": "neutral",
+    "beside": "The tooth is turned toward {other}: that is where the bite will come.",
+    "picture": "images/divination/bones/wolf-tooth.webp",
+    "facing": 8
   },
   {
     "id": "bone-knucklebone",
@@ -469,12 +559,14 @@
     "symmetric": true,
     "keywords": [
       "chance",
-      "stakes"
+      "a wager"
     ],
-    "meaning": "A game of chance whose stakes you do not know.",
-    "essence": "a game of chance whose stakes you do not know",
-    "counsel": "Play, but count the cost.",
-    "tone": "neutral"
+    "meaning": "You are in a game already. You joined it when you said yes to something small.",
+    "essence": "a wager you don’t remember making",
+    "counsel": "Ask what the stakes are. You may not like the answer, but ask.",
+    "tone": "neutral",
+    "beside": "The knucklebone rolled against {other}: it is being wagered, by you or by someone else.",
+    "picture": "images/divination/bones/knucklebone.webp"
   },
   {
     "id": "bone-iron-coin",
@@ -487,10 +579,12 @@
       "a debt",
       "a price"
     ],
-    "meaning": "A debt, a payment owed or soon due.",
-    "essence": "a debt, a payment owed or soon due",
-    "counsel": "Pay what you owe.",
-    "tone": "neutral"
+    "meaning": "There is a debt, and it is older than you think. Doldorn keeps good accounts.",
+    "essence": "an old debt with your name on it",
+    "counsel": "Pay it while it is still only money.",
+    "tone": "dark",
+    "beside": "The coin lies against {other}: that is what you will be asked to pay with.",
+    "picture": "images/divination/bones/iron-coin.webp"
   },
   {
     "id": "bone-spiral-shell",
@@ -500,13 +594,15 @@
     "glyph": "M5 8C5 7 6 7 6 8C6 10 3 10 3 8C3 5 8 5 8 8C8 12 1 12 1 8",
     "symmetric": true,
     "keywords": [
-      "return",
-      "cycles"
+      "a return",
+      "the same road again"
     ],
-    "meaning": "A slow return, the same path walked again.",
-    "essence": "a slow return, the same path walked again",
-    "counsel": "Break the circle.",
-    "tone": "neutral"
+    "meaning": "You have been here before, a little further out. This time you know where the step is.",
+    "essence": "the same road, one turn further in",
+    "counsel": "Do it differently this time, even a little.",
+    "tone": "neutral",
+    "beside": "The shell curls around {other}: it will come back to you, and not only once.",
+    "picture": "images/divination/bones/spiral-shell.webp"
   },
   {
     "id": "bone-antler-tip",
@@ -516,13 +612,16 @@
     "glyph": "M3 15C3 9 4 5 7 1M3.6 10L1 7M4.5 6.5L8 5",
     "symmetric": true,
     "keywords": [
-      "growth",
-      "renewal"
+      "regrowth",
+      "pride"
     ],
-    "meaning": "Strength that grows back each season.",
-    "essence": "strength that grows back each season",
-    "counsel": "Grow back stronger.",
-    "tone": "bright"
+    "meaning": "You lost something last season and it is growing back. It itches, which is a good sign.",
+    "essence": "a strength that grows back every spring",
+    "counsel": "Give it time, and don’t show it off yet.",
+    "tone": "bright",
+    "beside": "The antler leans toward {other}, and will push it until it gives way.",
+    "picture": "images/divination/bones/antler-tip.webp",
+    "facing": 10
   },
   {
     "id": "bone-hag-stone",
@@ -532,13 +631,15 @@
     "glyph": "M5 3C9 3 9 13 5 13C1 13 1 3 5 3ZM5 7A1 1 0 1 0 5.01 7",
     "symmetric": true,
     "keywords": [
-      "sight",
-      "a ward"
+      "second sight",
+      "protection"
     ],
-    "meaning": "Sight beyond sight, a ward against curses.",
-    "essence": "sight beyond sight, a ward against curses",
-    "counsel": "Look through things, not at them.",
-    "tone": "bright"
+    "meaning": "Look through the hole in the stone and the trick stops working. You are about to see something as it is.",
+    "essence": "a hole in a stone to see tricks through",
+    "counsel": "Look again at what charmed you first.",
+    "tone": "bright",
+    "beside": "You can see {other} through the stone. That one, at least, is what it seems.",
+    "picture": "images/divination/bones/hag-stone.webp"
   },
   {
     "id": "bone-black-feather",
@@ -549,12 +650,15 @@
     "symmetric": true,
     "keywords": [
       "flight",
-      "leaving"
+      "a quick exit"
     ],
-    "meaning": "A flight away from danger.",
-    "essence": "a flight away from danger",
-    "counsel": "Leave while you still can.",
-    "tone": "neutral"
+    "meaning": "You will leave in a hurry, and you will leave light. It will be the right decision.",
+    "essence": "a fast road out",
+    "counsel": "Know where the door is before you sit down.",
+    "tone": "neutral",
+    "beside": "The feather points at {other}: that is what you will run from, or run to.",
+    "picture": "images/divination/bones/black-feather.webp",
+    "facing": 4
   },
   {
     "id": "bone-old-key",
@@ -567,9 +671,12 @@
       "a door",
       "a secret"
     ],
-    "meaning": "A door, and a secret about to open.",
-    "essence": "a door, and a secret about to open",
-    "counsel": "Open the door.",
-    "tone": "bright"
+    "meaning": "You already own the key. You have been looking for the door.",
+    "essence": "a key whose door you have walked past",
+    "counsel": "Try it in the door you were told was locked.",
+    "tone": "bright",
+    "beside": "The key is turned toward {other}. It opens that way.",
+    "picture": "images/divination/bones/old-key.webp",
+    "facing": 0
   }
 ]

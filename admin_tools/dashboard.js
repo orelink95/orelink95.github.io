@@ -1754,12 +1754,16 @@
             case 'text':
             case 'url': {
                 if (f.long) return `<textarea ${idA} rows="2" class="auto" data-path="${p}" data-kind="text">${esc(value)}</textarea>`;
-                if (f.color) return `<div class="row"><input type="color" class="swatch" data-color-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(value || '') ? esc(value) : f.chips ? bookFields.colourOf(path) : '#000000'}" title="Pick a colour">
-                    <input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" placeholder="${f.chips ? bookFields.colourOf(path) : '#e9c176'}">${f.chips ? bookFields.chips(f, id) : ''}</div>`;
+                if (f.color) {
+                    // What an empty field stands for, where it is known
+                    const usual = f.chips ? bookFields.colourOf(path) : f.usual ? usualOf(f, curRecord(), path[path.length - 1]) : '';
+                    return `<div class="row"><input type="color" class="swatch" data-color-for="${id}" value="${/^#[0-9a-f]{6}$/i.test(value || '') ? esc(value) : usual || '#000000'}" title="Pick a colour">
+                    <input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" placeholder="${usual || '#e9c176'}">${f.chips ? bookFields.chips(f, id) : ''}</div>`;
+                }
                 if (f.focus) {
                     const m = /^\s*(-?[\d.]+)%\s+(-?[\d.]+)%\s*$/.exec(value || '');
                     const [x, y] = m ? [m[1], m[2]] : [50, 30];
-                    return `<div class="focus-ctl" data-focus-for="${id}">
+                    return `${f.onPicture ? picturePins(path, [{ x, y }]) : ''}<div class="focus-ctl" data-focus-for="${id}">
                         <span class="mini" title="Left → right">↔</span><input type="range" min="0" max="100" data-fx value="${x}" aria-label="Horizontal">
                         <span class="mini" title="Top → bottom">↕</span><input type="range" min="0" max="100" data-fy value="${y}" aria-label="Vertical">
                         <input ${idA} class="num-m" data-path="${p}" data-kind="text" value="${esc(value)}" placeholder="50% 30%"></div>`;
@@ -1774,7 +1778,7 @@
                     return `<input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" list="dl-${esc(key)}" autocomplete="off">
                         <datalist id="dl-${esc(key)}">${seen.map(v => `<option value="${esc(v)}"></option>`).join('')}</datalist>`;
                 }
-                return `<input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}">`;
+                return `<input ${idA} data-path="${p}" data-kind="text" value="${esc(value)}" ${f.usual ? `placeholder="${esc(usualOf(f, curRecord(), path[path.length - 1]))}"` : ''}>`;
             }
             case 'number':
                 if (f.choices) return `<select ${idA} data-path="${p}" data-kind="number-choice"><option value="">—</option>
@@ -1994,10 +1998,45 @@
             : subs.filter(([k, sf]) => sf.kind === 'objects' && item && (item[k] || []).length).map(([k, sf]) => `${item[k].length} ${lc(sf.label || k)}`).join(' · ');
         return `<span class="material-symbols-outlined chev">expand_more</span><span class="card-t">${esc(cardLabel(f, item) || `Entry ${i + 1}`)}</span>${words ? `<span class="card-x">${esc(words)}</span>` : ''}`;
     }
+    /* ---------- marks on the record's picture (schema: onPicture) ---------- */
+    // A framing (one point, a text field "x% y%") or a list of { name, x, y }. Click = set or add, drag = move.
+    function picturePins(path, pins) {
+        const src = curRecord().image;
+        if (!src) return '<p class="muted">Choose the picture of the place first (Essentials).</p>';
+        return `<div class="pic-pins" data-pins="${pathAttr(path)}"><img data-thumb="${esc(src)}" alt="" draggable="false">
+            ${pins.map((p, i) => `<b data-i="${i}" class="${p.x > 70 ? 'is-right' : ''}" style="left:${Number(p.x) || 0}%;top:${Number(p.y) || 0}%">${'name' in p ? `<span>${esc(p.name || 'Name?')}</span>` : ''}</b>`).join('')}</div>`;
+    }
+    document.addEventListener('pointerdown', e => {
+        const box = e.target.closest('.pic-pins');
+        if (!box || e.button) return;
+        e.preventDefault();
+        const path = JSON.parse(box.dataset.pins), rec = curRecord(), r = box.getBoundingClientRect();
+        const list = Array.isArray(getAt(rec, path)) || path[path.length - 1] !== 'imageFocus';
+        const at = ev => [[ev.clientX - r.left, r.width], [ev.clientY - r.top, r.height]].map(([v, size]) => Math.round(Math.min(100, Math.max(0, v / size * 100))));
+        const held = e.target.closest('b') || (list ? null : $('b', box));
+        let to = at(e);
+        const move = ev => { to = at(ev); if (held) { held.style.left = `${to[0]}%`; held.style.top = `${to[1]}%`; } };
+        if (held) held.classList.add('is-held');
+        if (!list) move(e);
+        const up = () => {
+            document.removeEventListener('pointermove', move);
+            document.removeEventListener('pointercancel', up);
+            const [x, y] = to;
+            if (!list) setAt(rec, path, `${x}% ${y}%`);
+            else if (held) { setAt(rec, [...path, +held.dataset.i, 'x'], x); setAt(rec, [...path, +held.dataset.i, 'y'], y); }
+            else setAt(rec, path, [...(getAt(rec, path) || []), { name: '', x, y }]);
+            edited(true);
+            if (list && !held) { const n = (getAt(rec, path) || []).length - 1, i = document.getElementById(fid([...path, n, 'name'])); if (i) i.focus({ preventScroll: true }); }
+        };
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', up, { once: true });
+        document.addEventListener('pointercancel', up, { once: true });
+    });
+
     function objectsHtml(f, key, value, path) {
         const arr = Array.isArray(value) ? value : [];
         if (compactable(f)) return compactObjectsHtml(f, key, arr, path);
-        const headOf = (extra = '') => `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span>${extra}</div>${helpHtml(f)}`;
+        const headOf = (extra = '') => `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span>${extra}</div>${helpHtml(f)}${f.onPicture ? picturePins(path, arr) : ''}`;
         const add = `<button class="btn ghost" data-action="list-add" data-path="${pathAttr(path)}" data-object="1">+ Add</button>`;
         const acts = (i) => `<span class="acts">
             <button class="btn icon" data-action="move" data-dir="-1" data-path="${pathAttr([...path, i])}" title="Move up" ${i === 0 ? 'disabled' : ''}><span class="material-symbols-outlined">arrow_upward</span></button>
@@ -2485,8 +2524,11 @@
         // The item of a book shows that book
         if (S.view.key === 'item' && ATH.lootCard) ATH.lootCard.drawBooks(side, S.store, { picture: src => `data-thumb="${esc(src)}"`, url: thumbUrl }).then(() => { if ($('.item-book', side)) loadThumbs(side); });
         redrawCovers();
-        if (isSingle() && S.view.key === 'homepage') loadThumbs();
+        if ((isSingle() && S.view.key === 'homepage') || (S.view.key === 'poi' && rec && rec.divination)) loadThumbs();
         if (S.view.key === 'poi' || S.view.key === 'creature') applyLookPreview(rec);
+        drawGamingTable(rec);
+        drawUsual(rec);
+        drawMenu(rec);
     }
 
     /* ---------- page look (POIs, creatures): a small mock of the page ---------- */
@@ -3605,6 +3647,56 @@
             <small>${esc(enumLabel('noticeKind', n.kind))}${(n.campaigns || []).length ? ' · ' + esc(n.campaigns.map(nameOf).join(', ')) : ''}</small></li>`).join('')}</ul>`;
     }
 
+    // What an empty field of a gaming table or of a menu stands for (schema: usual)
+    const usualOf = (f, rec, key) => {
+        const poi = S.store.get(rec.id) || rec;
+        if (f.usual !== 'menu') return ATH.stage.look(S.store, poi)[key] || '';
+        const { tier, card } = poi.tavern || {};
+        return ATH.menuCard.look(S.store, { tavern: { tier, card: { material: card && card.material } } })[key] || '';
+    };
+    // …shown again when the material or the tier changes
+    function drawUsual(rec) {
+        document.querySelectorAll('#editor [data-path^=\'["tavern","card",\']').forEach(input => {
+            if (input.tagName !== 'INPUT') return;
+            const usual = usualOf({ usual: 'menu' }, rec, JSON.parse(input.dataset.path)[2]), swatch = input.previousElementSibling;
+            input.placeholder = usual;
+            if (!input.value && swatch && swatch.type === 'color') swatch.value = usual;
+        });
+    }
+    // The menu of a tavern, as players see it (scripts/menu-card.js)
+    function drawMenu(rec) {
+        const el = $('#menu-real');
+        if (!el) return;
+        const poi = S.store.get(rec.id), code = marketCode();
+        ATH.menuCard.mount(el, ATH.menuCard.look(S.store, poi), { cats: ATH.tavern.buildMenu(S.store, poi, code), folio: ATH.tavern.folioLabel(code, rec.id), width: 700 });
+    }
+
+    // The gaming table in its colours, under their fields (scripts/games/stage.js). The last picture stays until the new one is painted.
+    let tablePicture = null;
+    function drawGamingTable(rec) {
+        const field = c => $(`#editor [data-path='["gaming","${c}"]']`);
+        if (!field('metal')) return;
+        const look = ATH.stage.look(S.store, S.store.get(rec.id));
+        ['cloth', 'wood', 'metal'].forEach(c => {   // an empty colour shows the usual one, which follows the wealth
+            const input = field(c);
+            input.placeholder = look[c];
+            if (!input.value) input.previousElementSibling.value = look[c];
+        });
+        let el = $('#table-prev');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'table-prev';
+            field('metal').closest('.fld').after(el);
+            if (tablePicture && tablePicture.of === rec.id) el.append(tablePicture.canvas);
+        }
+        el.dataset.look = JSON.stringify(look);
+        ATH.stage.paint(`table-${look.wealth}-wide`, look, 900).then(canvas => {
+            if (el.dataset.look !== JSON.stringify(look)) return;   // changed again meanwhile
+            tablePicture = { of: rec.id, canvas };
+            el.replaceChildren(canvas);
+        }).catch(() => { el.innerHTML = '<p class="muted">The picture of the table is missing (images/games/).</p>'; });
+    }
+
     // POI: one box per role (tavern, shop, temple) and its board
     function marketPreview(rec) {
         const poi = S.store.get(rec.id);
@@ -3636,9 +3728,8 @@
         }
         if (tavern || shop || poi.pit) out.push(`<div class="box menu-prev"><h4>Market code</h4>${codeInput()}${hint(`Menus, wares and the rumour order below use this code. The live code (${esc(S.store.settings.tavernCode || 'none')}) is in Settings.`)}</div>`);
         if (tavern) {
-            out.push(`<div class="box menu-prev"><h4>Menu preview</h4>
-                <p class="hint" style="margin:0 0 4px">${esc(ATH.tavern.folioLabel(code, rec.id))}</p>
-                ${priceRows(ATH.tavern.buildMenu(S.store, poi, code))}</div>`);
+            out.push(`<div class="box"><h4>Menu, as on a computer</h4>
+                <div id="menu-real" class="menu-real"></div></div>`);
             gamingBox();
             out.push(`<div class="box mkt-prev"><h4>Rumours heard here</h4>${rumourList(poi, code)}<div class="stack">${addHere('rumour', rec.id, 'Rumour for this tavern only')}
                 ${poi.parent ? addHere('rumour', (S.store.ancestors(poi).find(p => S.store.typeOf(p) === 'settlement') || {}).id || poi.parent, 'Rumour for the whole settlement') : ''}</div></div>`);
@@ -3763,6 +3854,7 @@
             ${prices.length ? priceRows(prices) : '<p class="warn">No practice offered: no Readings tab.</p>'}
             ${dead.map(p => `<p class="warn">${esc(p.name)} gives no reading yet (no cards, spread or omen fits).</p>`).join('')}
             ${hint('One reading per player, per day. A prophecy below takes the place of the next one, in its campaign.')}</div>
+            ${seerTable(poi)}
             <div class="box mkt-prev"><h4>Prophecies here <span>${list.length}</span></h4>
             ${list.length ? `<ol class="mkt-list">${list.map(p => `<li data-jump="${esc(p.id)}"><span>${esc(p.name)}</span><span class="truth">${esc(p.practice ? nameOf(p.practice) : '')}</span>
                 <small>${esc((p.campaigns || []).map(nameOf).join(', ') || 'No campaign')}</small></li>`).join('')}</ol>
@@ -3794,12 +3886,10 @@
             const positions = r.positions || [];
             if (!positions.length) return [];
             const view = {
-                practice: { name: 'Spread' }, method: 'cards', spread: r, deck: null, prophecy: false, intro: '', closing: '',
-                layout: r.layout === 'cross' && positions.length === 5 ? 'cross' : 'row',
-                slots: positions.map((pos, i) => ({ position: pos, card: { name: pos.name, number: i + 1 }, reversed: false, keywords: [], reading: '' })),
-                turned: new Set(),
+                practice: { name: r.name }, method: 'cards', spread: r, layout: D.layoutOf(r), turned: new Set(),
+                slots: positions.map((pos, i) => ({ position: pos, card: { name: pos.name, number: i + 1 } })),
             };
-            return [`<div class="box fortune-prev"><h4>As it is laid</h4><div class="fread">${F.reading(view, { tag: 'div' })}</div></div>`,
+            return [`<div class="box fortune-prev fortune-prev--laid"><h4>As it is laid</h4>${F.reading(view)}</div>`,
             sampleReading(r)];
         }
         if (type === 'castPiece') {
@@ -3807,7 +3897,7 @@
             const side = ['reversed', 'back'].includes(S.cardSide) ? S.cardSide : 'front';
             const btn = (key, label) => `<button data-action="card-side" data-side="${key}" class="${side === key ? 'on' : ''}">${label}</button>`;
             return [`<div class="box card-prev"><div class="box-head"><h4>Piece preview</h4>
-                <span class="seg">${btn('front', 'Face up')}${r.symmetric || (set && set.noReversals) ? '' : btn('reversed', 'Merkstave')}${btn('back', 'Face down')}</span></div>
+                ${r.picture ? '' : `<span class="seg">${btn('front', 'Face up')}${r.symmetric || (set && set.noReversals) ? '' : btn('reversed', 'Merkstave')}${btn('back', 'Face down')}</span>`}</div>
                 <div class="card-prev__stage piece-prev">${F.piece(r, set, { faceDown: side === 'back', reversed: side === 'reversed' && !r.symmetric, picture: thumb, mask: maskOf })}</div>
                 ${hint('Colours and look come from its set.')}</div>`];
         }
@@ -3819,11 +3909,16 @@
                 ${used.length ? '' : '<p class="warn">No practice casts this set yet.</p>'}
                 <button class="btn add-here" data-action="add-here" data-type="castPiece" data-field="pieceSet" data-where="${esc(r.id)}">+ Piece in this set</button></div>`];
         }
-        if (type === 'practice' && r.method === 'cast') return [sampleCast(r)];
+        if (type === 'practice') return [sampleBox(r, {
+            cards: 'Drawn here only. Players turn the cards one by one; the seer speaks once every card is turned.',
+            cast: 'Thrown here only. Players throw it themselves, then touch each piece to read it; the seer speaks once all are read.',
+            omen: 'A sign drawn at random, and what crosses it. The moons stand as they do on the site’s date (Calendar).',
+        }[r.method])];
+        if (type === 'omen') return [sampleBox(S.store.get(r.practice), 'What crosses the sign is drawn at random. Its words: Tables › Reading rules.', { omen: r })];
         if (type === 'prophecy') {
             const view = D.view(S.store, D.fromProphecy(S.store, r));
             return [`<div class="box fortune-prev"><h4>The reading, every card turned</h4>
-                ${view ? `<div class="fread">${F.reading(view, { tag: 'div', allTurned: true, picture: thumb })}</div>` : '<p class="muted">Choose a practice and its cards (or write the omen) to see it.</p>'}
+                ${view ? F.reading(view, { tag: 'div', allTurned: true, picture: thumb }) : '<p class="muted">Choose a practice and its cards (or write the omen) to see it.</p>'}
                 ${hint('A player of these campaigns gets it at their next reading here, whatever they asked for. Then readings go back to random.')}</div>`];
         }
         return [];
@@ -3848,48 +3943,41 @@
             ${hint('Each position’s first sentence. Switch the preview to Reversed to read it reversed.')}</div>`;
     }
     const maskOf = src => `data-mask="${esc(src)}"`;
-    // A cast practice thrown here (seeded, so it holds still while the form is edited; Cast again = another)
-    function sampleCast(pr) {
+    /* A reading of this practice drawn here, every card turned. It is seeded, so it holds still while
+       the form is edited (Draw again = another). The form's records stand in for the saved ones.
+       more: {spread, omen, where} = the record it must be drawn with */
+    function sampleBox(practice, note, more = {}, title = 'A sample reading', tools = '') {
         const D = ATH.divination, F = ATH.fortuneCard;
-        if (!pr.pieceSet || !D.piecesOf(S.store, pr.pieceSet).length) return `<div class="box"><h4>A sample cast</h4><p class="muted">Choose a piece set with pieces to see a cast.</p></div>`;
-        const seed = `${pr.id}|${S.sample.n}`;
-        const saved = { practice: pr.id, date: seed, cast: D.throwPieces(S.store, pr, D.seeded(seed)), thrown: true, turned: [] };
-        // the form's record, not the saved one: the preview follows the edits
-        const store = { get: id => (id === pr.id ? pr : S.store.get(id)), all: t => S.store.all(t), typeOf: x => S.store.typeOf(x) };
+        if (!practice) return '';
+        const own = new Map([practice, ...Object.values(more)].map(r => [r.id, r]));
+        const store = {
+            calendar: S.store.calendar, typeOf: x => S.store.typeOf(x), get: id => own.get(id) || S.store.get(id),
+            all: type => S.store.all(type).map(r => own.get(r.id) || r),
+        };
+        const box = inside => `<div class="box fortune-prev"><div class="box-head"><h4>${title}</h4>${tools}</div>${inside}</div>`;
+        if (!D.ready(store, practice)) return box('<p class="muted">Nothing to draw from yet.</p>');
+        const seed = `${practice.id}|${S.sample.n}`;
+        const saved = { ...D.deal(store, practice, D.seeded(seed), (more.spread || {}).id), date: seed, thrown: true };
+        if (more.omen) saved.omen = more.omen.id;
+        if (more.where) saved.where = more.where.id;
         const view = D.view(store, saved);
-        return `<div class="box fortune-prev sample-prev"><h4>A sample cast</h4>
-            ${view ? `<div class="fread">${F.reading(view, { allTurned: true, picture: thumb, mask: maskOf })}</div>` : '<p class="muted">Nothing to cast.</p>'}
-            <button class="btn" data-action="sample-again">Cast again</button>
-            ${hint('Thrown here only. Players throw it themselves, then touch each face to read it; the seer speaks once every face is read.')}</div>`;
+        return box(`${view ? F.reading(view, { tag: 'div', allTurned: true, picture: thumb, mask: maskOf }) : '<p class="muted">Nothing to read yet.</p>'}
+            <button class="btn" data-action="sample-again">Draw again</button>${hint(note)}`);
     }
-    // A spread drawn at random from a deck, with the seer's interpretation (Draw again = another)
+    // A spread, with a deck of the DM's choice
     function sampleReading(sp) {
-        const D = ATH.divination, F = ATH.fortuneCard;
-        const n = sp.positions.length;
-        const decks = S.store.all('deck').filter(d => D.cardsOf(S.store, d.id).length >= n);
+        const decks = S.store.all('deck').filter(d => ATH.divination.cardsOf(S.store, d.id).length >= sp.positions.length);
         if (!decks.length) return '';
         const deck = decks.find(d => d.id === S.sample.deck) || decks[0];
-        const seed = `${sp.id}|${deck.id}|${S.sample.n}`;
-        // shuffle with a seed, so the preview holds still while the form is edited
-        let h = 0; for (const ch of seed) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
-        const rnd = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 0x9e3779b9) | 0; return ((h >>> 0) % 100000) / 100000; };
-        const pool = D.cardsOf(S.store, deck.id).slice();
-        for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1));[pool[i], pool[j]] = [pool[j], pool[i]]; }
-        const slots = pool.slice(0, n).map((card, i) => {
-            const reversed = !deck.noReversals && rnd() < 0.5;
-            return { position: sp.positions[i], card, reversed, keywords: (reversed ? card.reversedKeywords : card.keywords) || [], reading: (reversed ? card.reversed || card.upright : card.upright) || '' };
-        });
-        const view = {
-            practice: { name: deck.name }, method: 'cards', spread: sp, deck, prophecy: false, intro: '', closing: '',
-            layout: sp.layout === 'cross' && n === 5 ? 'cross' : 'row', slots, turned: new Set(),
-        };
-        view.interpretation = D.interpret(S.store, view, seed);
         const btn = d => `<button data-action="sample-deck" data-deck="${esc(d.id)}" class="${d.id === deck.id ? 'on' : ''}">${esc(d.name)}</button>`;
-        return `<div class="box fortune-prev sample-prev"><div class="box-head"><h4>A sample reading</h4>
-            ${decks.length > 1 ? `<span class="seg">${decks.map(btn).join('')}</span>` : ''}</div>
-            <div class="fread">${F.reading(view, { tag: 'div', allTurned: true, picture: thumb })}</div>
-            <button class="btn" data-action="sample-again">Draw again</button>
-            ${hint('Drawn here only. Players get it once every card is turned (never for a prophecy). Rules: Tables › Reading rules.')}</div>`;
+        return sampleBox({ id: `${sp.id}|${deck.id}`, name: deck.name, method: 'cards', deck: deck.id, spreads: [sp.id] },
+            'Drawn here only. Players get it once every card is turned (never for a prophecy). Rules: Tables › Reading rules.',
+            { spread: sp }, 'A sample reading', decks.length > 1 ? `<span class="seg">${decks.map(btn).join('')}</span>` : '');
+    }
+    // A seer's own cloth, under the first practice that uses one
+    function seerTable(poi) {
+        const D = ATH.divination, practice = D.practices(S.store, poi).find(p => p.method !== 'omen' && D.ready(S.store, p));
+        return practice ? sampleBox(practice, 'The colours of the cloth are set in the Divination card; empty, they are the practice’s.', { where: poi }, 'On this seer’s table') : '';
     }
     async function thumbUrl(src) {
         if (!src) return '';
@@ -3913,6 +4001,7 @@
             const url = await thumbUrl(el.dataset.mask);
             el.style.webkitMaskImage = el.style.maskImage = url ? `url("${url}")` : 'none';
         });
+        if (ATH.fortuneCard) ATH.fortuneCard.paint(root);   // the cloths, stones and skies of divination
     }
 
     /* =================================================================

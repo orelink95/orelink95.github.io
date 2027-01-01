@@ -164,6 +164,113 @@
     }
 }
 
+/* A large picture of the place fills the header, its name over the foot of it */
+.poi-hero--wide {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    min-height: clamp(360px, 33vw, 500px);
+    position: relative;
+    /* The shade at the foot of the picture, and the words on it: the page's look, kept dark and light enough */
+    --hero-shade: color-mix(in srgb, var(--look-page, #0d0c08) 60%, #000);
+    --hero-ink: oklab(from var(--look-ink, #e9e2d2) max(l, 0.88) a b);
+}
+.poi-hero--wide .poi-hero-img {
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+    margin: 0;
+    border-radius: inherit;
+}
+.poi-hero--wide .poi-hero-img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, color-mix(in srgb, var(--hero-shade) 92%, transparent), color-mix(in srgb, var(--hero-shade) 62%, transparent) 24%, transparent 62%);
+}
+.poi-hero--wide .poi-hero-text {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    align-self: end;
+    column-gap: 3rem;
+    padding: 1.5rem var(--hero-clear, 2rem) 1.6rem;
+    text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+.poi-hero--wide .poi-hero-text > * {
+    grid-column: 1;
+}
+.poi-hero--wide .poi-title {
+    font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+    color: oklab(from var(--look-ink, #f1ead9) max(l, 0.88) a b);
+}
+.poi-hero--wide :is(.poi-subtitle, .poi-facts dd, .place-line) {
+    color: var(--hero-ink);
+}
+.poi-hero--wide .poi-facts dt {
+    color: color-mix(in srgb, var(--hero-ink) 82%, #000);
+}
+.poi-hero--wide .poi-facts {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    justify-content: flex-end;
+    max-width: 30rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+/* Rumours are told in the picture (scripts/tavern-room.js) */
+.poi-hero--wide.is-telling {
+    min-height: clamp(520px, 44vw, 660px);
+}
+.poi-hero--wide.is-telling :is(.poi-subtitle, .poi-facts) {
+    display: none;
+}
+.poi-hero--wide.is-telling .poi-hero-text {
+    grid-area: 1 / 1;
+    padding-right: min(50%, 30rem);
+}
+.poi-hero--wide > .room-round {
+    grid-area: 1 / 1;
+    justify-self: end;
+    padding: 0 var(--hero-clear, 2rem) 1.6rem;
+    text-align: right;
+}
+@media (max-width: 899.98px) {
+    .poi-hero--wide {
+        min-height: 540px;
+    }
+    .poi-hero--wide .poi-hero-text {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 5rem calc(var(--hero-clear, 2rem) - 0.75rem) 1.35rem;
+        /* the words are longer here: the shade is as tall as they are */
+        background: linear-gradient(to top, color-mix(in srgb, var(--hero-shade) 94%, transparent), color-mix(in srgb, var(--hero-shade) 78%, transparent) calc(100% - 6rem), transparent);
+    }
+    .poi-hero--wide .poi-facts {
+        grid-column: 1;
+        grid-row: auto;
+        justify-content: flex-start;
+        margin-top: 1rem;
+    }
+    .poi-hero--wide.is-telling {
+        min-height: 620px;
+        grid-template-rows: 1fr auto;
+    }
+    .poi-hero--wide.is-telling .poi-hero-text {
+        grid-area: 1 / 1;
+        padding-right: 1.25rem;
+        padding-bottom: 0.5rem;
+        background: none;
+    }
+    .poi-hero--wide.is-telling > .room-round {
+        grid-area: 2 / 1;
+        justify-self: start;
+        padding: 0 calc(var(--hero-clear, 2rem) - 0.75rem) 1.35rem;
+        text-align: left;
+    }
+}
+
 /* No picture of the place */
 .poi-hero--plain {
     grid-template-columns: minmax(0, 1fr);
@@ -184,6 +291,10 @@
 @media (min-width: 1100px) {
     .poi-grid {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    }
+
+    .poi-grid:has(> .poi-ledger--bare) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
     }
 }
 
@@ -476,64 +587,40 @@
     --poi-sticky-top: calc(var(--site-header-h) + var(--section-tabs-h));
 }
 
-.poi-ledger--tabbed {
-    padding-top: 0;
-}
-
-@media (min-width: 640px) {
-    .poi-ledger--tabbed {
-        padding-top: 0;
-    }
-}
-
 .poi-tabs {
     position: sticky;
     top: var(--poi-sticky-top);
     z-index: 5;
     display: flex;
-    gap: 0.25rem;
-    margin: 0 -1.5rem 2rem;
-    padding: 0.6rem 0.75rem 0;
+    gap: 0.25rem 1.75rem;
+    margin: -0.75rem 0 2rem;
     overflow-x: auto;
     scrollbar-width: none;
-    background: linear-gradient(to bottom, var(--poi-paper-top), var(--poi-paper));
-    border-bottom: 1px solid color-mix(in srgb, var(--poi-gold) 18%, transparent);
-    border-radius: 1rem 1rem 0 0;
+    border-bottom: 1px solid var(--poi-line);
+}
+
+/* Once it sticks, the page passes under it (scripts/poi-scripts.js) */
+.poi-tabs.is-stuck {
+    background: var(--look-page, #181b18);
 }
 
 .poi-tabs::-webkit-scrollbar {
     display: none;
 }
 
-@media (min-width: 640px) {
-    .poi-tabs {
-        margin: 0 -2.75rem 2.25rem;
-        padding: 0.75rem 2rem 0;
-    }
-}
-
 .poi-tab {
-    flex: 1 0 auto;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    min-height: 44px;
-    /* touch target */
-    padding: 0.5rem 0.85rem;
+    flex: none;
+    min-height: 48px;
+    padding: 0 0.15rem;
     border: 0;
-    border-bottom: 2px solid transparent;
+    border-bottom: 3px solid transparent;
     background: none;
-    color: var(--poi-outline);
+    color: var(--poi-ink-dim);
     font-family: 'Manrope', sans-serif;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 500;
     cursor: pointer;
-    transition: color .2s, border-color .2s, background-color .2s;
-}
-
-.poi-tab__icon {
-    font-size: 18px;
+    transition: color .2s, border-color .2s;
 }
 
 .poi-tab:hover {
@@ -543,7 +630,6 @@
 .poi-tab.is-active {
     color: var(--poi-gold);
     border-bottom-color: var(--poi-gold);
-    background: color-mix(in srgb, var(--poi-gold) 5%, transparent);
 }
 
 .poi-tab:focus-visible {
@@ -551,17 +637,18 @@
     outline-offset: -2px;
 }
 
-/* Narrow phones: icon over a small label, so five tabs still fit */
-@media (max-width: 479px) {
-    .poi-tab {
-        flex-direction: column;
-        gap: 0.1rem;
-        padding: 0.4rem 0.5rem;
-        font-size: 9px;
-        letter-spacing: 0.12em;
-        flex: 1 1 0;
-        min-width: 3.6rem;
-    }
+/* The menu and the rumours have a look of their own: no card round them */
+.poi-ledger.poi-ledger--bare.poi-ledger--bare {
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.poi-ledger--bare::before,
+.poi-ledger--bare::after {
+    content: none !important;
 }
 
 /* Phones and tablets: the ledger first, the lore after it */
@@ -575,10 +662,15 @@
 /* Form bits */
 .poi-select {
     max-width: 100%;
-    padding: 0.35rem 0.6rem;
+    padding: 0.35rem 2rem 0.35rem 0.6rem;
     border: 1px solid color-mix(in srgb, var(--poi-gold) 25%, transparent);
     border-radius: 0.25rem;
-    background: var(--poi-panel-deep);
+    appearance: none;
+    /* the arrow: two halves, in the page's gold */
+    background:
+        linear-gradient(45deg, transparent 50%, var(--poi-gold) 50%) right 1rem center / 0.35rem 0.35rem no-repeat,
+        linear-gradient(-45deg, transparent 50%, var(--poi-gold) 50%) right 0.65rem center / 0.35rem 0.35rem no-repeat,
+        var(--poi-panel-deep);
     color: var(--poi-ink);
     font-family: 'Noto Serif', serif;
     font-size: 0.95rem;
@@ -686,64 +778,6 @@
     margin: 0.9rem 0 0;
     font-family: var(--poi-font-body), serif;
     font-size: 0.85rem;
-    color: var(--poi-outline);
-}
-
-/* --- Rumours --- */
-.poi-rumours__list {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-}
-
-.poi-rumour {
-    margin: 0;
-    padding: 0.9rem 1rem 0.9rem 1.2rem;
-    border-left: 2px solid color-mix(in srgb, var(--poi-gold) 50%, transparent);
-    background: rgba(0, 0, 0, 0.18);
-    border-radius: 0 0.25rem 0.25rem 0;
-}
-
-.poi-rumour p {
-    margin: 0;
-    font-family: var(--poi-font-body), serif;
-    font-style: italic;
-    font-size: 1.08rem;
-    line-height: 1.5;
-    color: var(--poi-ink);
-}
-
-.poi-rumour p::before {
-    content: '“';
-    color: var(--poi-gold);
-}
-
-.poi-rumour p::after {
-    content: '”';
-    color: var(--poi-gold);
-}
-
-.poi-rumour footer {
-    margin-top: 0.4rem;
-    font-family: 'Manrope', sans-serif;
-    font-size: 0.8125rem;
-    color: var(--poi-outline);
-}
-
-.poi-rumours__action {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    text-align: center;
-}
-
-.poi-rumours__left {
-    margin: 0;
-    font-family: var(--poi-font-body), serif;
-    font-style: italic;
-    font-size: 0.95rem;
     color: var(--poi-outline);
 }
 
@@ -1409,11 +1443,6 @@
         repeating-linear-gradient(0deg, rgba(160, 190, 230, 0.035) 0 1px, transparent 1px 28px),
         repeating-linear-gradient(90deg, rgba(160, 190, 230, 0.035) 0 1px, transparent 1px 28px),
         var(--poi-paper);
-}
-
-/* the sticky tab strip stays opaque over the grid */
-.poi-ledger--inst .poi-tabs {
-    background: linear-gradient(to bottom, var(--poi-paper-top), var(--poi-paper));
 }
 
 /* --- Brewed potions (Wares) and the alchemist's Workbench --- */

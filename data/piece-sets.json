@@ -2,13 +2,13 @@
   {
     "id": "elder-futhark",
     "name": "Elder Futhark",
-    "desc": "The twenty-four runes of the old row, cut in slate.",
+    "desc": "The twenty-four runes of the old row, cut and gilded in river stones.",
     "look": "stones"
   },
   {
     "id": "casting-bones",
     "name": "Casting Bones",
-    "desc": "Bones, teeth and charms kept in a leather bag. Placeholder pieces: rename and rewrite them freely.",
+    "desc": "Bones, teeth and charms kept in a leather bag.",
     "look": "bones",
     "noReversals": true
   }

@@ -17,6 +17,8 @@
     <link href="../styles/deity-card.css" rel="stylesheet" />
     <link href="../styles/fortune-card.css" rel="stylesheet" />
     <link href="../styles/looks.css" rel="stylesheet" />
+    <link href="../styles/menu-card.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Almendra:ital@0;1&family=Almendra+SC&family=Pirata+One&family=Tangerine:wght@700&display=swap" rel="stylesheet" />
     <link href="../styles/book-covers.css" rel="stylesheet" />
     <link href="../styles/book-pages.css" rel="stylesheet" />
     <link href="book-fields.css" rel="stylesheet" />
@@ -3353,6 +3355,79 @@
             font-weight: 600;
         }
 
+        /* a tavern's menu at half its size, as on a computer */
+        .menu-real {
+            zoom: 0.5;
+            margin: 12px 0;
+        }
+
+        /* a picture with marks on it: its framing, or the people of a tavern */
+        .pic-pins {
+            position: relative;
+            width: fit-content;
+            max-width: 560px;
+            margin: 8px 0 12px;
+            cursor: crosshair;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .pic-pins img {
+            display: block;
+            max-width: 100%;
+            max-height: 360px;
+            border-radius: var(--r);
+            pointer-events: none;
+        }
+
+        .pic-pins b {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            margin: -9px 0 0 -9px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            background: var(--gold, #e9c176);
+            box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.5);
+            cursor: grab;
+        }
+
+        .pic-pins b.is-held {
+            cursor: grabbing;
+        }
+
+        .pic-pins b span {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgb(12 14 12 / 0.85);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.3;
+            white-space: nowrap;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        .pic-pins b.is-right span {
+            right: 20px;
+            left: auto;
+        }
+
+        /* a POI's gaming table, painted in its colours */
+        #table-prev {
+            grid-column: 1 / -1;
+            max-width: 560px;
+        }
+
+        #table-prev canvas {
+            display: block;
+            width: 100%;
+        }
+
         .menu-prev h5 {
             margin: 10px 0 3px;
             font-size: var(--fs-s);
@@ -3490,7 +3565,7 @@
             padding-top: 26px;
         }
 
-        /* divination (../styles/fortune-card.css): a card, a deck's fan, a spread or a prophecy */
+        /* divination (../styles/fortune-card.css): a card, a deck's fan, a piece, a reading */
         .card-prev .fcard {
             width: 150px;
         }
@@ -3507,80 +3582,23 @@
             cursor: pointer;
         }
 
-        .fortune-prev .fread {
-            padding: 8px 0 2px;
+        .fortune-prev .seer {
+            margin: 8px 0 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            font-size: .98rem;
         }
 
-        .fortune-prev .fread__head {
-            padding: 0;
-            margin-bottom: 10px;
+        .fortune-prev .seer-words {
+            padding: 2px 14px 12px;
         }
 
-        .fortune-prev .fread__title {
-            font-size: 1.05rem;
+        .fortune-prev .seer-words h2 {
+            font-size: 1.5rem;
         }
 
-        .fortune-prev .fread__intro {
-            font-size: .9rem;
-            margin-bottom: 10px;
-        }
-
-        .fortune-prev .fread__spread {
-            --fcard-w: 74px;
-            --gap: 8px;
-        }
-
-        .fortune-prev .fread__spread--row[data-n="1"] .fread__slot {
-            width: 110px;
-        }
-
-        .fortune-prev .fread__spread--omen .fcard {
-            width: 110px;
-        }
-
-        .fortune-prev .fread__meanings {
-            gap: 6px;
-            margin-top: 10px;
-        }
-
-        .fortune-prev .fread__meaning {
-            padding: 6px 8px;
-        }
-
-        .fortune-prev .fread__card {
-            font-size: .9rem;
-        }
-
-        .fortune-prev .fread__text {
-            font-size: .85rem;
-        }
-
-        .fortune-prev .fread__hint {
+        .fortune-prev--laid .seer-words {
             display: none;
-        }
-
-        .sample-prev .fread__meanings {
-            display: none;
-        }
-
-        .sample-prev>.btn {
-            margin-top: 10px;
-        }
-
-        .fortune-prev .fread__interp {
-            margin-top: 10px;
-            padding: 10px 10px 8px;
-        }
-
-        .fortune-prev .fread__say {
-            font-size: .85rem;
-            line-height: 1.45;
-            text-align: left;
-            margin-bottom: 6px;
-        }
-
-        .fortune-prev .fread__say--counsel {
-            font-size: .82rem;
         }
 
         .read-lines {
@@ -3591,23 +3609,16 @@
         }
 
         .piece-prev .fpiece {
-            width: 90px;
+            width: 130px;
+            filter: drop-shadow(3px 5px 4px rgba(0, 0, 0, .6));
         }
 
         .piece-fan .fpiece {
-            width: 34px;
+            width: 48px;
         }
 
         .piece-fan>span {
             cursor: pointer;
-        }
-
-        .sample-prev .fcast {
-            width: 100%;
-        }
-
-        .sample-prev .fread__castnote {
-            display: none;
         }
 
         .read-lines li {
@@ -5793,11 +5804,15 @@
     <script src="../scripts/core/store.js"></script>
     <script src="../scripts/core/look.js"></script>
     <script src="../scripts/core/seal.js"></script>
+    <script src="../scripts/core/recolour.js"></script>
     <script src="../scripts/tavern-menu.js"></script>
+    <script src="../scripts/menu-card.js"></script>
     <script src="../scripts/market.js"></script>
+    <script src="../scripts/games/stage.js"></script>
     <script src="../scripts/pit.js"></script>
     <script src="../scripts/divination.js"></script>
     <script src="../scripts/fortune-card.js"></script>
+    <script src="../scripts/night-sky.js"></script>
     <script src="../scripts/institution.js"></script>
     <script src="../scripts/notice-board.js"></script>
     <script src="../scripts/alchemy-engine.js"></script>

@@ -7,7 +7,7 @@
     <title>Landmark - The Athenaeum Vault</title>
     <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
     <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&family=Kalam:wght@400;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Almendra:ital@0;1&family=Almendra+SC&family=Pirata+One&family=Tangerine:wght@700&display=swap"
         rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
         rel="stylesheet" />
@@ -24,6 +24,8 @@
     <link href="styles/atlas.css" rel="stylesheet" />
     <link href="styles/poi-style.css" rel="stylesheet" />
     <link href="styles/notice-board.css" rel="stylesheet" />
+    <link href="styles/menu-card.css" rel="stylesheet" />
+    <link href="styles/tavern-room.css" rel="stylesheet" />
     <link href="styles/games.css" rel="stylesheet" />
     <link href="styles/pit.css" rel="stylesheet" />
     <link href="styles/fortune-card.css" rel="stylesheet" />
@@ -36,20 +38,27 @@
     <script src="scripts/core/calendar.js"></script>
     <script src="scripts/core/store.js"></script>
     <script src="scripts/core/look.js"></script>
+    <script src="scripts/core/recolour.js"></script>
     <script src="scripts/atlas-common.js"></script>
     <script src="scripts/appears-in.js"></script>
     <script src="scripts/institution.js"></script>
     <script src="scripts/tavern-menu.js"></script>
+    <script src="scripts/menu-card.js"></script>
     <script src="scripts/market.js"></script>
+    <script src="scripts/tavern-room.js"></script>
     <script src="scripts/alchemy-engine.js"></script>
     <script src="scripts/divination.js"></script>
     <script src="scripts/fortune-card.js"></script>
+    <script src="scripts/night-sky.js"></script>
     <script src="scripts/notice-board.js"></script>
     <script src="scripts/personae.js"></script>
+    <script src="scripts/games/stage.js"></script>
     <script src="scripts/games/table.js"></script>
     <script src="scripts/games/liars-dice.js"></script>
     <script src="scripts/games/knucklebones.js"></script>
+    <script src="scripts/games/cards.js"></script>
     <script src="scripts/games/crown-and-dagger.js"></script>
+    <script src="scripts/games/smugglers-run.js"></script>
     <script src="scripts/pit.js"></script>
     <script src="scripts/poi-scripts.js"></script>
 </head>
@@ -105,6 +114,9 @@
                 </div>
             </header>
 
+            <!-- one tab per role of the place -->
+            <div id="poi-tabs" class="poi-tabs" role="tablist" aria-label="What this place offers" hidden></div>
+
             <div id="poi-grid" class="poi-grid">
                 <!-- LEFT: lore and the people found here -->
                 <div class="poi-col">
@@ -135,8 +147,6 @@
                      Map · Locations · People (institution) · Fare (tavern) · Wares (shop) · Shrine (temple)
                      · Readings (divination) · Rumours · Games (tavern) · Board (notices) -->
                 <section id="poi-ledger" class="poi-menu-card poi-ledger" hidden>
-                    <div id="poi-tabs" class="poi-tabs" role="tablist" aria-label="What this place offers"></div>
-
                     <!-- Institution: its maps (one per floor, wing…) and the places pinned on them -->
                     <div id="tab-map" class="poi-tabpanel" role="tabpanel" hidden>
                         <h3 id="poi-map-heading" class="poi-menu-heading">Plan of the Grounds</h3>
@@ -162,9 +172,8 @@
                     </div>
 
                     <div id="tab-fare" class="poi-tabpanel" role="tabpanel" hidden>
-                        <h3 id="poi-folio" class="poi-menu-heading"></h3>
-                        <div id="poi-tavern-keepers" class="poi-keepers" hidden></div>
-                        <div id="poi-menu" class="poi-menu"></div>
+                        <!-- scripts/menu-card.js -->
+                        <div id="poi-menu"></div>
                     </div>
 
                     <div id="tab-wares" class="poi-tabpanel" role="tabpanel" hidden>
@@ -206,8 +215,8 @@
                     </div>
 
                     <div id="tab-rumours" class="poi-tabpanel" role="tabpanel" hidden>
-                        <h3 class="poi-menu-heading">Word Around the Hearth</h3>
-                        <div id="poi-rumours" class="poi-rumours"></div>
+                        <!-- scripts/tavern-room.js -->
+                        <div id="poi-rumours"></div>
                     </div>
 
                     <!-- A fighting pit (poi.pit): tonight's card of bouts, bets from the gaming purse (scripts/pit.js) -->
@@ -233,12 +242,13 @@
         <section id="atlas-elsewhere" class="elsewhere" hidden></section>
     </main>
 
-    <!-- A reading: the spread and what the turned cards say (scripts/fortune-card.js) -->
-    <dialog id="fortune-dialog" class="fortune-dialog" aria-label="Your reading">
-        <button type="button" class="fortune-dialog__close" data-close aria-label="Close">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-        <div id="fortune-body" class="fread"></div>
+    <!-- A reading: the seer's table takes the whole window (scripts/fortune-card.js) -->
+    <dialog id="fortune-dialog" class="fortune-dialog" aria-labelledby="fortune-title">
+        <header class="fortune-dialog__head">
+            <h2 id="fortune-title" class="fortune-dialog__title"></h2>
+            <button type="button" class="fortune-dialog__close" data-close>Leave</button>
+        </header>
+        <div id="fortune-body"></div>
         <div id="fortune-zoom" class="fortune-dialog__zoom" hidden></div>
     </dialog>
 

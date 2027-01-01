@@ -5,23 +5,22 @@
     "deck": "elder-tarot",
     "number": 0,
     "keywords": [
-      "new beginnings",
-      "a leap of faith",
-      "innocence"
+      "the first step",
+      "nothing to lose"
     ],
-    "upright": "New beginnings, a leap of faith, innocence.",
+    "upright": "Nobody is coming to tell you it is time. You have nothing left that is worth staying for, so go.",
     "reversedKeywords": [
       "recklessness",
-      "hesitation",
-      "a foolish risk"
+      "a drop"
     ],
-    "reversed": "Recklessness, hesitation, a foolish risk.",
-    "essence": "a first step taken in the dark, with nothing left to lose",
-    "reversedEssence": "a blind step toward a drop no one warned you of",
-    "counsel": "Step forward, even unready; the forsaken roads reward the bold.",
-    "reversedCounsel": "Look down before you leap. Not every fall has a bottom.",
+    "reversed": "You have already stepped off. You are only waiting to find out how high it was.",
+    "essence": "a first step, taken because there was nothing left to lose",
+    "reversedEssence": "a step off a ledge you took for a stair",
+    "counsel": "Go now. You will never be readier than this.",
+    "reversedCounsel": "Look down, just once, before you say yes.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Fool takes {other} lightly, and may be the only one who can."
   },
   {
     "id": "elder-the-magician",
@@ -29,23 +28,22 @@
     "deck": "elder-tarot",
     "number": 1,
     "keywords": [
-      "will",
       "skill",
-      "the power to make things happen"
+      "the right tools"
     ],
-    "upright": "Will, skill, the power to make things happen.",
+    "upright": "Everything you need is already on the table. The gods did not put it there. You did.",
     "reversedKeywords": [
-      "trickery",
-      "untapped talent",
-      "manipulation"
+      "a trick",
+      "wasted talent"
     ],
-    "reversed": "Trickery, untapped talent, manipulation.",
-    "essence": "a will strong enough to bend what the gods abandoned",
-    "reversedEssence": "power turned to trickery, a sleight of hand meant for you",
-    "counsel": "Use what lies in your hands; no one else will act for you.",
-    "reversedCounsel": "Watch the hands of those who smile at you.",
+    "reversed": "Somebody near you is very good with their hands. Keep your eye on the other one.",
+    "essence": "a pair of clever hands with the right tools in front of them",
+    "reversedEssence": "a clever hand doing something under the table",
+    "counsel": "Stop gathering, and begin.",
+    "reversedCounsel": "Ask to see it done slowly.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Magician has {other} in hand, and can turn it to use."
   },
   {
     "id": "elder-the-high-priestess",
@@ -53,23 +51,22 @@
     "deck": "elder-tarot",
     "number": 2,
     "keywords": [
-      "intuition",
-      "hidden knowledge",
-      "secrets"
+      "a secret",
+      "what is known in silence"
     ],
-    "upright": "Intuition, hidden knowledge, secrets.",
+    "upright": "She knows, and she will not tell you. But she has not said you are wrong.",
     "reversedKeywords": [
-      "secrets kept",
-      "ignored instincts",
-      "confusion"
+      "hidden knowledge",
+      "ignoring yourself"
     ],
-    "reversed": "Secrets kept, ignored instincts, confusion.",
-    "essence": "a secret kept behind a veil no god guards anymore",
-    "reversedEssence": "a truth you refuse to hear, though it keeps whispering",
-    "counsel": "Be silent and listen; what you seek is already whispering.",
-    "reversedCounsel": "Stop ignoring the voice inside you. It has been right before.",
+    "reversed": "You knew this already. You came here hoping I would say something else.",
+    "essence": "a secret kept by someone who would rather you found it alone",
+    "reversedEssence": "something you know and refuse to hear",
+    "counsel": "Be quiet longer than is comfortable. Somebody will fill the silence.",
+    "reversedCounsel": "Say aloud what you already know.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The High Priestess knows something about {other}, and is not saying it."
   },
   {
     "id": "elder-the-empress",
@@ -77,23 +74,22 @@
     "deck": "elder-tarot",
     "number": 3,
     "keywords": [
-      "abundance",
-      "nurture",
-      "fertility"
+      "plenty",
+      "care"
     ],
-    "upright": "Abundance, nurture, fertility.",
+    "upright": "Something grows under your hands, and it has grown well. Banem’s own gardens started smaller than this.",
     "reversedKeywords": [
-      "dependence",
       "smothering",
-      "creative block"
+      "a barren season"
     ],
-    "reversed": "Dependence, smothering, creative block.",
-    "essence": "a harvest that grows even on forsaken ground",
-    "reversedEssence": "a garden left to wither, care withheld",
-    "counsel": "Tend what is yours, and it will feed you.",
-    "reversedCounsel": "Something you love has been neglected. Go back to it.",
+    "reversed": "You have watered it to death. It wanted air.",
+    "essence": "a full garden, and the hands that kept it",
+    "reversedEssence": "a love that leaves no room to breathe",
+    "counsel": "Feed what is growing. Let the rest go.",
+    "reversedCounsel": "Step back, and let it look after itself a while.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Empress feeds {other}, and it will grow."
   },
   {
     "id": "elder-the-emperor",
@@ -101,23 +97,22 @@
     "deck": "elder-tarot",
     "number": 4,
     "keywords": [
-      "authority",
       "order",
       "a firm hand"
     ],
-    "upright": "Authority, order, a firm hand.",
+    "upright": "Somebody has to hold the keys, and it may as well be you. Nobody will thank you for it.",
     "reversedKeywords": [
       "tyranny",
-      "rigidity",
-      "loss of control"
+      "a throne alone"
     ],
-    "reversed": "Tyranny, rigidity, loss of control.",
-    "essence": "an iron rule, order kept by a firm hand",
-    "reversedEssence": "a tyrant's grip, or a throne left empty",
-    "counsel": "Hold to your discipline; it is a wall against the chaos.",
-    "reversedCounsel": "Beware of those who mistake control for strength, yourself among them.",
+    "reversed": "He rules over a very tidy room with nobody in it.",
+    "essence": "a firm hand on a heavy door",
+    "reversedEssence": "a hard rule that has emptied the house",
+    "counsel": "Make the rule, and be the first to follow it.",
+    "reversedCounsel": "Open your fist before they learn to live without you.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "The Emperor puts walls around {other}. It will be safe, and it will not go far."
   },
   {
     "id": "elder-the-hierophant",
@@ -126,22 +121,21 @@
     "number": 5,
     "keywords": [
       "tradition",
-      "teaching",
-      "institutions"
+      "a teacher"
     ],
-    "upright": "Tradition, teaching, institutions.",
+    "upright": "There is an old way of doing this. It is slow and a little foolish, and it works.",
     "reversedKeywords": [
-      "rebellion",
-      "dogma",
-      "breaking with custom"
+      "empty ritual",
+      "breaking with the old way"
     ],
-    "reversed": "Rebellion, dogma, breaking with custom.",
-    "essence": "an old creed, kept long after its gods fell silent",
-    "reversedEssence": "a broken vow, a rite that no longer holds",
-    "counsel": "Seek out those who came before; their ways still have something to teach.",
-    "reversedCounsel": "Do not follow a rule only because it is old.",
+    "reversed": "They are still saying the words, though nobody remembers who used to answer.",
+    "essence": "an old way that still works",
+    "reversedEssence": "a prayer repeated long after anyone was listening",
+    "counsel": "Ask somebody older than you, and do what they say once.",
+    "reversedCounsel": "Keep what helps you. Drop the rest without asking.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Hierophant has seen {other} before, and there is a custom for it."
   },
   {
     "id": "elder-the-lovers",
@@ -149,23 +143,22 @@
     "deck": "elder-tarot",
     "number": 6,
     "keywords": [
-      "union",
-      "a choice of the heart",
-      "harmony"
+      "a bond",
+      "a choice"
     ],
-    "upright": "Union, a choice of the heart, harmony.",
+    "upright": "You have to choose, and not with your head. Your head has been making up reasons for weeks.",
     "reversedKeywords": [
-      "discord",
-      "a hard choice",
-      "misalignment"
+      "a broken bond",
+      "choosing badly"
     ],
-    "reversed": "Discord, a hard choice, misalignment.",
-    "essence": "a bond sworn in the dark, and a choice of the heart",
-    "reversedEssence": "a bond fraying, a choice made against yourself",
-    "counsel": "Choose with your heart, then stand by your choice.",
-    "reversedCounsel": "Look at what you are bound to, and ask whether you still want it.",
+    "reversed": "You chose the one who was easiest to choose. Both of you know it.",
+    "essence": "a choice the heart made a while ago",
+    "reversedEssence": "a bond that holds only because nobody pulls on it",
+    "counsel": "Choose out loud, so you cannot pretend it was chance.",
+    "reversedCounsel": "Say it before the other one does.",
     "tone": "bright",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "The Lovers will not be parted from {other}. Take both or leave both."
   },
   {
     "id": "elder-the-chariot",
@@ -173,22 +166,22 @@
     "deck": "elder-tarot",
     "number": 7,
     "keywords": [
-      "victory through will",
-      "momentum"
+      "will",
+      "victory by force"
     ],
-    "upright": "Victory through will, momentum.",
+    "upright": "You will win this by pushing. It isn’t elegant, and it doesn’t need to be.",
     "reversedKeywords": [
-      "lack of direction",
-      "defeat",
-      "being pulled apart"
+      "losing control",
+      "stuck wheels"
     ],
-    "reversed": "Lack of direction, defeat, being pulled apart.",
-    "essence": "a will driving forward through ash and ruin",
-    "reversedEssence": "a charge without direction, the reins slipping",
-    "counsel": "Take the reins and do not look back.",
-    "reversedCounsel": "Slow down. Strength without direction only ends in a ditch.",
+    "reversed": "You are whipping horses that are not tied to anything.",
+    "essence": "a will that goes through the gate instead of knocking",
+    "reversedEssence": "a great deal of noise and no road under the wheels",
+    "counsel": "Hold the reins short and don’t look behind you.",
+    "reversedCounsel": "Get down and look at the wheels.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Chariot drags {other} along behind it, ready or not."
   },
   {
     "id": "elder-strength",
@@ -197,22 +190,21 @@
     "number": 8,
     "keywords": [
       "courage",
-      "patience",
-      "gentle mastery"
+      "patience with a beast"
     ],
-    "upright": "Courage, patience, gentle mastery.",
+    "upright": "The beast lies down because you weren’t afraid of it. That only works if it is true.",
     "reversedKeywords": [
-      "self-doubt",
-      "weakness",
-      "raw temper"
+      "doubt",
+      "a beast let loose"
     ],
-    "reversed": "Self-doubt, weakness, raw temper.",
-    "essence": "a quiet courage that tames the beast",
-    "reversedEssence": "a courage gone hollow, and the beast let loose",
-    "counsel": "Be gentle with what frightens you, and it will bow to you.",
-    "reversedCounsel": "Your doubt is a beast too. Do not feed it.",
+    "reversed": "The beast is yours. You have been telling people it belongs to someone else.",
+    "essence": "a beast that lies down for a calm hand",
+    "reversedEssence": "an anger kept on a fraying rope",
+    "counsel": "Be gentle first. You can always be hard later.",
+    "reversedCounsel": "Name what you are angry at. It will get smaller.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Strength lays a hand on {other}, and it grows calm."
   },
   {
     "id": "elder-the-hermit",
@@ -221,22 +213,21 @@
     "number": 9,
     "keywords": [
       "solitude",
-      "searching",
-      "inner light"
+      "a small light"
     ],
-    "upright": "Solitude, searching, inner light.",
+    "upright": "You will have to go the next part alone. Take a lamp; it will show you your feet and nothing else, and that is enough.",
     "reversedKeywords": [
       "isolation",
-      "withdrawal",
-      "a path lost"
+      "hiding"
     ],
-    "reversed": "Isolation, withdrawal, a path lost.",
-    "essence": "a lantern carried alone through the long dark",
-    "reversedEssence": "a solitude that has turned into exile",
-    "counsel": "Withdraw for a while; answers come to those who walk alone.",
-    "reversedCounsel": "You have been alone too long. Let someone in.",
+    "reversed": "You say you need to be alone. It has been a long time, and the lamp has gone out.",
+    "essence": "one small lamp on a road with no one else on it",
+    "reversedEssence": "a lamp gone out behind a locked door",
+    "counsel": "Go away for a while. Tell one person where.",
+    "reversedCounsel": "Answer the next knock.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Hermit holds a lamp up to {other}. Look at it alone, and take your time."
   },
   {
     "id": "elder-wheel-of-fortune",
@@ -244,23 +235,22 @@
     "deck": "elder-tarot",
     "number": 10,
     "keywords": [
-      "fate",
-      "cycles",
-      "a turn of luck"
+      "luck",
+      "a turn"
     ],
-    "upright": "Fate, cycles, a turn of luck.",
+    "upright": "It turns. You did nothing to earn this, so don’t stand there asking why.",
     "reversedKeywords": [
       "bad luck",
-      "resistance to change",
-      "broken cycles"
+      "holding on"
     ],
-    "reversed": "Bad luck, resistance to change, broken cycles.",
-    "essence": "the turning of fate, which neither gods nor mortals can stop",
-    "reversedEssence": "a turn of bad luck, the wheel grinding downward",
-    "counsel": "Ride the turn of fate; it cannot be stopped, only met.",
-    "reversedCounsel": "What goes down comes up again. Endure.",
+    "reversed": "You are holding the wheel still with both hands. It is stronger than you, and it is going to slip.",
+    "essence": "a wheel turning your way for no reason at all",
+    "reversedEssence": "a wheel that is coming down",
+    "counsel": "Take it while it is at the top.",
+    "reversedCounsel": "Let go before it takes your hands with it.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "The Wheel turns under {other}. It won’t stay as it is."
   },
   {
     "id": "elder-justice",
@@ -268,23 +258,22 @@
     "deck": "elder-tarot",
     "number": 11,
     "keywords": [
-      "fairness",
-      "truth",
-      "consequences"
+      "the truth",
+      "what is owed"
     ],
-    "upright": "Fairness, truth, consequences.",
+    "upright": "You will get exactly what you are owed. I would count, if I were you.",
     "reversedKeywords": [
       "injustice",
-      "dishonesty",
-      "a debt unpaid"
+      "a debt dodged"
     ],
-    "reversed": "Injustice, dishonesty, a debt unpaid.",
-    "essence": "a debt that will be paid, in full",
-    "reversedEssence": "a judgement twisted, a debt left unpaid",
-    "counsel": "Be honest in your dealings; the scales are watching.",
-    "reversedCounsel": "If you have wronged someone, make it right before it is made right for you.",
+    "reversed": "Someone has a thumb on the scale. It may have been done for your sake.",
+    "essence": "a sum worked out to the last copper",
+    "reversedEssence": "a scale with a thumb on it",
+    "counsel": "Tell it as it happened, the bad part first.",
+    "reversedCounsel": "Put it right yourself, before you are made to.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Justice weighs {other}, and the weight will be true."
   },
   {
     "id": "elder-the-hanged-man",
@@ -292,23 +281,22 @@
     "deck": "elder-tarot",
     "number": 12,
     "keywords": [
-      "surrender",
-      "a new perspective",
-      "waiting"
+      "waiting",
+      "another point of view"
     ],
-    "upright": "Surrender, a new perspective, waiting.",
+    "upright": "You are stuck, and from up there you can see something nobody else can. Look before they cut you down.",
     "reversedKeywords": [
       "stalling",
-      "needless sacrifice",
-      "indecision"
+      "a useless sacrifice"
     ],
-    "reversed": "Stalling, needless sacrifice, indecision.",
-    "essence": "a sacrifice that lets you see the world upside down",
-    "reversedEssence": "a waiting that has rotted into stagnation",
-    "counsel": "Let go of what you cannot hold, and look again.",
-    "reversedCounsel": "Stop waiting for a sign. This is the sign.",
+    "reversed": "You could have come down days ago. You like being pitied up there.",
+    "essence": "a long wait, upside down, with a very good view",
+    "reversedEssence": "a sacrifice nobody asked for",
+    "counsel": "Don’t struggle. Look.",
+    "reversedCounsel": "Come down. It was not helping.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Hanged Man sees {other} upside down, and it makes more sense that way."
   },
   {
     "id": "elder-death",
@@ -317,22 +305,21 @@
     "number": 13,
     "keywords": [
       "an ending",
-      "transformation",
-      "clearing the way"
+      "a change for good"
     ],
-    "upright": "An ending, transformation, clearing the way.",
+    "upright": "It is over. Yogol has the ferry waiting, and it only goes one way. What you leave on the bank was going to rot anyway.",
     "reversedKeywords": [
-      "clinging to the past",
-      "stagnation",
-      "a change resisted"
+      "clinging",
+      "a slow ending"
     ],
-    "reversed": "Clinging to the past, stagnation, a change resisted.",
-    "essence": "an ending, cold and certain, that clears the ground",
-    "reversedEssence": "an ending you refuse, rotting where it stands",
-    "counsel": "Let what is dead stay buried; mourn it, then move on.",
-    "reversedCounsel": "Clinging to what is over will not bring it back.",
+    "reversed": "You have been keeping a dead thing by the fire because it used to be warm.",
+    "essence": "an ending that no one can talk their way out of",
+    "reversedEssence": "a dead thing kept by the fire",
+    "counsel": "Bury it properly. Then wash your hands.",
+    "reversedCounsel": "Let it go cold.",
     "tone": "dark",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Death closes the door on {other}. It won’t be the same afterwards."
   },
   {
     "id": "elder-temperance",
@@ -341,22 +328,21 @@
     "number": 14,
     "keywords": [
       "balance",
-      "moderation",
       "patience"
     ],
-    "upright": "Balance, moderation, patience.",
+    "upright": "A little of this, and a little of that, and time. It is not exciting, and it will save you.",
     "reversedKeywords": [
       "excess",
-      "imbalance",
-      "haste"
+      "things that don’t mix"
     ],
-    "reversed": "Excess, imbalance, haste.",
-    "essence": "a careful balance, water poured from cup to cup",
-    "reversedEssence": "excess, and a balance lost",
-    "counsel": "Take the middle path; patience will mend what haste would break.",
-    "reversedCounsel": "Measure your appetites before they measure you.",
+    "reversed": "You keep stirring, and it keeps separating. Some things are not meant for the same cup.",
+    "essence": "two waters poured together until they are neither hot nor cold",
+    "reversedEssence": "two things that will not mix, however long you stir",
+    "counsel": "Do half of what you planned, twice.",
+    "reversedCounsel": "Put the cup down. You have had enough.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Temperance waters {other} down, and it will be easier to swallow."
   },
   {
     "id": "elder-the-devil",
@@ -364,23 +350,22 @@
     "deck": "elder-tarot",
     "number": 15,
     "keywords": [
-      "bondage",
-      "temptation",
-      "appetite"
+      "a chain",
+      "a hunger"
     ],
-    "upright": "Bondage, temptation, appetite.",
+    "upright": "The collar isn’t locked. You checked once, a while ago, and you put it back on.",
     "reversedKeywords": [
-      "release",
-      "breaking chains",
-      "facing a vice"
+      "breaking free",
+      "a habit dropped"
     ],
-    "reversed": "Release, breaking chains, facing a vice.",
-    "essence": "a chain you forged yourself, and the hunger that holds it",
-    "reversedEssence": "a chain loosening, a hunger finally named",
-    "counsel": "Name what binds you; only then can you break it.",
-    "reversedCounsel": "You are nearly free. Do not reach back for the chain.",
+    "reversed": "The chain is on the floor. Your neck will feel bare for a while, and then it will just be your neck.",
+    "essence": "a chain you could take off, and don’t",
+    "reversedEssence": "a chain lying open on the floor",
+    "counsel": "Find out what you get from it. There is always something.",
+    "reversedCounsel": "Don’t go back for it, not even to look.",
     "tone": "dark",
-    "reversedTone": "bright"
+    "reversedTone": "bright",
+    "beside": "The Devil has a chain on {other}. Ask who is holding the other end."
   },
   {
     "id": "elder-the-tower",
@@ -388,23 +373,22 @@
     "deck": "elder-tarot",
     "number": 16,
     "keywords": [
-      "sudden upheaval",
-      "revelation",
-      "collapse"
+      "ruin",
+      "the truth, all at once"
     ],
-    "upright": "Sudden upheaval, revelation, collapse.",
+    "upright": "It comes down in one night. You will see afterwards that it was never built on anything.",
     "reversedKeywords": [
-      "disaster averted",
-      "fear of change",
-      "delayed ruin"
+      "ruin put off",
+      "a near miss"
     ],
-    "reversed": "Disaster averted, fear of change, delayed ruin.",
-    "essence": "a ruin that strikes without warning and lays the truth bare",
-    "reversedEssence": "a disaster narrowly avoided, or merely delayed",
-    "counsel": "Brace yourself, and let what is false fall.",
-    "reversedCounsel": "The cracks are showing. Mend them now, or step away.",
+    "reversed": "It didn’t fall this time. You have all gone back in, and nobody mentions the crack.",
+    "essence": "a tower coming down in a single night",
+    "reversedEssence": "a crack in the wall that nobody mentions",
+    "counsel": "Get people out. Leave the furniture.",
+    "reversedCounsel": "Move out while it is still your idea.",
     "tone": "dark",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Whatever stands beside the Tower stands on cracked ground, and that means {other}."
   },
   {
     "id": "elder-the-star",
@@ -413,22 +397,21 @@
     "number": 17,
     "keywords": [
       "hope",
-      "renewal",
-      "guidance"
+      "healing"
     ],
-    "upright": "Hope, renewal, guidance.",
+    "upright": "One light, a long way off, and it doesn’t care about you at all. You can steer by it anyway.",
     "reversedKeywords": [
-      "despair",
-      "lost faith",
-      "disconnection"
+      "lost hope",
+      "looking down"
     ],
-    "reversed": "Despair, lost faith, disconnection.",
-    "essence": "a faint light still burning where the gods abandoned the sky",
-    "reversedEssence": "a hope dimmed, faith worn thin",
-    "counsel": "Keep your hope; even in a forsaken sky, a star remains.",
-    "reversedCounsel": "Your light is not gone, only hidden. Look for it.",
+    "reversed": "It is still up there. You have been looking at your boots.",
+    "essence": "one light, a long way off, good enough to steer by",
+    "reversedEssence": "a light you have stopped looking for",
+    "counsel": "Rest tonight. Start again tomorrow, a little further on.",
+    "reversedCounsel": "Go outside, and look up before you decide.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Star shines on {other}: it will mend, though slowly."
   },
   {
     "id": "elder-the-moon",
@@ -437,22 +420,21 @@
     "number": 18,
     "keywords": [
       "illusion",
-      "fear",
-      "the unseen"
+      "night fears"
     ],
-    "upright": "Illusion, fear, the unseen.",
+    "upright": "Melior’s light makes a man out of a coat on a nail. Something did move, though. Not where you were looking.",
     "reversedKeywords": [
-      "truth surfacing",
       "confusion lifting",
-      "deception revealed"
+      "a fear named"
     ],
-    "reversed": "Truth surfacing, confusion lifting, deception revealed.",
-    "essence": "an illusion born of fear, shapes moving in the dark",
-    "reversedEssence": "a fog lifting, a fear seen for what it is",
-    "counsel": "Trust nothing you see by moonlight; wait for the dawn.",
-    "reversedCounsel": "What frightened you was smaller than its shadow.",
+    "reversed": "The night is thinning. You can see now what you were afraid of, and it is embarrassingly small.",
+    "essence": "a shape in the dark that may only be a coat",
+    "reversedEssence": "a night thinning toward morning",
+    "counsel": "Decide nothing until morning.",
+    "reversedCounsel": "Laugh at it a little. Then deal with it.",
     "tone": "dark",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Moon is shining on {other}, so it isn’t quite what it looks like."
   },
   {
     "id": "elder-the-sun",
@@ -461,22 +443,21 @@
     "number": 19,
     "keywords": [
       "joy",
-      "success",
-      "clarity"
+      "everything in plain sight"
     ],
-    "upright": "Joy, success, clarity.",
+    "upright": "There is nothing under this card. It is just a good day, and you may have it.",
     "reversedKeywords": [
-      "clouded joy",
-      "delay",
-      "a dimmed light"
+      "a clouded joy",
+      "forced cheer"
     ],
-    "reversed": "Clouded joy, delay, a dimmed light.",
-    "essence": "a rare light breaking through, warm and clear",
-    "reversedEssence": "a light clouded over, a joy delayed",
-    "counsel": "Step into the light while it lasts; you have earned it.",
-    "reversedCounsel": "The sun is behind the clouds, not gone. Be patient.",
+    "reversed": "The sun is out and you are sitting with your back to it.",
+    "essence": "a good day with nothing hiding behind it",
+    "reversedEssence": "a good day spent indoors",
+    "counsel": "Enjoy it. That is the whole of the advice.",
+    "reversedCounsel": "Turn your chair round.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Sun falls full on {other}. You will see all of it, good and bad."
   },
   {
     "id": "elder-judgement",
@@ -484,23 +465,22 @@
     "deck": "elder-tarot",
     "number": 20,
     "keywords": [
-      "reckoning",
-      "awakening",
-      "a calling"
+      "a call",
+      "a reckoning"
     ],
-    "upright": "Reckoning, awakening, a calling.",
+    "upright": "You are being called by name. You may stay in bed, but you can’t say you didn’t hear it.",
     "reversedKeywords": [
-      "self-doubt",
-      "a call ignored",
-      "harsh judgement"
+      "refusing the call",
+      "old guilt"
     ],
-    "reversed": "Self-doubt, a call ignored, harsh judgement.",
-    "essence": "a reckoning, and a call you cannot ignore",
-    "reversedEssence": "a call unheeded, a reckoning put off",
-    "counsel": "Answer the call; the dead do not wait forever.",
-    "reversedCounsel": "You know what you must face. Stop looking away.",
+    "reversed": "You were judged long ago, and let off. Nobody has managed to tell you.",
+    "essence": "your own name, called once, very clearly",
+    "reversedEssence": "a sentence lifted long ago that you are still serving",
+    "counsel": "Get up and answer for it.",
+    "reversedCounsel": "Forgive yourself, or ask the one who can.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Judgement calls {other} up by name. It will have to answer."
   },
   {
     "id": "elder-the-world",
@@ -509,22 +489,21 @@
     "number": 21,
     "keywords": [
       "completion",
-      "fulfilment",
-      "a journey's end"
+      "a circle closed"
     ],
-    "upright": "Completion, fulfilment, a journey's end.",
+    "upright": "It is done, and it was worth it. Stand there a moment before someone hands you the next thing.",
     "reversedKeywords": [
-      "unfinished business",
-      "a missing piece",
-      "delay"
+      "something unfinished",
+      "the last step"
     ],
-    "reversed": "Unfinished business, a missing piece, delay.",
-    "essence": "a circle closed, a long road walked to its end",
-    "reversedEssence": "a road left unfinished, one step short of the end",
-    "counsel": "Finish what you have begun; the end is near.",
-    "reversedCounsel": "One last step remains. Do not stop now.",
+    "reversed": "There is one stitch left, and you have been walking round it for months.",
+    "essence": "a long work finished, and a moment to look at it",
+    "reversedEssence": "a work that lacks only its last stitch",
+    "counsel": "Say that it is finished. You have earned the sentence.",
+    "reversedCounsel": "Finish it this week, even badly.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The World closes its circle around {other}. That part is nearly over."
   },
   {
     "id": "star-the-fool",
@@ -533,23 +512,22 @@
     "number": 0,
     "image": "images/tarot/wandering/MA-Fool.webp",
     "keywords": [
-      "new beginnings",
-      "a leap of faith",
-      "innocence"
+      "setting out",
+      "a light pack"
     ],
-    "upright": "New beginnings, a leap of faith, innocence.",
+    "upright": "You are leaving, and you have packed badly, and it will be all right. Heimdall likes those who wave at the gate.",
     "reversedKeywords": [
-      "recklessness",
-      "hesitation",
-      "a foolish risk"
+      "a wrong turn",
+      "not asking"
     ],
-    "reversed": "Recklessness, hesitation, a foolish risk.",
-    "essence": "a new road taken under an unknown sky",
-    "reversedEssence": "a road taken without a map, toward a cliff edge",
-    "counsel": "Set out; the stars will find you on the way.",
-    "reversedCounsel": "Before you set out, ask where the road leads.",
+    "reversed": "You were so glad to be leaving that you never asked where the road goes.",
+    "essence": "a road taken with a light pack and no map",
+    "reversedEssence": "a cheerful march in the wrong direction",
+    "counsel": "Leave before you have finished packing.",
+    "reversedCounsel": "Ask the next person you meet where you are.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Fool has picked {other} up by the roadside and is taking it along."
   },
   {
     "id": "star-the-magician",
@@ -558,23 +536,22 @@
     "number": 1,
     "image": "images/tarot/wandering/MA-Magician.webp",
     "keywords": [
-      "will",
-      "skill",
-      "the power to make things happen"
+      "making do",
+      "four things in a pocket"
     ],
-    "upright": "Will, skill, the power to make things happen.",
+    "upright": "A cup, a coin, a knife and a stick. You have crossed worse country with less.",
     "reversedKeywords": [
-      "trickery",
-      "untapped talent",
-      "manipulation"
+      "a pedlar’s trick",
+      "showing off"
     ],
-    "reversed": "Trickery, untapped talent, manipulation.",
-    "essence": "the skill to draw down the light of the stars",
-    "reversedEssence": "a gift wasted, or a trick dressed up as starlight",
-    "counsel": "You hold every tool you need. Begin.",
-    "reversedCounsel": "Not every shining thing is a star. Look closer.",
+    "reversed": "There is a pedlar at the crossroads whose bottles all come from the same barrel.",
+    "essence": "a whole camp made out of four things in a pocket",
+    "reversedEssence": "fine words from the back of a cart",
+    "counsel": "Use what you have. The rest is only luggage.",
+    "reversedCounsel": "Buy nothing today.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Magician has a use for {other} that hasn’t occurred to you."
   },
   {
     "id": "star-the-high-priestess",
@@ -583,23 +560,22 @@
     "number": 2,
     "image": "images/tarot/wandering/MA-High Priestess.webp",
     "keywords": [
-      "intuition",
-      "hidden knowledge",
-      "secrets"
+      "stillness",
+      "a deep well"
     ],
-    "upright": "Intuition, hidden knowledge, secrets.",
+    "upright": "There is a well beside this road. If you lean over it you will hear something, and it will not be an echo.",
     "reversedKeywords": [
-      "secrets kept",
-      "ignored instincts",
-      "confusion"
+      "a covered well",
+      "not listening"
     ],
-    "reversed": "Secrets kept, ignored instincts, confusion.",
-    "essence": "a secret written in the stars, read only by the patient",
-    "reversedEssence": "a sign you have seen and refused to read",
-    "counsel": "Read the signs quietly; they are already there.",
-    "reversedCounsel": "You have seen the sign. Stop pretending you haven't.",
+    "reversed": "You walked past the well because you weren’t thirsty. You will be.",
+    "essence": "a well with something at the bottom that answers",
+    "reversedEssence": "a well you passed without stopping",
+    "counsel": "Listen for as long as it takes to grow cold.",
+    "reversedCounsel": "Go back. It isn’t far yet.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The High Priestess draws {other} up from the well. It was down there all along."
   },
   {
     "id": "star-the-empress",
@@ -608,23 +584,22 @@
     "number": 3,
     "image": "images/tarot/wandering/MA-Empress.webp",
     "keywords": [
-      "abundance",
-      "nurture",
-      "fertility"
+      "welcome",
+      "a full table"
     ],
-    "upright": "Abundance, nurture, fertility.",
+    "upright": "There will be a house with its door open, and too much to eat. Stay until you are well.",
     "reversedKeywords": [
-      "dependence",
-      "smothering",
-      "creative block"
+      "overstaying",
+      "a cold hearth"
     ],
-    "reversed": "Dependence, smothering, creative block.",
-    "essence": "a season of plenty, fields ripening under a kind sky",
-    "reversedEssence": "a dry season, a field left untended",
-    "counsel": "Plant now; the season favours you.",
-    "reversedCounsel": "Care for yourself as you care for others.",
+    "reversed": "You have been a guest here for a long time. The bread is getting thinner.",
+    "essence": "an open door and a table with too much on it",
+    "reversedEssence": "a welcome worn thin",
+    "counsel": "Accept, and don’t apologise for it.",
+    "reversedCounsel": "Thank them, and go while you are still missed.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Empress makes up a bed for {other}. It will be looked after here."
   },
   {
     "id": "star-the-emperor",
@@ -633,23 +608,22 @@
     "number": 4,
     "image": "images/tarot/wandering/MA-Emperor.webp",
     "keywords": [
-      "authority",
-      "order",
-      "a firm hand"
+      "a border",
+      "safe ground"
     ],
-    "upright": "Authority, order, a firm hand.",
+    "upright": "There is a wall ahead, and a gate in it, and a man who wants to see your papers. Behind him the roads are good.",
     "reversedKeywords": [
-      "tyranny",
-      "rigidity",
-      "loss of control"
+      "a closed border",
+      "a petty ruler"
     ],
-    "reversed": "Tyranny, rigidity, loss of control.",
-    "essence": "a steady hand at the helm, a course held true",
-    "reversedEssence": "a course held too rigidly, or no course at all",
-    "counsel": "Set your course and hold it.",
-    "reversedCounsel": "A captain who never changes course runs aground.",
+    "reversed": "He has a small gate and a large hat, and he will keep you there all day if he can.",
+    "essence": "a guarded gate with good roads behind it",
+    "reversedEssence": "a small man with a large gate",
+    "counsel": "Follow the rules until you are through. Then think about them.",
+    "reversedCounsel": "Don’t argue at the gate. Find the other road.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "The Emperor stops {other} at the gate and asks it for its papers."
   },
   {
     "id": "star-the-hierophant",
@@ -658,23 +632,22 @@
     "number": 5,
     "image": "images/tarot/wandering/MA-Hierophant.webp",
     "keywords": [
-      "tradition",
-      "teaching",
-      "institutions"
+      "a shrine on the road",
+      "good advice"
     ],
-    "upright": "Tradition, teaching, institutions.",
+    "upright": "Those who came before you left a pile of stones at every bend. Trust the stones.",
     "reversedKeywords": [
-      "rebellion",
-      "dogma",
-      "breaking with custom"
+      "a path grown over",
+      "your own way"
     ],
-    "reversed": "Rebellion, dogma, breaking with custom.",
-    "essence": "the wisdom of those who charted the stars before you",
-    "reversedEssence": "an old map that no longer matches the land",
-    "counsel": "Ask those who walked this road before you.",
-    "reversedCounsel": "The old maps are wrong here. Draw your own.",
+    "reversed": "The marks lead to a place that isn’t there any more.",
+    "essence": "a path marked by those who walked it first",
+    "reversedEssence": "a marked path to a place that is gone",
+    "counsel": "Do as the others did here. Add a stone.",
+    "reversedCounsel": "Leave the path. Mark your own as you go.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Hierophant has set a stone beside {other}. Others have come this way."
   },
   {
     "id": "star-the-lovers",
@@ -683,23 +656,22 @@
     "number": 6,
     "image": "images/tarot/wandering/MA-Lovers.webp",
     "keywords": [
-      "union",
-      "a choice of the heart",
-      "harmony"
+      "two on the road",
+      "a fork"
     ],
-    "upright": "Union, a choice of the heart, harmony.",
+    "upright": "The road forks, and somebody is waiting to see which way you go. They will come with you either way, if you ask them.",
     "reversedKeywords": [
-      "discord",
-      "a hard choice",
-      "misalignment"
+      "parting",
+      "two roads"
     ],
-    "reversed": "Discord, a hard choice, misalignment.",
-    "essence": "two paths meeting, and a choice of the heart",
-    "reversedEssence": "two paths drifting apart",
-    "counsel": "Walk beside the one who walks beside you.",
-    "reversedCounsel": "If your paths have parted, let them.",
+    "reversed": "You are walking side by side on two different roads. They are still close enough to shout across.",
+    "essence": "a fork in the road, and somebody waiting there",
+    "reversedEssence": "two roads drawing slowly apart",
+    "counsel": "Ask them to come. Then choose.",
+    "reversedCounsel": "Shout now, while they can hear you.",
     "tone": "bright",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "The Lovers and {other} have shared a road, and it has changed them both."
   },
   {
     "id": "star-the-chariot",
@@ -708,22 +680,22 @@
     "number": 7,
     "image": "images/tarot/wandering/MA-Chariot.webp",
     "keywords": [
-      "victory through will",
-      "momentum"
+      "speed",
+      "a hard ride"
     ],
-    "upright": "Victory through will, momentum.",
+    "upright": "You will cover in a day what should take three. You won’t remember much of the country.",
     "reversedKeywords": [
-      "lack of direction",
-      "defeat",
-      "being pulled apart"
+      "a broken axle",
+      "haste"
     ],
-    "reversed": "Lack of direction, defeat, being pulled apart.",
-    "essence": "a swift journey, carried forward by sheer will",
-    "reversedEssence": "a journey stalled, wheels stuck in the mud",
-    "counsel": "Ride on; the road is yours.",
-    "reversedCounsel": "Rest the horses before you drive them into the ground.",
+    "reversed": "You were going so fast that you didn’t hear it crack.",
+    "essence": "a hard ride, and dust for a whole day behind it",
+    "reversedEssence": "a cracked axle a long way from any smith",
+    "counsel": "Ride, and sleep when you get there.",
+    "reversedCounsel": "Stop at the next house, even if it is early.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Chariot overtakes {other}. You will be past it before you know."
   },
   {
     "id": "star-strength",
@@ -732,23 +704,22 @@
     "number": 8,
     "image": "images/tarot/wandering/MA-Strength.webp",
     "keywords": [
-      "courage",
-      "patience",
-      "gentle mastery"
+      "endurance",
+      "a slow climb"
     ],
-    "upright": "Courage, patience, gentle mastery.",
+    "upright": "The hill is as steep as it looks. You have climbed it before, in worse boots.",
     "reversedKeywords": [
-      "self-doubt",
-      "weakness",
-      "raw temper"
+      "tired legs",
+      "pride"
     ],
-    "reversed": "Self-doubt, weakness, raw temper.",
-    "essence": "the calm courage of one who has walked far",
-    "reversedEssence": "a weariness that saps the will",
-    "counsel": "Endure gently; the road is long, but you are strong.",
-    "reversedCounsel": "Even the strongest traveller must rest.",
+    "reversed": "You are carrying somebody else’s pack as well as your own, and you have told no one.",
+    "essence": "one more hill, climbed slowly",
+    "reversedEssence": "a pack too heavy for one back",
+    "counsel": "Short steps, and no talking.",
+    "reversedCounsel": "Hand something over. They are waiting to be asked.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Strength carries {other} up the hill, and doesn’t complain about it."
   },
   {
     "id": "star-the-hermit",
@@ -757,23 +728,22 @@
     "number": 9,
     "image": "images/tarot/wandering/MA-Hermit.webp",
     "keywords": [
-      "solitude",
-      "searching",
-      "inner light"
+      "a night alone",
+      "a light in a window"
     ],
-    "upright": "Solitude, searching, inner light.",
+    "upright": "There is a light high up on the hill. Whoever lives there has walked every road you are thinking of.",
     "reversedKeywords": [
-      "isolation",
-      "withdrawal",
-      "a path lost"
+      "lost",
+      "too long alone"
     ],
-    "reversed": "Isolation, withdrawal, a path lost.",
-    "essence": "a lone traveller following a single star",
-    "reversedEssence": "a traveller lost, too proud to ask the way",
-    "counsel": "Follow your own star, even alone.",
-    "reversedCounsel": "Ask for directions; there is no shame in it.",
+    "reversed": "You have been talking to your horse, and lately you have been waiting for it to reply.",
+    "essence": "a lit window high up on a hill, far from the road",
+    "reversedEssence": "a long road with no company",
+    "counsel": "Climb up and ask. Bring bread.",
+    "reversedCounsel": "Find a fire with people round it, tonight.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Hermit has lived with {other} for years, and could tell you about it."
   },
   {
     "id": "star-wheel-of-fortune",
@@ -782,23 +752,22 @@
     "number": 10,
     "image": "images/tarot/wandering/MA-Wheel of Fortune.webp",
     "keywords": [
-      "fate",
-      "cycles",
-      "a turn of luck"
+      "the weather turns",
+      "chance"
     ],
-    "upright": "Fate, cycles, a turn of luck.",
+    "upright": "The wind has changed. You had nothing to do with it, and it is blowing your way.",
     "reversedKeywords": [
-      "bad luck",
-      "resistance to change",
-      "broken cycles"
+      "headwind",
+      "a run of bad days"
     ],
-    "reversed": "Bad luck, resistance to change, broken cycles.",
-    "essence": "the turning of the heavens, fortune changing with the seasons",
-    "reversedEssence": "a bad turn of the heavens, luck running against you",
-    "counsel": "The sky turns in your favour; act while it does.",
-    "reversedCounsel": "Bad seasons end. Wait for the next one.",
+    "reversed": "It will blow in your face for a while. It is only weather, and it doesn’t know your name.",
+    "essence": "a change of wind in the middle of the day",
+    "reversedEssence": "a wind that is set against you, for now",
+    "counsel": "Put up every sail you have.",
+    "reversedCounsel": "Lie low. Mend something.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "The Wheel turns the wind on {other}. What helped it will hinder it, and the other way round."
   },
   {
     "id": "star-justice",
@@ -807,23 +776,22 @@
     "number": 11,
     "image": "images/tarot/wandering/MA-Justice.webp",
     "keywords": [
-      "fairness",
-      "truth",
-      "consequences"
+      "a fair price",
+      "settling up"
     ],
-    "upright": "Fairness, truth, consequences.",
+    "upright": "At the end of the road there is a bill. It is fair, and it is itemised.",
     "reversedKeywords": [
-      "injustice",
-      "dishonesty",
-      "a debt unpaid"
+      "a false measure",
+      "leaving unpaid"
     ],
-    "reversed": "Injustice, dishonesty, a debt unpaid.",
-    "essence": "a fair road, where every step is weighed",
-    "reversedEssence": "an unfair toll, a scale tipped against you",
-    "counsel": "Walk straight, and you will arrive.",
-    "reversedCounsel": "Someone is cheating you, or you are cheating yourself.",
+    "reversed": "Somebody left without paying, and the innkeeper remembers a face very like yours.",
+    "essence": "a fair bill at the end of a long stay",
+    "reversedEssence": "an old bill left unpaid",
+    "counsel": "Pay it in full, and ask for nothing back.",
+    "reversedCounsel": "Settle it on your way back. There is always a way back.",
     "tone": "neutral",
-    "reversedTone": "dark"
+    "reversedTone": "dark",
+    "beside": "Justice puts a fair price on {other}. You may pay it or walk on."
   },
   {
     "id": "star-the-hanged-man",
@@ -832,23 +800,22 @@
     "number": 12,
     "image": "images/tarot/wandering/MA-Hanged Man.webp",
     "keywords": [
-      "surrender",
-      "a new perspective",
-      "waiting"
+      "a delay",
+      "snowed in"
     ],
-    "upright": "Surrender, a new perspective, waiting.",
+    "upright": "The pass is closed. You will be here until it opens, so unpack, and learn their card game.",
     "reversedKeywords": [
-      "stalling",
-      "needless sacrifice",
-      "indecision"
+      "waiting for nothing",
+      "the pass is open"
     ],
-    "reversed": "Stalling, needless sacrifice, indecision.",
-    "essence": "a pause on the road, the world seen from another angle",
-    "reversedEssence": "a pause that has lasted too long",
-    "counsel": "Stop and look up; the stars look different from here.",
-    "reversedCounsel": "You have rested long enough. Move.",
+    "reversed": "The snow melted a week ago. You are still at the window.",
+    "essence": "a closed pass, and days with nothing to do in them",
+    "reversedEssence": "a traveller who forgot to leave",
+    "counsel": "Stop counting the days. Use one.",
+    "reversedCounsel": "Go and look at the road yourself.",
     "tone": "neutral",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Hanged Man keeps {other} waiting. Nothing will happen to it this week."
   },
   {
     "id": "star-death",
@@ -857,23 +824,22 @@
     "number": 13,
     "image": "images/tarot/wandering/MA-Death.webp",
     "keywords": [
-      "an ending",
-      "transformation",
-      "clearing the way"
+      "the last stop",
+      "leaving for good"
     ],
-    "upright": "An ending, transformation, clearing the way.",
+    "upright": "This road ends here. There is a river, and another road on the far side, and you can’t take the horse.",
     "reversedKeywords": [
-      "clinging to the past",
-      "stagnation",
-      "a change resisted"
+      "turning back",
+      "an unfinished goodbye"
     ],
-    "reversed": "Clinging to the past, stagnation, a change resisted.",
-    "essence": "the end of one road, and the crossroads beyond",
-    "reversedEssence": "a road you will not leave, though it ends here",
-    "counsel": "Let this road end; another begins at your feet.",
-    "reversedCounsel": "You cannot walk a road that is gone.",
+    "reversed": "You keep coming back to the bank. The ferryman has stopped looking up.",
+    "essence": "the end of a road, and a river to cross",
+    "reversedEssence": "a goodbye that has gone on too long",
+    "counsel": "Say goodbye properly. Cross in the morning.",
+    "reversedCounsel": "Either cross, or go home.",
     "tone": "dark",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Death stands on the far bank with {other}. To reach it, something must be left here."
   },
   {
     "id": "star-temperance",
@@ -882,23 +848,22 @@
     "number": 14,
     "image": "images/tarot/wandering/MA-Temperance.webp",
     "keywords": [
-      "balance",
-      "moderation",
-      "patience"
+      "a steady pace",
+      "rest"
     ],
-    "upright": "Balance, moderation, patience.",
+    "upright": "Walk, drink, sleep, walk. The ones who ran are sitting by the road with their boots off.",
     "reversedKeywords": [
-      "excess",
-      "imbalance",
-      "haste"
+      "overdoing it",
+      "no rest"
     ],
-    "reversed": "Excess, imbalance, haste.",
-    "essence": "a steady pace, neither hurried nor halted",
-    "reversedEssence": "a pace lost, haste and delay by turns",
-    "counsel": "Keep a steady pace; you will arrive in time.",
-    "reversedCounsel": "Find your rhythm again before you go on.",
+    "reversed": "You drank the whole skin of water on the first morning.",
+    "essence": "a steady pace, and water at the right hours",
+    "reversedEssence": "a week’s water gone in one morning",
+    "counsel": "Stop a little before you are tired.",
+    "reversedCounsel": "Go without today. Share tomorrow.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Temperance walks beside {other} at an even pace, and both will arrive."
   },
   {
     "id": "star-the-devil",
@@ -907,23 +872,22 @@
     "number": 15,
     "image": "images/tarot/wandering/MA-Devil.webp",
     "keywords": [
-      "bondage",
-      "temptation",
-      "appetite"
+      "a good inn",
+      "a trap with a fire in it"
     ],
-    "upright": "Bondage, temptation, appetite.",
+    "upright": "The inn is warm, the wine is good, and nobody here remembers where they were going.",
     "reversedKeywords": [
-      "release",
-      "breaking chains",
-      "facing a vice"
+      "leaving at last",
+      "cold air"
     ],
-    "reversed": "Release, breaking chains, facing a vice.",
-    "essence": "a comfortable inn you cannot bring yourself to leave",
-    "reversedEssence": "a door opening, the road calling you out of a gilded cage",
-    "counsel": "Remember why you set out, before comfort keeps you.",
-    "reversedCounsel": "The door is open. Walk through it.",
+    "reversed": "You are outside, without your coat, and it is freezing, and you are laughing.",
+    "essence": "a warm inn that nobody ever leaves",
+    "reversedEssence": "cold air, and a door shut behind you",
+    "counsel": "Ask for your horse. See how long it takes them.",
+    "reversedCounsel": "Walk fast, and don’t go back for the coat.",
     "tone": "dark",
-    "reversedTone": "bright"
+    "reversedTone": "bright",
+    "beside": "The Devil has bought {other} a drink. It will be hard to get it away from the table."
   },
   {
     "id": "star-the-tower",
@@ -932,23 +896,22 @@
     "number": 16,
     "image": "images/tarot/wandering/MA-Tower.webp",
     "keywords": [
-      "sudden upheaval",
-      "revelation",
-      "collapse"
+      "lightning",
+      "the road torn up"
     ],
-    "upright": "Sudden upheaval, revelation, collapse.",
+    "upright": "There was no cloud. It struck the one thing you were sure of, and now you can see a long way through the gap.",
     "reversedKeywords": [
-      "disaster averted",
-      "fear of change",
-      "delayed ruin"
+      "a storm gone by",
+      "a warning"
     ],
-    "reversed": "Disaster averted, fear of change, delayed ruin.",
-    "essence": "a bolt from a clear sky, the road torn up ahead",
-    "reversedEssence": "a storm passing just beside you",
-    "counsel": "When the road breaks, find another; it will be shorter than you think.",
-    "reversedCounsel": "The storm passed close. Do not tempt it twice.",
+    "reversed": "It passed over you and broke on the next hill. You could smell it.",
+    "essence": "a bolt out of a clear sky",
+    "reversedEssence": "a storm that broke on the next hill",
+    "counsel": "Keep low, and keep moving.",
+    "reversedCounsel": "Take it as a warning. You won’t get a politer one.",
     "tone": "dark",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Lightning from the Tower has lit up {other}. You saw it clearly, for a moment."
   },
   {
     "id": "star-the-star",
@@ -957,23 +920,22 @@
     "number": 17,
     "image": "images/tarot/wandering/MA-Star.webp",
     "keywords": [
-      "hope",
-      "renewal",
-      "guidance"
+      "guidance",
+      "a clear night"
     ],
-    "upright": "Hope, renewal, guidance.",
+    "upright": "This is the star the deck was named for. It wanders too, and it has never been lost.",
     "reversedKeywords": [
-      "despair",
-      "lost faith",
-      "disconnection"
+      "clouds",
+      "losing your way"
     ],
-    "reversed": "Despair, lost faith, disconnection.",
-    "essence": "the guiding star itself, clear and bright above the road",
-    "reversedEssence": "a guiding star hidden by cloud",
-    "counsel": "Follow your star; it has not led you astray.",
-    "reversedCounsel": "The clouds will part. Keep walking.",
+    "reversed": "There are clouds tonight. The star hasn’t moved, and neither should you.",
+    "essence": "a star that wanders, and is never lost",
+    "reversedEssence": "an overcast night with no star to go by",
+    "counsel": "Follow it. You don’t need to see the road.",
+    "reversedCounsel": "Camp here. It will clear.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Star stands over {other}. If you are lost, go that way."
   },
   {
     "id": "star-the-moon",
@@ -982,23 +944,22 @@
     "number": 18,
     "image": "images/tarot/wandering/MA-Moon.webp",
     "keywords": [
-      "illusion",
-      "fear",
-      "the unseen"
+      "a road by night",
+      "false lights"
     ],
-    "upright": "Illusion, fear, the unseen.",
+    "upright": "There are lights on the marsh, and they are not houses. Keep to the stones.",
     "reversedKeywords": [
-      "truth surfacing",
-      "confusion lifting",
-      "deception revealed"
+      "first grey light",
+      "a mistake understood"
     ],
-    "reversed": "Truth surfacing, confusion lifting, deception revealed.",
-    "essence": "a road lit only by moonlight, where nothing is as it seems",
-    "reversedEssence": "the moon setting, and the way growing clearer",
-    "counsel": "Walk carefully at night, and trust your feet over your eyes.",
-    "reversedCounsel": "The path is clearing. You will soon see where you stand.",
+    "reversed": "It is getting light. You can see your own tracks now, and they go round and round.",
+    "essence": "lights on a marsh where there are no houses",
+    "reversedEssence": "your own tracks, going in a circle, at first light",
+    "counsel": "Don’t follow the lights, whatever they call you.",
+    "reversedCounsel": "Start again from the last place you were sure of.",
     "tone": "dark",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Moon makes {other} look nearer than it is."
   },
   {
     "id": "star-the-sun",
@@ -1007,23 +968,22 @@
     "number": 19,
     "image": "images/tarot/wandering/MA-Sun.webp",
     "keywords": [
-      "joy",
-      "success",
-      "clarity"
+      "noon",
+      "arriving"
     ],
-    "upright": "Joy, success, clarity.",
+    "upright": "Pholtos is high, the road is dry, and you can see the town. You will be there for supper.",
     "reversedKeywords": [
-      "clouded joy",
-      "delay",
-      "a dimmed light"
+      "too much sun",
+      "no shade"
     ],
-    "reversed": "Clouded joy, delay, a dimmed light.",
-    "essence": "a bright morning, and a road open in every direction",
-    "reversedEssence": "a grey morning, the warmth a little delayed",
-    "counsel": "Go out into the day; it is yours.",
-    "reversedCounsel": "The day is still good, even if it started grey.",
+    "reversed": "It is a fine day, and you have been out in it too long.",
+    "essence": "a dry road at noon with the town in sight",
+    "reversedEssence": "a fine day with no shade in it",
+    "counsel": "Sing, if you like. Nobody can hear you yet.",
+    "reversedCounsel": "Sit under a tree until it passes.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The Sun dries the road to {other}. You could be there by evening."
   },
   {
     "id": "star-judgement",
@@ -1032,23 +992,22 @@
     "number": 20,
     "image": "images/tarot/wandering/MA-Judgement.webp",
     "keywords": [
-      "reckoning",
-      "awakening",
-      "a calling"
+      "a horn in the distance",
+      "being sent for"
     ],
-    "upright": "Reckoning, awakening, a calling.",
+    "upright": "Somebody is sounding a horn behind you. They want you back, and this time they are right.",
     "reversedKeywords": [
-      "self-doubt",
-      "a call ignored",
-      "harsh judgement"
+      "a message unread",
+      "avoiding home"
     ],
-    "reversed": "Self-doubt, a call ignored, harsh judgement.",
-    "essence": "a call from beyond the horizon, too loud to ignore",
-    "reversedEssence": "a call you pretend not to hear",
-    "counsel": "Answer the call; it will not come again.",
-    "reversedCounsel": "You heard it. Go.",
+    "reversed": "There is a letter in your pack. You know the hand, and you haven’t opened it.",
+    "essence": "a horn sounding from the place you left",
+    "reversedEssence": "a letter carried for weeks without being opened",
+    "counsel": "Turn round and go to it.",
+    "reversedCounsel": "Read it tonight.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "Judgement blows its horn for {other}, and you had better go with it."
   },
   {
     "id": "star-the-world",
@@ -1057,22 +1016,21 @@
     "number": 21,
     "image": "images/tarot/wandering/MA-World.webp",
     "keywords": [
-      "completion",
-      "fulfilment",
-      "a journey's end"
+      "coming home",
+      "the whole round"
     ],
-    "upright": "Completion, fulfilment, a journey's end.",
+    "upright": "You have gone all the way round, and here is your own gate. It is smaller than you remember.",
     "reversedKeywords": [
-      "unfinished business",
-      "a missing piece",
-      "delay"
+      "one more hill",
+      "not quite home"
     ],
-    "reversed": "Unfinished business, a missing piece, delay.",
-    "essence": "the journey's end, the whole sky turned full circle",
-    "reversedEssence": "the last mile, still unwalked",
-    "counsel": "You have arrived; look back at how far you have come.",
-    "reversedCounsel": "Walk the last mile. It is always the longest.",
+    "reversed": "You can see the smoke from your own chimney, and you have stopped to do up your boots.",
+    "essence": "your own gate, after going all the way round",
+    "reversedEssence": "a homecoming put off at the last hill",
+    "counsel": "Go in. Tell them everything.",
+    "reversedCounsel": "It’s only a hill. Go.",
     "tone": "bright",
-    "reversedTone": "neutral"
+    "reversedTone": "neutral",
+    "beside": "The World has room for {other}. Everything you met on the way belongs here."
   }
 ]

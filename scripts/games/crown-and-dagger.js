@@ -12,28 +12,7 @@
     const ATH = root.Athenaeum = root.Athenaeum || {};
     if (!ATH.games) return;
 
-    const SUITS = [
-        { id: 'blades', symbol: '⚔', name: 'Blades', color: 'ink' },
-        { id: 'crowns', symbol: '👑', name: 'Crowns', color: 'gold' },
-        { id: 'coins', symbol: '🪙', name: 'Coins', color: 'gold' },
-        { id: 'skulls', symbol: '💀', name: 'Skulls', color: 'crimson' }
-    ];
-    const RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-
-    function createDeck() {
-        const deck = [];
-        for (const s of SUITS) {
-            for (const r of RANKS) {
-                deck.push({ suit: s, rank: r });
-            }
-        }
-        // Fisher-Yates shuffle
-        for (let i = deck.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [deck[i], deck[j]] = [deck[j], deck[i]];
-        }
-        return deck;
-    }
+    const { pack, html: cardHtml } = ATH.cards;
 
     function calcHand(cards) {
         let total = 0;
@@ -64,6 +43,12 @@
         };
     }
 
+    /* Where things lie (units of the table, stage.js) */
+    const PLACES = {
+        wide: { hands: [[-4.3, 3.1], [4.3, 3.1]], turn: [14, -14], s: 0.98, gap: 0.78, you: [0, -1.95], mine: 1.28, spread: 1.55, deck: [0, 4.7], pot: [-0.3, 1.9], label: [0.4, -1.15], counts: [[-4.3, 1], [4.3, 1]] },
+        tall: { hands: [[-2.9, 4.1], [2.9, 4.1]], turn: [6, -6], s: 1.22, gap: 0.72, you: [0, -2.5], mine: 2, spread: 1.55, deck: [0, 7], pot: [-0.3, 1.75], coin: 1, label: [0.3, -1.25], counts: [[-2.9, 1.9], [2.9, 1.9]] },
+    };
+
     /* Does a regular match your Double Down? It knows its own two cards and sees yours.
        It calls with a made hand, with a hand that already matches yours, or with a low
        hand that can't bust on the next card; otherwise it mostly folds. */
@@ -76,7 +61,6 @@
         id: 'crown-and-dagger',
         bet: { raises: 1 },   // one Double Down per hand
         blurb: 'Draw close to 21 without busting. Aces run high or low; face cards cut deep.',
-        kind: 'cards',
         rules: `
             <p><strong>Goal:</strong> Get closer to 21 than your opponents without going over (busting).</p>
             <ul>
@@ -94,11 +78,9 @@
         opponents: 2,
         _test: { botCalls, calcHand },
 
-        mount(el, ctx) {
-            const { you, opponents, onEnd, esc, avatarHtml } = ctx;
-            const bank = ctx.bank || ATH.games.noBank;            // the purse and the pot (table.js)
-            const coin = ctx.coin || (n => `${n} cp`);
-            const youSeat = { ...you, isYou: true };
+        mount(ctx) {
+            const { opponents, onEnd, esc, bank, coin, stage } = ctx;
+            const youSeat = { name: 'You', isYou: true };
             // The regulars are re-read from ctx.opponents every hand: one who is cleaned out leaves the table
             let seats = [];
             const sitDown = () => { seats = [...opponents.map((o, i) => ({ ...o, i, isYou: false, folded: false })), youSeat]; };
@@ -122,88 +104,45 @@
                 timers = [];
             }
 
-            function renderCard(card, isHidden = false) {
-                if (isHidden) {
-                    return `<div class="gt-card gt-card--back" aria-label="Hidden card">
-                        <span class="gt-card__emblem" aria-hidden="true">⚔</span>
-                    </div>`;
-                }
-                return `<div class="gt-card gt-card--${card.suit.color}" aria-label="${card.rank} of ${card.suit.name}">
-                    <span class="gt-card__corner gt-card__corner--top">${card.rank}<small>${card.suit.symbol}</small></span>
-                    <span class="gt-card__pip" aria-hidden="true">${card.suit.symbol}</span>
-                    <span class="gt-card__corner gt-card__corner--bot">${card.rank}<small>${card.suit.symbol}</small></span>
-                </div>`;
+            let said = '', deal = 0;
+            const count = seat => calcHand((hands.get(seat) || []).filter(c => !c.hidden).map(c => c.card));
+            // What a hand is worth so far, on a slip of paper beside it
+            function worth(seat) {
+                const cards = hands.get(seat) || [], info = count(seat);
+                if (seat.folded) return 'Folded';
+                if (cards.some(c => c.hidden)) return `${info.total} + ?`;
+                return info.isBust ? `${info.total}, bust` : info.isNatural ? 'Royal Cut' : info.isFiveCard ? 'Five cards' : String(info.total);
             }
 
-            function renderHand(seat) {
-                const cards = hands.get(seat) || [];
-                const visibleCards = cards.filter(c => !c.hidden).map(c => c.card);
-                const info = calcHand(visibleCards);
-                const isAllRevealed = !cards.some(c => c.hidden);
-                const fullInfo = calcHand(cards.map(c => c.card));
+            function render() {
+                const at = PLACES[stage.view], items = [];
+                // The pack: a few cards high
+                for (let i = 0; i < 4; i++) items.push({ key: `deck-${i}`, flat: cardHtml(null, true), x: at.deck[0] - i * 0.02, y: at.deck[1] + i * 0.05, s: at.s * 0.85, turn: 90, cls: 'is-deck' });
+                seats.forEach((seat, k) => {
+                    const cards = hands.get(seat) || [], n = cards.length, mine = seat.isYou;
+                    const [x, y] = mine ? at.you : at.hands[k], s = mine ? at.mine : at.s;
+                    const gap = mine ? Math.min(at.spread * s * 1.03, (stage.view === 'tall' ? 6.4 : 9) / Math.max(1, n - 1)) : at.gap * s;
+                    cards.forEach((c, i) => items.push({
+                        key: `card-${deal}-${k}-${i}`, flat: cardHtml(c.card, c.hidden), order: 10 + i, s, turn: (mine ? (i - (n - 1) / 2) * 1.6 : at.turn[k] + i * 2),
+                        x: x + (i - (n - 1) / 2) * gap, y, from: at.deck, cls: `is-dealt${seat.folded ? ' is-folded' : ''}`,
+                    }));
+                    if (n && !mine) items.push({ key: `worth-${k}`, x: at.counts[k][0], y: at.counts[k][1], html: `<span style="--t:${k ? 3 : -3}deg">${worth(seat)}</span>`, cls: `gt-slip is-last${count(seat).isBust ? ' is-liar' : ''}` });
+                });
+                stage.sync([...items, ...ctx.pot(...at.pot, { s: at.coin, label: at.label })]);
+                ctx.seats(seats.filter(s => !s.isYou).map(s => ({ note: s.folded ? 'folded' : '', on: s.isActing, out: s.folded })));
 
-                let badge = '';
-                if (seat.folded) badge = '<span class="gt-tag gt-tag--subtle">Folded</span>';
-                else if (isAllRevealed) {
-                    if (fullInfo.isBust) badge = '<span class="gt-tag gt-tag--bust">Bust!</span>';
-                    else if (fullInfo.isNatural) badge = '<span class="gt-tag gt-tag--gold">Royal Cut!</span>';
-                    else if (fullInfo.isFiveCard) badge = '<span class="gt-tag gt-tag--gold">5-Card Hand</span>';
-                    else badge = `<span class="gt-tag">${fullInfo.total}</span>`;
-                } else {
-                    badge = `<span class="gt-tag gt-tag--subtle">${info.total}+?</span>`;
-                }
-
-                return `
-                    <div class="gt-seat ${seat.isYou ? 'gt-seat--you' : 'gt-seat--opp'} ${seat.isActing ? 'is-active' : ''} ${seat.folded ? 'is-folded' : ''}">
-                        <div class="gt-seat__header">
-                            ${avatarHtml(seat)}
-                            <div class="gt-seat__meta">
-                                <span class="gt-seat__name">${esc(seat.name)}</span>
-                                ${badge}
-                                ${seat.isYou || !ctx.purseHtml ? '' : ctx.purseHtml(seat.i)}
-                            </div>
-                        </div>
-                        <div class="gt-hand">
-                            ${cards.map(c => renderCard(c.card, c.hidden)).join('')}
-                        </div>
-                    </div>`;
-            }
-
-            function updateUI(statusMsg = '') {
-                const youHand = hands.get(youSeat) || [];
-                const youScore = calcHand(youHand.map(c => c.card));
-
-                const canPlay = state === 'player-turn' && !youScore.isBust && !youScore.isNatural && youHand.length < 5;
-                // Double Down: one more blind from your purse into the pot; each regular calls or folds
+                const hand = hands.get(youSeat) || [], score = count(youSeat);
+                const canPlay = state === 'player-turn' && !score.isBust && !score.isNatural && hand.length < 5;
                 const showRaise = canPlay && bank.enabled && bank.raises < bank.maxRaises;
-                const canRaise = showRaise && bank.canRaise();
-
-                el.innerHTML = `
-                    <div class="gt-table gt-table--cards">
-                        <div class="gt-opponents">
-                            ${seats.filter(s => !s.isYou).map(renderHand).join('')}
-                        </div>
-
-                        <div class="gt-felt-divider">
-                            <span class="gt-status-line">${esc(statusMsg)}</span>
-                        </div>
-
-                        <div class="gt-player-area">
-                            ${renderHand(youSeat)}
-                            <div class="gt-controls">
-                                ${canPlay ? `
-                                    <button type="button" class="gt-btn gt-btn--hit" data-action="hit">Hit</button>
-                                    <button type="button" class="gt-btn gt-btn--stand" data-action="stand">Stand</button>
-                                    ${showRaise ? `<button type="button" class="gt-btn gt-btn--raise" data-action="raise" ${canRaise ? '' : 'disabled'} title="${esc(canRaise ? 'Add a blind: each regular must match it or fold' : bank.raiseWhy())}">Double Down <small>+${esc(coin(bank.blind))}</small></button>` : ''}
-                                ` : `
-                                    <button type="button" class="gt-btn gt-btn--deal" data-action="deal" ${state === 'idle' || state === 'resolved' ? '' : 'disabled'}>
-                                        ${state === 'idle' ? 'Deal Hand' : 'Next Hand'}
-                                    </button>
-                                `}
-                            </div>
-                        </div>
-                    </div>`;
+                ctx.say(said);
+                ctx.controls((canPlay ? `
+                    <button type="button" class="gt-button is-main" data-act="hit">Hit</button>
+                    <button type="button" class="gt-button" data-act="stand">Stand</button>
+                    ${showRaise ? `<button type="button" class="gt-button" data-act="raise" ${bank.canRaise() ? '' : 'disabled'} title="${esc(bank.canRaise() ? 'Add a blind: each regular must match it or fold' : bank.raiseWhy())}">Double Down <small>${esc(coin(bank.blind))}</small></button>` : ''}`
+                    : `<button type="button" class="gt-button is-main" data-act="deal" ${state === 'idle' || state === 'resolved' ? '' : 'disabled'}>${state === 'idle' ? 'Deal' : 'Next hand'}</button>`)
+                    + (hand.length ? `<span class="gt-sum">You have ${worth(youSeat)}</span>` : ''));
             }
+            function updateUI(message = '') { said = message; render(); }
 
             function dealRound() {
                 // A hand in progress can't be abandoned for a fresh deal (the Deal button is disabled then too)
@@ -215,9 +154,10 @@
                 }
                 clearTimers();
                 sitDown();
-                deck = createDeck();
+                deck = pack();
                 hands = new Map();
                 roundEnded = false;
+                deal++;
                 state = 'player-turn';
 
                 seats.forEach(s => {
@@ -399,24 +339,11 @@
                 updateUI(message);
             }
 
-            el.addEventListener('click', e => {
-                const btn = e.target.closest('[data-action]');
-                if (!btn) return;
-                const act = btn.dataset.action;
-                if (act === 'deal') dealRound();
-                else if (act === 'hit') playerHit();
-                else if (act === 'stand') playerStand();
-                else if (act === 'raise') playerRaise();
-            });
-
-            // Initial view
-            updateUI('Shuffle the deck and deal when you are ready.');
-
+            updateUI('Deal when you are ready.');
             return {
-                destroy() {
-                    clearTimers();
-                    el.innerHTML = '';
-                }
+                render,
+                act({ act }) { ({ deal: dealRound, hit: playerHit, stand: playerStand, raise: playerRaise })[act](); },
+                destroy: clearTimers,
             };
         }
     });

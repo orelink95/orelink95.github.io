@@ -2,11 +2,11 @@
   {
     "id": "elder-tarot",
     "name": "Forsaken Tarot",
-    "desc": "The meanings are placeholders (standard tarot): write this deck's own."
+    "desc": "An old deck, and a blunt one, for those the gods don’t answer."
   },
   {
     "id": "wandering-star-tarot",
     "name": "Tarot of the Wandering Star",
-    "desc": "The meanings are placeholders (standard tarot): write this deck's own."
+    "desc": "A traveller’s deck of roads, inns and weather, named for the one star that wanders."
   }
 ]

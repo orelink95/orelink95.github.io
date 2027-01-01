@@ -82,7 +82,7 @@
       "elder-the-tower"
     ],
     "texts": [
-      "Death and the Tower in the same reading. What falls now will not be rebuilt the same."
+      "Death and the Tower in one reading. What falls won’t be rebuilt, and you won’t want it to be."
     ]
   },
   {
@@ -94,7 +94,7 @@
       "elder-the-moon"
     ],
     "texts": [
-      "The Sun and the Moon share this reading. What is hidden will come to light, if you let it."
+      "The Sun and the Moon together. Something you were lied to about is going to be seen in daylight."
     ]
   },
   {
@@ -106,7 +106,7 @@
       "elder-the-world"
     ],
     "texts": [
-      "The first card and the last, the Fool and the World. One journey ends where another begins."
+      "The first card and the last. You are about to finish something, and you already know what you will start."
     ]
   },
   {
@@ -118,7 +118,7 @@
       "elder-the-devil"
     ],
     "texts": [
-      "The Lovers and the Devil… be careful what, or whom, you bind yourself to."
+      "The Lovers and the Devil. One of you is holding on, and the other is being held."
     ]
   },
   {
@@ -130,7 +130,7 @@
       "elder-the-star"
     ],
     "texts": [
-      "The Tower and the Star together. Ruin, then hope; it has always gone that way."
+      "The Tower and the Star. Now that the roof is off, you can see the sky."
     ]
   },
   {
@@ -142,7 +142,7 @@
       "elder-the-high-priestess"
     ],
     "texts": [
-      "The Magician and the High Priestess: what you know and what you can do are finally speaking to each other."
+      "The Magician and the High Priestess. He can do it, she knows why it shouldn’t be done. Listen to both."
     ]
   },
   {
@@ -240,7 +240,7 @@
       "star-the-tower"
     ],
     "texts": [
-      "Death and the Tower in the same reading. What falls now will not be rebuilt the same."
+      "Death and the Tower. The bridge is down and the river is high. You live on this side now."
     ]
   },
   {
@@ -252,7 +252,7 @@
       "star-the-moon"
     ],
     "texts": [
-      "The Sun and the Moon share this reading. What is hidden will come to light, if you let it."
+      "The Sun and the Moon in one sky. You will travel day and night, and arrive early."
     ]
   },
   {
@@ -264,7 +264,7 @@
       "star-the-world"
     ],
     "texts": [
-      "The first card and the last, the Fool and the World. One journey ends where another begins."
+      "The Fool and the World. You will come home just in time to leave."
     ]
   },
   {
@@ -276,7 +276,7 @@
       "star-the-devil"
     ],
     "texts": [
-      "The Lovers and the Devil… be careful what, or whom, you bind yourself to."
+      "The Lovers and the Devil. You didn’t stay at that inn for the wine."
     ]
   },
   {
@@ -288,7 +288,7 @@
       "star-the-star"
     ],
     "texts": [
-      "The Tower and the Star together. Ruin, then hope; it has always gone that way."
+      "The Tower and the Star. First the storm, then the clearest night of the year."
     ]
   },
   {
@@ -300,7 +300,7 @@
       "star-the-high-priestess"
     ],
     "texts": [
-      "The Magician and the High Priestess: what you know and what you can do are finally speaking to each other."
+      "The Magician and the High Priestess. What you need is at the bottom of the well, and you have the rope."
     ]
   },
   {
@@ -316,12 +316,204 @@
     ]
   },
   {
+    "id": "rule-forsaken-empress-emperor",
+    "name": "Forsaken: the Empress and the Emperor",
+    "when": "together",
+    "cards": [
+      "elder-the-empress",
+      "elder-the-emperor"
+    ],
+    "texts": [
+      "The Empress and the Emperor. Plenty inside the walls. Somebody is going to ask who is outside them."
+    ]
+  },
+  {
+    "id": "rule-forsaken-hermit-sun",
+    "name": "Forsaken: the Hermit and the Sun",
+    "when": "together",
+    "cards": [
+      "elder-the-hermit",
+      "elder-the-sun"
+    ],
+    "texts": [
+      "The Hermit and the Sun. You can put the lamp out now."
+    ]
+  },
+  {
+    "id": "rule-forsaken-justice-judgement",
+    "name": "Forsaken: Justice and Judgement",
+    "when": "together",
+    "cards": [
+      "elder-justice",
+      "elder-judgement"
+    ],
+    "texts": [
+      "Justice and Judgement. You will be weighed twice. The second time is for what you did about the first."
+    ]
+  },
+  {
+    "id": "rule-forsaken-hanged-man-chariot",
+    "name": "Forsaken: the Hanged Man and the Chariot",
+    "when": "together",
+    "cards": [
+      "elder-the-hanged-man",
+      "elder-the-chariot"
+    ],
+    "texts": [
+      "The Hanged Man and the Chariot. You are in a great hurry, and you are tied to a tree."
+    ]
+  },
+  {
+    "id": "rule-forsaken-strength-devil",
+    "name": "Forsaken: Strength and the Devil",
+    "when": "together",
+    "cards": [
+      "elder-strength",
+      "elder-the-devil"
+    ],
+    "texts": [
+      "Strength and the Devil. The beast and the chain. You have more power over this than you admit."
+    ]
+  },
+  {
+    "id": "rule-forsaken-wheel-of-fortune-fool",
+    "name": "Forsaken: Wheel of Fortune and the Fool",
+    "when": "together",
+    "cards": [
+      "elder-wheel-of-fortune",
+      "elder-the-fool"
+    ],
+    "texts": [
+      "The Wheel and the Fool. Blind luck and somebody blind enough to use it."
+    ]
+  },
+  {
+    "id": "rule-forsaken-temperance-tower",
+    "name": "Forsaken: Temperance and the Tower",
+    "when": "together",
+    "cards": [
+      "elder-temperance",
+      "elder-the-tower"
+    ],
+    "texts": [
+      "Temperance and the Tower. You were careful, and it fell anyway. It was never about you."
+    ]
+  },
+  {
+    "id": "rule-forsaken-death-star",
+    "name": "Forsaken: Death and the Star",
+    "when": "together",
+    "cards": [
+      "elder-death",
+      "elder-the-star"
+    ],
+    "texts": [
+      "Death and the Star. After the burial, somebody opens the curtains."
+    ]
+  },
+  {
+    "id": "rule-star-empress-emperor",
+    "name": "Wandering Star: the Empress and the Emperor",
+    "when": "together",
+    "cards": [
+      "star-the-empress",
+      "star-the-emperor"
+    ],
+    "texts": [
+      "The Empress and the Emperor. A house with a good table and a strong door. You could stop here."
+    ]
+  },
+  {
+    "id": "rule-star-hermit-sun",
+    "name": "Wandering Star: the Hermit and the Sun",
+    "when": "together",
+    "cards": [
+      "star-the-hermit",
+      "star-the-sun"
+    ],
+    "texts": [
+      "The Hermit and the Sun. Come down from the hill. They have kept you a seat."
+    ]
+  },
+  {
+    "id": "rule-star-justice-judgement",
+    "name": "Wandering Star: Justice and Judgement",
+    "when": "together",
+    "cards": [
+      "star-justice",
+      "star-judgement"
+    ],
+    "texts": [
+      "Justice and Judgement. They have sent for you, and they have kept the bill."
+    ]
+  },
+  {
+    "id": "rule-star-hanged-man-chariot",
+    "name": "Wandering Star: the Hanged Man and the Chariot",
+    "when": "together",
+    "cards": [
+      "star-the-hanged-man",
+      "star-the-chariot"
+    ],
+    "texts": [
+      "The Hanged Man and the Chariot. Wait first, then ride. Not the other way round."
+    ]
+  },
+  {
+    "id": "rule-star-strength-devil",
+    "name": "Wandering Star: Strength and the Devil",
+    "when": "together",
+    "cards": [
+      "star-strength",
+      "star-the-devil"
+    ],
+    "texts": [
+      "Strength and the Devil. You are strong enough to leave. You were strong enough last week."
+    ]
+  },
+  {
+    "id": "rule-star-wheel-of-fortune-fool",
+    "name": "Wandering Star: Wheel of Fortune and the Fool",
+    "when": "together",
+    "cards": [
+      "star-wheel-of-fortune",
+      "star-the-fool"
+    ],
+    "texts": [
+      "The Wheel and the Fool. A good wind, and no plan at all. It has been done."
+    ]
+  },
+  {
+    "id": "rule-star-temperance-tower",
+    "name": "Wandering Star: Temperance and the Tower",
+    "when": "together",
+    "cards": [
+      "star-temperance",
+      "star-the-tower"
+    ],
+    "texts": [
+      "Temperance and the Tower. Those who kept an even pace were not yet on the bridge when it went."
+    ]
+  },
+  {
+    "id": "rule-star-death-star",
+    "name": "Wandering Star: Death and the Star",
+    "when": "together",
+    "cards": [
+      "star-death",
+      "star-the-star"
+    ],
+    "texts": [
+      "Death and the Star. Across the river, the same star. You won’t have to learn a new sky."
+    ]
+  },
+  {
     "id": "rule-all-reversed",
     "name": "Every card reversed",
     "when": "allReversed",
     "texts": [
-      "Every card lies upside down. Nothing here will come to you the easy way.",
-      "All of them reversed… the cards are fighting you, or you are fighting yourself."
+      "Every one of them upside down. Somebody is being stubborn, and it isn’t the cards.",
+      "All reversed. None of this will come to you the easy way."
     ]
   },
   {
@@ -329,8 +521,8 @@
     "name": "Most cards reversed",
     "when": "mostReversed",
     "texts": [
-      "Most of the cards are turned against you. Something blocks the way, and it may be your own hand.",
-      "So many reversals. Whatever you seek, you will have to wrestle it free."
+      "Most of them are standing on their heads. Something is in the way, and it may be you.",
+      "So many reversed. You will have to pull what you want out of this by hand."
     ]
   },
   {
@@ -338,8 +530,8 @@
     "name": "Every card upright",
     "when": "allUpright",
     "texts": [
-      "Every card stands upright. The way is open, for once.",
-      "No card is turned. The cards speak plainly to you today; few are so lucky."
+      "All of them upright. The way is open, for once.",
+      "Not one reversed. They are speaking plainly today, so listen plainly."
     ]
   },
   {
@@ -347,8 +539,8 @@
     "name": "Numbers rising",
     "when": "rising",
     "texts": [
-      "The numbers climb from one card to the next. You are rising, whether you feel it or not.",
-      "See how the cards ascend? What began small is growing."
+      "The numbers climb from one card to the next. What began small is getting larger.",
+      "They go up, one after the other, like stairs. Keep going."
     ]
   },
   {
@@ -356,8 +548,8 @@
     "name": "Numbers falling",
     "when": "falling",
     "texts": [
-      "The numbers fall from card to card. Something is winding down; let it.",
-      "The cards descend, one after another. Something in you is coming to rest, or to an end."
+      "The numbers go down from card to card. Something is winding down, and you may let it.",
+      "Each card is lower than the last. It is a way of coming to rest."
     ]
   },
   {
@@ -365,9 +557,9 @@
     "name": "Closing: bright",
     "when": "bright",
     "texts": [
-      "The cards are kind today. Do not waste their kindness.",
-      "It is a good reading. I do not say that often.",
-      "Light outweighs the shadow here. Go gently, and go well."
+      "A good reading. I don’t say that often, and I don’t charge more for it.",
+      "The cards like you today. Don’t ask them twice.",
+      "That was kind. Go home before they change their minds."
     ],
     "method": "cards"
   },
@@ -376,9 +568,9 @@
     "name": "Closing: mixed",
     "when": "mixed",
     "texts": [
-      "Light and shadow, both. The cards do not choose for you; that is your part.",
-      "Nothing here is written in stone. What you do next will tip the scales.",
-      "Neither blessing nor curse. A crossroads, and you are standing on it."
+      "Some of it good, some of it not. The cards don’t choose for you. That part is yours.",
+      "Nothing here is settled. You will tip it one way or the other before the week is out.",
+      "I have seen worse, and I have seen better. Most of it depends on tomorrow morning."
     ],
     "method": "cards"
   },
@@ -387,9 +579,9 @@
     "name": "Closing: dark",
     "when": "dark",
     "texts": [
-      "I will not lie to you: the cards are grim. Forewarned is forearmed.",
-      "There is a shadow over this reading. Walk carefully in the days to come.",
-      "The cards are heavy today. Heed them, and they may yet be wrong."
+      "I won’t lie to you, it’s a hard one. Now you know, and that is worth something.",
+      "It is heavy, yes. But cards like these are only right when nobody listens.",
+      "Go carefully for a few days. Come back and tell me I was wrong."
     ],
     "method": "cards"
   },
@@ -402,55 +594,7 @@
     ],
     "position": 1,
     "texts": [
-      "Hagalaz lies at the very heart. The storm is not coming; it is here."
-    ]
-  },
-  {
-    "id": "rule-cast-hail-ice",
-    "name": "Hagalaz and Isaz",
-    "when": "together",
-    "cards": [
-      "rune-hagalaz",
-      "rune-isaz"
-    ],
-    "texts": [
-      "Hail and ice together: a hard winter, in more ways than one."
-    ]
-  },
-  {
-    "id": "rule-cast-sun-day",
-    "name": "Sowilo and Dagaz",
-    "when": "together",
-    "cards": [
-      "rune-sowilo",
-      "rune-dagaz"
-    ],
-    "texts": [
-      "Sowilo and Dagaz both show their faces. After the long night, the sun; few casts are this bright."
-    ]
-  },
-  {
-    "id": "rule-cast-fehu-othala",
-    "name": "Fehu and Othala",
-    "when": "together",
-    "cards": [
-      "rune-fehu",
-      "rune-othala"
-    ],
-    "texts": [
-      "Fehu and Othala: what you own and where you come from are tied together. Mind both."
-    ]
-  },
-  {
-    "id": "rule-cast-skull-key",
-    "name": "The Raven Skull and the Old Key",
-    "when": "together",
-    "cards": [
-      "bone-raven-skull",
-      "bone-old-key"
-    ],
-    "texts": [
-      "The skull and the key. A door the dead have kept shut is about to open."
+      "Hagalaz at the very heart. It isn’t on its way. It is here."
     ]
   },
   {
@@ -574,8 +718,8 @@
     "name": "Nothing at the heart",
     "when": "heartEmpty",
     "texts": [
-      "Nothing fell at the heart. The question itself is not yet clear to you.",
-      "The centre is bare. You have not yet asked what you truly want to know."
+      "Nothing fell at the heart. You haven’t told me what you really came to ask.",
+      "The middle is bare. They answer everything except your question."
     ]
   },
   {
@@ -583,8 +727,8 @@
     "name": "More faces down",
     "when": "mostDown",
     "texts": [
-      "More faces turned away than shown. Much is still hidden from you.",
-      "Most of them lie face down. They keep their own counsel today."
+      "More of them hid than spoke. There is a good deal you aren’t being told.",
+      "Most lie on their faces. Somebody has asked them to keep quiet."
     ]
   },
   {
@@ -593,8 +737,8 @@
     "when": "twoReversed",
     "deck": "elder-futhark",
     "texts": [
-      "Stones lie against their grain. Something works against you.",
-      "More than one stone fell merkstave. Not everything here wishes you well."
+      "More than one lies upside down. Something is pulling against you.",
+      "Several fell on their heads. Whatever this is, it isn’t going with the grain."
     ]
   },
   {
@@ -602,8 +746,8 @@
     "name": "Off the cloth",
     "when": "offCloth",
     "texts": [
-      "Some rolled out of the circle; what they would have said is not for you.",
-      "Not everything stayed where it fell. Let what rolled away stay away."
+      "Something rolled right off. It had something to say, and it isn’t your business.",
+      "One of them left the circle. Don’t pick it up."
     ]
   },
   {
@@ -611,8 +755,8 @@
     "name": "Not one face",
     "when": "allDown",
     "texts": [
-      "Not one shows its face. The stones are silent today, and silence is an answer too.",
-      "They all lie face down. Ask again tomorrow; today the answer is no answer."
+      "Not one shows its face. I have seen that twice. Come back tomorrow.",
+      "All face down. That is an answer too, and it is “not today”."
     ]
   },
   {
@@ -621,8 +765,8 @@
     "when": "bright",
     "method": "cast",
     "texts": [
-      "The stones fell kindly. Do not waste their kindness.",
-      "A good cast. I do not say that often."
+      "They fell well. Pick one thing, and do it today.",
+      "A good cast. I’d have liked it for myself."
     ]
   },
   {
@@ -631,8 +775,8 @@
     "when": "mixed",
     "method": "cast",
     "texts": [
-      "Light and shadow, both. What fell does not choose for you.",
-      "Nothing here is carved for ever. What you do next decides."
+      "There is good and bad in that cast. Mind which one you pick up.",
+      "It could go either way. They fell like that because you haven’t decided."
     ]
   },
   {
@@ -641,8 +785,431 @@
     "when": "dark",
     "method": "cast",
     "texts": [
-      "I will not lie to you: the cast is grim. Forewarned is forearmed.",
-      "They fell heavily today. Walk carefully."
+      "They fell badly. They don’t hate you; they are only telling you what is there.",
+      "It is a hard cast. Eat something, sleep, and be careful on the stairs."
+    ]
+  },
+  {
+    "id": "rule-cast-by-hagalaz-isaz",
+    "name": "Hagalaz beside Isaz",
+    "when": "beside",
+    "cards": [
+      "rune-hagalaz",
+      "rune-isaz"
+    ],
+    "texts": [
+      "Hagalaz on Isaz. Hail on ice breaks nothing: the blow is held back, for now."
+    ]
+  },
+  {
+    "id": "rule-cast-by-sowilo-isaz",
+    "name": "Sowilo beside Isaz",
+    "when": "beside",
+    "cards": [
+      "rune-sowilo",
+      "rune-isaz"
+    ],
+    "texts": [
+      "Sowilo on Isaz. The sun has found the ice. What was stuck will move within days, and all at once."
+    ]
+  },
+  {
+    "id": "rule-cast-by-sowilo-dagaz",
+    "name": "Sowilo beside Dagaz",
+    "when": "beside",
+    "cards": [
+      "rune-sowilo",
+      "rune-dagaz"
+    ],
+    "texts": [
+      "Sowilo beside Dagaz. Morning twice over; few casts are this bright, so don’t waste it."
+    ]
+  },
+  {
+    "id": "rule-cast-by-fehu-gebo",
+    "name": "Fehu beside Gebo",
+    "when": "beside",
+    "cards": [
+      "rune-fehu",
+      "rune-gebo"
+    ],
+    "texts": [
+      "Fehu beside Gebo. Money between friends. Write it down."
+    ]
+  },
+  {
+    "id": "rule-cast-by-fehu-othala",
+    "name": "Fehu beside Othala",
+    "when": "beside",
+    "cards": [
+      "rune-fehu",
+      "rune-othala"
+    ],
+    "texts": [
+      "Fehu beside Othala. What you earn and what you inherited are about to be counted together."
+    ]
+  },
+  {
+    "id": "rule-cast-by-raidho-ehwaz",
+    "name": "Raidho beside Ehwaz",
+    "when": "beside",
+    "cards": [
+      "rune-raidho",
+      "rune-ehwaz"
+    ],
+    "texts": [
+      "Raidho beside Ehwaz. You will not travel alone, and you will not want to."
+    ]
+  },
+  {
+    "id": "rule-cast-by-perthro-fehu",
+    "name": "Perthro beside Fehu",
+    "when": "beside",
+    "cards": [
+      "rune-perthro",
+      "rune-fehu"
+    ],
+    "texts": [
+      "Perthro beside Fehu. You are about to gamble with money. Syr-Rion is watching, and likes you no better than the others."
+    ]
+  },
+  {
+    "id": "rule-cast-by-tiwaz-thurisaz",
+    "name": "Tiwaz beside Thurisaz",
+    "when": "beside",
+    "cards": [
+      "rune-tiwaz",
+      "rune-thurisaz"
+    ],
+    "texts": [
+      "Tiwaz beside Thurisaz. A just fight with a cruel one in it. Keep your hands clean."
+    ]
+  },
+  {
+    "id": "rule-cast-by-ansuz-mannaz",
+    "name": "Ansuz beside Mannaz",
+    "when": "beside",
+    "cards": [
+      "rune-ansuz",
+      "rune-mannaz"
+    ],
+    "texts": [
+      "Ansuz beside Mannaz. Somebody is talking about you, and for once kindly."
+    ]
+  },
+  {
+    "id": "rule-cast-by-berkano-ingwaz",
+    "name": "Berkano beside Ingwaz",
+    "when": "beside",
+    "cards": [
+      "rune-berkano",
+      "rune-ingwaz"
+    ],
+    "texts": [
+      "Berkano beside Ingwaz. Two seeds in the same bed. Expect a birth, or something that is fed like one."
+    ]
+  },
+  {
+    "id": "rule-cast-by-laguz-kenaz",
+    "name": "Laguz beside Kenaz",
+    "when": "beside",
+    "cards": [
+      "rune-laguz",
+      "rune-kenaz"
+    ],
+    "texts": [
+      "Laguz beside Kenaz. A torch over deep water. You will see your own face first; keep looking."
+    ]
+  },
+  {
+    "id": "rule-cast-by-naudiz-jera",
+    "name": "Naudiz beside Jera",
+    "when": "beside",
+    "cards": [
+      "rune-naudiz",
+      "rune-jera"
+    ],
+    "texts": [
+      "Naudiz beside Jera. A lean year and then a good one. Keep back some of the seed."
+    ]
+  },
+  {
+    "id": "rule-cast-by-algiz-hagalaz",
+    "name": "Algiz beside Hagalaz",
+    "when": "beside",
+    "cards": [
+      "rune-algiz",
+      "rune-hagalaz"
+    ],
+    "texts": [
+      "Algiz over Hagalaz. The hail will come down, and you will be under a roof."
+    ]
+  },
+  {
+    "id": "rule-cast-by-eihwaz-othala",
+    "name": "Eihwaz beside Othala",
+    "when": "beside",
+    "cards": [
+      "rune-eihwaz",
+      "rune-othala"
+    ],
+    "texts": [
+      "Eihwaz beside Othala. The oldest tree stands by the oldest house. Somebody is buried there that nobody mentions."
+    ]
+  },
+  {
+    "id": "rule-cast-at-raven-skull-old-key",
+    "name": "The Raven Skull points at the Old Key",
+    "when": "points",
+    "cards": [
+      "bone-raven-skull",
+      "bone-old-key"
+    ],
+    "texts": [
+      "The raven is looking at the key. Someone dead knows which door you are about to open."
+    ]
+  },
+  {
+    "id": "rule-cast-at-raven-skull-iron-coin",
+    "name": "The Raven Skull points at the Iron Coin",
+    "when": "points",
+    "cards": [
+      "bone-raven-skull",
+      "bone-iron-coin"
+    ],
+    "texts": [
+      "The raven is looking at the coin. The debt outlived the one who owed it, and it has come to you."
+    ]
+  },
+  {
+    "id": "rule-cast-at-old-key-raven-skull",
+    "name": "The Old Key points at the Raven Skull",
+    "when": "points",
+    "cards": [
+      "bone-old-key",
+      "bone-raven-skull"
+    ],
+    "texts": [
+      "The key is turned toward the raven. You are about to open something that was buried shut."
+    ]
+  },
+  {
+    "id": "rule-cast-at-wolf-tooth-black-feather",
+    "name": "The Wolf Tooth points at the Black Feather",
+    "when": "points",
+    "cards": [
+      "bone-wolf-tooth",
+      "bone-black-feather"
+    ],
+    "texts": [
+      "The tooth is turned toward the feather. Whatever runs will be chased; if it is you, run first."
+    ]
+  },
+  {
+    "id": "rule-cast-at-black-feather-old-key",
+    "name": "The Black Feather points at the Old Key",
+    "when": "points",
+    "cards": [
+      "bone-black-feather",
+      "bone-old-key"
+    ],
+    "texts": [
+      "The feather points at the key. The way out is a door, and you have what opens it."
+    ]
+  },
+  {
+    "id": "rule-cast-at-antler-tip-wolf-tooth",
+    "name": "The Antler Tip points at the Wolf Tooth",
+    "when": "points",
+    "cards": [
+      "bone-antler-tip",
+      "bone-wolf-tooth"
+    ],
+    "texts": [
+      "The antler leans toward the tooth. The prey has turned round, and it has grown."
+    ]
+  },
+  {
+    "id": "rule-cast-by-hag-stone-knucklebone",
+    "name": "The Hag Stone beside the Knucklebone",
+    "when": "beside",
+    "cards": [
+      "bone-hag-stone",
+      "bone-knucklebone"
+    ],
+    "texts": [
+      "The knucklebone fell against the hag stone. You will see the cheat coming."
+    ]
+  },
+  {
+    "id": "rule-cast-by-spiral-shell-iron-coin",
+    "name": "The Spiral Shell beside the Iron Coin",
+    "when": "beside",
+    "cards": [
+      "bone-spiral-shell",
+      "bone-iron-coin"
+    ],
+    "texts": [
+      "The coin lies in the curl of the shell. You have paid this debt before, and it was never closed."
+    ]
+  },
+  {
+    "id": "rule-sky-fallingstar",
+    "name": "Sky: a falling star",
+    "when": "crossing",
+    "crossing": "fallingStar",
+    "texts": [
+      "A falling star crosses {sign}. It will happen once, and soon, and you will be looking the other way if you aren’t careful.",
+      "A star has just fallen through {sign}. Whatever it means, it means it this week.",
+      "There: a falling star, right through {sign}. You get one chance at this, and it is a short one."
+    ]
+  },
+  {
+    "id": "rule-sky-comet",
+    "name": "Sky: a comet",
+    "when": "crossing",
+    "crossing": "comet",
+    "texts": [
+      "A comet hangs in {sign}. It will be there for weeks. Whatever is coming is coming slowly, and everyone will see it.",
+      "There is a comet in {sign}, with its tail toward you. Somebody is on their way here from very far off.",
+      "A comet stands in {sign}. This has happened before, in your grandmother’s time, and it was told differently afterwards."
+    ]
+  },
+  {
+    "id": "rule-sky-cloud",
+    "name": "Sky: a cloud",
+    "when": "crossing",
+    "crossing": "cloud",
+    "texts": [
+      "A cloud has come across {sign}, and I can only read half of it. Somebody is keeping the other half from you.",
+      "There is a cloud over {sign}. All this is true, but it isn’t the whole of it.",
+      "Cloud, on {sign} of all places. It will clear, but not before you have to decide."
+    ]
+  },
+  {
+    "id": "rule-sky-clear",
+    "name": "Sky: nothing crosses it",
+    "when": "crossing",
+    "crossing": "clear",
+    "texts": [
+      "Nothing crosses {sign} tonight. It means exactly what it says.",
+      "The sky is clear all round {sign}. No hurry, no trick. Take your time with it.",
+      "No cloud and no falling star, only {sign}. I can’t remember when I last saw it so plain."
+    ]
+  },
+  {
+    "id": "rule-moon-mel-new",
+    "name": "Mel’Tara, new",
+    "when": "moon",
+    "moon": "Mel’Tara",
+    "phase": "new",
+    "texts": [
+      "Mel’Tara is dark tonight. Begin nothing before she shows an edge.",
+      "There is no Mel’Tara tonight. What you do in the next few days, nobody will see."
+    ]
+  },
+  {
+    "id": "rule-moon-mel-waxing",
+    "name": "Mel’Tara, waxing",
+    "when": "moon",
+    "moon": "Mel’Tara",
+    "phase": "waxing",
+    "texts": [
+      "Mel’Tara is waxing: what you begin this week will grow fast.",
+      "Mel’Tara grows a little each night, and so will this. Look again when she is round."
+    ]
+  },
+  {
+    "id": "rule-moon-mel-full",
+    "name": "Mel’Tara, full",
+    "when": "moon",
+    "moon": "Mel’Tara",
+    "phase": "full",
+    "texts": [
+      "Mel’Tara is full, so it is already at its height. Use it now.",
+      "Mel’Tara is full. Everybody’s temper is short; speak to no one about money before she wanes."
+    ]
+  },
+  {
+    "id": "rule-moon-mel-waning",
+    "name": "Mel’Tara, waning",
+    "when": "moon",
+    "moon": "Mel’Tara",
+    "phase": "waning",
+    "texts": [
+      "Mel’Tara is waning. This is a week for finishing things, and for throwing some away.",
+      "Mel’Tara is on the wane, and your trouble will shrink with her."
+    ]
+  },
+  {
+    "id": "rule-moon-ior-new",
+    "name": "Ior’Tara, new",
+    "when": "moon",
+    "moon": "Ior’Tara",
+    "phase": "new",
+    "texts": [
+      "Ior’Tara is dark, and will be for days. The slow things are resting. Don’t wake them.",
+      "No Ior’Tara. Long plans made tonight are made blind."
+    ]
+  },
+  {
+    "id": "rule-moon-ior-waxing",
+    "name": "Ior’Tara, waxing",
+    "when": "moon",
+    "moon": "Ior’Tara",
+    "phase": "waxing",
+    "texts": [
+      "Ior’Tara is filling slowly. There is a second thing behind this one, and it will take a season to arrive.",
+      "Ior’Tara is waxing. Be patient with the large part of this; it has months to go."
+    ]
+  },
+  {
+    "id": "rule-moon-ior-full",
+    "name": "Ior’Tara, full",
+    "when": "moon",
+    "moon": "Ior’Tara",
+    "phase": "full",
+    "texts": [
+      "Ior’Tara is full, and what she shows you now you won’t see again for half a year.",
+      "Ior’Tara is full. She takes half a year to come round again, so look well."
+    ]
+  },
+  {
+    "id": "rule-moon-ior-waning",
+    "name": "Ior’Tara, waning",
+    "when": "moon",
+    "moon": "Ior’Tara",
+    "phase": "waning",
+    "texts": [
+      "Ior’Tara is waning. Something you have lived with for a long time is starting to loosen.",
+      "Ior’Tara wanes, slowly. An old matter is going out with her, and you may let it."
+    ]
+  },
+  {
+    "id": "rule-sky-close-bright",
+    "name": "Closing (stars): bright",
+    "when": "bright",
+    "method": "omen",
+    "texts": [
+      "A good sky. Remember what it looked like."
+    ]
+  },
+  {
+    "id": "rule-sky-close-mixed",
+    "name": "Closing (stars): mixed",
+    "when": "mixed",
+    "method": "omen",
+    "texts": [
+      "That is what the sky says. It doesn’t say what you’ll do about it."
+    ]
+  },
+  {
+    "id": "rule-sky-close-dark",
+    "name": "Closing (stars): dark",
+    "when": "dark",
+    "method": "omen",
+    "texts": [
+      "Go in, and shut the door. It will look smaller tomorrow."
     ]
   }
 ]

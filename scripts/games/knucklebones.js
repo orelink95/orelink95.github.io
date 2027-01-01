@@ -54,8 +54,8 @@
     /* Where things lie (units of the table, stage.js): the two boards face each other, yours nearer.
        A column fills from the middle of the table outwards. */
     const PLACES = {
-        wide: { pitch: 1.25, you: -1.5, bot: 3.25, hand: [3.9, -1.3], theirs: [-3.9, 3.4], pot: [4.4, 1.9], label: [0, -1.1], die: 1 },
-        tall: { pitch: 1.42, you: -2.2, bot: 3.05, hand: [4.05, -0.9], theirs: [4.05, 1.6], pot: [-4.1, 0.3], label: [0, -1.3], die: 1.2, coin: 0.7 },
+        wide: { pitch: 1.25, you: -1.45, bot: 3.65, hand: [3.9, -1.3], theirs: [-3.9, 3.4], pot: [4.2, 2.1], label: [0, -1.1], die: 1 },
+        tall: { pitch: 1.42, you: -2.45, bot: 3.25, hand: [4.05, -0.9], theirs: [4.05, 1.6], pot: [-4.4, 0.4], label: [0, -1.45], die: 1.2, coin: 0.7 },
     };
     const RIM = 0.35;       // the top of the boards, where the dice stand out of their squares
 
@@ -149,7 +149,7 @@
                     }));
                     if (col.length) items.push({ key: `score-${who}-${c}`, html: String(columnScore(col)), x, y: at[who] - pitch * 1.66, z: RIM, cls: 'gt-score' });   // on the near edge of the board
                     if (who === 'you') items.push({
-                        key: `col-${c}`, order: 2, x, y: at[who], cls: 'gt-column',
+                        key: `col-${c}`, over: true, x, y: at[who] + RIM * 0.75, cls: 'gt-column',
                         flat: `<button type="button" tabindex="-1" data-col="${c}" ${yours && col.length < SIZE ? '' : 'disabled'} aria-label="Column ${c + 1}, ${columnScore(col)} points${col.length < SIZE ? '' : ', full'}"></button>`,
                     });
                 });
@@ -158,7 +158,7 @@
                 const [x, y] = S.turn === 'you' ? at.hand : at.theirs;
                 items.push({ key: `die-${S.id}`, piece: `d-${S.die}0`, x, y, s: at.die, from: S.turn === 'you' ? [x + 1, y - 5] : [x, y + 5] });
             }
-            stage.sync([...items, ...ctx.pot(...at.pot, { s: at.coin, label: at.label })]);
+            stage.sync([...items, ...ctx.pot(...at.pot, { s: at.coin, label: at.label, lines: stage.view === 'tall' })]);
             ctx.seats([{ note: `${boardScore(S.bot)} points`, on: S.turn === 'bot' && !S.over }]);
             ctx.say(S.message);
             ctx.controls(S.over ? '<button type="button" class="gt-button is-main" data-act="again">Play again</button>' : `

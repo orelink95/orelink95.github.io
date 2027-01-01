@@ -160,7 +160,7 @@
         wheel(g, cx, cy, u);
         signs(g, around, cx, cy, u);
         const narrow = W < 700;
-        const places = narrow ? [[W * 0.92, cy - 3.6 * u, 15], [W * 0.08, cy + 4 * u, 11]] : [[W * 0.91, H * 0.16, 46], [W * 0.045 + 20, H * 0.74, 27]];
+        const places = narrow ? [[W * 0.92, cy - 3.6 * u, 15], [W * 0.08, cy + 4 * u, 11]] : [[W * 0.605, H * 0.13, 42], [W * 0.045 + 20, H * 0.74, 27]];
         moons.slice(0, 2).forEach((m, i) => moon(g, ...places[i], m, dpr));
         hills(g, W, H);
     }

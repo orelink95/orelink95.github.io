@@ -40,15 +40,16 @@
     const url = async canvas => URL.createObjectURL(await new Promise(ok => canvas.toBlob(ok)));
 
     /* ---------- the camera ---------- */
-    // Same numbers as the renders. w, h: the picture in px; seats and objects: px of the picture; flames: units
+    // Same numbers as the renders. w, h: the view in px; bleed: how much wider than it the picture is on each side, so
+    // that the whole table is in it; flames and object: units (the object's third number is its size)
     const VIEWS = {
         wide: {
-            w: 1440, h: 900, from: [0, -15.2, 18.6], to: [0, 1, 0], lens: 40.5 / 36, shift: 0.066,
-            flames: [[-3.1, 7.1], [3.5, 7.5]], object: [7.6, -0.6, 1],
+            w: 1440, h: 900, from: [0, -15.2, 18.6], to: [0, 1, 0], lens: 40.5 / 36, shift: 0.066, bleed: 20,
+            flames: [[-3.1, 7.1], [3.5, 7.5]], object: [6.5, -1.4, 0.88],
         },
         tall: {
-            w: 390, h: 590, from: [0, -16.5, 23], to: [0, 1.3, 0], lens: 88 / 36, shift: 0.1,
-            flames: [[-1.95, 8.3], [2.2, 8.5]], object: [3.7, -4.3, 0.88],
+            w: 390, h: 590, from: [0, -16.5, 23], to: [0, 1.3, 0], lens: 88 / 36, shift: 0.1, bleed: 170,
+            flames: [[-1.95, 8.3], [2.2, 8.5]], object: [5, 6.4, 0.74],
         },
     };
     const WAX = { worn: [1, 0.7], modest: [2.1, 1.35], rich: [2.7, 2.1] };   // height of the two candles
@@ -67,7 +68,7 @@
         v.matrix = `matrix3d(${[ex[0], ex[1], 0, ex[2], ey[0], ey[1], 0, ey[2], 0, 0, 1, 0, o[0], o[1], 0, o[2]].join(',')})`;
     }
 
-    /* ---------- what may stand beside the player ---------- */
+    /* ---------- what may stand on the table ---------- */
     const OBJECTS = {
         worn: ['mug', 'ale', 'bread', 'pipe', 'dagger', 'keys'],
         modest: ['ale', 'mug', 'goblet', 'bottle', 'bread', 'pipe', 'dagger', 'book', 'keys'],
@@ -89,10 +90,11 @@
          stage.sync(list)           what lies on the table now. An item that was there before (same key) glides to its
                                     new place, a new one appears (from `from`, if it has one), a missing one leaves:
                                       { key, piece, x, y, z, s, cls, under, from: [x, y] }   a rendered piece (under = below all the others)
-                                      { key, flat: html, x, y, s, turn, from }        lies on the cloth, in perspective
+                                      { key, flat: html, x, y, s, turn, from }        lies on the cloth, in perspective (over = above all the others)
                                       { key, html, x, y, cls }                        faces the player, centred on x, y
          stage.roll(key, value)     rolls the die `key`, which lands on `value`
          stage.emblem(el, name)     shows an emblem of pieces.json in el
+         stage.plate(el, edge)      puts a name plate behind el
          stage.sweep(prefix, x, y)  sends the items whose key starts with `prefix` to x, y, and away
          stage.close() */
     async function open(el, look) {
@@ -103,17 +105,13 @@
         const find = name => P.pieces.at[name] ? ['pieces', P.pieces.at[name], P.pieces.size] : ['kit', P[look.wealth].at[name], P[look.wealth].size];
 
         el.innerHTML = `<div class="gs"><div class="gs-table"></div><i class="gs-flame"></i><i class="gs-flame"></i>
-            <div class="gs-cloth"></div><div class="gs-things"></div></div>`;
+            <div class="gs-cloth"></div><div class="gs-things"></div><div class="gs-cloth"></div></div>`;
         const $ = s => el.querySelector(s);
-        const box = $('.gs'), cloth = $('.gs-cloth'), things = $('.gs-things');
-        // The name plates and medallions of the regulars, for the style sheet
-        const cut = async name => {
-            const r = P[look.wealth].at[name], c = Object.assign(document.createElement('canvas'), { width: r[2], height: r[3] });
-            c.getContext('2d').drawImage(kit, -r[0], -r[1]);
-            return `url(${await url(c)})`;
-        };
-        box.style.setProperty('--plate', await cut('plate'));
-        box.style.setProperty('--medal', await cut('medal'));
+        const box = $('.gs'), things = $('.gs-things'), [cloth, over] = el.querySelectorAll('.gs-cloth');
+        // The medallions of the regulars, for the style sheet
+        const medal = P[look.wealth].at.medal, round = Object.assign(document.createElement('canvas'), { width: medal[2], height: medal[3] });
+        round.getContext('2d').drawImage(kit, -medal[0], -medal[1]);
+        box.style.setProperty('--medal', `url(${await url(round)})`);
         box.style.setProperty('--cloth', look.cloth);
         box.style.setProperty('--metal', look.metal);
         box.dataset.wealth = look.wealth;
@@ -135,6 +133,21 @@
             const r = P.pieces.at[name], [w, h] = P.pieces.size;
             node.style.background = `url(${sheets.pieces}) ${r[0] / (w - r[2]) * 100}% ${r[1] / (h - r[3]) * 100}%/${w / r[2] * 100}% ${h / r[3] * 100}%`;
         };
+        // A name plate behind el, as large as el: the corners keep their shape (`edge` px), the rest stretches
+        const plates = {};
+        stage.plate = (node, edge) => {
+            const w = node.offsetWidth, h = node.offsetHeight, key = `${w}x${h}`;
+            if (!plates[key]) {
+                const [x, y, rw, rh] = P[look.wealth].at.plate, cut = 32, sharp = 3, e = edge * sharp;
+                const c = Object.assign(document.createElement('canvas'), { width: w * sharp, height: h * sharp }), g = c.getContext('2d');
+                // start, middle and end of a side: from, length, to, length
+                const thirds = (from, size, out) => [[from, cut, 0, e], [from + cut, size - 2 * cut, e, out - 2 * e], [from + size - cut, cut, out - e, e]];
+                for (const [sx, sw, dx, dw] of thirds(x, rw, c.width))
+                    for (const [sy, sh, dy, dh] of thirds(y, rh, c.height)) g.drawImage(kit, sx, sy, sw, sh, dx, dy, dw, dh);
+                plates[key] = `url(${c.toDataURL()})`;
+            }
+            node.style.backgroundImage = plates[key];
+        };
         function place(e, x, y) {
             const { el: node, item } = e, z = item.z ?? 0.05;
             if (item.flat) { node.style.transform = `translate(${x * 100}px,${-y * 100}px) rotate(${item.turn || 0}deg) scale(${item.s || 1})`; return; }
@@ -147,7 +160,7 @@
             const fresh = !e;
             if (fresh) {
                 e = { el: document.createElement('div') };
-                (item.flat ? cloth : things).append(e.el);
+                (!item.flat ? things : item.over ? over : cloth).append(e.el);
                 on.set(item.key, e);
             }
             const old = e.item || {};
@@ -207,11 +220,10 @@
             box.style.width = `${V.w}px`;
             box.style.height = `${V.h}px`;
             box.style.transform = `translate(${(W - V.w * k) / 2}px,${wide ? Math.max(0, (H - 880 * k) / 2) : 52 * k}px) scale(${k})`;
-            box.classList.toggle('is-inset', V.w * k < W - 1);   // the table stops short of the window's sides
             if (view === stage.view) return;
             stage.view = view;
             box.dataset.view = view;
-            cloth.style.transform = V.matrix;
+            cloth.style.transform = over.style.transform = V.matrix;
             el.querySelectorAll('.gs-flame').forEach((f, i) => {
                 const p = V.project(...V.flames[i], WAX[look.wealth][i] * (wide ? 1 : 0.73) + 1.2);
                 f.style.cssText = `left:${p.x}px;top:${p.y}px`;
@@ -219,6 +231,7 @@
             if (!tables[view]) tables[view] = paint(`table-${look.wealth}-${view}`, look);
             const canvas = await tables[view];
             if (stage.view !== view) return;
+            canvas.style.cssText = `width:${V.w + 2 * V.bleed}px;margin-left:${-V.bleed}px`;
             $('.gs-table').replaceChildren(canvas, side(object));
             if (stage.onView) stage.onView();
         }

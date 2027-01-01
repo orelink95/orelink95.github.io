@@ -40,19 +40,20 @@
    rules), the two moons as they stand on the site's date (`moon` rules).
    Choices among variants are seeded by the reading, so a reload says the same.
 
-   One reading per player, per seer, per campaign, per day (the browser's
-   calendar day). It is kept in localStorage with the cards already turned,
-   so it comes back on reload; the next day the seer reads again.
+   One reading of each practice per player, per seer, per campaign, per day
+   (the browser's calendar day). It is kept in localStorage with the cards
+   already turned, so it comes back on reload; the next day the seer reads again.
    A prophecy for this seer and this campaign takes the place of the next
-   reading (first in file order first); each player gets it once.
+   reading (first in file order first, one a day); each player gets it once.
    Loaded after scripts/tavern-menu.js and scripts/market.js (prices).
    ===================================================================== */
 (function (root) {
     const ATH = root.Athenaeum = root.Athenaeum || {};
 
+    const unkept = {};   // what the browser refused to keep (private mode): it lasts as long as the page
     const local = {
-        get(key) { try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; } },
-        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode: not kept */ } },
+        get(key) { if (unkept[key]) return unkept[key]; try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; } },
+        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { unkept[key] = value; } },
     };
     const READINGS_KEY = 'athenaeum.readings';
     const PROPHECIES_KEY = 'athenaeum.prophecies';
@@ -103,7 +104,7 @@
         return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
     }
     const realCampaign = cid => (cid && cid !== 'all' ? cid : '');
-    const readingKey = (poi, cid) => `${poi.id}|${realCampaign(cid) || 'all'}`;
+    const readingKey = (poi, cid, practiceId) => `${poi.id}|${realCampaign(cid) || 'all'}|${practiceId}`;
 
     // The prophecies of this seer for this campaign that this player has not had yet
     function pendingProphecies(store, poi, cid) {
@@ -431,9 +432,9 @@
         return now ? cal.moons(now) : [];
     }
 
-    // Today's reading of this player at this seer, or null
-    function current(store, poi, cid) {
-        const saved = local.get(READINGS_KEY)[readingKey(poi, cid)];
+    // Today's reading of this practice, for this player at this seer, or null
+    function current(store, poi, cid, practiceId) {
+        const saved = local.get(READINGS_KEY)[readingKey(poi, cid, practiceId)];
         if (!saved || saved.date !== today()) return null;
         return view(store, saved);
     }
@@ -470,13 +471,15 @@
         };
     }
 
-    /* Today's reading: drawn now (or the prophecy waiting here), kept until tomorrow.
-       Returns the view, or null when this practice cannot give one. */
+    /* Today's reading of this practice: drawn now (or the prophecy waiting here, whose practice may be
+       another), kept until tomorrow. Returns the view, or null when this practice cannot give one. */
     function draw(store, poi, cid, practiceId, spreadId) {
-        const done = current(store, poi, cid);
+        const done = current(store, poi, cid, practiceId);
         if (done) return done;
         let saved;
-        const prophecy = pendingProphecies(store, poi, cid)[0];
+        const others = practices(store, poi).map(p => current(store, poi, cid, p.id)).filter(Boolean);
+        const prophecy = !others.some(v => v.prophecy)
+            && pendingProphecies(store, poi, cid).find(p => !others.some(v => v.practice.id === p.practice));
         if (prophecy) {
             saved = fromProphecy(store, prophecy);
             const seen = local.get(PROPHECIES_KEY);
@@ -493,7 +496,7 @@
         const all = local.get(READINGS_KEY);
         // Only today's readings are worth keeping
         for (const k of Object.keys(all)) if (all[k].date !== saved.date) delete all[k];
-        all[readingKey(poi, cid)] = saved;
+        all[readingKey(poi, cid, saved.practice)] = saved;
         local.set(READINGS_KEY, all);
         return view(store, saved);
     }
@@ -522,18 +525,18 @@
         });
     }
     // A cast thrown on screen by the player (kept: it is not thrown twice)
-    function throwCast(poi, cid) {
+    function throwCast(poi, cid, practiceId) {
         const all = local.get(READINGS_KEY);
-        const saved = all[readingKey(poi, cid)];
+        const saved = all[readingKey(poi, cid, practiceId)];
         if (!saved || saved.date !== today()) return;
         saved.thrown = true;
         local.set(READINGS_KEY, all);
     }
 
     // A card of today's reading turned face up (kept, so it stays turned)
-    function turn(poi, cid, index) {
+    function turn(poi, cid, practiceId, index) {
         const all = local.get(READINGS_KEY);
-        const saved = all[readingKey(poi, cid)];
+        const saved = all[readingKey(poi, cid, practiceId)];
         if (!saved || saved.date !== today()) return;
         saved.turned = [...new Set([...(saved.turned || []), index])];
         local.set(READINGS_KEY, all);

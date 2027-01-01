@@ -219,7 +219,7 @@
         const list = (skip, label) => {
             const rest = done.filter(({ i }) => i !== skip);
             return rest.length ? `<ul class="seer-list"${label ? ` aria-label="${label}"` : ''}>${rest.map(({ s, i }) => `<li>${opts.allTurned ? `<span>${esc(s.card.name)}${reversedWord(v, s)}</span>`
-                : `<button type="button" data-look="${i}">${esc(s.card.name)}${reversedWord(v, s)}</button>`}<i>${esc(s.position.name || '')}</i></li>`).join('')}</ul>` : '';
+                : `<button type="button" data-again="${i}">${esc(s.card.name)}${reversedWord(v, s)}</button>`}<i>${esc(s.position.name || '')}</i></li>`).join('')}</ul>` : '';
         };
         const s = opts.chosen != null && v.slots[opts.chosen];
         if (s && turned(opts.chosen)) {

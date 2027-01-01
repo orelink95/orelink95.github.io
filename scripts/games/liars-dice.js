@@ -63,7 +63,7 @@
     /* Where things lie (units of the table, stage.js). The three cups stand before the regulars;
        a bid is a slip of paper beside the cup it was made from. */
     const PLACES = {
-        wide: { cups: [[-5.75, 3.7], [0, 5.2], [5.75, 3.7]], cup: 1, slips: [[-3.6, 2.7], [2.1, 3.9], [3.9, 1.3]], dice: [0, -2.7, 1.6, 1], shown: 0.62, pot: [-0.3, 1.1], label: [0.4, -1.3], mine: [-3.6, -0.9] },
+        wide: { cups: [[-5.75, 3.7], [0, 5.2], [5.75, 3.7]], cup: 1, slips: [[-3.6, 2.7], [2.1, 3.9], [3.9, 1.3]], dice: [0.45, -2.7, 1.6, 1], shown: 0.62, pot: [-0.3, 1.1], label: [0.4, -1.3], mine: [-3.1, -0.4] },
         tall: { cups: [[-3.75, 4.5], [0, 5.7], [3.75, 4.5]], cup: 1.3, slips: [[-3.5, 1.9], [0, 3.3], [3.5, 1.9]], dice: [0, -2.3, 1.92, 1.26], shown: 0.74, pot: [-0.3, 1.55], coin: 1.1, label: [0.3, -1.25], mine: [0, -4.5] },
     };
 

@@ -3853,7 +3853,7 @@
         return `<div class="box menu-prev"><h4>Readings · ${esc(M.tierFor(S.store, poi, poi.divination).label)}</h4>
             ${prices.length ? priceRows(prices) : '<p class="warn">No practice offered: no Readings tab.</p>'}
             ${dead.map(p => `<p class="warn">${esc(p.name)} gives no reading yet (no cards, spread or omen fits).</p>`).join('')}
-            ${hint('One reading per player, per day. A prophecy below takes the place of the next one, in its campaign.')}</div>
+            ${hint('One reading of each practice per player, per day. A prophecy below takes the place of the next one, in its campaign.')}</div>
             ${seerTable(poi)}
             <div class="box mkt-prev"><h4>Prophecies here <span>${list.length}</span></h4>
             ${list.length ? `<ol class="mkt-list">${list.map(p => `<li data-jump="${esc(p.id)}"><span>${esc(p.name)}</span><span class="truth">${esc(p.practice ? nameOf(p.practice) : '')}</span>

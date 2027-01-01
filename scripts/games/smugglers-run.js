@@ -40,8 +40,8 @@
 
     /* Where things lie (units of the table, stage.js) */
     const PLACES = {
-        wide: { deck: [-6.1, 0.6], row: [-4, 0.6], s: 1.12, step: 1.76, end: 4.9, slips: [[-5.2, 4.2], [0, 5.3], [5.2, 4.2]], loot: [-2.1, -1.75], pot: [2, -1.9], label: [0.5, -1.3] },
-        tall: { deck: [0, 3.2], row: [-2.75, 0.2], s: 1.3, step: 1.5, end: 2.75, slips: [[-3.3, 2.9], [0, 5.5], [3.3, 2.9]], loot: [0, -2], pot: [-0.3, -3.3], coin: 1.1, label: [0.3, -1.25] },
+        wide: { deck: [-5.1, 0.6], row: [-3.1, 0.6], s: 1.12, step: 1.76, end: 4.9, slips: [[-5.2, 4.2], [0, 5.3], [5.2, 4.2]], loot: [-2.1, -1.75], pot: [2, -1.9], label: [0.5, -1.3] },
+        tall: { deck: [0, 3.2], row: [-2.75, 0.2], s: 1.3, step: 1.5, end: 2.75, slips: [[-3.3, 2.9], [0, 5.5], [3.3, 2.9]], loot: [0, -1.9], pot: [-0.3, -3.5], coin: 1, label: [0.4, -1.15] },
     };
 
     ATH.games.register({

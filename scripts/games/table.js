@@ -480,13 +480,14 @@
                 const note = [bank.enabled && Number.isFinite(o.purse) ? coin(o.purse) : '', s.note].filter(Boolean).join(' · ');
                 return `<div class="gt-seat${s.on ? ' is-on' : ''}${s.out ? ' is-out' : ''}" style="left:${x}px;top:${y}px;--w:${w}px">
                     <span class="gt-seat__medal">${o.avatar ? `<img src="${esc(o.avatar)}" alt="">` : `<i data-emblem="${o.emblem}"></i>`}</span>
-                    <span class="gt-seat__plate"><b>${esc(stage.view === 'tall' ? shortName(o.name) : o.name)}</b><span>${esc(note) || '&nbsp;'}</span></span>
+                    <span class="gt-seat__plate"><b>${esc(stage.view === 'tall' ? shortName(o.name) : o.name)}</b>${note ? `<span>${esc(note)}</span>` : ''}</span>
                 </div>`;
             }).join('');
             box.querySelectorAll('[data-emblem]').forEach(i => stage.emblem(i, `m-${i.dataset.emblem}`));
+            box.querySelectorAll('.gt-seat__plate').forEach(p => stage.plate(p, stage.view === 'tall' ? 10 : 15));
         }
         // The pot, heaped round (x, y); new coins come from the players
-        function pot(x, y, { s = stage.view === 'tall' ? 1.35 : 1, label = [2.6, 0] } = {}) {
+        function pot(x, y, { s = stage.view === 'tall' ? 1.35 : 1, label = [2.6, 0], lines = false } = {}) {
             const amount = bank.live ? bank.pot : bank.carry;
             if (!amount) return [];
             const list = heap(amount).map((kind, i) => {
@@ -497,7 +498,7 @@
                     from: side ? [[-7, 4], [0, 8], [7, 4]][side - 1] : [0, -6],
                 };
             });
-            return [...list, { key: 'pot', html: `${esc(coin(amount))} ${bank.live ? 'in the pot' : 'left on the table'}`, cls: 'gt-pot', x: x + label[0] * s, y: y + label[1] }];
+            return [...list, { key: 'pot', html: `${esc(coin(amount))}${lines ? '<br>' : ' '}${bank.live ? 'in the pot' : 'left on the table'}`, cls: 'gt-pot', x: x + label[0] * s, y: y + label[1] }];
         }
 
         /* The stakes are named at the table, in place of the controls */

@@ -46,7 +46,7 @@
     /* Where things lie (units of the table, stage.js) */
     const PLACES = {
         wide: { hands: [[-4.3, 3.1], [4.3, 3.1]], turn: [14, -14], s: 0.98, gap: 0.78, you: [0, -1.95], mine: 1.28, spread: 1.55, deck: [0, 4.7], pot: [-0.3, 1.9], label: [0.4, -1.15], counts: [[-4.3, 1], [4.3, 1]] },
-        tall: { hands: [[-2.9, 4.1], [2.9, 4.1]], turn: [6, -6], s: 1.22, gap: 0.72, you: [0, -2.5], mine: 2, spread: 1.55, deck: [0, 7], pot: [-0.3, 1.75], coin: 1, label: [0.3, -1.25], counts: [[-2.9, 1.9], [2.9, 1.9]] },
+        tall: { hands: [[-2.9, 4.1], [2.9, 4.1]], turn: [6, -6], s: 1.22, gap: 0.72, you: [0, -2.5], mine: 2, spread: 1.55, deck: [0, 5.9], pot: [-0.3, 1.75], coin: 1, label: [0.3, -1.25], counts: [[-3.2, 1.9], [3.2, 1.9]] },
     };
 
     /* Does a regular match your Double Down? It knows its own two cards and sees yours.

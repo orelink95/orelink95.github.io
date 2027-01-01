@@ -1047,10 +1047,10 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                         },
                     },
                     /* A seer's table: card readings and other practices (data/practices.json).
-                       One reading per player per day; a campaign's prophecies come first. */
+                       One reading of each practice per player per day; a campaign's prophecies come first. */
                     divination: {
                         kind: 'object', label: 'Divination', optional: true, section: 'Divination',
-                        help: 'Gives the page a Readings tab: the practices offered here, and one reading per player per day.',
+                        help: 'Gives the page a Readings tab: the practices offered here, and one reading of each per player per day.',
                         fields: {
                             practices: { kind: 'refs', to: ['practice'], label: 'Practices offered', required: true, help: 'Card reading, bone casting… The first one is chosen by default.' },
                             keepers: { kind: 'refs', to: ['npc'], label: 'Reading the signs', help: 'Shown on the Readings tab. Any NPC; the people who live here are listed apart.' },
@@ -1869,7 +1869,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
             /*-------------------------------------======= DIVINATION =======-------------------------------------*/
             /* A POI with a divination block offers practices. A card practice draws from a
                deck into a spread the player picks; an omen practice draws one sign of the night sky from its
-               own pool. One reading per player, per seer, per day (kept in the browser).
+               own pool. One reading of each practice per player, per seer, per day (kept in the browser).
                A prophecy is a reading fixed by the DM: the next reading at its POI, in its
                campaign, is that one instead of a random draw. Scripts: scripts/divination.js
                (draws), scripts/fortune-card.js (the seer's table, styles/fortune-card.css) and

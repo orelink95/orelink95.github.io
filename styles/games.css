@@ -410,24 +410,13 @@ html.is-gaming {
     transform-origin: 0 0;
 }
 
+/* Its near edge fades into the controls */
 .gs-table canvas {
     display: block;
-    width: 100%;
+    max-width: none;
+    -webkit-mask: linear-gradient(#000 85%, transparent);
+    mask: linear-gradient(#000 85%, transparent);
     animation: gt-appear 0.5s;
-}
-
-/* The far sides of the table fade into the room, and its near edge into the controls */
-.gs-table canvas {
-    --sides: transparent, #000 6%, #000 94%, transparent;
-    --foot: #000 85%, transparent;
-    -webkit-mask: linear-gradient(90deg, var(--sides)), linear-gradient(var(--foot));
-    -webkit-mask-composite: source-in;
-    mask: linear-gradient(90deg, var(--sides)), linear-gradient(var(--foot));
-    mask-composite: intersect;
-}
-
-.gs:not(.is-inset) .gs-table canvas {
-    --sides: #000, #000;
 }
 
 .gs-object {
@@ -443,7 +432,7 @@ html.is-gaming {
     width: 420px;
     height: 420px;
     margin: -210px;
-    background: radial-gradient(rgba(255, 176, 74, 0.34), rgba(255, 138, 42, 0.11) 40%, transparent 68%);
+    background: radial-gradient(rgba(255, 166, 64, 0.26), rgba(255, 138, 42, 0.1) 40%, transparent 68%);
     mix-blend-mode: screen;
     pointer-events: none;
     animation: gt-flame 3.1s ease-in-out infinite alternate;
@@ -563,11 +552,9 @@ html.is-gaming {
     align-items: center;
     min-width: 172px;
     margin-top: -20px;
-    padding: 2px 8px;
+    padding: 18px 24px 16px;
     box-sizing: border-box;
-    border: 14px solid transparent;
-    border-width: 13px 15px;
-    border-image: var(--plate) 32 32 fill / 15px 15px / 3px stretch;
+    background: center / 100% 100%;
     color: #eadcb8;
     font-size: 16px;
     line-height: 1.25;
@@ -592,9 +579,7 @@ html.is-gaming {
 .gs[data-view="tall"] .gt-seat__plate {
     min-width: 112px;
     margin-top: -13px;
-    padding: 0;
-    border-width: 8px 9px;
-    border-image-width: 10px;
+    padding: 12px 12px 10px;
     font-size: 14px;
 }
 
@@ -648,7 +633,9 @@ html.is-gaming {
     color: #ffe3ae;
     font-size: 20px;
     font-style: italic;
-    text-shadow: 0 1px 3px #000, 0 0 10px #000, 0 0 10px #000;
+    line-height: 1.15;
+    text-align: center;
+    text-shadow: 0 1px 2px #000, 0 0 4px #000, 0 0 8px #000, 0 0 12px #000;
     white-space: nowrap;
     pointer-events: none;
 }
@@ -659,7 +646,7 @@ html.is-gaming {
 
 /* ---------- Knucklebones: on the cloth, 100px = one unit of the table ---------- */
 .gs-flat {
-    margin: 0;
+    transform-origin: 0 0;
 }
 
 .gt-column button {

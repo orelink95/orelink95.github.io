@@ -1,12 +1,12 @@
-/* The fields of a tome's cards Pages and Text that are chosen by looking (schema: pagePick, chips), and the
-   open book above them. The drawings come from scripts/book-pages.js, page-art.js, page-plates.js and initials.js.
+/* The fields of a tome or a folio that are chosen by looking (schema: pagePick, chips). The drawings come from scripts/book-pages.js, page-art.js, page-plates.js and initials.js.
 
-   ATH.bookFields(app) -> { html(f, path), chips(f, id), colourOf(path), preview, redraw(delay, path) }
-     app: what this file needs of dashboard.js (record, getAt, setAt, edited, thumbUrl, toast…)
-   Each control is a <div data-book-field>, filled by redraw() from the record: its buttons only change the
+   ATH.bookFields(app) -> { html(f, path), chips(f, id), colourOf(path), fill() }
+     app: what this file needs of the page it is in (record, getAt, setAt, edited, thumbUrl, toast…);
+          changed(path): a choice was made
+   Each control is a <div data-book-field>, filled by fill() from the record: its buttons only change the
    record. pagePick:
      seg                                             a row of words
-     paper wear font hand caps border ornament title end dye   a tile per choice, drawn as the book will look
+     paper wear font face hand caps border ornament title end dye   a tile per choice, drawn as the book will look
      spot                                            a little page: where an image goes
      initial                                         the styles of Initialis */
 window.Athenaeum = window.Athenaeum || {};
@@ -18,7 +18,6 @@ const CHIPS = {
     stamp: ['#3f3a86', '#23457a', '#8e2f26', '#2d6a4a', '#26221f'],
 };
 const DEFAULT = { size: 'medium', shape: 'round', place: 'title', hand: 'letter', spot: 'middle-right' };
-const BOOK_W = 1056;   // the preview is laid out at this width, then made smaller
 
 ATH.bookFields = function (app) {
     const { $, $$, esc, record, getAt, setAt, edited, enumOpts, fieldAt, pathAttr, thumbUrl, toast } = app;
@@ -33,12 +32,12 @@ ATH.bookFields = function (app) {
     /* ---------- One control each ---------- */
     const draw = {
         seg: (rec, path, f, value) => {
-            const on = value || (path.length === 1 ? BP.styleOf(rec)[path[0]] : DEFAULT[last(path)]);
+            const on = value || (path.length === 1 ? BP.styleOf(rec)[path[0]] || enumOpts(f)[0].id : DEFAULT[last(path)]);
             return `<span class="seg">${enumOpts(f).map(o => button(o.id, o.id === on, esc(o.label))).join('')}</span>`;
         },
         tiles: (rec, path, f, value) => {
-            const kind = f.pagePick, own = { end: rec.exlibris ? 'Drawn by lot' : 'None', dye: BP.endOf(rec).pattern === 'plain' ? 'As the pages' : 'Drawn by lot', hand: '' }[kind] ?? 'As the cover', auto = kind === 'wear' ? '' : BP.styleOf({ ...rec, [path[0]]: '' })[path[0]];
-            const owner = getAt(rec, [...path.slice(0, -1), 'owner']) || 'Owner', on = value || (kind === 'hand' ? DEFAULT.hand : kind === 'end' && BP.hasEnd(rec) && !rec.exlibris ? BP.endOf(rec).pattern : '');
+            const kind = f.pagePick, folio = rec.kind === 'Folio', own = { end: rec.exlibris ? 'Drawn by lot' : 'None', dye: BP.endOf(rec).pattern === 'plain' ? 'As the pages' : 'Drawn by lot', hand: '' }[kind] ?? (!folio ? 'As the cover' : kind === 'face' ? 'Grimoire' : ''), auto = kind === 'wear' ? '' : BP.styleOf({ ...rec, [path[0]]: '' })[path[0]];
+            const owner = getAt(rec, [...path.slice(0, -1), 'owner']) || 'Owner', on = value || (kind === 'hand' ? DEFAULT.hand : folio && kind !== 'face' ? auto || 'none' : kind === 'end' && BP.hasEnd(rec) && !rec.exlibris ? BP.endOf(rec).pattern : '');
             const tile = id => (kind === 'end' && !id ? '<span class="page-tile page-tile--flat page-tile--none"></span>' : kind === 'hand' ? `<span class="page-tile page-tile--flat" style="background:#efe5cb;color:#33261a;font-family:${BP.FONTS[id][1].replace(/"/g, "'")};font-size:${Math.round(Math.min(17, 175 / owner.length) * BP.FONTS[id][3])}px">${esc(owner)}</span>` : BP.tile(kind, id || auto, rec));
             return [...(own ? [{ id: '', label: own }] : []), ...enumOpts(f)].map(o => button(o.id, o.id === on, `${tile(o.id)}<span>${esc(o.label)}</span>`)).join('');
         },
@@ -49,7 +48,7 @@ ATH.bookFields = function (app) {
             return `${littlePage(p, size, y, x)}<div class="spot-side">
                 ${size === 'page' ? '<p class="muted">It has a page to itself, after the one where the text places it.</p>' : `${seg([[beside ? `middle-${x}` : `${y}-${x}`, !beside, 'A spot on the page'], [`passage-${x}`, beside, 'Beside its passage']])}
                 ${!beside ? '<p class="muted">Click a dot on the little page to move the picture there.</p>' : size === 'wide' ? '<p class="muted">Between two paragraphs, where the text places it.</p>' : seg(['left', 'centre', 'right'].map(v => [`passage-${v}`, v === x, v[0].toUpperCase() + v.slice(1)]))}`}
-                <button type="button" class="btn" data-action="mark-insert" data-kind="image" data-index="${path[1]}">${inText ? 'Move it to the cursor' : 'Put it in the text'}</button></div>`;
+                <button type="button" class="btn" data-action="mark-insert" data-kind="image" data-index="${path[1]}">${inText ? 'Move it in the text' : 'Put it in the text'}</button></div>`;
         },
         initial: (rec, path, f, value) => {
             const style = value ? JSON.stringify(value) : '', list = [...(value && !initials.list.some(x => JSON.stringify(x) === style) ? [value] : []), ...initials.list];
@@ -117,7 +116,7 @@ ATH.bookFields = function (app) {
         kin: () => showInitials(() => ATH.initials.kin(record().pageInitial, ++initials.seed)),
     };
 
-    /* ---------- Filling, and the open book ---------- */
+    /* ---------- Filling ---------- */
     function fill() {
         const rec = record();
         if (!rec) return;
@@ -133,44 +132,8 @@ ATH.bookFields = function (app) {
         });
         app.loadThumbs($('#editor'));
     }
-    const arrow = (way, label, d) => `<button type="button" data-book-turn="${way}" title="${label}" aria-label="${label}" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg></button>`;
-    const preview = `<div class="book-prev">${arrow(-1, 'Previous pages', 'm15 5-7 7 7 7')}<div data-book-prev></div>${arrow(1, 'Next pages', 'm9 5 7 7-7 7')}<p data-book-count aria-live="polite"></p></div>`;
-    let timer, turnOf = 0, shownId = null;
-    async function drawBook() {
-        const stage = $('[data-book-prev]'), rec = record();
-        if (!stage || !rec) return;
-        if (shownId !== rec.id) { shownId = rec.id; turnOf = 0; }
-        const mine = stage.latest = Symbol('book'), next = document.createElement('div'), box = document.createElement('div');
-        box.className = 'book-prev__page is-waiting'; box.append(next); stage.append(box);
-        const size = () => { box.style.setProperty('--k', stage.clientWidth / BOOK_W); };
-        size();
-        const book = BP.open(next, JSON.parse(JSON.stringify(rec)), {
-            text: t => app.text(BP.withImages(t)) || '<p>The pages of this copy are blank.</p>', url: thumbUrl, keepAt: turnOf, onpage: (n, of) => {
-                if (stage.latest !== mine) return;
-                turnOf = n; $('[data-book-count]').textContent = `Double page ${n + 1} of ${of}`;
-                $('[data-book-turn="-1"]').disabled = !n; $('[data-book-turn="1"]').disabled = n >= of - 1;
-            }, missing: true,
-        });
-        await book.ready;
-        if (stage.latest !== mine) { box.remove(); return; }
-        stage.turn = book.turn;
-        [...stage.children].forEach(c => c !== box && c.remove());
-        box.classList.remove('is-waiting');
-        stage.watch?.disconnect(); stage.watch = new ResizeObserver(size); stage.watch.observe(stage);
-    }
-    // path: what changed; the book opens where it shows
-    function redraw(delay = 0, path = []) {
-        if (!$('[data-book-field],[data-book-prev]')) return;
-        if (/^(title|exlibris|end)/.test(path[0])) turnOf = 0;
-        if (/^page(Caps|Initial|CapColour)/.test(path[0])) turnOf = BP.hasEnd(record()) ? 1 : 0;
-        if (path[0] === 'stamps') turnOf = { first: 1, last: 1e4 }[getAt(record(), [...path.slice(0, 2), 'place'])] || 0;
-        fill();
-        clearTimeout(timer); timer = setTimeout(drawBook, delay);
-    }
-
     document.addEventListener('click', e => {
-        const b = e.target.closest('[data-book-field] [data-set]'), ink = e.target.closest('[data-ink]'), tool = e.target.closest('[data-initials]'), leaf = e.target.closest('[data-book-turn]');
-        if (leaf) { $('[data-book-prev]').turn?.(+leaf.dataset.bookTurn); return; }
+        const b = e.target.closest('[data-book-field] [data-set]'), ink = e.target.closest('[data-ink]'), tool = e.target.closest('[data-initials]');
         if (ink) { const t = document.getElementById(ink.dataset.inkFor); t.value = ink.dataset.ink; t.dispatchEvent(new Event('input', { bubbles: true })); return; }
         if (tool) { tools[tool.dataset.initials](); return; }
         if (!b) return;
@@ -178,14 +141,14 @@ ATH.bookFields = function (app) {
         setAt(record(), path, !v ? undefined : box.dataset.bookField === 'initial' ? JSON.parse(v) : v);
         if (path[0] === 'endPattern' && !v) setAt(record(), ['endpaper'], undefined);
         edited(/^(pageCaps|endPattern)$/.test(path[0]));   // (the initials show only with illuminated caps, the colours with an endpaper)
-        redraw(150, path);
+        fill(); app.changed?.(path);
     });
     document.addEventListener('change', async e => {
         if (!e.target.matches('[data-initial-link]') || !e.target.value.trim()) return;
         const text = e.target.value; e.target.value = ''; e.target.blur();
-        try { setAt(record(), ['pageInitial'], await ATH.initials.fromLink(text)); edited(false); redraw(); } catch (err) { toast('That link holds no initial. On the Initialis site: open one, then copy its link.'); }
+        try { setAt(record(), ['pageInitial'], await ATH.initials.fromLink(text)); edited(false); fill(); app.changed?.(['pageInitial']); } catch (err) { toast('That link holds no initial. On the Initialis site: open one, then copy its link.'); }
     });
-    BP.fontsFor();
-    return { html, chips, colourOf, preview, redraw };
+    BP.allFonts();
+    return { html, chips, colourOf, fill };
 };
 })(window.Athenaeum);

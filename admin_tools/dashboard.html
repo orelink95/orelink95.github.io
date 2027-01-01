@@ -19,6 +19,8 @@
     <link href="../styles/looks.css" rel="stylesheet" />
     <link href="../styles/book-covers.css" rel="stylesheet" />
     <link href="../styles/book-pages.css" rel="stylesheet" />
+    <link href="book-fields.css" rel="stylesheet" />
+    <link href="divider.css" rel="stylesheet" />
     <!-- fonts of the page looks -->
     <link
         href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturMaguntia&family=MedievalSharp&family=Uncial+Antiqua&family=Metamorphous&family=Noto+Sans+Runic&family=Noto+Sans+Ogham&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Noto+Sans+Glagolitic&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&display=swap"
@@ -1048,25 +1050,26 @@
             display: none;
         }
 
-        /* A folio: the Sigil Maker takes the whole window. The dashboard's bar, rail and list
-           step aside; its few buttons (.folio-head) lie over the two ends of the frame's own bar */
-        #app.folio-open {
+        /* A folio or a tome takes the whole window: the dashboard's bar, rail and list step aside.
+           A folio is the Sigil Maker in a frame, whose bar holds our buttons too.
+           A tome: book-studio.css */
+        #app.studio-open {
             display: block;
         }
 
-        #app.folio-open :is(#topbar, #nav, #list) {
+        #app.studio-open :is(#topbar, #nav, #list) {
             display: none;
         }
 
-        #app.folio-open #main {
+        #app.studio-open #main {
             height: 100%;
         }
 
-        #app.board-mode.folio-open #board {
+        #app.board-mode.studio-open #board {
             display: none;
         }
 
-        #app.board-mode.folio-open:not(.no-sel) #editor {
+        #app.board-mode.studio-open:not(.no-sel) #editor {
             flex: 1;
             width: auto;
             border: 0;
@@ -1074,28 +1077,16 @@
             overflow: hidden;
         }
 
-        .folio-head {
+        #folio-wait {   /* the way back, until the frame has drawn its own */
             position: absolute;
-            z-index: 2;
-            top: 0;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 0 12px;
+            top: 8px;
+            left: 12px;
         }
 
-        .folio-head--end {
-            right: 0;
-        }
-
-        .folio-head h2 {
-            margin: 0;
-            max-width: 22vw;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            font-size: 17px;
+        #folio-anchor {   /* where the button of the frame stands: its menu opens there */
+            position: absolute;
+            visibility: hidden;
+            pointer-events: none;
         }
 
         #folio-frame {
@@ -1103,6 +1094,10 @@
             width: 100%;
             height: 100%;
             border: 0;
+        }
+
+        .studio-save {   /* (it says “Saved” for a moment: the same width) */
+            min-width: 68px;
         }
 
         /* =============================================================
@@ -1886,381 +1881,6 @@
         .sigil-pick input {
             flex: 1 1 170px;
             width: auto;
-        }
-
-        /* The inside of a book (book-fields.js): the open book, then what is chosen by looking */
-        .book-prev {
-            display: grid;
-            grid-template-columns: 40px minmax(0, 460px) 40px;
-            justify-content: center;
-            align-items: center;
-            gap: 6px 14px;
-            position: sticky;
-            top: var(--head-h, 60px);
-            z-index: 3;
-            margin: 0 0 14px;
-            padding: 8px 0 12px;
-            background: var(--bg);
-            box-shadow: 0 12px 12px -12px rgb(0 0 0 / .6);
-        }
-
-        .book-prev>div {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1056 / 664;
-            overflow: hidden;
-            border-radius: 5px;
-        }
-
-        .book-prev>button {
-            display: grid;
-            place-items: center;
-            width: 40px;
-            height: 64px;
-            padding: 0;
-            border: 0;
-            border-radius: var(--r);
-            background: var(--field);
-            color: inherit;
-            cursor: pointer;
-        }
-
-        .book-prev>button:hover:not(:disabled) {
-            background: var(--line-2);
-        }
-
-        .book-prev>button:disabled {
-            opacity: .3;
-            cursor: default;
-        }
-
-        .book-prev>p {
-            grid-column: 1 / -1;
-            min-height: 1.3em;
-            margin: 0;
-            font-size: var(--fs-s);
-            line-height: 1.3;
-            text-align: center;
-        }
-
-        .book-prev .open-book__turn {
-            display: none;
-        }
-
-        .book-prev__page {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 1056px;
-            height: 664px;
-            transform: scale(var(--k));
-            transform-origin: 0 0;
-        }
-
-        .book-prev__page.is-waiting {
-            visibility: hidden;
-        }
-
-        .book-prev .open-book {
-            max-width: none;
-            animation: none;
-            box-shadow: none;
-        }
-
-        .book-prev .open-book__block {
-            height: 632px;
-        }
-
-        @media (max-height: 760px) {
-            .book-prev {
-                position: relative;
-                top: 0;
-            }
-        }
-
-        .md-preview {
-            --paper: #26302b;
-        }
-
-        .md-preview .book-image img {
-            mix-blend-mode: normal;
-            filter: none;
-        }
-
-        .book-field {
-            min-width: 0;
-        }
-
-        .book-field:not(.book-field--seg, .book-field--spot, .book-field--initial) {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-            gap: 4px;
-        }
-
-        .book-field:is(.book-field--font, .book-field--hand, .book-field--ornament, .book-field--end, .book-field--dye) {
-            grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
-        }
-
-        .book-field:not(.book-field--seg, .book-field--spot, .book-field--initial)>button {
-            display: flex;
-            min-width: 0;
-            padding: 7px 7px 5px;
-            flex-direction: column;
-            gap: 5px;
-            border: 1px solid transparent;
-            border-radius: var(--r);
-            background: none;
-            font-size: var(--fs-s);
-            text-align: center;
-            cursor: pointer;
-        }
-
-        .book-field:not(.book-field--seg)>button:hover {
-            background: var(--line);
-        }
-
-        .book-field:not(.book-field--seg)>button.on {
-            border-color: var(--gold);
-            color: var(--gold);
-        }
-
-        .page-tile {
-            position: relative;
-            display: block;
-            width: 100%;
-            aspect-ratio: .82;
-            overflow: hidden;
-            border-radius: 2px;
-            box-shadow: inset 7px 0 8px -6px rgb(50 30 10 / .4);
-        }
-
-        .page-tile>i {
-            position: absolute;
-            height: 2px;
-            opacity: .5;
-        }
-
-        .page-tile>img,
-        .page-tile>svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        .page-tile .bp__border {
-            inset: 7%;
-            width: 86%;
-            height: 86%;
-            transform: none;
-        }
-
-        .book-field.book-field--title {
-            grid-template-columns: repeat(auto-fill, 128px);   /* (its pages are 512px wide, made 112px) */
-        }
-
-        .title-small {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 512px;
-            height: 624px;
-            transform: scale(.21875);
-            transform-origin: 0 0;
-            font-family: var(--text);
-            font-size: 16px;
-            color: var(--ink);
-        }
-
-        .page-tile .title-small .bp__border {
-            inset: 1.95rem auto auto 1.875rem;
-            width: 452px;
-            height: 542px;
-        }
-
-        .title-small p {
-            margin: 0;
-        }
-
-        .page-tile__cap {
-            position: absolute;
-            top: 9%;
-            left: 13%;
-            width: 44%;
-            font-size: 34px;
-            font-weight: 400;
-            line-height: 1;
-        }
-
-        .page-tile__cap svg {
-            width: 100%;
-            height: auto;
-        }
-
-        .page-tile--flat {
-            display: grid;
-            place-items: center;
-            height: 50px;
-            aspect-ratio: auto;
-            white-space: nowrap;
-            box-shadow: none;
-        }
-
-        .page-tile--none {
-            background: var(--field);
-        }
-
-        .ink-chips {
-            display: flex;
-            flex: none;
-            gap: 6px;
-        }
-
-        .ink-chips button {
-            width: 24px;
-            height: 24px;
-            padding: 0;
-            border: 1px solid var(--line-2);
-            border-radius: 50%;
-            cursor: pointer;
-        }
-
-        .ink-chips button:hover {
-            transform: scale(1.12);
-        }
-
-        .book-field--spot {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-start;
-            gap: 20px;
-        }
-
-        .little-page {
-            flex: none;
-            padding: 18px 16px;
-            border-radius: 3px;
-            background: #ece3cf;
-            box-shadow: inset 10px 0 12px -8px rgb(60 35 10 / .4), 0 2px 8px rgb(0 0 0 / .4);
-        }
-
-        .little-page>div {
-            position: relative;
-            width: 168px;
-            height: 226px;
-        }
-
-        .little-page i {
-            position: absolute;
-            height: 3px;
-            border-radius: 2px;
-            background: #c4b596;
-        }
-
-        .little-page span {
-            position: absolute;
-            overflow: hidden;
-            border-radius: 2px;
-            background: #c4b596;
-            outline: 2px solid #b0632a;
-            outline-offset: 2px;
-        }
-
-        .little-page img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .little-page button {
-            position: absolute;
-            width: 26px;
-            height: 26px;
-            margin: -13px;
-            padding: 0;
-            border: 0;
-            background: radial-gradient(circle, #ece3cf 4px, #8a6a3a 5px 7px, #ece3cf 8px 10px, transparent 11px);
-            cursor: pointer;
-        }
-
-        .little-page button:hover {
-            background: radial-gradient(circle, #b0632a 7px, #ece3cf 8px 10px, transparent 11px);
-        }
-
-        .spot-side {
-            display: flex;
-            flex: 1 1 220px;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 12px;
-        }
-
-        .spot-side p {
-            margin: 0;
-        }
-
-        .initial-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
-            gap: 2px;
-            padding: 6px;
-            border-radius: var(--r);
-            background: var(--page);
-        }
-
-        .initial-grid button {
-            aspect-ratio: 1;
-            padding: 4px;
-            border: 2px solid transparent;
-            border-radius: var(--r);
-            background: none;
-            color: #8a6a3a;
-            cursor: pointer;
-        }
-
-        .initial-grid button:hover {
-            border-color: #b0632a66;
-        }
-
-        .initial-grid button:empty::before {   /* being drawn */
-            content: "";
-            display: block;
-            width: 100%;
-            height: 100%;
-            border-radius: 3px;
-            background: rgb(0 0 0 / .1);
-            animation: initial-wait 1s ease-in-out infinite alternate;
-        }
-
-        @keyframes initial-wait {
-            to { opacity: .3; }
-        }
-
-        .initial-grid button.on {
-            border-color: #b0632a;
-        }
-
-        .initial-grid :is(img, svg) {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        .initial-tools {
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        .initial-tools input {
-            flex: 1 1 180px;
-            width: auto;
-        }
-
-        .cover-prev [data-cover] {
-            max-width: 280px;
-            margin: 0 auto;
-            padding-bottom: 24px;
         }
 
         .img-row .thumb {
@@ -4622,7 +4242,6 @@
             justify-content: center;
             padding: 20px;
             background: #000b;
-            backdrop-filter: blur(2px);
         }
 
         #modal.top {
@@ -6153,6 +5772,7 @@
             padding-left: 12px;
         }
     </style>
+    <link href="book-studio.css" rel="stylesheet" />
 
     <!-- Live-reload servers (VS Code Live Server...) reload a page whenever a file changes,
          and saving here changes files: the page would reset, possibly before every file
@@ -6275,6 +5895,8 @@
     <div id="tip" hidden></div>
 
     <script src="book-fields.js"></script>
+    <script src="divider.js"></script>
+    <script src="book-studio.js"></script>
     <script src="lead-fields.js"></script>
     <script src="dashboard.js"></script>
 </body>

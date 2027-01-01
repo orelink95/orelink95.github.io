@@ -16,6 +16,8 @@
         } else if (location.hash === '#card' && parent !== window) {
             // The dashboard's “Brew a potion”: the maker alone, in a frame
             document.documentElement.classList.add('is-framed');
+            // No live reload there: a save would load it again (see dashboard.html)
+            window.WebSocket = class { };
         }
     </script>
     <link rel="icon" type="image/png" href="../images/EA-favicon.png" />

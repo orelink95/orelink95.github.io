@@ -1,14 +1,15 @@
 /* The folio editor of the dashboard (Tables > Generators > Folios).
    sigil-maker.html loads this file only when the dashboard shows it in a frame, at
-   “#folio”. It is the same Sigil Maker, laid out as the book beside one panel of tabs,
-   plus the DM's own words (Words), a second hand's notes and the damage (Page, drawn by
-   folio-marks.js) and a players' copy with parts missing (Puzzle).
-   The book shown here is painted by the same code as the PDF, the PNG and the handout
-   (paint, below), so a tear hides exactly what is seen hidden.
+   “#folio”. It is the same Sigil Maker, laid out as the folio beside one panel of tabs, plus the
+   DM's own words (Text), its shape, papers and letters (Look: the choices of a Library book,
+   book-fields.js), a second hand's notes, stamps and the damage (Marks, folio-marks.js) and a
+   players' copy with parts missing (Puzzle).
+   The folio shown here is painted by the same code as the PDF, the PNG and the handout
+   (folio-page.js), so a tear hides exactly what is seen hidden.
    The dashboard owns the record (renderFolio in dashboard.js):
-     here -> dashboard   sigil-ready · sigil-change {folio} · sigil-save · sigil-find · sigil-borrow {id, ring}
-     dashboard -> here   sigil-room {left, right}  (its buttons lie over the ends of the bar)
-                         sigil-edit {folio}  (at the start, and after an undo there) · sigil-picture (answered with {blob, players, title})
+     here -> dashboard   sigil-ready · sigil-change {folio} · sigil-save · sigil-find · sigil-press {button, at} · sigil-borrow {id, ring}
+     dashboard -> here   sigil-bar {name, dirty, unsaved} · sigil-saved {msg}  (for the buttons at the ends of the bar)
+                         sigil-edit {folio}  (at the start, and after an undo there) · sigil-picture (answered with {blob, players, title}) · sigil-text (answered with {full, players}: {circle, title, caption, body})
                          sigil-folios {list} (the other folios, by name) · sigil-circle {ring, recipe}  (the one borrowed, for an inner circle)
    It shares the page's globals: state, circle, commit, renderLore, loreOf, icon… */
 const $new = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
@@ -30,16 +31,19 @@ const WORD_FIELDS = {
     captionNote: { label: 'Caption note', on: 'cap-meta', gen: L => L.capMeta },
     note: { label: 'DM note', rows: 3, hint: 'For you: never printed.' },
 };
-const TABS = [['words', 'Words'], ['page', 'Page'], ['rings', 'Rings'], ['puzzle', 'Puzzle'], ['style', 'Style'], ['export', 'Export']];
+const TABS = [['words', 'Text'], ['look', 'Look'], ['rings', 'Circle'], ['page', 'Marks'], ['puzzle', 'Puzzle'], ['export', 'Export']];
+const FIELDS = Athenaeum.schema.types.folio.fields, LOOK = Object.keys(FIELDS).filter(k => FIELDS[k].section === 'Look' && k !== 'noInitial');
 
 function wordsOf(rec) {
-    const w = { table: (Array.isArray(rec.table) ? rec.table : []).map(r => ({ label: r.label || '', value: r.value || '' })), noInitial: !!rec.noInitial, hideTable: !!rec.hideTable, wideMargin: !!rec.wideMargin };
+    const w = { table: (Array.isArray(rec.table) ? rec.table : []).map(r => ({ label: r.label || '', value: r.value || '' })), noInitial: false, hideTable: !!rec.hideTable, wideMargin: !!rec.wideMargin };
     w.marks = JSON.parse(JSON.stringify(rec.marks || [])); w.damage = JSON.parse(JSON.stringify(rec.damage || []));
     w.gaps = { look: (rec.gaps || {}).look || 'dots', rings: { ...(rec.gaps || {}).rings } };
     for (const k in WORD_FIELDS) w[k] = String(rec[k] ?? '');
+    for (const k of LOOK) w[k] = rec[k] || '';
+    if (rec.noInitial && !w.pageCaps) w.pageCaps = 'none';     // (older folios)
     return w;
 }
-let words = wordsOf({});        // the word fields, table, noInitial, hideTable, wideMargin, marks, damage, gaps
+let words = wordsOf({});        // the word fields, table, hideTable, wideMargin, marks, damage, gaps, and the fields of the Look tab
 let folioId = '', sent = '';
 
 /* ---------- to and from the dashboard ---------- */
@@ -87,24 +91,34 @@ async function bookPicture() {
     } catch (e) { tell({ type: 'sigil-picture', blob: null }); }
 }
 
+// The folio as the text of a tome (folioLibrary in dashboard.js), from the copy that knows no seed
+function tomeText(st) {
+    const L = loreOf(st, words), rubric = [L.rubricLabel && `**${L.rubricLabel}**`, L.rubricText && `*${L.rubricText}*`].filter(Boolean).join(' ');
+    // (no ring keeps its name: they are those of the folio)
+    const { full, ...drawn } = JSON.parse(JSON.stringify(st)); drawn.rings.forEach(r => { r.id = uid(); });
+    return { circle: drawn, title: L.titleLa, caption: L.titleEn, body: ['[circle: Circle 1]', markup(L), rubric, L.props.map(([k, v]) => `- **${k}** ${v}`).join('\n')].filter(Boolean).join('\n\n') };
+}
+const tellText = () => tell({ type: 'sigil-text', full: tomeText(playersCopy(state, null)), players: gapsNow() ? tomeText(playersCopy(state, words.gaps)) : null });
+
 /* ---------- what the Sigil Maker does differently here ---------- */
 snap = () => JSON.stringify({ ...circle(), words });
 bookText = () => words;
 shown = () => (players ? playersCopy(state, words.gaps) : state);
 persist = send;                 // the player's circle of this browser is left alone
 {
-    const makerRestore = restore, makerLore = renderLore, makerSelect = select;
+    const makerRestore = restore, makerLore = renderLore, makerSelect = select, makerBinding = renderBinding;
     restore = s => { words = JSON.parse(s).words; makerRestore(s); renderWords(); };
     renderLore = () => { makerLore(); if (folioId) { renderPlaceholders(); paint(); } };
+    renderBinding = () => { makerBinding(); if (words.shape && words.shape !== 'book') document.querySelector('#binding [data-book="cover"]').closest('.swatch-group').querySelector('.label').textContent = 'Back of the scroll'; };
     renderPlate = () => {
         const plate = $('plate'), old = plate.querySelector('svg'), t = old && old.getCurrentTime ? old.getCurrentTime() : 0;
         // the signs stand still while they are picked, and what is missing shows faintly
-        plate.innerHTML = sceneSVG(shown(), { mode: 'light', bg: 'none', anim: ui.animate && tab !== 'puzzle', selected: tab === 'rings' ? selected : null, hit: true });
+        plate.innerHTML = sceneSVG({ ...shown(), sheet: Folio.paperOf(words) }, { mode: Folio.dark(words) ? 'dark' : 'light', bg: 'none', anim: ui.animate && tab !== 'puzzle', selected: tab === 'rings' ? selected : null, hit: true });
         const svg = plate.querySelector('svg'); if (t && svg.setCurrentTime) svg.setCurrentTime(t);
         if (tab === 'puzzle' && !players) for (const [id, v] of Object.entries(words.gaps.rings)) if (v === true) svg.querySelectorAll(`[data-ring="${CSS.escape(id)}"]`).forEach(g => g.setAttribute('opacity', '.13'));
         if (folioId) { paint(); renderPuzzle(); }
     };
-    select = id => { makerSelect(id); showTab('rings'); document.getElementById('editor').scrollIntoView({ block: 'nearest' }); };
+    select = id => { makerSelect(id); showTab('rings'); showSub('rings'); document.getElementById('editor').scrollIntoView({ block: 'nearest' }); };
 }
 
 /* ---------- the Words tab ---------- */
@@ -120,16 +134,16 @@ const wordCheck = (k, label) => `<label class="field toggle" for="w-${k}"><input
 const wordsHTML = () => `<div class="fields">
     <p class="hint">An empty field keeps the generated text, shown in grey. A single “-” leaves that part blank. Click a text on the book to go to its field.</p>
     ${wordField('name')}
-    <h3>Left page</h3>
+    <h3>Text</h3>
     ${wordField('title')}${wordField('subtitle')}${wordField('body')}
     <button type="button" class="btn small" id="w-start">Start from the generated text</button>
-    ${wordCheck('noInitial', 'No illuminated initial')}
+    <p class="warn" id="w-over" hidden>This text is too long for its page: the end runs off. Shorten it, or make the folio a scroll (Look), which grows with its text.</p>
     ${wordField('rubricLabel')}${wordField('rubric')}
     <div class="field"><span class="label">Table</span><div id="w-table"></div></div>
     ${wordCheck('hideTable', 'No table')}
-    <div class="split">${wordField('folioLeft')}${wordField('chapter')}</div>${wordField('marginal')}
-    <h3>Right page</h3>
-    <div class="split">${wordField('plateNumber')}${wordField('folioRight')}</div>${wordField('caption')}${wordField('captionNote')}
+    <div class="split only-book">${wordField('folioLeft')}${wordField('chapter')}</div><div class="not-upright">${wordField('marginal')}</div>
+    <h3>Circle</h3>
+    <div class="split only-book">${wordField('plateNumber')}${wordField('folioRight')}</div>${wordField('caption')}${wordField('captionNote')}
     <h3>For you</h3>
     ${wordField('note')}</div>`;
 function renderWords() {
@@ -137,7 +151,7 @@ function renderWords() {
         const v = words[el.dataset.word];
         if (el.type === 'checkbox') el.checked = v; else if (el.value !== v) el.value = v;
     }
-    renderTable(); renderPlaceholders(); renderPage(); renderPuzzle();
+    renderTable(); renderPlaceholders(); renderLook(); renderPage(); renderPuzzle();
 }
 function renderPlaceholders() {
     const L = generated();
@@ -152,7 +166,7 @@ function renderTable() {
         + `<button type="button" class="btn small" data-table="${words.table.length ? 'add' : 'own'}">${words.table.length ? 'Add a row' : 'Edit the generated table'}</button>`;
 }
 // show the part of the book a field writes
-const PART_OF = { rubricLabel: 'rubric', noInitial: 'lore-body', hideTable: 'props' };
+const PART_OF = { rubricLabel: 'rubric', hideTable: 'props' };
 function showPart(k) { const id = PART_OF[k] || (WORD_FIELDS[k] || {}).on; if (id) document.querySelector(`[data-part="${id}"]`)?.scrollIntoView({ block: 'nearest' }); }
 
 function bindWords(box) {
@@ -178,21 +192,22 @@ function bindWords(box) {
     });
 }
 
-/* ---------- the painted book ----------
-   Two pages, each: a canvas (paper and text), the live circle on the right one, a canvas with the notes
-   and the damage, and an SVG of handles. Units: see folio-marks.js. */
+/* ---------- the painted folio ----------
+   On top of each other: a canvas with the binding (or a scroll's shadow); on the sheet, a canvas (paper and
+   text), the live circle, a canvas with the notes and the damage, and an SVG of handles; the rods of a scroll.
+   Units: the sheet of folio-page.js. */
 let tab = 'words', players = false;     // players: the players' copy is on show, and in the exports
-let picked = null;                      // the note, mark or damage open in the Page tab: its id
-let pageWords = [], paintQueued = false, painting = false, fontsIn = false;
-const { HANDS, INKS, MARKS, DAMAGE, linesOf, noteBox, bare } = Athenaeum.sigil.marks;
-const leaves = () => [...document.querySelectorAll('.leaf')];
+let picked = null;                      // the note, mark or damage open in the Marks tab: its id
+let pageWords = [], now = null, paintQueued = false, painting = false;   // now: the plan on show, and the part of it that is shown (v)
+const Folio = Athenaeum.sigil.folio, { HANDS, INKS, MARKS, DAMAGE, STAMP_SHAPES, STAMP_DYES, linesOf, noteBox, bare, placed, unplace } = Athenaeum.sigil.marks;
+const VIEWS = { both: 'spread', text: 'verso', circle: 'recto' };
 function startPainted() {
-    const box = $new(`<div class="painted">${['Left', 'Right'].map((n, i) => `<div class="leaf" data-leaf="${i}" role="img" aria-label="${n} page"><canvas class="paper"></canvas><canvas class="over"></canvas><svg class="tools" viewBox="${i * 1000} 0 1000 1414"></svg></div>`).join('')}</div>`);
+    const box = $new('<div class="painted" role="group" aria-label="The folio"><canvas class="mount"></canvas><div class="sheet"><canvas class="paper"></canvas><canvas class="over"></canvas><svg class="tools"></svg></div><canvas class="rods"></canvas></div>');
     document.querySelector('.book').after(box);
-    box.querySelector('[data-leaf="1"] .paper').after($('plate'));
-    new ResizeObserver(paint).observe(box);
+    box.querySelector('.paper').after($('plate'));
+    let resized; new ResizeObserver(() => { clearTimeout(resized); resized = setTimeout(paint, now ? 120 : 0); }).observe(box);   // (while the divider moves, the page is only stretched)
     document.fonts.addEventListener?.('loadingdone', paint);
-    bindLeaves(box);
+    bindSheet(box);
 }
 function paint() {
     if (paintQueued || !folioId) return; paintQueued = true;
@@ -203,75 +218,63 @@ function paint() {
     });
 }
 async function paintNow() {
-    const st = shown(), over = Athenaeum.sigil.drawOver;
-    if (!fontsIn) { await ensureBookFonts(st); fontsIn = true; }
-    await over.ready(words);
-    const L = loreOf(st, words); L.capColour = bookColours(st, words).initial; L.words = []; L.wideMargin = words.wideMargin;
-    for (const [i, leaf] of leaves().entries()) {
-        const wide = leaf.clientWidth; if (!wide) return;
-        const k = wide * Math.min(2, devicePixelRatio || 1) / 1000, [a, b] = leaf.querySelectorAll('canvas');
-        const fresh = cv => { cv.width = Math.round(1000 * k); cv.height = Math.round(1414 * k); const c = cv.getContext('2d'); c.scale(k, k); return c; };
-        // drawn aside, then shown at once: the page does not flicker
-        const page = document.createElement('canvas'), c = fresh(page);
-        if (i) await drawRecto(c, 0, L, st, false); else drawVerso(c, 0, L, state.seed);
-        fresh(a); a.getContext('2d').setTransform(1, 0, 0, 1, 0, 0); a.getContext('2d').drawImage(page, 0, 0);
-        const o = fresh(b); o.translate(-1000 * i, 0); over(o, words, L.words, state.seed);
-    }
-    pageWords = L.words; renderHandles(L);
+    const view = document.body.dataset.pages, p = await Folio.plan(shown(), words);
+    // a book fits in the window; an upright scroll is read from top to bottom, and one half alone is larger
+    const v = Folio.stand(document.querySelector('.painted'), p, VIEWS[view], { behind: getComputedStyle(document.body).backgroundColor, widest: (W, H) => (view !== 'both' ? '1000px' : p.g.stacked ? '800px' : `calc((100vh - 112px) * ${(W / H).toFixed(4)})`) });
+    if (!v) return;
+    now = { ...p, v }; pageWords = p.L.words; $('w-over').hidden = !p.L.over; renderHandles();
 }
 // The texts of the page that can be clicked: the field each belongs to, and where it stands
-function partsOf(L) {
+function partsOf({ g, L }) {
     const field = { title: 'title', subtitle: 'subtitle', body: 'body', rubric: 'rubric', table: 'hideTable' }, out = [];
     for (const k in field) { const b = pageWords.filter(w => w.part === k); if (!b.length) continue;
         const x = Math.min(...b.map(w => w.x)), y = Math.min(...b.map(w => w.y - w.s * .8)); out.push([field[k], x - 6, y - 4, Math.max(...b.map(w => w.x + w.w)) - x + 12, Math.max(...b.map(w => w.y + w.s * .3)) - y + 8]); }
-    const m = words.wideMargin ? 150 : 0;
-    out.push(['folioLeft', 96, 78, 230, 40], ['chapter', 480, 78, 424, 40], ['marginal', 88 + m, 440, 34, 534], ['plateNumber', 1096, 78, 330, 40], ['folioRight', 1674, 78, 230, 40], ['caption', 1200, 1090, 600, 60], ['captionNote', 1200, 1154, 600, 36]);
+    const low = g.plate.y + g.plate.size, x = g.plate.x + 103, m = words.wideMargin ? 150 : 0;
+    if (g.shape === 'book') out.push(['folioLeft', 96, 78, 230, 40], ['chapter', 480, 78, 424, 40], ['plateNumber', 1096, 78, 330, 40], ['folioRight', 1674, 78, 230, 40]);
+    if (!g.stacked) out.push(['marginal', 88 + m, 440, 34, 534], ['caption', x, low + 34, 600, 60], ['captionNote', x, low + 98, 600, 36]);
+    else if (L.capTitle === L.titleLa) out.push(['captionNote', x, low + 12, 600, 40]);
+    else out.push(['caption', x, low + 20, 600, 66], ['captionNote', x, low + 90, 600, 36]);
     return out;
 }
 const at = v => Math.round(v);
-function renderHandles(L) {
-    const parts = partsOf(L), on = tab === 'page', grips = [];
-    if (on) {
-        words.damage.forEach(d => { const c = d.id === picked ? ' on' : '', round = ['hole', 'water', 'blot'].includes(d.kind); grips.push(`<circle class="grip${c}" data-grip="${esc(d.id)}" cx="${d.x}" cy="${d.y}" r="${round ? Math.max(24, d.size) : 26}"><title>${DAMAGE[d.kind]}: drag it</title></circle>`); });
-        words.marks.filter(m => m.kind === 'note').forEach(m => {
+function renderHandles() {
+    const { g, v } = now, grips = [], gaps = [];
+    if (tab === 'page') {
+        words.damage.map(d => placed(g, d)).forEach(d => { const c = d.id === picked ? ' on' : '', round = ['hole', 'water', 'blot'].includes(d.kind); grips.push(`<circle class="grip${c}" data-grip="${esc(d.id)}" cx="${d.x}" cy="${d.y}" r="${round ? Math.max(24, d.size) : 26}"><title>${DAMAGE[d.kind]}: drag it</title></circle>`); });
+        words.marks.filter(m => m.kind === 'note' || m.kind === 'stamp').map(m => placed(g, m)).forEach(m => {
             const b = noteBox(m), c = m.id === picked ? ' on' : '';
-            grips.push(`<rect class="grip${c}" data-grip="${esc(m.id)}" x="${at(b.x - b.w / 2 - 8)}" y="${at(b.y - b.h / 2 - 5)}" width="${at(b.w + 16)}" height="${at(b.h + 10)}" transform="rotate(${m.rot} ${at(b.x)} ${at(b.y)})"><title>Drag the note</title></rect>`);
-            if (m.end !== 'none' && c) grips.push(`<circle class="knob" data-tip="${esc(m.id)}" cx="${m.tx}" cy="${m.ty}" r="15"><title>What it points at: drag it</title></circle>`);
+            grips.push(`<rect class="grip${c}" data-grip="${esc(m.id)}" x="${at(b.x - b.w / 2 - 8)}" y="${at(b.y - b.h / 2 - 5)}" width="${at(b.w + 16)}" height="${at(b.h + 10)}" transform="rotate(${m.rot} ${at(b.x)} ${at(b.y)})"><title>Drag the ${m.kind}</title></rect>`);
+            if (m.kind === 'note' && m.end !== 'none' && c) grips.push(`<circle class="knob" data-tip="${esc(m.id)}" cx="${m.tx}" cy="${m.ty}" r="15"><title>What it points at: drag it</title></circle>`);
         });
     }
-    const gaps = [];
     if (tab === 'puzzle' && !players) state.rings.filter(r => r.visible && words.gaps.rings[r.id] !== true).forEach(r => {
-        const k = PLATE.size / (2 * halfWidth(state)), mid = PLATE.size / 2, out = new Set(words.gaps.rings[r.id] || []);
-        signSpots(r).forEach(q => gaps.push(`<circle class="gap${out.has(q.i) ? ' on' : ''}" data-gap="${esc(r.id)}" data-sign="${q.i}" cx="${f2(1000 + PLATE.x + mid + q.x * k)}" cy="${f2(PLATE.y + mid + q.y * k)}" r="${f2(q.r * k + 4)}"/>`));
+        const { x, y, size } = g.plate, k = size / (2 * halfWidth(state)), out = new Set(words.gaps.rings[r.id] || []);
+        signSpots(r).forEach(q => gaps.push(`<circle class="gap${out.has(q.i) ? ' on' : ''}" data-gap="${esc(r.id)}" data-sign="${q.i}" cx="${f2(x + size / 2 + q.x * k)}" cy="${f2(y + size / 2 + q.y * k)}" r="${f2(q.r * k + 4)}"/>`));
     });
-    leaves().forEach((leaf, i) => {
-        leaf.querySelector('.tools').innerHTML = parts.filter(p => (p[1] >= 1000) === !!i).map(([k, x, y, w, h]) => `<rect class="part" data-part="${PART_OF[k] || WORD_FIELDS[k].on}" data-field="${k}" x="${at(x)}" y="${at(y)}" width="${at(w)}" height="${at(h)}" rx="4"/>`).join('') + grips.join('') + (i ? gaps.join('') : '');
-    });
+    const svg = document.querySelector('.painted .tools'); svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`);
+    svg.innerHTML = partsOf(now).map(([k, x, y, w, h]) => `<rect class="part" data-part="${PART_OF[k] || WORD_FIELDS[k].on}" data-field="${k}" x="${at(x)}" y="${at(y)}" width="${at(w)}" height="${at(h)}" rx="4"/>`).join('') + grips.join('') + gaps.join('');
 }
 /* Pointer on the pages: drag a handle; drag over words to mark them; click a text to go to its field */
-function bindLeaves(box) {
+function bindSheet(box) {
     let d = null;
-    const place = e => { // in the units of the book, on the page nearest to the pointer
-        const near = leaves().map((l, i) => { const r = l.getBoundingClientRect(); return { r, i, far: Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom)) }; }).sort((a, b) => a.far - b.far)[0];
-        return [near.i * 1000 + (e.clientX - near.r.left) / near.r.width * 1000, (e.clientY - near.r.top) / near.r.height * 1414];
-    };
+    const place = e => { const r = box.querySelector('.sheet').getBoundingClientRect(), { v } = now; return [v.x + (e.clientX - r.left) / r.width * v.w, v.y + (e.clientY - r.top) / r.height * v.h]; };   // in the units of the sheet
     const wordAt = ([x, y], loose) => { let best = -1, far = loose ? 1e9 : 14; pageWords.forEach((w, i) => { const dx = Math.max(w.x - x, 0, x - w.x - w.w), dy = Math.max(w.y - w.s * .8 - y, 0, y - w.y - w.s * .3), f = Math.hypot(dx, dy * 3); if (f < far) { far = f; best = i; } }); return best; };
     const mark = () => { box.querySelectorAll('.words-on').forEach(n => n.remove()); if (!d || d.to < 0) return;
         const svg = box.querySelector('.tools'), [a, b] = [Math.min(d.word, d.to), Math.max(d.word, d.to)];
         pageWords.slice(a, b + 1).forEach(w => { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [k, v] of Object.entries({ class: 'words-on', x: w.x - 4, y: w.y - w.s * .82, width: w.w + 8, height: w.s * 1.12 })) r.setAttribute(k, v); svg.append(r); }); };
     box.addEventListener('pointerdown', e => {
-        if (e.button) return; closeWordTools();
+        if (e.button || !now) return; closeWordTools();
         const grip = e.target.closest('[data-grip], [data-tip]'), q = place(e);
         if (grip) {
             const id = grip.dataset.grip || grip.dataset.tip, it = thing(id), tip = !!grip.dataset.tip; pick(id);
-            d = { it, keys: tip ? ['tx', 'ty'] : ['x', 'y'], q, moved: false }; d.from = d.keys.map(k => it[k]);
+            d = { it, keys: tip ? ['tx', 'ty'] : ['x', 'y'], q, moved: false }; const from = placed(now.g, it); d.from = d.keys.map(k => from[k]);
         } else if (e.target.closest('[data-gap]')) return;
         else { const w = wordAt(q); if (w < 0) return; d = { word: w, to: -1, q }; }
         box.setPointerCapture(e.pointerId); e.preventDefault();
     });
     box.addEventListener('pointermove', e => {
         if (!d) return; const q = place(e);
-        if (d.it) { d.moved = true; d.keys.forEach((k, i) => { d.it[k] = Math.round(Math.max(0, Math.min(i ? 1414 : 2000, d.from[i] + q[i] - d.q[i]))); }); paint(); return; }
+        if (d.it) { d.moved = true; const { g } = now, [x, y] = unplace(g, ...[g.W - 1, g.H].map((most, i) => Math.max(0, Math.min(most, d.from[i] + q[i] - d.q[i])))); d.it[d.keys[0]] = x; d.it[d.keys[1]] = y; paint(); return; }
         if (d.to < 0 && Math.hypot(q[0] - d.q[0], q[1] - d.q[1]) < 12) return;
         d.to = wordAt(q, true); mark();
     });
@@ -307,34 +310,38 @@ function wordTools(a, b, e) {
         if (k === 'note') { // the words underlined, and the note in the margin with an arrow to their line
             words.marks.push({ id: uid(), kind: 'underline', words: text, nth, above: '', ...lastHand() });
             if (!words.wideMargin) { words.wideMargin = true; await paintNow(); }
-            const w = pageWords[a] || {}, x = Math.min(...pageWords.filter(q => q.part === w.part).map(q => q.x));
-            addNote({ y: Math.max(130, Math.round(w.y - 70)), end: 'arrow', tx: Math.round(x - 10), ty: Math.round(w.y - w.s * .3) }); return; }
+            const w = pageWords[a] || {}, x = Math.min(...pageWords.filter(q => q.part === w.part).map(q => q.x)), [tx, ty] = unplace(now.g, x - 10, w.y - w.s * .3);
+            addNote({ x: tx < 1000 ? 78 : 1078, y: Math.max(20, ty - 60), end: 'arrow', tx, ty }); return; }
         const m = { id: uid(), kind: k, words: text, nth, above: '', ...lastHand() }; words.marks.push(m); picked = m.id; commit(); showTab('page'); paint();
     };
     setTimeout(() => addEventListener('pointerdown', function off(x) { if (!x.target.closest('.word-tools')) closeWordTools(); removeEventListener('pointerdown', off, true); }, true));
 }
 
-/* ---------- the Page tab: a second hand, and damage ---------- */
+/* ---------- the Marks tab: a second hand, stamps, and damage ---------- */
 const thing = id => [...words.marks, ...words.damage].find(x => x.id === id);
-const lastHand = () => { const m = words.marks[words.marks.length - 1]; return { hand: m ? m.hand : 'scholar', ink: m ? m.ink : 'sepia' }; };
+const lastHand = () => { const m = words.marks.filter(x => x.hand).pop(); return { hand: m ? m.hand : 'scholar', ink: m ? m.ink : Folio.dark(words) ? 'chalk' : 'sepia' }; };
 function addNote(o = {}) {
     if (!words.marks.some(m => m.kind === 'note' && m.x < 1000)) words.wideMargin = true;     // room for the first one
     const n = words.marks.filter(m => m.kind === 'note').length, m = { id: uid(), kind: 'note', text: '', x: 78, y: 330 + n * 150 % 700, w: 190, size: 34, rot: -2, ...lastHand(), end: 'none', tx: 420, ty: 700, rx: 60, ry: 60, ...o };
     words.marks.push(m); picked = m.id; commit(); showTab('page'); paint(); document.getElementById('p-text').focus();
 }
-const DAMAGE_START = { corner: { x: 1860, y: 1290 }, edge: { x: 1900, y: 420, size: 760 }, strip: { x: 500, y: 760, size: 70, rot: -4 }, hole: { x: 1330, y: 480, size: 60 }, water: { x: 620, y: 1080, size: 190 }, blot: { x: 700, y: 560, size: 60 } };
+const DAMAGE_START = { stamp: { x: 1790, y: 1230 },  corner: { x: 1860, y: 1290 }, edge: { x: 1900, y: 420, size: 760 }, strip: { x: 500, y: 760, size: 70, rot: -4 }, hole: { x: 1330, y: 480, size: 60 }, water: { x: 620, y: 1080, size: 190 }, blot: { x: 700, y: 560, size: 60 } };
+// a scroll has other edges than a book, and a text as long as it needs
+const startOf = kind => { const low = now.g.leaves[0].h; return { ...DAMAGE_START[kind], ...(now.g.stacked ? { corner: { x: 880, y: low - 120 }, edge: { x: 900, y: 300, size: 620 }, strip: { x: 500, y: 330 }, water: { x: 640, y: low - 260 }, stamp: { x: 800, y: low - 130 } } : now.g.shape === 'long' ? { edge: { x: 1500, y: 1335 } } : {})[kind] }; };
 function pick(id) { if (picked === id) return; picked = id; renderPage(); paint(); }
 const PAGE_FIELDS = {
     note: () => [['text', 'What it says', 'area'], ['hand', 'Hand', HANDS], ['ink', 'Ink', INKS], ['size', 'Size', 16, 90], ['w', 'Longest line', 60, 900], ['rot', 'Tilt', -90, 90, '°'], ['end', 'Points with', { none: 'Nothing', arrow: 'An arrow', ring: 'A ring drawn round it' }]],
     mark: () => [['kind', 'Mark', MARKS], ['above', 'Written above instead', 'text'], ['hand', 'Hand', HANDS], ['ink', 'Ink', INKS]],
     corner: () => [], edge: () => [['size', 'Length', 160, 1700]], strip: () => [['size', 'Width', 16, 420], ['rot', 'Tilt', -90, 90, '°']],
+    stamp: () => [['top', 'Around it, above', 'text'], ['line1', 'In the middle', 'text'], ['line2', 'Second line', 'text'], ['bottom', 'Around it, below', 'text'], ['shape', 'Shape', STAMP_SHAPES], ['dye', 'Ink', STAMP_DYES], ['size', 'Size', 90, 520], ['rot', 'Tilt', -90, 90, '°']],
     hole: () => [['size', 'Size', 16, 400]], water: () => [['size', 'Size', 40, 700], ['force', 'Ink washed away', 20, 100, '%']], blot: () => [['size', 'Size', 10, 300]],
 };
 const TIPS = { corner: 'Drag its handle: the tear passes through it.', edge: 'Drag its handle: the fire comes from the nearest edge, as far as the handle.', strip: 'Drag its handle to move the tear.' };
 const pageHTML = () => `<div class="fields">
     <h3 style="border:0;padding-top:0">A second hand</h3>
     <p class="hint">Drag over words on the page to underline them, cross them out, ring them or write a note.</p>
-    <button type="button" class="btn small" data-page="note">${icon('plus')}Add a note</button>
+    <div class="btn-pair"><button type="button" class="btn small" data-page="note">${icon('plus')}Add a note</button>
+    <button type="button" class="btn small" data-page="stamp">${icon('plus')}Add a stamp</button></div>
     <ul class="things" id="p-marks"></ul>
     ${wordCheck('wideMargin', 'Wide margin for the notes')}
     <h3>Damage</h3>
@@ -355,8 +362,8 @@ function pageFields(it) {
 let renderPage = () => {
     $('w-wideMargin').checked = words.wideMargin;
     const row = (it, label, sum, lost) => `<li><div class="thing${it.id === picked ? ' on' : ''}" data-id="${esc(it.id)}"><button type="button" data-page="pick" aria-expanded="${it.id === picked}">${label} <small${lost ? ' class="lost"' : ''}>${esc(sum)}</small></button><button type="button" class="icon-btn sm" data-page="del" aria-label="Remove" title="Remove">${icon('trash')}</button></div>${it.id === picked ? pageFields(it) : ''}</li>`;
-    $('p-marks').innerHTML = words.marks.map(m => { if (m.kind === 'note') return row(m, 'Note', m.text.replace(/\s+/g, ' ') || (m.end === 'none' ? 'empty' : 'no words')); const lost = pageWords.length && !linesOf(m, pageWords); return row(m, MARKS[m.kind], lost ? `“${m.words}” is not on the page any more` : `“${m.words}”`, lost); }).join('');
-    $('p-damage').innerHTML = words.damage.map(d => row(d, DAMAGE[d.kind], d.kind === 'strip' || d.kind === 'edge' || d.kind === 'corner' ? `${d.x < 1000 ? 'left' : 'right'} page` : `${d.x < 1000 ? 'left' : 'right'} page · size ${d.size}`)).join('');
+    $('p-marks').innerHTML = words.marks.map(m => { if (m.kind === 'note') return row(m, 'Note', m.text.replace(/\s+/g, ' ') || (m.end === 'none' ? 'empty' : 'no words')); if (m.kind === 'stamp') return row(m, 'Stamp', [m.top, m.line1, m.line2, m.bottom].filter(Boolean).join(' · ') || 'empty'); const lost = pageWords.length && !linesOf(m, pageWords); return row(m, MARKS[m.kind], lost ? `“${m.words}” is not on the page any more` : `“${m.words}”`, lost); }).join('');
+    $('p-damage').innerHTML = words.damage.map(d => row(d, DAMAGE[d.kind], `by the ${d.x < 1000 ? 'text' : 'circle'}${d.kind === 'strip' || d.kind === 'edge' || d.kind === 'corner' ? '' : ` · size ${d.size}`}`)).join('');
 };
 renderPage = keepFocusIn(renderPage);
 // a redrawn list: the keyboard stays on the same control
@@ -364,8 +371,9 @@ function keepFocusIn(fn) { return () => { const a = document.activeElement, id =
 function bindPage(box) {
     box.addEventListener('click', e => {
         const dmg = e.target.closest('[data-damage]')?.dataset.damage, act = e.target.closest('[data-page]')?.dataset.page, id = e.target.closest('[data-id]')?.dataset.id;
-        if (dmg) { const d = { id: uid(), kind: dmg, size: 60, rot: 0, force: 90, seed: randomSeed(), ...DAMAGE_START[dmg] }; words.damage.push(d); picked = d.id; }
+        if (dmg) { const d = { id: uid(), kind: dmg, size: 60, rot: 0, force: 90, seed: randomSeed(), ...startOf(dmg) }; words.damage.push(d); picked = d.id; }
         else if (act === 'note') { addNote(); return; }
+        else if (act === 'stamp') { const m = { id: uid(), kind: 'stamp', top: 'ATHENÆUM', line1: 'LIBRARY', line2: '', bottom: 'RUNEBRIDGE', shape: 'round', dye: Folio.dark(words) ? 'white' : 'violet', size: 210, rot: -12, ...startOf('stamp') }; words.marks.push(m); picked = m.id; }
         else if (act === 'pick') { picked = picked === id ? null : id; renderPage(); paint(); return; }
         else if (act === 'del') { words.marks = words.marks.filter(m => m.id !== id); words.damage = words.damage.filter(d => d.id !== id); }
         else if (act === 'again') thing(picked).seed = randomSeed();
@@ -421,7 +429,7 @@ function renderPuzzle() {
     if (a && a.startsWith('z-')) document.getElementById(a)?.focus({ preventScroll: true });
     const list = answers();
     // the DM's own words are printed as they are: do they give it away?
-    const said = ` ${['title', 'subtitle', 'body', 'rubric', 'rubricLabel', 'caption', 'captionNote', 'marginal', 'chapter', 'plateNumber'].map(k => words[k]).concat(words.hideTable ? [] : words.table.map(r => `${r.label} ${r.value}`), words.marks.map(m => `${m.text || ''} ${m.above || ''}`)).join(' ').split(/\s+/).map(bare).join(' ')} `;
+    const said = ` ${['title', 'subtitle', 'body', 'rubric', 'rubricLabel', 'caption', 'captionNote', 'marginal', 'chapter', 'plateNumber'].map(k => words[k]).concat(words.hideTable ? [] : words.table.map(r => `${r.label} ${r.value}`), words.marks.map(m => ['text', 'above', 'top', 'line1', 'line2', 'bottom'].map(k => m[k] || '').join(' '))).join(' ').split(/\s+/).map(bare).join(' ')} `;
     const told = [...new Set(list.flatMap(x => x.names))].filter(n => { const t = n.split(/\s+/).map(bare).filter(Boolean).join(' '); return t.length > 2 && said.includes(` ${t} `); });
     const seed = state.seed && list.length && said.includes(` ${bare(state.seed)} `);
     $('z-answers').innerHTML = list.length ? `${told.length ? `<p class="warn">Your own text names ${told.map(n => `“${esc(n)}”`).join(', ')}: players will read it. The generated text leaves out what is missing.</p>` : ''}${seed ? '<p class="warn">Your own text gives the seed: with it, anyone can draw the whole circle again.</p>' : ''}
@@ -446,11 +454,31 @@ function bindPuzzle(side) {
     });
 }
 
-/* ---------- layout: the book, and one panel of tabs beside it ---------- */
+/* ---------- the Look tab: the choices of a Library book (book-fields.js) ---------- */
+const lookFields = Athenaeum.bookFields({
+    $: (s, box = document) => box.querySelector(s), $$: (s, box = document) => [...box.querySelectorAll(s)], esc, toast: m => toast(m), loadThumbs() { }, thumbUrl: async src => src, text: x => x,
+    record: () => (folioId ? { ...words, kind: 'Folio', id: folioId, body: words.body.trim() && words.body.trim() !== '-' ? words.body : markup(generated()) } : null),
+    getAt: (o, path) => path.reduce((a, k) => a?.[k], o), setAt: (o, [k], v) => { words[k] = v ?? ''; }, pathAttr: path => esc(JSON.stringify(path)),
+    fieldAt: ([k]) => FIELDS[k], enumOpts: f => Athenaeum.schema.enums[f.enum],
+    edited: () => { commit(); renderPlate(); renderLore(); renderBinding(); renderLook(); },
+});
+const lookHTML = () => `<div class="fields">${LOOK.map(k => `<div class="field" id="l-${k}"><span class="label">${FIELDS[k].label}</span>${lookFields.html(FIELDS[k], [k])}${FIELDS[k].help ? `<p class="hint">${FIELDS[k].help}</p>` : ''}</div>`).join('')}</div>`;
+function renderLook() {
+    if (tab === 'look') lookFields.fill();   // (its letters are drawn by the graphics card: not before they are looked at)
+    const shape = words.shape || 'book'; document.body.dataset.shape = shape;
+    $('l-pageInitial').hidden = Athenaeum.bookPages.styleOf({ ...words, kind: 'Folio' }).pageCaps !== 'illuminated';
+}
+
+/* ---------- layout: the folio, and one panel of tabs beside it ---------- */
+function saidSaved(msg) {
+    const b = $('dash-save'); b.textContent = 'Saved'; b.title = msg;
+    clearTimeout(saidSaved.t); saidSaved.t = setTimeout(() => { b.textContent = 'Save'; b.title = 'Ctrl S'; }, 1800);
+}
+function showSub(id) { document.body.dataset.sub = id; document.querySelectorAll('[data-sub]').forEach(b => b.tagName === 'BUTTON' && b.setAttribute('aria-pressed', String(b.dataset.sub === id))); }
 function sideShown(on) { document.body.classList.toggle('no-side', !on); const b = $('btn-side'); b.querySelector('span').textContent = on ? 'Hide tools' : 'Show tools'; b.setAttribute('aria-label', on ? 'Hide the tools' : 'Show the tools'); b.setAttribute('aria-pressed', String(!on)); }
 function showTab(id) {
     if (folioId) sideShown(true);
-    tab = id; document.body.dataset.tab = id;
+    tab = id; document.body.dataset.tab = id; if (id === 'look' && folioId) renderLook();
     for (const [t] of TABS) {
         document.getElementById(`tab-${t}`).hidden = t !== id;
         document.querySelector(`.studio-side [data-tab="${t}"]`).setAttribute('aria-pressed', String(t === id));
@@ -462,7 +490,16 @@ function startStudio() {
     document.body.classList.replace('has-site-chrome', 'studio');
     document.head.append($new(`<style>
         .studio .site-header,.studio #header-placeholder,.studio #footer-placeholder,.studio #mobile-orb-menu,.studio .sigil-note,.studio .brand{display:none}
-        .studio .topbar{position:sticky;top:0;height:50px;padding:0 var(--room-r,250px) 0 var(--room-l,250px);gap:10px;justify-content:center;flex-wrap:nowrap}
+        .studio .topbar{position:sticky;top:0;height:50px;padding:0 12px;gap:10px;justify-content:space-between;flex-wrap:nowrap}
+        .dash{display:flex;align-items:center;gap:8px;flex:none;font:600 14px Manrope,sans-serif;color:var(--text)}
+        .dash button{height:34px;padding:0 13px;border:1px solid transparent;border-radius:4px;background:#37443c;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+        .dash button:hover{background:#425148}
+        .dash #dash-more{width:34px;padding:0;letter-spacing:1px}
+        .dash #dash-save{width:72px;padding:0}   /* the same with “Saved” */
+        .dash #dash-save.on{background:#e9c176;color:#1d1604}
+        .dash b{max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px}
+        .dash i{width:7px;height:7px;border-radius:50%;background:#e9c176;visibility:hidden}
+        .dash i.on{visibility:visible}
         .studio .topbar :is(.btn,.seg button){white-space:nowrap}
         .studio .topbar .btn{padding:8px 10px;letter-spacing:.06em}
         .studio .topbar>*{order:0}
@@ -470,18 +507,16 @@ function startStudio() {
         .studio .topbar .seedbox input#seed{width:11em;flex:0 1 auto;min-width:5em;padding:6px 8px}
         .studio .topbar .tools>.seg{margin:0 4px}
         .studio .topbar .tools>.seg button{padding:7px 10px}
-        .studio .workspace{grid-template-columns:minmax(0,1fr) clamp(320px,27vw,460px);padding:12px 14px}
-        .studio.no-side .workspace{grid-template-columns:minmax(0,1fr)}
-        .studio.no-side .studio-side{display:none}
-        /* both pages fit in the window; one page alone fills the width */
-        .studio .book-cover{margin-inline:auto;max-width:calc((100vh - 122px)*1.4144)}
-        .studio[data-pages="left"] .book-cover,.studio[data-pages="right"] .book-cover{max-width:1100px}
-        .studio[data-pages="left"] .painted,.studio[data-pages="right"] .painted{grid-template-columns:1fr}
-        .studio[data-pages="left"] [data-leaf="1"],.studio[data-pages="right"] [data-leaf="0"]{display:none}
+        .studio .workspace{grid-template-columns:minmax(0,1fr) 14px var(--side,clamp(334px,29vw,474px));gap:0 4px;padding:12px 0 12px 14px}
+        .studio .divider{position:sticky;top:62px;height:calc(100vh - 74px)}
+        .studio.no-side .workspace{grid-template-columns:minmax(0,1fr);padding-right:14px}
+        .studio.no-side :is(.studio-side,.divider){display:none}
+        .studio .book-cover{padding:0;background:none;box-shadow:none}
+        .studio .book-cover::before{display:none}
         .studio .bookcol{grid-column:auto;order:0}
         .studio .below{padding-bottom:16px}
         .studio .lower{grid-template-columns:1fr}
-        .studio-side{position:sticky;top:62px;height:calc(100vh - 74px);display:flex;flex-direction:column}
+        .studio-side{position:sticky;top:62px;height:calc(100vh - 74px);margin-right:14px;display:flex;flex-direction:column}
         .studio-side>.seg{flex:none;margin-bottom:14px}
         .studio-tab{flex:1;min-height:0;overflow-y:auto;margin-right:-10px;padding:2px 10px 2px 2px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
         .studio-tab .panel{background:none;border:0;box-shadow:none;padding:0}
@@ -499,19 +534,24 @@ function startStudio() {
         .studio-tab .swatch-group .seg button{padding:8px 6px;font-size:11px;letter-spacing:.03em;white-space:normal}
         .studio-tab .school-pick{margin:4px 0 0;width:100%}
         .studio-tab .school-pick select{flex:1;min-width:0}
+        .studio{--ink:var(--text);--ink-dim:#cfcab4;--field:#0f1813;--line-2:#41584a;--btn:#263a2d;--r:4px;--fs-s:13.5px}
+        #tab-look .fields{gap:20px}
+        #tab-look .muted{color:var(--muted)}
+        #tab-look .book-field .btn{padding:7px 10px;letter-spacing:.03em;text-transform:none}
+        #tab-look .seg .on{background:rgba(63,158,106,.2);color:var(--green-bright)}
+        #tab-look .initial-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+        #tab-look .initial-tools input{flex:1 1 200px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+        .studio-tab [hidden],body:not([data-shape="book"]) .only-book,body[data-shape="scroll"] .not-upright{display:none!important}
+        body:not([data-sub="rings"]) .sub-rings,body:not([data-sub="style"]) .sub-style{display:none}
+        .sub-seg{margin-bottom:16px}
         #w-start,#w-table>.btn{justify-self:start}
         #w-start[hidden]{display:none}
         #w-table{display:grid;gap:6px}
         .w-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto auto;gap:4px;align-items:center}
         .studio .book{display:none}
         .studio .studio-side>.seg button{padding:8px 2px;font-size:11px;letter-spacing:.03em}
-        .painted{position:relative;display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 2px 0 #cdb57f) drop-shadow(0 2px 0 #bfa56c) drop-shadow(0 3px 2px rgba(0,0,0,.35))}
-        .leaf{position:relative;aspect-ratio:1000/1414;overflow:hidden;background:var(--parch);user-select:none;-webkit-user-select:none}
-        .leaf>*{position:absolute;inset:0;width:100%;height:100%}
-        .leaf .plate{inset:17.68% auto auto 9.7%;width:80.6%;height:auto;margin:0}
-        .leaf .over{pointer-events:none}
-        .leaf svg.tools{pointer-events:none;overflow:hidden}
-        .leaf svg.tools>*{pointer-events:all}
+        .sheet svg.tools{pointer-events:none}
+        .sheet svg.tools>*{pointer-events:all}
         .part{fill:transparent;stroke:transparent;stroke-width:2;stroke-dasharray:6 5;cursor:text}
         .part:hover{stroke:rgba(138,106,38,.7)}
         .words-on{fill:rgba(63,158,106,.28);pointer-events:none!important}
@@ -539,10 +579,7 @@ function startStudio() {
         .gap-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
         .gap-row label{display:flex;align-items:center;gap:6px;font-size:15px;cursor:pointer;white-space:nowrap}
         .gap-row .ring-sum{white-space:normal}
-        @media (max-width:1000px){   /* a small window: one page under the other, the text first */
-            .painted{grid-template-columns:1fr}
-            .studio .book-cover{max-width:none}
-        }
+        @media (max-width:1040px){.studio .topbar #seed{display:none}}
         @media (max-width:1360px){.studio .topbar :is(.seedbox label,#btn-side span){display:none}}
         @media (max-width:1120px){.studio .topbar .btn{font-size:0;gap:0} .studio .topbar{gap:6px} .studio .topbar #btn-anim{display:none} .studio .topbar .tools>.seg button{padding:7px 7px}}
     </style>`));
@@ -552,22 +589,34 @@ function startStudio() {
     const side = $new(`<section class="panel studio-side" aria-label="Folio tools">
         <div class="seg" role="group" aria-label="Tools">${TABS.map(([t, l]) => `<button type="button" data-tab="${t}">${l}</button>`).join('')}</div>
         ${TABS.map(([t]) => `<div class="studio-tab" id="tab-${t}"></div>`).join('')}</section>`);
-    document.querySelector('.workspace').append(side);
+    const space = document.querySelector('.workspace'); space.append(Athenaeum.divider(space), side);
     // the bar: which pages are shown, and the panel away for a larger book
     document.body.dataset.pages = 'both';
     const tools = document.querySelector('.topbar .tools');
-    tools.append($new(`<div class="seg" role="group" aria-label="Pages shown">${[['both', 'Both'], ['left', 'Left'], ['right', 'Right']].map(([v, l]) => `<button type="button" data-pages="${v}" aria-pressed="${v === 'both'}" title="${v === 'both' ? 'Both pages, fitted to the window' : `The ${v} page alone, larger`}">${l}</button>`).join('')}</div>`),
+    const start = $new('<div class="dash"><button type="button" data-press="back" title="Back to the dashboard and the list of folios">← Folios</button><b id="dash-name"></b><i id="dash-dot" title="Unsaved changes"></i></div>');
+    const end = $new('<div class="dash"><button type="button" data-press="share" title="Give it to players: a handout, or a copy in the Library">Share</button><button type="button" id="dash-more" data-press="more" title="Rename id, duplicate, delete…" aria-label="More actions">•••</button><button type="button" id="dash-save" title="Ctrl S">Save</button></div>');
+    document.querySelector('.topbar').prepend(start); document.querySelector('.topbar').append(end);
+    for (const d of [start, end]) d.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.id === 'dash-save') { tell({ type: 'sigil-save' }); return; }
+        const r = b.getBoundingClientRect(); tell({ type: 'sigil-press', button: b.dataset.press, at: { x: r.x, y: r.y, w: r.width, h: r.height } });
+    });
+    tools.append($new(`<div class="seg" role="group" aria-label="Pages shown">${[['both', 'Whole'], ['text', 'Text'], ['circle', 'Circle']].map(([v, l]) => `<button type="button" data-pages="${v}" aria-pressed="${v === 'both'}" title="${v === 'both' ? 'The whole folio' : `The ${v} alone, larger`}">${l}</button>`).join('')}</div>`),
         $new('<button type="button" class="btn small" id="btn-side" aria-pressed="false" title="Put the tools away, or bring them back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M15 5v14"/></svg><span>Hide tools</span></button>'));
     tools.addEventListener('click', e => {
         const v = e.target.closest('[data-pages]')?.dataset.pages;
-        if (v) { document.body.dataset.pages = v; tools.querySelectorAll('[data-pages]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pages === v))); }
+        if (v) { document.body.dataset.pages = v; paint(); tools.querySelectorAll('[data-pages]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pages === v))); }
         if (e.target.closest('#btn-side')) sideShown(document.body.classList.contains('no-side'));
     });
     side.querySelector('#tab-words').innerHTML = wordsHTML();
+    side.querySelector('#tab-look').innerHTML = lookHTML();
     side.querySelector('#tab-page').innerHTML = pageHTML();
     side.querySelector('#tab-puzzle').innerHTML = puzzleHTML();
-    side.querySelector('#tab-rings').append(stack, editor);
-    side.querySelector('#tab-style').append(style, document.getElementById('binding'));
+    const circleTab = side.querySelector('#tab-rings'), sub = (id, ...els) => { const d = $new(`<div class="sub-${id}"></div>`); d.append(...els); return d; };
+    circleTab.append($new('<div class="seg sub-seg" role="group" aria-label="The circle"><button type="button" data-sub="rings">Rings</button><button type="button" data-sub="style">Style and inks</button></div>'), sub('rings', stack, editor), sub('style', style));
+    circleTab.addEventListener('click', e => { const id = e.target.closest('button[data-sub]')?.dataset.sub; if (id) showSub(id); });
+    showSub('rings');
+    side.querySelector('#tab-look').append(document.getElementById('binding'));
     side.querySelector('#tab-export').append(exporter);
     side.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); });
     exporter.querySelector('.export-grid').prepend($new('<label class="field toggle" for="x-players"><input type="checkbox" id="x-players" data-players><span class="label">Players’ copy, with the parts missing</span></label>'));
@@ -581,8 +630,10 @@ function startStudio() {
     addEventListener('message', e => {
         if (e.source === parent && (location.protocol === 'file:' || e.origin === location.origin) && e.data) {
             if (e.data.type === 'sigil-edit') openFolio(e.data.folio);
-            else if (e.data.type === 'sigil-room') for (const k of ['left', 'right']) document.body.style.setProperty(`--room-${k[0]}`, `${e.data[k] + 6}px`);
+            else if (e.data.type === 'sigil-bar') { $('dash-name').textContent = e.data.name; $('dash-dot').classList.toggle('on', e.data.dirty); $('dash-save').classList.toggle('on', e.data.unsaved); }
+            else if (e.data.type === 'sigil-saved') saidSaved(e.data.msg);
             else if (e.data.type === 'sigil-picture') bookPicture();
+            else if (e.data.type === 'sigil-text') tellText();
             else if (e.data.type === 'sigil-folios') ownFolios = e.data.list;
             else if (e.data.type === 'sigil-circle') takeInner(e.data.recipe, e.data.ring).catch(() => toast('That folio’s circle could not be read.'));
         }

@@ -387,9 +387,8 @@
     const histStep = d => { if (H.timer) histCommit(); histGo(H.at + d); };   // an edit still waiting is a step of its own
     const undo = () => histStep(-1), redo = () => histStep(1);
     function histButtons() {
-        const u = $('#undo-btn'), r = $('#redo-btn');
-        if (u) u.disabled = H.at <= 0;
-        if (r) r.disabled = H.at >= H.stack.length - 1;
+        $$('#undo-btn, [data-action="undo"]').forEach(b => { b.disabled = H.at <= 0; });
+        $$('#redo-btn, [data-action="redo"]').forEach(b => { b.disabled = H.at >= H.stack.length - 1; });
     }
     // A short fingerprint of a text (to tell whether a file changed on disk since the draft)
     const hashOf = t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return `${t.length}:${h}`; };
@@ -578,15 +577,17 @@
         const before = order.slice(at + 1).map(id => list.findIndex(r => r.id === id)).find(j => j >= 0);
         list.splice(before === undefined ? list.length : before, 0, rec);
     }
-    // Save (Ctrl S): first a review of what changed, each with its Revert; Enter saves
+    // Save (Ctrl S): first a review of what changed, each with its Revert; Enter saves. Folios alone are saved at
+    // once: only you see them, and each save keeps a dated copy (showBackups)
     async function save() {
         try { await updateSealed(); }
         catch (e) { alertBox('Could not encrypt the secrets', `<p>${esc(e.message)}</p>`); return; }
         rebuild();
         histCommit();
         const files = dirtyFiles();
-        if (!files.length) { toast('Nothing to save'); return; }
+        if (!files.length) { saySaved('Nothing to save'); return; }
         const { held, all } = heldFiles(files);
+        if (!all && !held.size && files.every(([p]) => p === TYPES.folio.file)) { writeFiles(files); return; }
         const changes = changesSinceSave();
         const fileOf = c => (c.single ? SINGLES[c.single].file : TYPES[c.type].file);
         const KIND = { added: ['add_circle', 'New'], changed: ['edit', 'Changed'], deleted: ['delete', 'Deleted'] };
@@ -711,7 +712,7 @@
             draftWrite();
             await listIcons();
             publishCount();
-            toast(`Saved ${files.map(([p, t]) => (t === null ? 'deleted ' : '') + p.split('/').pop()).join(', ')}`);
+            saySaved(`Saved ${files.map(([p, t]) => (t === null ? 'deleted ' : '') + p.split('/').pop()).join(', ')}`);
             if (noCopy) alertBox('Saved, but without a backup', `<p>Your files are saved. The dated copy of the DM-only file could not be made:</p><p>${esc(noCopy)}</p>${APP ? '<p>If you just updated the dashboard, close it and start it again from its shortcut.</p>' : ''}`);
         } catch (e) {
             alertBox('Saving failed', `<p>${esc(e.message)}</p><p>Files written before the error are saved; the rest are not.</p>`);
@@ -1051,6 +1052,15 @@
         const t = $('#toast');
         t.textContent = msg; t.classList.add('show');
         clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    // In the whole window of a folio or a tome, the Save button says it. (A message fading in and out over a folio
+    // can turn the screen black for an instant, twice, with some graphics cards.)
+    function saySaved(msg) {
+        const b = $('.studio-save');
+        if (!b) { if (folioFrame()) folioTell({ type: 'sigil-saved', msg }); else toast(msg); return; }
+        b.textContent = 'Saved'; b.title = msg;
+        clearTimeout(saySaved.t); saySaved.t = setTimeout(() => { b.textContent = 'Save'; b.title = 'Ctrl S'; }, 1800);
     }
 
     /* =================================================================
@@ -1479,7 +1489,7 @@
         $('#home').hidden = !home;
         $('#board').hidden = !board;
         $('#editor').hidden = home;
-        if (home) { app.classList.remove('folio-open'); applySide(); renderHome(); rememberUI(); return; }
+        if (home) { app.classList.remove('studio-open'); applySide(); renderHome(); rememberUI(); return; }
         if (board) renderBoard();
         renderEditor();
         applySide();
@@ -1634,7 +1644,7 @@
     function sigilPick(value, path) {
         const folios = (S.data.folio || []).filter(r => r.recipe && r.recipe.rings).flatMap(r => [...(r.gaps ? [[`${r.id}|players`, `${r.name || r.id}, players’ copy`]] : []), [r.id, `${r.name || r.id}${r.gaps ? ', nothing missing' : ''}`]]);
         return `<div class="row sigil-pick" data-sigil="${pathAttr(path)}">
-            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span>${inText(path) ? `<button class="btn" data-action="mark-insert" data-kind="circle" data-index="${path[1]}">${COVERS.placed(curRecord(), curRecord().circles[path[1]].name) ? 'Move it to the cursor' : 'Put it in the text'}</button>` : ''}<button class="btn" data-action="sigil-clear">Remove</button>` : ''}
+            ${value ? `<span class="sigil-pick__pic" data-cover="sigil"></span>${inText(path) ? `<button class="btn" data-action="mark-insert" data-kind="circle" data-index="${path[1]}">${COVERS.placed(curRecord(), curRecord().circles[path[1]].name) ? 'Move it in the text…' : 'Put it in the text…'}</button>` : ''}<button class="btn" data-action="sigil-clear">Remove</button>` : ''}
             ${folios.length ? `<select data-sigil-folio aria-label="From a folio"><option value="">From a folio…</option>${folios.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>` : ''}
             <button class="btn" data-action="sigil-file">Load a recipe…</button>
             <input data-sigil-link placeholder="or paste a circle’s link" aria-label="A circle’s link" autocomplete="off">
@@ -1664,19 +1674,6 @@
         if (!players) { takeSigil(r.recipe, path); return; }
         const { full, ...o } = ATH.sigil.playersCopy(ATH.sigil.normalise(JSON.parse(JSON.stringify(r.recipe))), r.gaps);
         takeSigil(o, path);
-    }
-    // [circle: Name] or [image: Name] on a line of its own, where the cursor last was in the text (at its end before
-    // that); one already in the text moves there
-    function markInsert(kind, i) {
-        const rec = curRecord(), name = (rec[`${kind}s`][i].name || '').trim(), ta = $('#editor textarea[data-kind="markdown"]');
-        if (!name) { toast('Give it a name first.'); return; }
-        const text = rec.body || '', at = S.textAt && S.textAt.id === rec.id ? S.textAt.at : ta && ta.selectionStart ? ta.selectionStart : text.length;
-        const out = s => s.split('\n').filter(l => !COVERS.placed({ body: l }, name, kind)).join('\n');
-        // (never in the middle of a paragraph: before it)
-        const cut = at >= text.length ? text.length : Math.max(0, text.lastIndexOf('\n\n', at));
-        const a = out(text.slice(0, cut)).trimEnd(), b = out(text.slice(cut)).trim();
-        rec.body = `${a}${a ? '\n\n' : ''}[${kind}: ${name}]${b ? `\n\n${b}` : ''}`.replace(/\n{3,}/g, '\n\n');
-        edited(true); toast(`Written in the text: [${kind}: ${name}]`);
     }
     async function sigilFromLink(text, path) {
         const m = /#circle=([\w-]+)/.exec(text);
@@ -1717,13 +1714,12 @@
                 else if (pick === 'preview') el.innerHTML = COVERS.html(rec, { picture });
                 else el.innerHTML = COVERS.html(variant[pick](el.dataset.coverId), { picture, thumb: true });
             });
-            drawPreviewCircles();
             loadThumbs($('#editor'));
             COVERS.paint($('#editor'), { url: thumbUrl });
         });
     }
     // A picture from the computer: a copy goes into the site's folder, written on save
-    function uploadPicture(path, dir) {
+    function uploadPicture(path, dir, put = src => setAt(curRecord(), path, src)) {   // put(src, the file's name): what to do with it
         const input = document.createElement('input');
         input.type = 'file'; input.accept = 'image/*';
         input.onchange = async () => {
@@ -1740,7 +1736,7 @@
                 let name = `${base}.${ext}`;
                 for (let n = 2; taken.has(name); n++) name = `${base}-${n}.${ext}`;
                 S.assets[`${dir}/${name}`] = blob; S.thumbs.delete(`${dir}/${name}`);
-                setAt(curRecord(), path, `${dir}/${name}`);
+                put(`${dir}/${name}`, file.name.replace(/\.[^.]+$/, ''));
                 edited(true);
                 toast('Picture added. It is copied into the site when you save.');
             } catch (e) { toast(e.message); }
@@ -2092,20 +2088,21 @@
             <span class="t ${value ? '' : 'none'}">${value ? esc(iconName(value)) + (bad ? ' — no such icon' : '') : 'Choose an icon…'}</span>
             <span class="material-symbols-outlined">expand_more</span></button>`;
     }
-    // The circles, images and notes of a tome's text, in its preview
-    const drawPreviewCircles = () => {
-        const rec = curRecord();
-        if (S.view.key === 'tome' && COVERS && rec) $$('#editor .md-preview').forEach(async el => { await ATH.bookPages.figures(el, rec, thumbUrl, true); COVERS.circles(el, rec, { dark: true, missing: true }); });
-    };
     const leadFields = ATH.leadFields({ $, esc, data: () => S.data, record: () => curRecord(), nameOf, recById, setAt, enumOpts, pathAttr, controlHtml, labelHtml, helpHtml, wrap, fid, modal, closeModal, edited: s => edited(s) });
     const bookFields = ATH.bookPages && ATH.bookFields({
         $, $$, esc, getAt, setAt, enumOpts, fieldAt, pathAttr, thumbUrl, toast, loadThumbs, edited: s => edited(s),
-        record: () => (S.view.key === 'tome' ? curRecord() : null),
+        record: () => (S.view.key === 'tome' ? curRecord() : null), changed: path => bookStudio.redraw(150, path),
+    });
+    const bookStudio = bookFields && ATH.bookStudio({
+        $, $$, esc, setAt, thumbUrl, toast, loadThumbs, openMenu, uploadPicture, fieldsGrid, edited: s => edited(s), record: () => curRecord(),
+        sectionsOf: () => sectionsOf(curDef()), baseFields: rec => baseFields(rec), siteButtons: rec => siteButtons(rec), hiddenNote: rec => hiddenNote(rec),
+        problems: rec => recordErrors('tome', rec.id).length + recordWarnings('tome', rec.id).length,
         text: md => S.store.autolink(S.store.md(md, { dropCap: true, book: true }), { exclude: S.sel }),
+        filled: () => { renderSide(); updateHeader(); histButtons(); autosizeAll(); redrawCovers(); bookFields.fill(); },
     });
     function renderMd(text) {
         const id = isSingle() ? null : S.sel;
-        return S.store.autolink(S.store.md(text || '', { dropCap: true, book: S.view.key === 'tome' }), { exclude: id }) || `<em class="muted">Nothing yet.</em><p class="muted small">${esc(MD_HELP)}</p>`;
+        return S.store.autolink(S.store.md(text || '', { dropCap: true }), { exclude: id }) || `<em class="muted">Nothing yet.</em><p class="muted small">${esc(MD_HELP)}</p>`;
     }
 
     // Suggestions of a tag / link input
@@ -2236,6 +2233,30 @@
         return blocks.length === 1 && sec.fields[0] === blocks[0] ? blocks[0] : null;
     };
     const companionsOf = sec => sec.fields.slice(1);
+    const baseFields = rec => {
+        const def = curDef();
+        return [
+            fieldHtml({ kind: 'text', label: 'Name', required: true }, 'name', rec.name, ['name'], rec),
+            def.place && def.parent.length ? fieldHtml({ kind: 'ref', to: def.parent, label: 'Sits in', required: true }, 'parent', rec.parent, ['parent'], rec) : '',
+            fieldHtml({ kind: 'list', label: 'Other names', help: 'Aliases: they become links too.' }, 'aliases', rec.aliases, ['aliases'], rec),
+        ];
+    };
+    // Hidden from players: the switch (with the link to the page), and a line saying why when it follows another record
+    function siteButtons(rec) {
+        const board = isBoard(), why = isSingle() ? null : hiddenWhy(rec.id), url = !isSingle() && S.store.url(rec.id), siteUrl = url && why ? url + (url.includes('?') ? '&' : '?') + 'drafts=1' : url;
+        const hide = isSingle() ? '' : rec.hidden
+            ? `<button class="btn hide-btn on ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hidden from players: click to reveal it on the site">${board ? '<span class="material-symbols-outlined">visibility_off</span>' : 'Hidden'}</button>`
+            : `<button class="btn hide-btn ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hide from players: kept off the site until you reveal it">${board ? '<span class="material-symbols-outlined">visibility</span>' : 'Visible'}</button>`;
+        return `${hide} ${url ? `<a class="btn ${board ? 'icon' : ''}" href="../${esc(siteUrl)}" target="_blank" rel="noopener" title="${why ? 'View on site (DM preview: hidden content shown on your copy only)' : 'View on site'}">${board ? '<span class="material-symbols-outlined">open_in_new</span>' : 'View on site'}</a>` : ''}`;
+    }
+    function hiddenNote(rec) {
+        const why = isSingle() ? null : hiddenWhy(rec.id);
+        return !why ? '' : why === 'own'
+            ? `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players.</b> No page, card, pin or link on the site${TYPES[S.view.key].place ? ', and nothing inside it either' : ''}. Save, then click <b>Hidden</b> again when they meet it.</span></p>`
+            : why === 'campaigns'
+                ? `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players:</b> every campaign it is in is hidden.</span></p>`
+                : `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players</b> with <button class="lnk" data-jump="${esc(why)}">${esc(nameOf(why))}</button>, which is hidden.</span></p>`;
+    }
     function renderEditor() {
         rememberUI(); // every change of tool or record ends up here
         closeMenu();
@@ -2243,9 +2264,11 @@
         const def = curDef();
         if (S.view.kind === 'single' && S.view.key === 'mapIcons') { renderIconDetail(); return; }
         const rec = curRecord();
-        const folio = !!rec && S.view.kind === 'type' && S.view.key === 'folio';
-        $('#app').classList.toggle('folio-open', folio);
-        if (folio) { renderFolio(rec); return; }
+        // A folio or a tome takes the whole window
+        const studio = !!rec && S.view.kind === 'type' && { folio: renderFolio, tome: bookStudio && bookStudio.render }[S.view.key];
+        $('#app').classList.toggle('studio-open', !!studio);
+        if (studio) { studio(rec); return; }
+        if (!rec && S.view.key === 'tome' && bookStudio && S.data.tome.length) { bookStudio.shelf(S.data.tome); return; }
         if (!rec) {
             const atlas = curWs() === 'atlas';
             ed.innerHTML = isBoard() ? '' : `<div class="empty big"><span class="material-symbols-outlined">${esc(atlas ? 'travel_explore' : def.icon || 'description')}</span>
@@ -2259,11 +2282,7 @@
         const secs = allSecs.filter(sec => { const o = optionalBlock(sec); return !o || rec[o[0]] != null; });
         const empty = new Set();   // (the cards that have nothing to show for this record)
         const addable = allSecs.filter(sec => { const o = optionalBlock(sec); return o && rec[o[0]] == null; });
-        const base = isSingle() ? [] : [
-            fieldHtml({ kind: 'text', label: 'Name', required: true }, 'name', rec.name, ['name'], rec),
-            def.place && def.parent.length ? fieldHtml({ kind: 'ref', to: def.parent, label: 'Sits in', required: true }, 'parent', rec.parent, ['parent'], rec) : '',
-            fieldHtml({ kind: 'list', label: 'Other names', help: 'Aliases: they become links too.' }, 'aliases', rec.aliases, ['aliases'], rec),
-        ];
+        const base = isSingle() ? [] : baseFields(rec);
         const cards = secs.map(sec => {
             const k = `sec:${S.view.key}:${sec.title}`, collapsed = S.collapsed.has(k);
             // A card holding a single object (Tavern, Shop, Temple, Statistics): its fields straight on the card
@@ -2278,7 +2297,7 @@
             } else {
                 const inner = fieldsGrid(Object.fromEntries(sec.fields), rec, [], sec.first ? base : []);
                 if (!inner.trim()) { empty.add(sec); return ''; }
-                body = `${S.view.key === 'tome' && sec.title === 'Pages' ? bookFields.preview : ''}<div class="grid">${inner}</div>`;
+                body = `<div class="grid">${inner}</div>`;
             }
             return `<section class="sec ${collapsed ? 'collapsed' : ''}" id="${secId(sec.title)}">
                 <header class="sec-head" data-action="collapse" data-key="${esc(k)}">
@@ -2299,19 +2318,7 @@
                 <span class="material-symbols-outlined">add</span>${roles.length && S.view.key === 'poi' ? 'Role' : 'Add'}</button>` : '';
         const index = idxTitles.length > 1 || addBtn ? `<nav class="sec-index">${idxTitles.map(s =>
             `<a href="#${secId(s.title)}" data-sec="${secId(s.title)}" class="${s.role ? 'role' : ''}">${esc(s.title)}</a>`).join('')}${addBtn}</nav>` : '';
-        const url = !isSingle() && S.store.url(rec.id);
         const board = isBoard();
-        // Hidden from players: the switch, and a line saying why when it follows another record
-        const why = isSingle() ? null : hiddenWhy(rec.id);
-        const hideBtn = isSingle() ? '' : rec.hidden
-            ? `<button class="btn hide-btn on ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hidden from players: click to reveal it on the site">${board ? '<span class="material-symbols-outlined">visibility_off</span>' : 'Hidden'}</button>`
-            : `<button class="btn hide-btn ${board ? 'icon' : ''}" data-action="toggle-hidden" title="Hide from players: kept off the site until you reveal it">${board ? '<span class="material-symbols-outlined">visibility</span>' : 'Visible'}</button>`;
-        const hiddenNote = !why ? '' : why === 'own'
-            ? `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players.</b> No page, card, pin or link on the site${TYPES[S.view.key].place ? ', and nothing inside it either' : ''}. Save, then click <b>Hidden</b> again when they meet it.</span></p>`
-            : why === 'campaigns'
-                ? `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players:</b> every campaign it is in is hidden.</span></p>`
-                : `<p class="hidden-note"><span class="material-symbols-outlined">visibility_off</span><span><b>Hidden from players</b> with <button class="lnk" data-jump="${esc(why)}">${esc(nameOf(why))}</button>, which is hidden.</span></p>`;
-        const siteUrl = url && why ? url + (url.includes('?') ? '&' : '?') + 'drafts=1' : url;
         ed.innerHTML = `
             <div class="ed-head">
                 <div class="ed-top">
@@ -2320,14 +2327,13 @@
                         ${isSingle() ? '' : `<p class="lead" id="ed-lead">${esc(leadLine(S.view.key, rec))}</p>`}
                     </div>
                     <div class="ed-actions">
-                        ${hideBtn}
-                        ${url ? `<a class="btn ${board ? 'icon' : ''}" href="../${esc(siteUrl)}" target="_blank" rel="noopener" title="${why ? 'View on site (DM preview: hidden content shown on your copy only)' : 'View on site'}">${board ? '<span class="material-symbols-outlined">open_in_new</span>' : 'View on site'}</a>` : ''}
+                        ${siteButtons(rec)}
                         <button class="btn icon" data-action="toggle-side" title="Previews and links" aria-label="Previews and links" id="side-btn"><span class="material-symbols-outlined">right_panel_open</span></button>
                         ${isSingle() ? '' : `<button class="btn icon" data-action="more" title="Rename id, move, delete…" aria-label="More actions"><span class="material-symbols-outlined">more_horiz</span></button>`}
                         ${board ? `<button class="btn icon" data-action="close-sel" title="Close (Esc)" aria-label="Close the form"><span class="material-symbols-outlined">close</span></button>` : ''}
                     </div>
                 </div>
-                ${hiddenNote}
+                ${hiddenNote(rec)}
                 ${index}
             </div>
             <div class="ed-wrap">
@@ -2340,7 +2346,6 @@
         autosizeAll();
         updateHeader();
         watchSections();
-        if (S.view.key === 'tome') bookFields.redraw(50);
         if (S.refocus) {
             const box = $(`[data-chips][data-path="${CSS.escape(S.refocus)}"]`);
             S.refocus = null;
@@ -2375,12 +2380,13 @@
     }
     function updateHeader() {
         const t = $('#ed-title'), rec = curRecord();
+        if (rec && folioFrame()) { folioBar(rec); return; }
         if (!t || !rec) return;
         if (S.view.kind === 'single' && S.view.key === 'mapIcons') { const ic = iconList().find(i => i.id === S.sel); if (ic) t.textContent = ic.label || ic.id; }
         else if (!isSingle()) { t.textContent = rec.name || '(no name)'; const l = $('#ed-lead'); if (l) l.textContent = leadLine(S.view.key, rec); }
         const d = $('#ed-dirty');
         if (d) d.hidden = isSingle() ? !isDirtySingle(S.view.key) : !isDirtyRec(S.view.key, rec);
-        const fs = $('#folio-save'); if (fs) fs.classList.toggle('primary', !!dirtyFiles().length);
+        const b = $('.studio-save'); if (b) b.classList.toggle('primary', !!dirtyFiles().length);
     }
     // The section index follows the scroll: the last section whose top has passed under the header
     let secObserver = null;
@@ -2458,7 +2464,6 @@
             if (S.view.key === 'feature') light.unshift(givenTo(rec));
             if (S.view.key === 'hero') light.unshift(heroSheets(rec));
             if (S.view.key === 'deity' && ATH.deityCard) parts.unshift(deityPreview(rec), sealStatus(rec));
-            if (S.view.key === 'tome' && COVERS) parts.unshift('<div class="box cover-prev"><h4>On the shelf</h4><div data-cover="preview"></div></div>');
             if (S.view.key === 'plane') parts.unshift(planePreview(rec), planeSeal(rec));
             if (S.view.key === 'item' && ATH.deityCard) parts.unshift(artifactOf(rec));
             if (ATH.fortuneCard && ATH.divination) parts.unshift(...divinationPreview(rec));
@@ -2547,7 +2552,8 @@
        every tool of the Sigil Maker, plus the DM's own words, on the live book
        (admin_tools/folio-studio.js). The frame asks for the record, then sends each
        change back at once; undo, save and the unsaved marks are the dashboard's own.
-       The frame is kept while its folio is open: only the header is drawn again. */
+       The frame is kept while its folio is open. Its bar holds our own buttons too (Folios, Share, More, Save):
+       nothing of the dashboard lies over the frame, where each redraw could make the whole of it flash. */
     let folioKnown = '';   // the record as the frame has it
     const folioFrame = () => $('#folio-frame');
     const folioTell = m => folioFrame().contentWindow.postMessage(m, location.protocol === 'file:' ? '*' : location.origin);
@@ -2555,22 +2561,18 @@
         folioTell({ type: 'sigil-folios', list: S.data.folio.filter(r => r !== rec && r.recipe).map(r => ({ id: r.id, name: r.name || r.id })) });
         folioKnown = JSON.stringify(rec); folioTell({ type: 'sigil-edit', folio: JSON.parse(folioKnown) });
     }
-    // The frame keeps the two ends of its bar free for our buttons
-    function folioRoom() { const [a, b] = $$('.folio-head').map(h => h.offsetWidth); if (folioKnown && a) folioTell({ type: 'sigil-room', left: a, right: b }); }
+    // The name and the unsaved marks in its bar, when they change
+    let folioBarNow = '';
+    function folioBar(rec) {
+        const bar = { type: 'sigil-bar', name: rec.name || '(no name)', dirty: isDirtyRec('folio', rec), unsaved: !!dirtyFiles().length }, is = JSON.stringify(bar);
+        if (folioKnown && is !== folioBarNow) { folioBarNow = is; folioTell(bar); }
+    }
     function renderFolio(rec) {
         const frame = folioFrame();
         if (!frame || frame.dataset.id !== rec.id) {
-            folioKnown = '';
-            $('#editor').innerHTML = `
-                <div class="folio-head">
-                    <button class="btn" data-action="close-sel" title="Back to the dashboard and the list of folios">← Folios</button>
-                    <h2 id="ed-title"></h2><span class="dot" id="ed-dirty" hidden title="Unsaved changes"></span></div>
-                <iframe id="folio-frame" data-id="${esc(rec.id)}" src="../sigil-maker.html#folio" title="Folio editor"></iframe>
-                <div class="folio-head folio-head--end">
-                    <button class="btn" data-action="folio-handout" title="Put the open book on the Handouts page">Handout</button>
-                    <button class="btn icon" data-action="more" title="Rename id, duplicate, delete…" aria-label="More actions"><span class="material-symbols-outlined">more_horiz</span></button>
-                    <button class="btn" id="folio-save" data-action="save" title="Ctrl S">Save</button></div>`;
-            const seen = new ResizeObserver(folioRoom); $$('.folio-head').forEach(h => seen.observe(h));
+            folioKnown = folioBarNow = '';
+            $('#editor').innerHTML = `<iframe id="folio-frame" data-id="${esc(rec.id)}" src="../sigil-maker.html#folio" title="Folio editor"></iframe>
+                <button class="btn" id="folio-wait" data-action="close-sel">← Folios</button><i id="folio-anchor"></i>`;
         } else if (folioKnown && folioKnown !== JSON.stringify(rec)) folioSend(rec);   // undone, or changed elsewhere
         updateHeader();
     }
@@ -2579,7 +2581,7 @@
         if (!frame || e.source !== frame.contentWindow || !m) return;
         const rec = (S.data.folio || []).find(r => r.id === frame.dataset.id);
         if (!rec) return;
-        if (m.type === 'sigil-ready') { folioSend(rec); folioRoom(); }
+        if (m.type === 'sigil-ready') { folioSend(rec); folioBar(rec); $('#folio-wait').hidden = true; }
         else if (m.type === 'sigil-change') {
             for (const [k, v] of Object.entries(m.folio)) {
                 if (k !== 'name' && !(k in TYPES.folio.fields)) continue;
@@ -2588,29 +2590,41 @@
             folioKnown = JSON.stringify(rec);
             edited(false);
         }
-        else if (m.type === 'sigil-picture') { if (folioPicture) folioPicture(m); }
+        else if (m.type === 'sigil-picture' || m.type === 'sigil-text') { if (folioAnswer) folioAnswer(m); }
         else if (m.type === 'sigil-borrow') { const r = S.data.folio.find(x => x.id === m.id); if (r) folioTell({ type: 'sigil-circle', ring: m.ring, recipe: JSON.parse(JSON.stringify(r.recipe)) }); }
         else if (m.type === 'sigil-save') save();
+        else if (m.type === 'sigil-press') {   // a button of its bar; a menu opens under it
+            const at = $('#folio-anchor'), act = { back: closeSel, share: () => folioShare(at), more: () => moreMenu(at) }[m.button];
+            Object.assign(at.style, { left: `${+m.at.x}px`, top: `${+m.at.y}px`, width: `${+m.at.w}px`, height: `${+m.at.h}px` }); if (act) act();
+        }
         else if (m.type === 'sigil-find') { window.focus(); quickOpen(); }
     });
     /* A folio as a handout: the open book, as the editor shows it, becomes a picture in
        images/handouts/, and a handout opens it. The folio remembers which one: doing it again updates it. */
-    let folioPicture = null;   // waiting for the picture: called with the frame's answer
+    let folioAnswer = null;    // waiting for the frame: called with what it sends back
+    async function folioAsk(type) {
+        const m = await new Promise(res => { folioAnswer = res; folioTell({ type }); setTimeout(() => res({}), 20000); });
+        folioAnswer = null; return m;
+    }
+    function folioShare(btn) {
+        const rec = curRecord(), h = S.data.handout.some(x => x.id === rec.handout), t = S.data.tome.some(x => x.id === rec.tome);
+        openMenu(btn, [{ action: 'folio-handout', icon: 'image', label: h ? 'Update the handout…' : 'Make a handout…' }, { note: 'Its picture, on the Handouts page.' },
+            { action: 'folio-library', icon: 'menu_book', label: t ? 'Update the Library copy…' : 'Put a copy in the Library…' }, { note: 'A book or a scroll that players open and read.' }]);
+    }
     async function folioHandout() {
-        const rec = curRecord(); if (!rec || !folioFrame() || folioPicture) return;
-        toast('Painting the book…');
-        const m = await new Promise(res => { folioPicture = res; folioTell({ type: 'sigil-picture' }); setTimeout(() => res({}), 20000); });
-        folioPicture = null;
-        if (!m.blob) { toast('The picture of the book could not be made.'); return; }
+        const rec = curRecord(); if (!rec || !folioFrame() || folioAnswer) return;
+        toast('Painting the folio…');
+        const m = await folioAsk('sigil-picture');
+        if (!m.blob) { toast('The picture of the folio could not be made.'); return; }
         if (curRecord() !== rec) return;
         const old = S.data.handout.find(h => h.id === rec.handout), h = old || { name: m.title || rec.name, category: 'Folio', campaign: curCampaign() || '' };
         let pic0 = m.players || m.blob;   // with parts missing in the Puzzle tab, players get that copy unless told otherwise
         const url = URL.createObjectURL(pic0);
         const field = (k, label, v, extra = '') => `<div class="fld w-12"><label for="fh-${k}">${label}</label><input id="fh-${k}" value="${esc(v || '')}" ${extra}></div>`;
         const dlg = modal(`<h3>${old ? 'Update the handout' : 'Make a handout'}</h3>
-            <p>${old ? 'Its picture is replaced by the book as it is now.' : 'Players see the open book on the Handouts page once you save and publish.'} Your DM note is not in the picture.</p>
+            <p>${old ? 'Its picture is replaced by the folio as it is now.' : 'Players see the folio on the Handouts page once you save and publish.'} Your DM note is not in the picture.</p>
             ${m.players ? `<div class="fld"><label for="fh-copy">Which copy</label><select id="fh-copy"><option value="players">Players’ copy, with the parts missing</option><option value="blob">The full page, with nothing missing</option></select></div>` : ''}
-            <img src="${url}" id="fh-pic" alt="The open book" style="display:block;width:100%;max-height:34vh;object-fit:contain;margin:0 0 12px">
+            <img src="${url}" id="fh-pic" alt="The folio" style="display:block;width:100%;max-height:34vh;object-fit:contain;margin:0 0 12px">
             <div class="grid">
                 ${field('name', 'Name', h.name)}
                 <div class="fld w-12"><label for="fh-campaign">Campaign</label>${refSelect(['campaign'], h.campaign || '', 'id="fh-campaign"')}</div>
@@ -2641,6 +2655,49 @@
             rec.handout = out.id; folioKnown = JSON.stringify(rec);
             closeModal(); edited(true);
             toast(`${old ? 'Handout updated' : 'Handout made'}. Save, then publish, to put it on the site.`);
+        });
+    }
+    /* A folio as a tome of the Library: its words as the text, its circle in it, its look as the tome's. Players can
+       read data/tomes.json: the circle goes in without its seed, nor what the Puzzle tab hides. Doing it again
+       replaces the text, the circle and the look, and leaves the rest of the tome as it is. */
+    const GRIMOIRE_OF = { verdigris: 'fey', oxblood: 'blood', lapis: 'frost', sable: 'gold', tyrian: 'violet', indigo: 'violet', teal: 'frost', slate: 'bone', umber: 'gold', vermilion: 'ember', saffron: 'gold', vellum: 'vellum' };
+    async function folioLibrary() {
+        const rec = curRecord(); if (!rec || !folioFrame() || folioAnswer) return;
+        const m = await folioAsk('sigil-text');
+        if (!m.full || curRecord() !== rec) return;
+        const old = S.data.tome.find(t => t.id === rec.tome), scroll = old ? old.kind === 'Scroll' : (rec.shape || 'book') !== 'book';
+        const dlg = modal(`<h3>${old ? 'Update the Library copy' : 'Put a copy in the Library'}</h3>
+            <p>${old ? `The text, the circle and the look of “${esc(old.name)}” are replaced by those of this folio.` : 'Players open and read it once you save and publish.'} Your DM note, the notes in the margins, the stamps and the damage stay here.</p>
+            <div class="grid">
+                <div class="fld w-12"><label for="fl-name">Name</label><input id="fl-name" value="${esc(old ? old.name : m.full.title || rec.name)}"></div>
+                <div class="fld w-12"><label for="fl-author">Author</label><input id="fl-author" value="${esc(old?.author || '')}"></div>
+                <div class="fld w-12"><label for="fl-kind">As</label><select id="fl-kind"><option>Book</option><option ${scroll ? 'selected' : ''}>Scroll</option></select></div>
+                ${m.players ? '<div class="fld w-12"><label for="fl-copy">Which copy</label><select id="fl-copy"><option value="players">Players’ copy, with the parts missing</option><option value="full">The full circle, with nothing missing</option></select></div>' : ''}
+                <label class="chk w-12" for="fl-draft"><input id="fl-draft" type="checkbox" ${!old || old.draft ? 'checked' : ''}><span><b>Draft</b><small>Not shown on the site yet.</small></span></label>
+                <p id="fl-err" class="err w-12"></p>
+            </div>
+            <div class="foot"><button class="btn" data-action="close-modal">Cancel</button><button class="btn primary" id="fl-ok">${old ? 'Update' : 'Put it in the Library'}</button></div>`);
+        $('#fl-ok', dlg).addEventListener('click', () => {
+            const val = k => $(`#fl-${k}`, dlg).value.trim();
+            if (!val('name')) { $('#fl-err', dlg).textContent = 'Give it a name.'; return; }
+            const words = $('#fl-copy', dlg)?.value === 'players' ? m.players : m.full;
+            let t = old;
+            if (!t) {
+                const base = slug(val('name')) || 'folio'; let id = base, n = 2;
+                while (allIds().has(id)) id = `${base}-${n++}`;
+                t = { id, name: '', category: 'Arcana' }; S.data.tome.push(t);
+            }
+            const s = ATH.bookPages.styleOf({ ...rec, kind: 'Folio' }), isScroll = val('kind') === 'Scroll', copy = () => JSON.parse(JSON.stringify(words.circle));
+            const look = {
+                ...Object.fromEntries(['pageFont', 'pageSize', 'pageCaps', 'pageOrnament'].map(k => [k, s[k]])), pageInitial: rec.pageInitial, coverWear: s.wear === 'none' ? '' : s.wear, coverSigil: copy(),
+                ...(isScroll ? { coverDesign: rec.shape === 'long' ? 'hand' : 'open', coverColour: s.dark ? 'purple' : 'bone', coverFont: rec.titleFont, pagePaper: '', pageBorder: '', pageWear: '' }
+                    : { coverDesign: 'grimoire', coverColour: GRIMOIRE_OF[rec.coverColour] || 'fey', coverFont: '', pagePaper: s.pagePaper, pageBorder: s.pageBorder, pageWear: s.wear }),
+            };
+            Object.assign(t, { name: val('name'), author: val('author'), kind: val('kind'), draft: $('#fl-draft', dlg).checked, body: words.body, circles: [{ ...(t.circles || [])[0], name: 'Circle 1', size: isScroll ? 'text' : 'full', caption: words.caption, recipe: copy() }], ...look });
+            for (const k of Object.keys(t)) if (t[k] === '' || t[k] === undefined || t[k] === false) delete t[k];
+            rec.tome = t.id; folioKnown = JSON.stringify(rec);
+            closeModal(); edited(true);
+            toast(`${old ? 'Library copy updated' : `“${t.name}” is in the Library`}${t.draft ? ', as a draft' : ''}. Save to keep it.`);
         });
     }
     // A click inside the frame is not seen here: an open menu closes all the same
@@ -4749,6 +4806,7 @@
             const whereSel = $('#nr-where', dlg);
             if (whereSel && whereSel.value) rec.where = whereSel.value;
             if (type === 'notice') { rec.kind = 'job'; rec.status = 'open'; }
+            if (type === 'tome') rec.kind = 'Book';
             if ((type === 'rumour' || type === 'notice' || type === 'prophecy') && curCampaign()) rec.campaigns = [curCampaign()];
             if (type === 'castPiece' && preset.pieceSet) {
                 rec.pieceSet = preset.pieceSet;
@@ -5232,15 +5290,15 @@
         const path = JSON.parse(el.dataset.path);
         setAt(holder, path, v);
         // A book turned into a scroll, or back: the look of the one doesn't suit the other
-        if (S.view.key === 'tome' && path[0] === 'kind') ['coverDesign', 'coverColour', 'coverArt', ...(v === 'Scroll' ? Object.keys(curDef().fields).filter(k => curDef().fields[k].section === 'Pages') : [])].forEach(k => delete holder[k]);
+        if (S.view.key === 'tome' && path[0] === 'kind') ['coverDesign', 'coverColour', 'coverArt', ...(v === 'Scroll' ? Object.keys(curDef().fields).filter(k => ['Pages', 'Front matter'].includes(curDef().fields[k].section)) : [])].forEach(k => delete holder[k]);
         if (S.view.key === 'plane' && ['iconScale', 'iconX', 'iconY'].includes(path[path.length - 1])) nudgePlanePreview(holder);
         if (S.view.key === 'faction' && /^(name|crest)/.test(path[0])) redrawCrests(holder);
         if (S.view.key === 'tome' && /^(name|author|category|cover|spineText)/.test(path[0])) { clearTimeout(S.ct); S.ct = setTimeout(redrawCovers, 250); }
-        if (S.view.key === 'tome') bookFields.redraw(500, path);
+        if (S.view.key === 'tome') { bookFields.fill(); bookStudio.redraw(500, path); }
         if (path[path.length - 1] === 'cardIcon') { const cp = $('[data-card-prev]'); if (cp) cp.textContent = el.value.trim() || 'location_on'; }
         if (el.dataset.kind === 'markdown') {
             const prev = document.querySelector(`[data-preview="${CSS.escape(JSON.stringify(path))}"]`);
-            if (prev) { clearTimeout(S.pt); S.pt = setTimeout(() => { prev.innerHTML = renderMd(el.value); drawPreviewCircles(); }, 200); }
+            if (prev) { clearTimeout(S.pt); S.pt = setTimeout(() => { prev.innerHTML = renderMd(el.value); }, 200); }
         }
         const row = el.closest('.row');
         if (row) {
@@ -5262,8 +5320,6 @@
         }
         edited(false);
     });
-    // Where the cursor last was in a tome's text, for the marks put there
-    document.addEventListener('focusout', e => { if (S.view.key === 'tome' && e.target.dataset.kind === 'markdown') S.textAt = { id: S.sel, at: e.target.selectionStart }; });
     document.addEventListener('change', e => {
         const el = e.target;
         if (el.dataset.tint) el.className = tintCls(el.dataset.tint, el.value);
@@ -5446,7 +5502,7 @@
         S.sel = null;
         S.lastSel[`${S.view.kind}:${S.view.key}`] = null;
         S.wsLast[curWs()] = { view: S.view, sel: null };
-        renderMain(); renderCrumbs();
+        renderMain(); renderCrumbs(); renderList();
     }
 
     document.addEventListener('click', e => {
@@ -5491,8 +5547,12 @@
             case 'show-issues': showIssues(false); break;
             case 'save': save(); break;
             case 'close-sel': closeSel(); break;
+            case 'undo': undo(); break;
+            case 'redo': redo(); break;
             case 'backups': showBackups(); break;
             case 'folio-handout': folioHandout(); break;
+            case 'folio-share': folioShare(t); break;
+            case 'folio-library': folioLibrary(); break;
             case 'grid-sort': {
                 const k = t.dataset.key, cur = S.gridSort[S.view.key];
                 if (!cur || cur.key !== k) S.gridSort[S.view.key] = { key: k, dir: 1 };
@@ -5613,9 +5673,9 @@
             }
             case 'place': placeOnMap(path); break;
             case 'pick-image': pickImage(path); break;
-            case 'upload-image': uploadPicture(path, t.dataset.dir); break;
+            case 'upload-image': uploadPicture(path, t.dataset.dir, S.view.key === 'tome' ? bookStudio.took(path) : undefined); break;
             case 'sigil-file': sigilFile(sigilPath(t)); break;
-            case 'mark-insert': markInsert(t.dataset.kind, +t.dataset.index); break;
+            case 'mark-insert': bookStudio.place(t.dataset.kind, +t.dataset.index); break;
             case 'sigil-clear': { const p = sigilPath(t); delete getAt(rec, p.slice(0, -1))[p[p.length - 1]]; edited(true); break; }
             case 'read-size': readSize(path); break;
             case 'move-record': moveRecord(Number(t.dataset.dir)); break;

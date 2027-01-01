@@ -1,4 +1,5 @@
-/* The inside of a book: an open tome (tomes.html), and its preview in the dashboard.
+/* The inside of a book or a scroll: an open tome (tomes.html), its preview in the dashboard, and the
+   choices that the folio editor shares (admin_tools/folio-page.js paints them on its own pages).
    Look: styles/book-pages.css. Drawings: scripts/page-art.js, page-plates.js.
 
    A tome's fields (data/schema.js, cards Pages and Text):
@@ -10,12 +11,12 @@
      images                       [{name, src, caption, size, spot}], placed by [image: Name] in the text
 
    ATH.bookPages:
-     open(el, tome, opts)   fills el with the open book; returns { turn(way), resize() }
+     open(el, tome, opts)   fills el with the open book, or the unrolled scroll; returns { turn(way), go(to), resize(), ready }
                             opts: text(tome) -> HTML, vault (HTML, title page), close (HTML), url(src) -> promise,
                             keepAt (the page to open at), onpage(n, of), missing (say so where a picture has no name)
-     figures(root, tome, url)   the pictures and notes of a scroll, which has no pages
+     figures(root, tome, url)   the pictures and notes of a text without pages
      styleOf(tome)          its settings, the empty ones filled in
-     tile(kind, id, tome)   a small drawing of one choice (the dashboard)
+     tile(kind, id, tome)   a small drawing of one choice (the dashboard, the folio editor)
      PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS, ENDPAPERS, DYES, TITLES   the choices: id -> [label, …]
 
    The text is cut into real pages (pour): each page is filled block by block, and a block that
@@ -37,7 +38,7 @@ const FONTS = {
     type: ['Typewriter', "'Special Elite', monospace", 'Special+Elite', .9], carved: ['Inscription', "'Cinzel', serif", 'Cinzel:wght@500;700', .88],
 };
 const CAPS = { none: ['None'], plain: ['Plain'], uncial: ['Uncial'], illuminated: ['Illuminated'] };
-const BORDERS = { none: ['None'], rule: ['Thin rule'], double: ['Double'], ornate: ['Ornate'] };
+const BORDERS = { none: ['None'], corners: ['Corners'], rule: ['Thin rule'], double: ['Double'], ornate: ['Ornate'] };
 const TONES = { red: ['#a8352b', '#e08a7c', 'Reenie+Beanie', "'Reenie Beanie', cursive", 1.32], green: ['#2d6a4a', '#8fc7a4', 'La+Belle+Aurore', "'La Belle Aurore', cursive", 1.06], blue: ['#2b4f8a', '#93b3e0', 'Caveat:wght@500;700', "'Caveat', cursive", 1.12], violet: ['#5b3470', '#c2a0d8', 'Homemade+Apple', "'Homemade Apple', cursive", .78], pencil: ['#5c5a58', '#b5b0a8', 'Reenie+Beanie', "'Reenie Beanie', cursive", 1.32] };
 // What suits each cover design; a book without one keeps cream paper and the Book font
 const BASIC = { pagePaper: 'cream', pageFont: 'book', pageSize: 'medium', pageCaps: 'plain', pageCapColour: '#9c3b2b', pageBorder: 'none', pageOrnament: 'leaf', pageColumns: 'one', pageAlign: 'left', titleStyle: 'classic', ribbon: '#8e2f26' };
@@ -50,8 +51,10 @@ const STYLES = {
     geometric: look('white', 'book', 'none', 'none', 'rule'), illuminated: look('cream', 'print', 'illuminated', 'ornate', 'vine', { titleStyle: 'ornate' }), clasped: look('yellowed', 'print', 'uncial', 'double', 'moons'),
     field: look('ruled', 'hand', 'none', 'none', 'wave', { titleStyle: 'hand' }), brightend: look('cream', 'book', 'plain', 'none', 'stars'), botanical: look('cream', 'scholar', 'plain', 'rule', 'vine', { pageCapColour: '#2d6a4a' }), cantoris: look('cream', 'scholar', 'plain', 'none', 'rule', { pageAlign: 'justify' }),
 };
+// A folio (kind Folio) has no cover to take after; a scroll has the letters and the ornament of its text, no pages
+const FOLIO = look('parchment', 'print', 'illuminated', 'corners', 'rule'), SCROLL = { pageCaps: 'none' };
 function styleOf(t) {
-    const own = Object.fromEntries(Object.keys(BASIC).filter(k => t[k]).map(k => [k, t[k]])), s = { ...BASIC, ...STYLES[Covers.designOf(t)], ...own };
+    const own = Object.fromEntries(Object.keys(BASIC).filter(k => t[k]).map(k => [k, t[k]])), s = { ...BASIC, ...(t.kind === 'Folio' ? FOLIO : t.kind === 'Scroll' ? SCROLL : STYLES[Covers.designOf(t)]), ...own };
     if (!Art.PAPERS[s.pagePaper]) s.pagePaper = 'cream';
     if (!FONTS[s.pageFont]) s.pageFont = 'book';
     if (Art.isDark(s.pagePaper) && !t.pageCapColour) s.pageCapColour = '#d9b566';
@@ -313,7 +316,7 @@ function titlePage(t, s, vault, picture, w, h) {
         modern: () => `${by}${h2(fitted(name, room, small ? 42 : 58, 6, .52))}${kind}${img}${epigraph}${end}${foot}`,
         typescript: () => `${h2(fitted(name, room - 20, small ? 22 : 27, 6, .62))}<dl>${field('Subject', esc(t.category || t.kind))}${field('Author', author)}${field('Issued by', esc(t.titlePublisher))}${field('Date', esc(t.titleDate))}</dl>${img}${epigraph}${end}`,
     }[style] || (() => `${kind}${h2(name.length > 45 && fitted(name, room, small ? 25 : 31, 5))}${by}${img || (hand ? '' : orn)}${epigraph}${foot}${end}`);
-    return `${Art.plate(style, w, h, colours)}<section class="open-book__title open-book__title--${style}" style="--line:${c.line}${hand ? `;font-family:${esc((HANDS.includes(s.pageFont) ? FONTS[s.pageFont] : FONTS.hand)[1])}` : ''}">${inside()}</section>`;
+    return `${Art.plate(style, w, h, colours)}<section class="open-book__title open-book__title--${style}${foot ? ' has-press' : ''}" style="--line:${c.line}${hand ? `;font-family:${esc((HANDS.includes(s.pageFont) ? FONTS[s.pageFont] : FONTS.hand)[1])}` : ''}">${inside()}</section>`;
 }
 // A tome's endpaper: its pattern and its dye. ('plain' was once among the dyes; a plain one without a dye is of the pages' paper)
 const endOf = t => { const plain = t.endpaper === 'plain', pattern = Art.ENDPAPERS[t.endPattern] ? t.endPattern : plain ? 'plain' : 'comb'; return { pattern, dye: pattern === 'plain' && !Art.DYES[t.endpaper] ? '' : Art.dyeOf(t.endpaper, t.id) }; };
@@ -327,7 +330,61 @@ function endpaper(t, w, h, picture) {
         <b>${esc(x.heading || 'Ex Libris')}</b><div class="bk-exl__art">${art}</div><div><i style="font-family:${(FONTS[x.hand] || FONTS.letter)[1]}">${esc(x.owner)}</i>${x.motto ? `<p>${esc(x.motto)}</p>` : ''}</div></div>` : ''}`;
 }
 
-function open(root, tome, { text, vault = '', close = '', url = async s => s, keepAt = 0, onpage = () => { }, missing = false } = {}) {
+// The first letter of a text, dressed: plain, uncial, or an illuminated initial
+const INITIAL = ['#253a6b', '#8e2f3a', '#d9b566', '#140f1a'];
+function dressCaps(box, tome, s) {
+    box.querySelectorAll('.drop-cap').forEach(d => {
+        const p = d.closest('p');
+        if (s.pageCaps === 'none') { d.replaceWith(d.textContent); p.classList.remove('has-drop-cap'); p.normalize(); return; }
+        const letter = d.textContent;
+        d.classList.add(`drop-cap--${s.pageCaps}`);
+        if (s.pageCaps === 'illuminated') { d.innerHTML = Art.initial(esc(letter), INITIAL, 'Uncial Antiqua'); p.classList.add('has-initial'); const l = tome.pageInitial && ATH.initials.letterOf(letter); if (l) d.dataset.initial = l; }
+    });
+}
+// The initials of Initialis (scripts/initials.js), in place of the built-in one, which stays if they can't be drawn
+function drawInitials(box, tome, lh, page) {
+    box.querySelectorAll('[data-initial]').forEach(async d => {
+        const picture = await ATH.initials.draw(tome.pageInitial, d.dataset.initial, Math.ceil(3.7 * lh / 32) * 64, page).catch(() => '');
+        if (picture) d.innerHTML = `<img class="bk-ini" src="${picture}" alt="${esc(d.dataset.initial)}">`;
+        delete d.dataset.initial;
+    });
+}
+
+/* ---------- An unrolled scroll: one long sheet between its rollers, in the colours of its cover ---------- */
+const still = { turn() { }, go() { }, resize() { } };
+function openScroll(root, tome, { text, vault = '', close = '', url = async s => s, onpage = () => { }, missing = false } = {}) {
+    const s = styleOf(tome), F = FONTS[s.pageFont], html = text(tome), k = { small: .88, large: 1.16 }[s.pageSize] || 1;
+    root.className = 'open-scroll'; root.style.cssText = ''; root.innerHTML = '';
+    const ready = (async () => {
+        await Promise.race([Promise.all([Covers.prepare([tome]), fontsFor(tome, s, html)]), new Promise(r => setTimeout(r, 4000))]);
+        const look = Covers.reader(tome), hue = e => `#${getComputedStyle(e).color.match(/[\d.]+/g).slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('')}`;
+        root.innerHTML = `${look.roller}
+            <div class="open-scroll__sheet">${close}
+                <div class="open-scroll__text custom-scrollbar${s.pageAlign === 'justify' ? ' is-justified' : ''}" tabindex="0">
+                    <div class="open-scroll__emblem">${look.emblem}</div>
+                    <h2 id="tome-modal-title" style="${esc(look.titleStyle)}">${esc(tome.name)}</h2>
+                    <p class="open-scroll__author">${esc(tome.author || 'An unknown hand')}</p>
+                    ${html}
+                    ${vault}
+                </div>
+            </div>${look.roller}`;
+        const style = { ...look.style, '--text': F[1], '--cap': HEX.test(tome.pageCapColour) ? tome.pageCapColour : look.style['--second'], '--k': k * F[3] };
+        for (const [name, v] of Object.entries(style)) root.style.setProperty(name, v);
+        root.classList.toggle('is-light', look.light);
+        // on coloured paper a circle takes the inks of the writing: its own might not show
+        const box = root.querySelector('.open-scroll__text'), ink = hue(box), second = hue(root.querySelector('.open-scroll__author')), bright = Art.isLight(ink);
+        dressCaps(box, tome, s);
+        if (tome.pageOrnament) box.querySelectorAll('hr').forEach(h => h.replaceWith(el('div', 'bk-hr', Art.ornament(s.pageOrnament, look.style['--gold'], look.style['--second']))));
+        await figures(box, tome, url, bright);
+        Covers.circles(root, tome, { missing, ...(look.light ? {} : { dark: bright, inks: { primary: ink, gilt: second, ink } }) });
+        drawInitials(box, tome, 32, { dark: !look.light, paper: look.style['--sheet'] });
+        root.classList.add('is-ready'); onpage(0, 1);
+    })();
+    return { ...still, ready };
+}
+
+function open(root, tome, opts = {}) { return (tome.kind === 'Scroll' ? openScroll : openBook)(root, tome, opts); }
+function openBook(root, tome, { text, vault = '', close = '', url = async s => s, keepAt = 0, onpage = () => { }, missing = false } = {}) {
     const s = styleOf(tome), c = inks(s), F = FONTS[s.pageFont], html = text(tome);
     root.className = `open-book${s.dark ? ' is-dark' : ''}`;
     root.style.cssText = `--tile:url(${ATH.bookArt.sheet('paper')});--paper:${Art.PAPERS[s.pagePaper][1]};--ink:${c.ink};--second:${c.second};--accent:${c.accent};--cap:${HEX.test(s.pageCapColour) ? s.pageCapColour : '#9c3b2b'};--ribbon:${HEX.test(s.ribbon) ? s.ribbon : '#8e2f26'};--text:${F[1]}`;
@@ -360,13 +417,7 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
             if (!first || !/^\p{L}/u.test(first.data)) return;
             const rest = first.splitText(1), cap = el('span', 'drop-cap'); cap.textContent = first.data; first.remove(); rest.before(cap); p.classList.add('has-drop-cap');
         });
-        box.querySelectorAll('.drop-cap').forEach(d => {
-            const p = d.closest('p');
-            if (s.pageCaps === 'none') { d.replaceWith(d.textContent); p.classList.remove('has-drop-cap'); p.normalize(); return; }
-            const letter = d.textContent;
-            d.classList.add(`drop-cap--${s.pageCaps}`);
-            if (s.pageCaps === 'illuminated') { d.innerHTML = Art.initial(esc(letter), ['#253a6b', '#8e2f3a', '#d9b566', '#140f1a'], 'Uncial Antiqua'); p.classList.add('has-initial'); const l = tome.pageInitial && ATH.initials.letterOf(letter); if (l) d.dataset.initial = l; }
-        });
+        dressCaps(box, tome, s);
         box.querySelectorAll('p').forEach(p => { let b = p.previousElementSibling; while (b?.matches('[data-image],.book-circle--small,.book-circle--full')) b = b.previousElementSibling; p.classList.toggle('is-next', !!b?.matches('p') && !p.matches('.has-drop-cap')); });
         heads.forEach((h, i) => { h.id = `tome-part-${i}`; });
         const contents = list.length < 2 ? [] : [el('h2', 'bk-contents', 'Contents'), el('ol', 'open-book__contents', heads.map(h => `<li class="is-${h.matches('h2') ? 'chapter' : 'section'}"><a href="#${h.id}"><span>${esc(h.textContent)}</span><i></i><b>000</b></a></li>`).join(''))];
@@ -435,7 +486,7 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
 
         if (wide) marginNotes(outer, lh, R);
         stampPages(all);
-        initials(lh);
+        drawInitials(strip, tome, lh, { dark: s.dark, paper: Art.PAPERS[s.pagePaper][1] });
         damage(w, h);
         Covers.circles(strip, tome, { dark: s.dark, missing });
         if (tome.exlibris?.sigil && $('.bk-exl__sigil')) Covers.inkSigil($('.bk-exl__sigil'), tome.exlibris.sigil, HEX.test(tome.exlibris.ink) ? tome.exlibris.ink : '#33261a');
@@ -459,14 +510,6 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
             const p = (x.place === 'last' ? texts[texts.length - 1] : x.place === 'first' ? texts[0] : null) || strip.querySelector('.bp--title') || all[all.length - 1]; if (!p) return;
             const n = count.get(p) || 0, r = rng(`${tome.id}stamp${i}`); count.set(p, n + 1);
             const d = el('div', 'bk-stamped', Art.stamp(x)); d.style.cssText = `${n % 2 ? 'left' : 'right'}:${9 + r() * 5}%;bottom:${9 + (n >> 1) * 24 + r() * 3}%;transform:rotate(${((r() < .5 ? -1 : 1) * (5 + r() * 12)).toFixed(1)}deg)`; p.append(d);
-        });
-    }
-    // The initials of Initialis (scripts/initials.js), in place of the built-in one, which stays if they can't be drawn
-    function initials(lh) {
-        strip.querySelectorAll('[data-initial]').forEach(async d => {
-            const picture = await ATH.initials.draw(tome.pageInitial, d.dataset.initial, Math.ceil(3.7 * lh / 32) * 64, { dark: s.dark, paper: Art.PAPERS[s.pagePaper][1] }).catch(() => '');
-            if (picture) d.innerHTML = `<img class="bk-ini" src="${picture}" alt="${esc(d.dataset.initial)}">`;
-            delete d.dataset.initial;
         });
     }
     // The stains are painted after the pages are shown
@@ -530,10 +573,10 @@ function open(root, tome, { text, vault = '', close = '', url = async s => s, ke
         // a font that comes late changes the lines
         if (late) fonts.then(() => { if (root.contains(strip)) { done = ''; resize(); } });
     })();
-    return { turn, resize, ready };
+    return { turn, go, resize, ready };
 }
 
-/* ---------- A scroll: one long sheet, so pictures float and notes open from their mark ---------- */
+/* ---------- A text without pages: pictures float and notes open from their mark ---------- */
 async function figures(root, t, url = async s => s, dark = false) {
     const { foot, margin } = takeNotes(root); paintTones(root, dark);
     if (foot.length) { const last = root.querySelector('.tome-vault'), box = el('div', 'bp__foot', foot.map((f, i) => `<p><sup>${i + 1}</sup> ${f}</p>`).join('')); if (last) last.before(box); else root.append(box); }
@@ -552,8 +595,10 @@ function tile(kind, id, t) {
     if (kind === 'paper') return page(lines(), P[4] ? `${Art.rulings(P[4], P[4] === 'ruled' ? 9 : 14)}, ` : '');
     if (kind === 'wear') { const w = id || t.coverWear || 'none'; return page(`${lines()}${w === 'none' ? '' : `<img alt="" src="${Art.wear(w, 300, 366, 'tile', P[1], false)}">`}`); }
     if (kind === 'font') return flat('Eraldom', `font-family:${FONTS[id][1].replace(/"/g, "'")};font-size:${Math.round(17 * FONTS[id][3])}px`);
-    if (kind === 'caps') return page(id === 'none' ? lines().replace(/(<i.*?<\/i>){3}$/, '') : `<b class="page-tile__cap" style="color:${s.pageCapColour};font-family:${id === 'uncial' ? FONTS.uncial[1] : FONTS[s.pageFont][1]}">${id === 'illuminated' ? Art.initial('M', ['#253a6b', '#8e2f3a', '#d9b566', '#140f1a'], 'Uncial Antiqua') : 'M'}</b>${[14, 26, 38].map(y => row(y, c.ink, 62)).join('')}${[52, 64, 76].map(y => row(y, c.ink)).join('')}`);
+    if (kind === 'caps') return page(id === 'none' ? lines().replace(/(<i.*?<\/i>){3}$/, '') : `<b class="page-tile__cap" style="color:${s.pageCapColour};font-family:${id === 'uncial' ? FONTS.uncial[1] : FONTS[s.pageFont][1]}">${id === 'illuminated' ? Art.initial('M', INITIAL, 'Uncial Antiqua') : 'M'}</b>${[14, 26, 38].map(y => row(y, c.ink, 62)).join('')}${[52, 64, 76].map(y => row(y, c.ink)).join('')}`);
     if (kind === 'border') return page(Art.border(id, id === 'ornate' ? 330 : 100, id === 'ornate' ? 410 : 124, c.line, c.accent));
+    if (kind === 'face' && !id) return flat('Eraldom', "font:17px 'MedievalSharp'");
+    if (kind === 'face') { const [, , css, , big] = Covers.FONTS[id]; return flat('Eraldom', `font:${css.replace('$', Math.round(17 * big)).replace(/"/g, "'")}`); }
     if (kind === 'ornament') return flat(Art.ornament(id, c.line, c.accent));
     const end = (pattern, dye) => `<span class="page-tile page-tile--flat" style="background:${esc(pattern === 'plain' && !dye ? P[1] : Art.endpaper(pattern, dye, 180, 90, 'tile', .5))}"></span>`;
     if (kind === 'end') return end(id, id === 'plain' && !Art.DYES[t.endpaper] ? '' : endOf(t).dye || Art.dyeOf(t.endpaper, t.id));
@@ -565,5 +610,5 @@ function tile(kind, id, t) {
     return '';
 }
 
-ATH.bookPages = { open, hasEnd, endOf, figures, styleOf, tile, withImages, fontsFor: () => Promise.all([...Object.values(FONTS).map(f => f[2]), ...Object.values(TITLES).map(x => x[1]).filter(Boolean)].map(font)), PAPERS: Art.PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS: Art.ORNAMENTS, ENDPAPERS: Art.ENDPAPERS, DYES: Art.DYES, TITLES };
+ATH.bookPages = { open, hasEnd, endOf, figures, styleOf, tile, withImages, allFonts: () => Promise.all([...Object.values(Covers.FONTS).map(f => f[1]), ...Object.values(FONTS).map(f => f[2]), ...Object.values(TITLES).map(x => x[1]).filter(Boolean)].map(font)), PAPERS: Art.PAPERS, FONTS, CAPS, BORDERS, ORNAMENTS: Art.ORNAMENTS, ENDPAPERS: Art.ENDPAPERS, DYES: Art.DYES, TITLES };
 })(window.Athenaeum);

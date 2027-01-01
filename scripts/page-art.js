@@ -10,10 +10,10 @@ const { rng, H, N, F, hex, mix, S } = ATH.bookArt.kit;
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
 const PAPERS = {
-    cream: ['Cream', '#ece3cf', '#2b211a', '#7a5a34'], white: ['White', '#f4f2ea', '#1f1f22', '#5d5a55'], yellowed: ['Yellowed', '#e3cf9f', '#33240f', '#7d5a22'], grey: ['Grey', '#d3d1c9', '#232426', '#5a5a58'],
+    parchment: ['Parchment', '#efe2c0', '#2b2117', '#5e4b30'], cream: ['Cream', '#ece3cf', '#2b211a', '#7a5a34'], white: ['White', '#f4f2ea', '#1f1f22', '#5d5a55'], yellowed: ['Yellowed', '#e3cf9f', '#33240f', '#7d5a22'], grey: ['Grey', '#d3d1c9', '#232426', '#5a5a58'],
     pulp: ['Pulp', '#d9c9a6', '#2c2119', '#7a5b3a'], vellum: ['Dark vellum', '#2a2130', '#e4d7b8', '#c9a45c'], ruled: ['Ruled', '#eee8d6', '#26314d', '#6f695d', 'ruled'], squared: ['Squared', '#ece8d9', '#28304a', '#6f695d', 'squared'],
 };
-const isDark = id => { const [r, g, b] = hex(PAPERS[id][1]); return r * .3 + g * .59 + b * .11 < 110; };
+const isLight = c => { const [r, g, b] = hex(c); return r * .3 + g * .59 + b * .11 >= 110; }, isDark = id => !isLight(PAPERS[id][1]);
 // The lines of a ruled or squared sheet, lh = the height of a line of text, y = where the first one starts
 function rulings(kind, lh, y = 0) {
     const at = (n, dir = '') => `linear-gradient(${dir}transparent ${n - 1}px, rgb(70 105 150 / ${kind === 'ruled' ? .3 : .2}) 0)`;
@@ -42,6 +42,8 @@ function wear(kind, w, h, seed, paper, flip) {
 function border(kind,w,h,c,c2){if(kind==='none')return '';const L=(i,sw)=>`<rect x="${i}" y="${i}" width="${w-2*i}" height="${h-2*i}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
   if(kind==='rule')return `<svg class="bp__border" aria-hidden="true" viewBox="0 0 ${w} ${h}">${L(1,1.1)}</svg>`;
   if(kind==='double')return `<svg class="bp__border" aria-hidden="true" viewBox="0 0 ${w} ${h}">${L(1.5,2.2)}${L(6.5,.8)}</svg>`;
+  if(kind==='corners'){const k=`<g fill="none" stroke="${c}" stroke-width="1.3"><path d="M3 3h36M3 3v36M8 8h20M8 8v20M8 8l9 9M28 3c0 5 4 8 8 5M3 28c5 0 8 4 5 8"/></g><circle cx="17" cy="17" r="2" fill="${c}"/>`;
+    return `<svg class="bp__border" aria-hidden="true" viewBox="0 0 ${w} ${h}">${[[0,0,1,1],[w,0,-1,1],[0,h,1,-1],[w,h,-1,-1]].map(([x,y,a,b])=>`<g transform="translate(${x} ${y}) scale(${a} ${b})">${k}</g>`).join('')}</svg>`}
   const G=46,corner=`<g fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round"><path d="M4 ${G+34}V${G}C4 18 18 4 ${G} 4H${G+34}"/><path d="M4 ${G}C22 ${G} 34 40 33 27C32 17 18 17 18 27C18 33 25 34 26 28M${G} 4C${G} 22 40 34 27 33"/><path d="M12 ${G+26}C12 ${G+10} 22 ${G+8} 30 ${G}C${G} ${G-6} ${G+8} 22 ${G+10} 14 ${G+14} 12 ${G+26} 12 ${G+26} 12"/><path d="M34 34L52 52" stroke-width="1"/></g><path d="M44 44c10-2 14 4 13 13-9 1-15-3-13-13z" fill="${c2}"/><circle cx="60" cy="60" r="1.8" fill="${c}"/><circle cx="5" cy="5" r="3" fill="${c2}" stroke="${c}"/>`;
   const at=(x,y,a,b)=>`<g transform="translate(${x} ${y}) scale(${a} ${b})">${corner}</g>`,e=G+34;
   const side=`<g stroke="${c}" stroke-width="1.5"><path d="M${e} 4H${w/2-50}M${w/2+50} 4H${w-e}M${e} ${h-4}H${w/2-50}M${w/2+50} ${h-4}H${w-e}M4 ${e}V${h-e}M${w-4} ${e}V${h-e}"/></g><g stroke="${c}" stroke-width=".7"><path d="M${e} 12H${w/2-50}M${w/2+50} 12H${w-e}M${e} ${h-12}H${w/2-50}M${w/2+50} ${h-12}H${w-e}M12 ${e-8}V${h-e+8}M${w-12} ${e-8}V${h-e+8}"/></g>`;
@@ -76,7 +78,7 @@ function stamp({ top = '', bottom = '', line1 = '', line2 = '', colour, shape })
 const f1 = v => +v.toFixed(1);
 
 ATH.pageArt = {
-    PAPERS, ORNAMENTS, isDark, rulings, border, ornament, initial, stamp,
+    PAPERS, ORNAMENTS, isDark, isLight, rulings, border, ornament, initial, stamp,
     wear: (...a) => kept(a.join(), () => wear(...a)),
     kept,
 };

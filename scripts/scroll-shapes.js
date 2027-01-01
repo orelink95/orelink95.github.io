@@ -122,8 +122,9 @@ function roll(x, y, w, h, c, id, v, pattern = '') {
     for (let i = 1; i < 4; i++) turns += v ? `M${x + 1} ${f(y + i * 1.7)}h${w - 2}M${x + 1} ${f(y + h - i * 1.7)}h${w - 2}` : `M${f(x + i * 1.7)} ${y + 1}v${h - 2}M${f(x + w - i * 1.7)} ${y + 1}v${h - 2}`;
     return `${d} fill="${c[0]}"/>${pattern}${d} fill="url(#${id}t)"/>${d} fill="url(#${id}${v ? 'v' : 'h'})"/>${stroke(turns, c[1], .7, 'stroke-opacity=".8"')}${d} fill="none" stroke="${c[1]}" stroke-width=".6"/>`;
 }
-// A turned finial; it points to the right
-const finial = (x, y, a, s, id, c) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M-2-4H4V-7.500H7.500V-4.500H9C10-8.500 17-8.500 19-3.600L21-3.200V-2C24-3.500 27-2 27.500 0 27 2 24 3.500 21 2V3.200L19 3.600C17 8.500 10 8.500 9 4.500H7.500V7.500H4V4H-2z" fill="url(#${id}m)" stroke="${mixed(c[5], '#000000', .6)}" stroke-width=".6"/>${stroke('M4-7V7M7.500-7V7M9-4.500V4.500M19-3.600V3.600M21-3V3M12.500-7V7M15.500-7V7', mixed(c[5], '#000000', .6), .5, 'stroke-opacity=".7"')}</g>`;
+// A turned finial; it points to the right. FINIAL: its outline, and the lines round it
+const FINIAL = ['M-2-4H4V-7.500H7.500V-4.500H9C10-8.500 17-8.500 19-3.600L21-3.200V-2C24-3.500 27-2 27.500 0 27 2 24 3.500 21 2V3.200L19 3.600C17 8.500 10 8.500 9 4.500H7.500V7.500H4V4H-2z', 'M4-7V7M7.500-7V7M9-4.500V4.500M19-3.600V3.600M21-3V3M12.500-7V7M15.500-7V7'];
+const finial = (x, y, a, s, id, c) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="${FINIAL[0]}" fill="url(#${id}m)" stroke="${mixed(c[5], '#000000', .6)}" stroke-width=".6"/>${stroke(FINIAL[1], mixed(c[5], '#000000', .6), .5, 'stroke-opacity=".7"')}</g>`;
 const tassel = (x, y, s, c, dark = mixed(c, '#000000', .45)) => `<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-3.500 4C-5 12-5 18-5.500 25L-3 24-1.500 26 0 24.500 2 26 3.500 24 5.500 25C5 18 5 12 3.500 4z" fill="${c}"/>${stroke('M-2.500 6L-3.500 23M-.8 6L-1 24M1 6L1.200 24M2.600 6L3.600 23', dark, .6)}<circle cx="0" cy="1" r="3.600" fill="${c}"/><path d="M-3.700 4.200H3.700V6.200H-3.700z" fill="${dark}"/><circle cx="-1" cy="-.2" r="1" fill="#fff" fill-opacity=".35"/></g>`;
 // A cord of two twisted threads
 const cord = (d, a, b, w = 2) => stroke(d, mixed(a, '#000000', .5), w + .8) + stroke(d, a, w) + `<path d="${d}" fill="none" stroke="${b}" stroke-width="${w}" stroke-dasharray="${f(w * .8)} ${f(w * 1.1)}"/>`;
@@ -315,5 +316,5 @@ function reader(t, colours, shape, kit) {
         emblem: `<svg viewBox="-36 -36 72 72" aria-hidden="true">${roundel(t, 0, 0, 21, c, c[4], kit, mixed(c[0], c[1], .42))}</svg>`,
     };
 }
-ATH.scrollShapes = { fleuron, SHAPES, COLOURS, FONTS, FADES: Object.fromEntries(Object.entries(FADES).map(([k, v]) => [k, v[0]])), faded, reader };
+ATH.scrollShapes = { fleuron, FINIAL, SHAPES, COLOURS, FONTS, FADES: Object.fromEntries(Object.entries(FADES).map(([k, v]) => [k, v[0]])), faded, reader };
 })(window.Athenaeum);

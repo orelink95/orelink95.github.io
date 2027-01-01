@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="images/EA-favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturMaguntia&family=Noto+Sans+Runic&family=Noto+Sans+Ogham&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=MedievalSharp&family=Uncial+Antiqua&family=Metamorphous&family=Noto+Sans+Glagolitic&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Uncial+Antiqua&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=UnifrakturMaguntia&family=Noto+Sans+Runic&family=Noto+Sans+Ogham&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=MedievalSharp&family=Uncial+Antiqua&family=Metamorphous&family=Noto+Sans+Glagolitic&family=Noto+Sans+Gothic&family=Noto+Sans+Phoenician&family=Noto+Sans+Old+Italic&display=swap">
 <!-- The site's header, footer and mobile menu (fonts, styles, loader).
      chrome.css gives them what they need from the site's global styles without
      touching this page's own look; this page's <style> comes after. -->
@@ -16,6 +16,11 @@
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/components.css">
 <link rel="stylesheet" href="styles/chrome.css">
+<!-- Inside the dashboard, no live reload: saving a folio changes files, and VS Code's Live
+     Server would load this page again each time (see the same guard in dashboard.html). -->
+<script>
+if (location.hash === '#folio' && parent !== window) window.WebSocket = class {};
+</script>
 <script src="scripts/general-scripts.js"></script>
 <style>
 :root{
@@ -137,7 +142,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
   display:grid;grid-template-columns:282px minmax(0,1fr) 304px;gap:18px;
   padding:20px clamp(16px,3vw,32px);align-items:start;
 }
-.bookcol{min-width:0}
+.bookcol{min-width:0;position:relative}
 @media (max-width:1240px){
   .workspace{grid-template-columns:1fr 1fr}
   .bookcol{grid-column:1 / -1;order:-1}
@@ -251,6 +256,15 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
 }
 .lore-title{font-family:var(--f-title);font-weight:400;font-size:clamp(23px,3.2cqi,33px);line-height:1.1;color:#241a10}
 .lore-gloss{margin:4px 0 0;font-family:var(--f-book);font-style:italic;font-size:17px;color:#5e4b30}
+/* a scroll, painted (admin_tools/folio-page.js) around the live circle; the text of the book stays for screen readers */
+.painted{position:relative;margin-inline:auto}
+.painted>*,.sheet>*{position:absolute;inset:0;width:100%;height:100%}
+.painted .mount{border-radius:7px}
+.painted :is(.mount,.over,.rods){pointer-events:none}
+.sheet{overflow:hidden;user-select:none;-webkit-user-select:none}
+.sheet .plate{margin:0;aspect-ratio:auto}
+.bookcol.is-scroll .book-cover{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+.bookcol:not(.is-scroll) .painted.players{position:absolute;visibility:hidden;width:100%}
 .fleuron{display:block;width:120px;height:14px;margin:12px 0 14px;color:#a98228}
 .lore-body{font-family:var(--f-book);font-size:var(--fs);line-height:1.5;margin:0;text-align:justify;hyphens:auto;max-width:65ch}
 .lore-body p{margin:0}
@@ -264,6 +278,10 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
   border:2px solid #b8902f;box-shadow:inset 0 0 0 2px var(--cap-b,#1c4c32),inset 0 0 0 3px rgba(230,196,108,.6);
   font-family:var(--f-initial);font-size:3.05em;line-height:1;color:var(--cap-letter,#ecc760);text-shadow:0 1px 0 rgba(0,0,0,.4);
 }
+.initial.bare{background:none;border:0;box-shadow:none;color:var(--cap-a);font-family:var(--f-title);text-shadow:none}
+.initial.uncial{font-family:"Uncial Antiqua",var(--f-title)}
+.initial.drawn{background:none;border:0;box-shadow:none}
+.initial.drawn img{width:100%;height:100%;display:block}
 .rubric{font-family:var(--f-book);font-style:italic;color:var(--rubric);font-size:var(--fs);margin:14px 0 0;line-height:1.45}
 .rubric b{font-style:normal;font-family:var(--f-book-sc);letter-spacing:.06em;font-weight:400}
 .props{margin:16px 0 0;display:grid;gap:4px;font-family:var(--f-book);font-size:calc(var(--fs) - .5px)}
@@ -298,6 +316,20 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
 .swatch{width:24px;height:24px;border-radius:50%;cursor:pointer;padding:0;border:1px solid rgba(0,0,0,.6);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 .swatch[aria-pressed="true"]{outline:2px solid var(--gold-bright);outline-offset:2px}
+/* ---------- the drop cap ---------- */
+.caps{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cap{width:52px;height:52px;padding:4px;display:grid;place-items:center;border-radius:4px;cursor:pointer;background:var(--parch);border:1px solid rgba(0,0,0,.6);color:#6b5636;font-family:var(--f-book);font-size:15px;font-style:italic}
+.cap:hover{box-shadow:0 0 0 1px var(--gold)}
+.cap[aria-pressed="true"]{outline:2px solid var(--gold-bright);outline-offset:2px}
+.cap .initial{float:none;margin:0;font-size:30px}
+.cap img{width:100%;height:100%;display:block}
+.cap:empty::before{content:"";width:100%;height:100%;border-radius:3px;background:rgba(0,0,0,.12);animation:cap-wait 1s ease-in-out infinite alternate}
+@keyframes cap-wait{to{opacity:.3}}
+.letters{grid-column:2;display:grid;gap:10px}
+.letters .cap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px;padding:10px;border-radius:4px;background:var(--parch)}
+.letters .cap{width:100%;height:auto;aspect-ratio:1;background:none;border-color:transparent;padding:2px}
+.letters .cap[aria-pressed="true"]{outline-color:#8a6420}
+.letters .row{display:flex;flex-wrap:wrap;gap:8px}
 .swatch-name{font-size:14px;color:var(--muted);margin-left:6px}
 @media (max-width:760px){
   .book{grid-template-columns:1fr}
@@ -559,7 +591,7 @@ input[type="checkbox"]{accent-color:var(--green);width:17px;height:17px;margin:0
           <p class="hint" style="margin:0">Click a state to save it. The three PNG have the same size (2048 at most) and frame, so one can take the place of another.</p>
         </div>
         <div class="export-sub">
-          <span class="label sub-title">The whole book</span>
+          <span class="label sub-title" id="lbl-book">The whole book</span>
           <div class="field"><span class="label" id="lbl-pdf">PDF layout</span>
             <div class="seg" id="seg-pdf" role="group" aria-labelledby="lbl-pdf">
               <button type="button" data-v="spread">A3 spread</button><button type="button" data-v="pages">Two A4 pages</button>
@@ -636,13 +668,13 @@ const {
 
 /* ---------- book export (engine: scripts/sigil-engine.js) ---------- */
 async function exportBookPDF(){
-  toast('Binding the book…');
-  try{ saveFile(`${fileStem()}-book.pdf`,await bookPDF(shown(),{layout:ui.pdfLayout,text:bookText()}),'application/pdf'); }
+  toast(bookText()?.shape?'Rolling up the scroll…':'Binding the book…');
+  try{ if(bookText()) await painter(); saveFile(`${fileStem()}-book.pdf`,await bookPDF(shown(),{layout:ui.pdfLayout,text:bookText()}),'application/pdf'); }
   catch(e){ toast('The PDF could not be made. Check your connection (the PDF library loads from the web).'); }
 }
 async function exportBookPNG(){
-  toast('Painting the book…');
-  try{ saveFile(`${fileStem()}-book.png`,await bookPNG(shown(),{text:bookText()}),'image/png'); }
+  toast(bookText()?.shape?'Painting the scroll…':'Painting the book…');
+  try{ if(bookText()) await painter(); saveFile(`${fileStem()}-book.png`,await bookPNG(shown(),{text:bookText()}),'image/png'); }
   catch(e){ toast('The book image could not be drawn.'); }
 }
 
@@ -658,7 +690,7 @@ const circle=(st=state)=>({seed:st.seed,arch:st.arch,inkArch:st.inkArch,purpose:
 function shown(){ return state; } // the circle that is exported; the folio editor can show the players' copy instead
 /* The folio editor replaces these (and shown, above): its steps hold the DM's words too, and go to the dashboard */
 function snap(){ return JSON.stringify(circle()); }
-function bookText(){ return null; }
+function bookText(){ const {shape,caps,letter}=state.book||{}; return shape||caps||letter?{shape,pageCaps:caps,pageInitial:letter}:null; }   // null: the book as it always was
 let lastSnap=null;
 function commit(){
   const s=snap(); if(s===lastSnap) return;
@@ -696,12 +728,53 @@ function renderLore(){
   $('title-la').textContent=L.titleLa; $('title-en').textContent=L.titleEn;
   $('chapter').textContent=L.chapter; $('folio-v').textContent=L.folioV; $('folio-r').textContent=L.folioR;
   $('tabula').textContent=L.tabula; $('marginal').textContent=L.marginal;
-  const initial=L.initial?`<span class="initial" aria-hidden="true">${esc(L.initial)}</span><span class="sr">${esc(L.initial)}</span>`:'';
+  const initial=L.initial?`${initialHTML(state.book,L.initial)}<span class="sr">${esc(L.initial)}</span>`:'';
   $('lore-body').innerHTML=(bookText()?L.bodyHTML:[L.body]).map((p,i)=>`<p>${i?'':initial}${p}</p>`).join('');
   $('rubric').innerHTML=L.rubric;
   $('props').innerHTML=L.props.map(([k,v])=>`<div><dt>${esc(k)}</dt><span class="lead"></span><dd>${esc(v)}</dd></div>`).join('');
   $('cap-la').textContent=L.capTitle; $('cap-meta').innerHTML=L.capMeta.split(' · ').map((s,i,a)=>`<span>${esc(s)}${i<a.length-1?' ·':''}</span>`).join(' ');
   $('arch-now').textContent=`${archById(state.arch).name} · ${purposeById(state.purpose).name}`;
+  paintScroll();
+}
+/* ---------- a scroll, or another drop cap: painted by the page of the folios, fetched when it is first needed ---------- */
+const PAINTER=['scripts/book-art','scripts/scroll-shapes','scripts/book-covers','scripts/page-art','scripts/page-plates','scripts/initials','scripts/book-pages','admin_tools/folio-marks','admin_tools/folio-page'];
+const load=files=>Promise.all(files.map(file=>new Promise((ok,ko)=>{ const s=document.createElement('script'); s.async=false; s.src=`${file}.js`; s.onload=ok; s.onerror=ko; document.head.appendChild(s); })));   // (async off: run in this order)
+let painterP=null; const painter=()=>painterP||(painterP=load(PAINTER).catch(e=>{ painterP=null; throw e; }));
+let paintT, scrollDone=Promise.resolve();
+function paintScroll(){ if(inDashboard) return; clearTimeout(paintT); paintT=setTimeout(()=>{ scrollDone=scrollDone.then(paintNowScroll).catch(()=>toast('The scroll could not be drawn. Check your connection.')); },40); }
+async function paintNowScroll(){
+  const col=document.querySelector('.bookcol'), scroll=()=>state.book.shape==='scroll'; let box=col.querySelector('.painted');
+  if(scroll()){
+    await painter(); const folio=Athenaeum.sigil.folio, p=await folio.plan(state,{...bookText(),...(col.clientWidth<560&&{pageSize:'phone'})}); if(!scroll()) return;
+    if(!box){ box=document.createElement('div'); box.className='painted players'; box.innerHTML='<canvas class="mount"></canvas><div class="sheet"><canvas class="paper"></canvas><canvas class="over"></canvas></div><canvas class="rods"></canvas>';
+      col.querySelector('.book-cover').after(box); let wide=0; new ResizeObserver(([e])=>{ if(Math.abs(e.contentRect.width-wide)>1){ if(wide) paintScroll(); wide=e.contentRect.width; } }).observe(col); }
+    if(!box.contains($('plate'))) box.querySelector('.paper').after($('plate'));
+    folio.stand(box,p,'spread',{behind:'',widest:()=>'780px'});
+  } else if(box?.contains($('plate'))){ document.querySelector('.plate-wrap').prepend($('plate')); $('plate').removeAttribute('style'); }
+  col.classList.toggle('is-scroll',scroll());
+}
+/* The first letter of the text */
+const letters={list:[],seed:0,open:false,error:'',pics:new Map()};   // the ones of Initialis (scripts/initials.js); pics: those already drawn
+function letterPic(style,initial){ // '' until it is drawn, then the page is drawn again; null: it can't be
+  const key=JSON.stringify([style,initial]), pics=letters.pics;
+  if(!pics.has(key)){ pics.set(key,''); painter().then(()=>{ const az=Athenaeum.initials.letterOf(initial); return az&&Athenaeum.initials.draw(style,az,256,{paper:Athenaeum.sigil.folio.paperOf({})}); }).catch(()=>null).then(src=>{ pics.set(key,src||null); clearTimeout(letters.t); letters.t=setTimeout(()=>{ renderLore(); renderBinding(); },60); }); }
+  return pics.get(key);
+}
+function initialHTML({caps,letter}={},initial){
+  if(!inDashboard&&caps) return `<span class="initial bare${caps==='uncial'?' uncial':''}" aria-hidden="true">${esc(initial)}</span>`;
+  const src=!inDashboard&&letter?letterPic(letter,initial):null;
+  return src===null?`<span class="initial" aria-hidden="true">${esc(initial)}</span>`:`<span class="initial drawn" aria-hidden="true">${src&&`<img src="${src}" alt="">`}</span>`;
+}
+async function showLetters(get){ letters.error=''; try{ await painter(); letters.list=await get(Athenaeum.initials); }catch(e){ letters.error='These letters could not be drawn here: check your connection, or this browser may be too old.'; } renderBinding(); }
+const LETTER_TOOLS={ open:()=>{ letters.open=!letters.open; renderBinding(); if(letters.open&&!letters.list.length) showLetters(I=>I.curated()); },
+  others:()=>showLetters(I=>I.others(++letters.seed)), kin:()=>showLetters(I=>I.kin(state.book.letter,++letters.seed)), first:()=>{ letters.seed=0; showLetters(I=>I.curated()); } };
+function capsHTML(){
+  const {caps='',letter}=state.book, L=loreOf(state,{}).initial||'A', is=letter&&JSON.stringify(letter);
+  const own=[['','The grimoire’s own'],['uncial','Uncial'],['plain','Plain'],['none','None']].map(([id,l])=>`<button type="button" class="cap" data-caps="${id}" aria-pressed="${!letter&&caps===id}" aria-label="Drop cap: ${l}" title="${l}">${id==='none'?'None':initialHTML({caps:id},L)}</button>`).join('');
+  const pic=(s,i)=>{ const src=letterPic(s,L); return src===null?'':`<button type="button" class="cap" data-letter="${i}" aria-pressed="${JSON.stringify(s)===is}" aria-label="Ornate letter ${i+1}">${src&&`<img src="${src}" alt="">`}</button>`; };
+  const list=letters.list, mine=letter&&!list.some(s=>JSON.stringify(s)===is)?`<button type="button" class="cap" data-letter="now" aria-pressed="true" aria-label="Ornate letter, chosen">${letterPic(letter,L)?`<img src="${letterPic(letter,L)}" alt="">`:''}</button>`:'';
+  return `<div class="swatch-group"><span class="label">Drop cap</span><div class="caps">${own}${letters.open?'':mine||(letter?pic(letter,list.findIndex(s=>JSON.stringify(s)===is)):'')}<button type="button" class="btn small" data-letters="open" aria-expanded="${letters.open}">${letters.open?'Close':'Ornate letters…'}</button></div>
+    ${letters.open?`<div class="letters">${letters.error?`<p class="hint">${letters.error}</p>`:`<div class="cap-grid">${mine}${list.length?list.map(pic).join(''):'<span class="cap"></span>'.repeat(18)}</div>`}<div class="row"><button type="button" class="btn small" data-letters="others">Show me others</button><button type="button" class="btn small" data-letters="kin"${letter?'':' disabled'}>More like this one</button>${letters.seed?'<button type="button" class="btn small" data-letters="first">Back to the first ones</button>':''}</div></div>`:''}</div>`;
 }
 function renderStack(){
   const list=$('ring-list');
@@ -848,7 +921,11 @@ function renderBinding(){
   const fantasy=state.flavour==='fantasy';
   const flav=`<div class="swatch-group"><span class="label" id="lbl-flavour">Flavour</span><div class="swatch-list"><div class="seg" role="group" aria-labelledby="lbl-flavour">${FLAVOURS.map(([id,l])=>`<button type="button" data-flavour="${id}" aria-pressed="${(state.flavour||'historical')===id}">${esc(l)}</button>`).join('')}</div>
     ${fantasy?`<span class="school-pick"><label class="label" for="sel-school">School</label><select id="sel-school"><option value="">Auto (${esc(schoolOf({...state,school:''}))})</option>${SCHOOLS.map(sc=>`<option value="${sc}"${state.school===sc?' selected':''}>${sc}</option>`).join('')}</select></span>`:''}</div></div>`;
-  $('binding').innerHTML=flav+group('cover','Cover',bk.cover,c=>`linear-gradient(135deg,${c.cover[0]},${c.cover[2]})`)+group('initial','Initial',bk.initial,c=>`radial-gradient(circle at 35% 30%,${c.cap[0]},${c.cap[1]})`);
+  const scroll=(bookText()||{}).shape||'', shape=inDashboard?'':`<div class="swatch-group"><span class="label" id="lbl-shape">Shape</span><div class="swatch-list"><div class="seg" role="group" aria-labelledby="lbl-shape">${[['','Book'],['scroll','Scroll']].map(([id,l])=>`<button type="button" data-shape="${id}" aria-pressed="${scroll===id}">${l}</button>`).join('')}</div></div></div>`;
+  $('seg-pdf').querySelector('[data-v="spread"]').textContent=!scroll||scroll==='book'?'A3 spread':'One long sheet';
+  $('lbl-book').textContent=!scroll||scroll==='book'?'The whole book':'The whole scroll';
+  const noun=!scroll||scroll==='book'?'Book':'Scroll'; $('btn-book-pdf').innerHTML=`${icon('download')}${noun} PDF`; $('btn-book-png').innerHTML=`${icon('download')}${noun} PNG`;
+  $('binding').innerHTML=flav+shape+group('cover',scroll==='scroll'&&!inDashboard?'Rods':'Cover',bk.cover,c=>`linear-gradient(135deg,${c.cover[0]},${c.cover[2]})`)+(inDashboard?'':capsHTML())+(!inDashboard&&(state.book.letter||state.book.caps==='none')?'':group('initial',inDashboard?'Initial':'Its colour',bk.initial,c=>`radial-gradient(circle at 35% 30%,${c.cap[0]},${c.cap[1]})`));
 }
 function renderAll(){
   $('seed').value=state.seed;
@@ -1078,7 +1155,6 @@ function bind(){
   $('btn-png').innerHTML=`${icon('download')}PNG`; $('btn-svg').innerHTML=`${icon('download')}SVG`;
   $('btn-copy').innerHTML=`${icon('copy')}Copy SVG`; $('btn-share').innerHTML=`${icon('link')}Copy link`;
   $('btn-recipe').innerHTML=`${icon('scroll')}Save recipe`; $('btn-load').innerHTML=`${icon('upload')}Load recipe`;
-  $('btn-book-pdf').innerHTML=`${icon('download')}Book PDF`; $('btn-book-png').innerHTML=`${icon('download')}Book PNG`;
   $('btn-font').innerHTML=`${icon('plus')}Add a font file`;
   { const opts=off=>TYPE_ORDER.filter(t=>OFF_CENTRE.includes(t)===off).map(t=>`<option value="${t}">${TYPES[t].label}</option>`).join('');
     $('add-type').innerHTML=`<optgroup label="Around the centre">${opts(false)}</optgroup><optgroup label="Off-centre">${opts(true)}</optgroup>`; }
@@ -1150,8 +1226,12 @@ function bind(){
   });
   $('binding').addEventListener('change',e=>{ if(e.target.id!=='sel-school') return; state.school=e.target.value; commit(); renderLore(); });
   $('binding').addEventListener('click',e=>{ const f=e.target.closest('[data-flavour]'); if(f){ state.flavour=f.dataset.flavour; commit(); renderLore(); renderBinding(); return; }
-    const b=e.target.closest('[data-book]'); if(!b) return;
-    state.book={...(state.book||{}),[b.dataset.book]:b.dataset.colour}; commit(); renderBinding(); });
+    const s=e.target.closest('[data-shape]'), tool=e.target.closest('[data-letters]'), c=e.target.closest('[data-caps],[data-letter]'), b=e.target.closest('[data-book]');
+    if(tool){ LETTER_TOOLS[tool.dataset.letters](); return; }
+    const {shape,caps,letter,...book}=state.book, put=o=>{ state.book={...book,...o}; for(const k in state.book) if(!state.book[k]) delete state.book[k]; commit(); renderBinding(); renderLore(); };
+    if(s) put({shape:s.dataset.shape,caps,letter});
+    else if(c) put('caps' in c.dataset?{shape,caps:c.dataset.caps}:{shape,letter:letters.list[c.dataset.letter]||letter});
+    else if(b) put({shape,caps,letter,[b.dataset.book]:b.dataset.colour}); });
   $('purpose-row').addEventListener('click',e=>{ const b=e.target.closest('[data-purpose]'); if(!b) return; state.purpose=b.dataset.purpose; regenerate(state.seed); });
   $('inks-row').addEventListener('input',e=>{ const el=e.target; if(el.type!=='color') return; state.inkOverride={...state.inkOverride,[el.dataset.role]:el.value}; renderPlate(); });
   $('inks-row').addEventListener('change',e=>{ if(e.target.type==='color'){ commit(); renderLore(); renderInks(); } });
@@ -1226,7 +1306,10 @@ function bind(){
    ===================================================================== */
 (async function init(){
   inDashboard=location.hash==='#folio'&&window.parent!==window;
-  if(inDashboard) for(const file of ['folio-marks','folio-studio']) await new Promise((ok,ko)=>{ const s=document.createElement('script'); s.src=`admin_tools/${file}.js`; s.onload=ok; s.onerror=ko; document.head.appendChild(s); });
+  if(inDashboard){   // the folio editor shares the papers, letters and pickers of the Library's books
+    for(const css of ['styles/book-pages.css','admin_tools/book-fields.css','admin_tools/divider.css']) document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:css}));
+    await load(['data/schema',...PAINTER,'admin_tools/book-fields','admin_tools/divider','admin_tools/folio-studio']);
+  }
   await loadUserFonts();
   let saved=null; try{ saved=JSON.parse(localStorage.getItem('sigil-grimoire-v1')); }catch(e){}
   if(!inDashboard&&validState(saved)) state=normalise(saved);

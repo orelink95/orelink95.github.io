@@ -314,6 +314,16 @@ const PURPOSES = [
    final:'step onto the centre as the hour turns', peril:'Travellers without the counter-sign arrive scattered.'},
   {id:'transmutation', name:'Transmutation', noun:'transmutation array', chapter:'De Transmutatione', verb:'holds in balance', object:'the four elements',
    final:'set the vessel upon the central sign', peril:'An unbalanced array turns lead to ash, not gold.'},
+  {id:'binding', name:'Binding', noun:'binding circle', chapter:'De Vinculis', verb:'locks away', object:'what must not wake',
+   final:'fasten the last link before letting go of the first', peril:'Each link undone loosens all the others.'},
+  {id:'scrying', name:'Scrying', noun:'scrying circle', chapter:'De Speculis', verb:'opens upon', object:'what is far off, or not yet come',
+   final:'look into the centre without blinking', peril:'What is looked upon may look back.'},
+  {id:'healing', name:'Healing', noun:'healing circle', chapter:'De Sanatione', verb:'knits together', object:'what was torn',
+   final:'lay the sufferer’s hand upon the centre', peril:'The pain goes somewhere. Know where before you begin.'},
+  {id:'cursing', name:'Cursing', noun:'curse', chapter:'De Maledictis', verb:'turns against its bearer', object:'every gift of fortune',
+   final:'turn your back before the ink has dried', peril:'Ill spoken, it goes home to its maker.'},
+  {id:'communion', name:'Communion', noun:'circle of communion', chapter:'De Colloquiis', verb:'carries', object:'one voice between two worlds',
+   final:'ask one question, and wait', peril:'Not every voice that answers is the one that was called.'},
   {id:'wild', name:'Wild', noun:'sigil', chapter:'De Signis Incertis', verb:'gathers', object:'the will of its maker',
    final:'let no other eye read it before it is used', peril:'Unrecorded. Proceed with care.'}
 ];
@@ -538,6 +548,64 @@ function generate(seed, archId, purposeId){
     add('circle',{r:132,weight:1.5,ink:'primary'});
     if(R.chance(.4)) add('star',figure(120,{ink:'primary'})); else add('star',{r:132,n:3,k:1,rot:180,weight:1.5,ink:'primary'});
     add('core',{size:R.int(42,52),set:R.pick(A.core),index:R.int(0,20),frames:1,ink:'gilt'});
+  } else if(P.id==='binding'){       // chains and locks
+    add('circle',{r:472,weight:3,double:true,gap:R.int(8,12),ink:'primary'});
+    add('inscription',{r:434,size:R.int(22,27),...phrase(),ink:'gilt',spin:spin(),period:per()});
+    add('petals',{r:384,count:R.pick([36,40,44]),size:15,style:'chain',weight:1.8,ink:'ink'});
+    add('circle',{r:362,weight:2,ink:'primary'});
+    add('star',{r:328,n:4,k:1,rot:0,weight:2.5,ink:'primary'});
+    add('star',{r:328,n:4,k:1,rot:45,weight:2.5,ink:'gilt'});
+    add('orbits',{r:328,count:R.pick([4,8]),size:R.int(24,29),set:set(),offset:R.int(0,20),track:false,double:true,ink:'primary'});
+    { const links=R.pick([9,11]), r=328-L[L.length-1].p.size-8;   // from lock to lock, across the centre
+      for(const rot of [0,90]) add('star',{shape:'chain',r,rot,n:links,k:1,weight:1.8,fillMode:'paper',ink:'ink'}); }
+    add('circle',{r:112,weight:1.8,dash:'dot',ink:'gilt'});
+    add('core',{size:R.int(60,72),set:R.pick(A.core),index:R.int(0,20),frames:3,ink:'primary'});
+  } else if(P.id==='scrying'){       // a great eye among the stars
+    add('circle',{r:470,weight:2.5,double:true,gap:8,ink:'primary'});
+    add('ticks',{r:455,count:R.pick([72,90,120]),len:12,major:R.pick([5,6]),dir:'in',ink:'ink'});
+    const gs=set();
+    add('glyphs',{r:414,count:R.pick([12,16,18]),set:gs,size:R.int(22,27),offset:R.int(0,20),ink:'primary',spin:spin(),period:per()});
+    add('star',{r:382,n:R.pick([9,10,12]),k:R.pick([2,3]),weight:1.6,ink:'gilt',nodes:R.chance(.5),inner:true});
+    add('petals',{r:288,count:R.pick([20,24,28]),size:12,style:'crescent',ink:'gilt'});
+    add('circle',{r:268,weight:2,ink:'primary'});
+    add('star',{shape:'eye',r:262,n:5,k:1,width:R.int(52,66),weight:3,fillMode:'paper',ink:'primary'});
+    add('spokes',{r1:88,r2:126,count:R.pick([24,32]),style:'line',weight:1.2,ink:'gilt'});
+    add('core',{size:R.int(56,64),set:R.pick(A.core),index:R.int(0,20),frames:2,ink:'primary'});
+  } else if(P.id==='healing'){       // a flower round a cross; nothing sharp
+    add('circle',{r:470,weight:2.5,double:true,gap:R.int(8,12),ink:'primary'});
+    add('petals',{r:440,count:R.pick([24,28,32]),size:15,style:R.pick(['beads','scallop','waves']),ink:'gilt'});
+    add('inscription',{r:398,size:R.int(22,26),...phrase(),ink:'gilt',spin:spin(),period:per()});
+    add('star',{shape:'rosette',r:362,n:6,k:1,weight:1.8,inner:true,ink:'primary'});
+    add('orbits',{r:300,count:6,size:R.int(24,29),rot:30,set:set(),offset:R.int(0,20),track:false,ink:'gilt'});
+    add('petals',{r:182,count:R.pick([12,16]),size:22,style:'vesica',ink:'primary'});
+    add('circle',{r:152,weight:1.8,double:true,gap:6,ink:'primary'});
+    add('star',{shape:'cross',r:142,n:4,k:1,width:R.int(36,52),weight:2,fillMode:'paper',ink:'gilt'});
+    add('core',{size:R.int(44,52),set:R.pick(A.core),index:R.int(0,20),frames:1,ink:'primary'});
+  } else if(P.id==='cursing'){       // thorns, points turned down, a rim that does not close
+    add('circle',{r:462,weight:3.5,open:R.int(10,18),openAt:180,ink:'primary'});
+    add('petals',{r:442,count:R.pick([40,48,56]),size:15,style:'thorns',ink:'ink'});
+    add('inscription',{r:392,size:R.int(22,27),...phrase(),dir:'in',ink:'primary',spin:R.chance(.5)?'-1':'0',period:per()});
+    const [cn,ck]=R.pick([[5,2],[7,2],[7,3],[9,4]]);
+    add('star',{r:362,n:cn,k:ck,rot:180,weight:2.5,ink:'primary'});
+    add('orbits',{r:362-30,count:cn,size:R.int(20,24),rot:180,set:set(),offset:R.int(0,20),track:false,ink:'ink'});
+    { const o=L[L.length-1].p, star=L[L.length-2].p; o.r=star.r=362-o.size-5; }
+    add('spokes',{r1:150,r2:206,count:R.pick([9,13]),rot:180,style:'dagger',ink:'gilt'});
+    add('circle',{r:150,weight:2,dash:'dash',ink:'ink'});
+    const heart=R.pick(['skull','dagger','hourglass','serpent']);
+    add('star',{shape:heart,r:heart==='serpent'?118:130,n:5,k:1,weight:2.2,fillMode:'paper',ink:'primary'});
+    if(heart==='serpent') add('core',{size:46,set:R.pick(A.core),index:R.int(0,20),frames:0,ink:'primary'});
+  } else if(P.id==='communion'){     // a ring of letters, candles, and two worlds that meet
+    add('circle',{r:472,weight:2.5,double:true,gap:8,ink:'primary'});
+    const letters=SETS[A.script].glyphs.length;
+    add('glyphs',{r:428,count:Math.min(26,letters),set:A.script,size:R.int(24,28),offset:0,ink:'ink',spin:spin(),period:per()});
+    add('petals',{r:372,count:R.pick([12,14,16]),size:20,style:'flames',ink:'gilt'});
+    add('circle',{r:346,weight:2,ink:'primary'});
+    add('star',{r:346,n:R.pick([6,12]),k:1,rot:R.pick([0,15]),weight:1.4,ink:'gilt'});
+    add('star',{shape:'vesica',r:300,n:5,k:1,rot:90,weight:2.5,ink:'primary'});
+    add('orbits',{r:236,count:2,size:R.int(38,46),rot:90,set:set(),offset:R.int(0,20),track:false,double:true,ink:'primary'});
+    add('spokes',{r1:92,r2:190,count:R.pick([12,16]),style:'dotted',ink:'gilt'});
+    if(R.chance(.5)) add('star',{shape:'hand',r:150,n:5,k:1,weight:2,fillMode:'paper',ink:'gilt'});
+    add('core',{size:R.int(52,62),set:R.pick(A.core),index:R.int(0,20),frames:2,ink:'primary'});
   } else {
     let r=470;
     add('circle',{r,weight:R.pick([2,2.5,3]),double:R.chance(.6),gap:R.int(6,12),ink:'primary'}); r-=14;
@@ -1052,7 +1120,7 @@ function palette(st, mode, bg){
     else pal[role]=custom?hexMix(custom,'#f4ecd6',.45):A.inks[role][1];
   }
   for(const k in FIXED_INKS) pal[k]=FIXED_INKS[k][mode==='light'?0:1];
-  pal.paper = bg==='transparent' ? 'none' : PAPER[mode];
+  pal.paper = bg==='transparent' ? 'none' : st.sheet||PAPER[mode];   // sheet: the colour of a folio's own paper
   pal.wash = pal.primary; pal.blood = mode==='light'?'#7a1410':'#a8261d';
   pal.mode = mode;
   return pal;
@@ -1264,18 +1332,18 @@ async function svgFonts(st){
   const by={};
   st.rings.filter(r=>r.visible).forEach(r=>RENDER[r.type](r.p).forEach(it=>{ if(it.k!=='t') return;
     it.font.split(',').map(n=>n.trim().replace(/"/g,'')).filter(n=>n in WEB_FONTS).forEach(n=>{ by[n]=by[n]||new Set(); Array.from(it.s.replace(/\uFE0E/g,'')).forEach(ch=>by[n].add(ch)); }); }));
-  const css=await Promise.all(Object.entries(by).map(async([name,chars])=>{
-    const url=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name)}${WEB_FONTS[name]}&text=${encodeURIComponent([...chars].sort().join(''))}`;
-    if(fontCSSCache.has(url)) return fontCSSCache.get(url);
-    const res=await fetch(url); if(!res.ok){ if(res.status===400) return ''; throw new Error('fonts'); }   // 400: none of these letters in that font
-    let text=(await res.text()).replace(/\/\*[^]*?\*\//g,'');
-    for(const [,src] of [...text.matchAll(/url\(([^)]+)\)/g)]){
-      const f=await fetch(src.replace(/["']/g,'')); if(!f.ok) throw new Error('fonts');
-      const b64=abToB64(await f.arrayBuffer()); text=text.replace(src,()=>`data:font/woff2;base64,${b64}`);
-    }
-    fontCSSCache.set(url,text); return text;
-  }));
-  return css.join('');
+  return (await Promise.all(Object.entries(by).map(([name,chars])=>fontInside(name+WEB_FONTS[name],[...chars].sort().join(''))))).join('');
+}
+async function fontInside(family,chars){
+  const url=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace('%3A',':').replace('%40','@')}&text=${encodeURIComponent(chars)}`;
+  if(fontCSSCache.has(url)) return fontCSSCache.get(url);
+  const res=await fetch(url); if(!res.ok){ if(res.status===400) return ''; throw new Error('fonts'); }   // 400: none of these letters in that font
+  let text=(await res.text()).replace(/\/\*[^]*?\*\//g,'');
+  for(const [,src] of [...text.matchAll(/url\(([^)]+)\)/g)]){
+    const f=await fetch(src.replace(/["']/g,'')); if(!f.ok) throw new Error('fonts');
+    const b64=abToB64(await f.arrayBuffer()); text=text.replace(src,()=>`data:font/woff2;base64,${b64}`);
+  }
+  fontCSSCache.set(url,text); return text;
 }
 function drawCanvas(st,size,{mode,bg,pad=1}){ // pad: 1.2 leaves a fifth more room round it
   const cv=document.createElement('canvas'); cv.width=size; cv.height=size;
@@ -1410,6 +1478,12 @@ const BOOKF={
   initial:'"UnifrakturMaguntia", "IM Fell English", serif'
 };
 const BINK={ink:'#2b2117',sub:'#5e4b30',head:'#6b5636',rubric:'#9a2b1d',gold:'#a98228',faint:'#8a7552'};
+/* How a page is written. A folio brings its own (L.look, admin_tools/folio-page.js), which can also have
+   ornament(c,x,y,W), initial(c,letter,x,y,box) and size (of the text, 1 = as here), ruled (the text keeps to the lines) */
+const BOOK_LOOK={
+  title:s=>`${s}px ${BOOKF.title}`, text:(s,r={})=>r.sc?`${s}px ${BOOKF.sc}`:r.it?`italic ${s}px ${BOOKF.book}`:`${s}px ${BOOKF.book}`,
+  head:'#241a10', ink:BINK.ink, sub:BINK.sub, rubric:BINK.rubric, run:BINK.head, faint:BINK.faint, meta:'#7a6544', line:'rgba(107,86,54,.45)', dots:'rgba(94,75,48,.6)'
+};
 /* The 12 colours of the binding (cover) and of the illuminated initial.
    cover: three stops of the leather; cap: the initial's ground (light, dark); letter: its colour.
    Ids match the bookColour enum of data/schema.js. */
@@ -1440,16 +1514,19 @@ async function ensureBookFonts(st){
   await ensureFonts(st);
 }
 function setLS(c,v){ try{ c.letterSpacing=v; }catch(e){} }
-function pageBackground(c,x0,side,seedStr){
+/* side: verso | recto (the fold and the outer corners) | sheet (a scroll: neither) */
+function pageBackground(c,x0,side,seedStr,{paper='#efe2c0',shade='150,110,50',corners=true,h=PG.h}={}){
   c.save();
-  c.fillStyle='#efe2c0'; c.fillRect(x0,0,PG.w,PG.h);
+  c.fillStyle=paper; c.fillRect(x0,0,PG.w,h);
   const R=makeRng(seedStr+side);
-  for(let i=0;i<5200;i++){ const x=x0+R.next()*PG.w, y=R.next()*PG.h; c.fillStyle=`rgba(${R.chance(.5)?'120,90,40':'255,250,235'},${.03+R.next()*.07})`; c.fillRect(x,y,1+R.next()*1.6,1+R.next()*1.6); }
+  for(let i=0;i<5200*h/PG.h;i++){ const x=x0+R.next()*PG.w, y=R.next()*h; c.fillStyle=`rgba(${R.chance(.5)?'120,90,40':'255,250,235'},${.03+R.next()*.07})`; c.fillRect(x,y,1+R.next()*1.6,1+R.next()*1.6); }
+  if(side==='sheet'){ c.restore(); return; }
   const vg=c.createRadialGradient(x0+PG.w/2,PG.h/2,PG.h*.42,x0+PG.w/2,PG.h/2,PG.h*.78);
-  vg.addColorStop(0,'rgba(150,110,50,0)'); vg.addColorStop(1,'rgba(150,110,50,.30)'); c.fillStyle=vg; c.fillRect(x0,0,PG.w,PG.h);
+  vg.addColorStop(0,`rgba(${shade},0)`); vg.addColorStop(1,`rgba(${shade},.30)`); c.fillStyle=vg; c.fillRect(x0,0,PG.w,PG.h);
   const gx=side==='verso'?x0+PG.w:x0; const gg=c.createLinearGradient(gx,0,side==='verso'?gx-130:gx+130,0);
   gg.addColorStop(0,'rgba(70,45,15,.40)'); gg.addColorStop(.35,'rgba(70,45,15,.10)'); gg.addColorStop(1,'rgba(70,45,15,0)');
   c.fillStyle=gg; c.fillRect(x0,0,PG.w,PG.h);
+  if(!corners){ c.restore(); return; }
   // corner ornaments on the outer edge
   const corner=new Path2D('M3 3h36M3 3v36M8 8h20M8 8v20M8 8l9 9M28 3c0 5 4 8 8 5M3 28c5 0 8 4 5 8');
   const outerX = side==='verso'? x0+14 : x0+PG.w-14;
@@ -1458,14 +1535,14 @@ function pageBackground(c,x0,side,seedStr){
     c.beginPath(); c.arc(17,17,2,0,Math.PI*2); c.fillStyle=BINK.gold; c.fill(); c.restore(); });
   c.restore();
 }
-function runHead(c,x0,left,right,leftItalic){
-  const y=PG.pad+18, xl=x0+PG.pad+8, xr=x0+PG.w-PG.pad-8;
+function runHead(c,x0,left,right,leftItalic,k=BOOK_LOOK,inset=0){ // inset: past the corners of a border
+  const y=PG.pad+18, xl=x0+PG.pad+8+inset, xr=x0+PG.w-PG.pad-8-inset;
   c.textBaseline='alphabetic';
-  c.fillStyle=BINK.head;
+  c.fillStyle=k.run;
   c.font=leftItalic?`italic 30px ${BOOKF.book}`:`25px ${BOOKF.sc}`; setLS(c,leftItalic?'0px':'2px'); c.textAlign='left'; c.fillText(left||'',xl,y);
   c.font=leftItalic?`25px ${BOOKF.sc}`:`italic 30px ${BOOKF.book}`; setLS(c,leftItalic?'2px':'0px'); c.textAlign='right'; c.fillText(right||'',xr,y);
   setLS(c,'0px');
-  c.strokeStyle='rgba(107,86,54,.45)'; c.lineWidth=1.5; c.beginPath(); c.moveTo(xl,y+14); c.lineTo(xr,y+14); c.stroke();
+  c.strokeStyle=k.line; c.lineWidth=1.5; c.beginPath(); c.moveTo(xl,y+14); c.lineTo(xr,y+14); c.stroke();
   return y+14;
 }
 /* word-wrap a list of runs; widthAt(lineIndex) gives the available width */
@@ -1497,44 +1574,60 @@ function drawLines(c,lay,x,y,lh,widthAt,indentAt,fontOf,colorOf,justify=true,see
 }
 function drawVerso(c,x0,L,seed){
   pageBackground(c,x0,'verso',seed);
-  const top=runHead(c,x0,L.folioV,L.chapter,true);
-  if(L.marginal){ c.save(); c.translate(x0+PG.pad+14+(L.wideMargin?150:0),PG.h/2); c.rotate(-Math.PI/2); c.font=`21px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle=BINK.faint; c.textAlign='center'; c.fillText(L.marginal,0,0); setLS(c,'0px'); c.restore(); }
-  const room=L.wideMargin?150:0;   // for the notes of a second hand
-  const left=x0+PG.pad+56+room, W=PG.w-PG.pad*2-56-8-room, bottom=PG.h-PG.pad-10;
+  writeVerso(c,x0,L,runHead(c,x0,L.folioV,L.chapter,true)+46);
+}
+/* The text of the left page, as large as it can be. low: how far down it may go */
+function writeVerso(c,x0,L,top,{h=PG.h,low=PG.h-PG.pad-10}={}){
+  const k=L.look||BOOK_LOOK, room=L.wideMargin?150:0;   // for the notes of a second hand
+  if(L.marginal){ c.save(); c.translate(x0+PG.pad+14+room,h/2); c.rotate(-Math.PI/2); c.font=`21px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle=k.faint; c.textAlign='center'; c.fillText(L.marginal,0,0); setLS(c,'0px'); c.restore(); }
+  const left=x0+PG.pad+56+room, W=PG.w-PG.pad*2-56-8-room;
   // try decreasing sizes until everything fits
-  for(let fs=31;fs>=16;fs-=1){
-    const r=layoutVerso(c,L,left,W,top+46,fs,false);
-    if(r<=bottom||fs===16){ layoutVerso(c,L,left,W,top+46,fs,true); break; }
+  for(let fs=Math.round(31*(k.size||1));fs>=16;fs-=1){
+    const r=layoutVerso(c,L,left,W,top,fs,false);
+    if(r<=low||fs===16){ L.over=r>low; layoutVerso(c,L,left,W,top,fs,true); break; }
   }
 }
+/* The illuminated initial of the grimoire: a gilt letter on a square of colour */
+function drawInitial(c,letter,bx,by,box,cc){
+  const g=c.createRadialGradient(bx+box*.35,by+box*.3,2,bx+box/2,by+box/2,box*.75); g.addColorStop(0,cc.cap[0]); g.addColorStop(1,cc.cap[1]);
+  c.fillStyle=g; c.fillRect(bx,by,box,box);
+  c.strokeStyle='#b8902f'; c.lineWidth=3; c.strokeRect(bx+1.5,by+1.5,box-3,box-3);
+  c.strokeStyle='rgba(230,196,108,.6)'; c.lineWidth=1; c.strokeRect(bx+6,by+6,box-12,box-12);
+  c.font=`${Math.round(box*.72)}px ${BOOKF.initial}`; c.fillStyle=cc.letter; c.textAlign='center';
+  const ib=inkBox(letter,BOOKF.initial), is=Math.round(box*.72);
+  c.textBaseline=ib?'alphabetic':'middle'; c.fillText(letter,bx+box/2+(ib?ib.dx*is:0),by+box/2+(ib?(ib.top+ib.bottom)/2*is:box*.04));
+  c.textAlign='left'; c.textBaseline='alphabetic';
+}
 function layoutVerso(c,L,left,W,y0,fs,draw){
-  let y=y0; c.textAlign='left'; c.textBaseline='alphabetic';
+  const k=L.look||BOOK_LOOK; let y=y0; c.textAlign='left'; c.textBaseline='alphabetic';
   const seen=(part,size)=>L.words?(w,x,by)=>{ if(w.t) L.words.push({part,t:w.t,x,y:by,w:w.w,s:size}); }:null;
   // title
   const tfs=Math.round(fs*2.1), tlh=tfs*1.08;
   if(L.titleLa){
-    const tl=layoutRuns(c,[{t:L.titleLa}],()=>W,()=>`${tfs}px ${BOOKF.title}`);
+    const tl=layoutRuns(c,[{t:L.titleLa}],()=>W,()=>k.title(tfs));
     y+=tfs*.85;
-    if(draw) drawLines(c,tl,left,y,tlh,()=>W,()=>0,()=>`${tfs}px ${BOOKF.title}`,()=>'#241a10',false,seen('title',tfs));
+    if(draw) drawLines(c,tl,left,y,tlh,()=>W,()=>0,()=>k.title(tfs),()=>k.head,false,seen('title',tfs));
     y+=(tl.lines.length-1)*tlh;
   }
   // gloss
   if(L.titleEn){
     const gfs=Math.round(fs*1.05);
-    const gl=layoutRuns(c,[{t:L.titleEn}],()=>W,()=>`italic ${gfs}px ${BOOKF.book}`);
-    y+=fs*1.25; if(draw) drawLines(c,gl,left,y,gfs*1.2,()=>W,()=>0,()=>`italic ${gfs}px ${BOOKF.book}`,()=>BINK.sub,false,seen('subtitle',gfs));
+    const gl=layoutRuns(c,[{t:L.titleEn}],()=>W,()=>k.text(gfs,{it:true}));
+    y+=fs*1.25; if(draw) drawLines(c,gl,left,y,gfs*1.2,()=>W,()=>0,()=>k.text(gfs,{it:true}),()=>k.sub,false,seen('subtitle',gfs));
     y+=(gl.lines.length-1)*gfs*1.2;
   }
   // fleuron
   y+=fs*.95;
-  if(draw){ c.save(); c.translate(left,y); c.scale(1.9,1.9); c.strokeStyle=BINK.gold; c.fillStyle=BINK.gold; c.lineWidth=.8;
+  if(draw&&k.ornament) k.ornament(c,left,y,W);
+  else if(draw){ c.save(); c.translate(left,y); c.scale(1.9,1.9); c.strokeStyle=BINK.gold; c.fillStyle=BINK.gold; c.lineWidth=.8;
     c.beginPath(); c.moveTo(2,7); c.lineTo(46,7); c.moveTo(74,7); c.lineTo(118,7); c.stroke();
     c.beginPath(); c.moveTo(60,1); c.lineTo(66,7); c.lineTo(60,13); c.lineTo(54,7); c.closePath(); c.fill();
     c.beginPath(); c.arc(49,7,1.6,0,7); c.fill(); c.beginPath(); c.arc(71,7,1.6,0,7); c.fill(); c.restore(); }
   y+=fs*2.1;
+  L.lines={y,step:fs*1.5,fs};   // where the text stands: the ruled lines of its paper go there
   // body: paragraphs, the first one with an illuminated initial
   const lh=fs*1.5, box=lh*2.85, indentN=3;
-  const fontOf=r=>r&&r.sc?`${fs}px ${BOOKF.sc}`:r&&r.it?`italic ${fs}px ${BOOKF.book}`:`${fs}px ${BOOKF.book}`;
+  const fontOf=r=>k.text(fs,r), onLine=v=>k.ruled?L.lines.y+Math.ceil((v-L.lines.y)/lh-.01)*lh:v;
   L.paras.forEach((runs,pi)=>{
     if(!runs.length) return;
     const cap=pi===0&&L.dropCap&&L.initial;
@@ -1544,46 +1637,39 @@ function layoutVerso(c,L,left,W,y0,fs,draw){
     if(draw){
       if(cap){
         const bx=left, by=y-fs*.8+2;
-        const cc=L.capColour||BOOK_COLOURS[0];
-        const g=c.createRadialGradient(bx+box*.35,by+box*.3,2,bx+box/2,by+box/2,box*.75); g.addColorStop(0,cc.cap[0]); g.addColorStop(1,cc.cap[1]);
-        c.fillStyle=g; c.fillRect(bx,by,box,box);
-        c.strokeStyle='#b8902f'; c.lineWidth=3; c.strokeRect(bx+1.5,by+1.5,box-3,box-3);
-        c.strokeStyle='rgba(230,196,108,.6)'; c.lineWidth=1; c.strokeRect(bx+6,by+6,box-12,box-12);
-        c.font=`${Math.round(box*.72)}px ${BOOKF.initial}`; c.fillStyle=cc.letter; c.textAlign='center';
-        const ib=inkBox(L.initial,BOOKF.initial), is=Math.round(box*.72);
-        c.textBaseline=ib?'alphabetic':'middle'; c.fillText(L.initial,bx+box/2+(ib?ib.dx*is:0),by+box/2+(ib?(ib.top+ib.bottom)/2*is:box*.04));
-        c.textAlign='left'; c.textBaseline='alphabetic';
+        if(!(k.initial&&k.initial(c,L.initial,bx,by,box))) drawInitial(c,L.initial,bx,by,box,L.capColour||BOOK_COLOURS[0]);
       }
       let first=cap&&L.words; // the initial belongs to the first word
-      drawLines(c,bl,left,y,lh,widthAt,indentAt,fontOf,()=>BINK.ink,true,L.words?(w,x,by)=>{ seen('body',fs)(first?{...w,t:L.initial+w.t}:w,x,by); first=false; }:null);
+      drawLines(c,bl,left,y,lh,widthAt,indentAt,fontOf,()=>k.ink,true,L.words?(w,x,by)=>{ seen('body',fs)(first?{...w,t:L.initial+w.t}:w,x,by); first=false; }:null);
     }
-    y+=(cap?Math.max(bl.lines.length*lh, box+fs*.4):bl.lines.length*lh)+fs*.25;
+    y+=(cap?Math.max(bl.lines.length*lh, box+fs*.4):bl.lines.length*lh)+(k.ruled?0:fs*.25);
+    y=onLine(y);
   });
-  y+=fs*1.1-lh;
+  y+=(k.ruled?lh:fs*1.1)-lh;
   // rubric
   if(L.rubricLabel||L.rubricText){
     const rRuns=[...(L.rubricLabel?[{t:L.rubricLabel,sc:true}]:[]),...(L.rubricText?[{t:(L.rubricLabel?' ':'')+L.rubricText}]:[])];
-    const rFont=r=>r&&r.sc?`${fs}px ${BOOKF.sc}`:`italic ${fs}px ${BOOKF.book}`;
+    const rFont=r=>k.text(fs,r&&r.sc?r:{it:true}), rh=k.ruled?lh:lh*.97;
     y+=lh;
     const rl=layoutRuns(c,rRuns,()=>W,rFont);
-    if(draw) drawLines(c,rl,left,y,lh*.97,()=>W,()=>0,rFont,()=>BINK.rubric,false,seen('rubric',fs));
-    y+=(rl.lines.length-1)*lh*.97 + fs*.8;
+    if(draw) drawLines(c,rl,left,y,rh,()=>W,()=>0,rFont,()=>k.rubric,false,seen('rubric',fs));
+    y+=(rl.lines.length-1)*rh + (k.ruled?L.props.length&&lh:fs*.8);
   }
   // properties with dotted leaders
-  const pfs=Math.round(fs*.95), plh=pfs*1.5;
+  const pfs=Math.round(fs*.95), plh=k.ruled?lh:pfs*1.5;
   if(L.props.length) y+=plh;
-  L.props.forEach(([k,v])=>{
-    c.font=`${pfs}px ${BOOKF.sc}`; const kw=c.measureText(k).width;
-    const vl=layoutRuns(c,[{t:v||' '}],()=>W-kw-60,()=>`${pfs}px ${BOOKF.book}`);
+  L.props.forEach(([label,v])=>{
+    c.font=k.text(pfs,{sc:true}); const kw=c.measureText(label).width;
+    const vl=layoutRuns(c,[{t:v||' '}],()=>W-kw-60,()=>k.text(pfs));
     if(draw){
-      c.fillStyle=BINK.sub; c.font=`${pfs}px ${BOOKF.sc}`; c.textAlign='left'; c.fillText(k,left,y);
-      if(L.words){ seen('table',pfs)({t:k,w:kw},left,y);
-        c.font=`${pfs}px ${BOOKF.book}`; vl.lines.forEach((ln,i)=>{ const t=ln.map(w=>w.t).join(' '), x0=left+W-c.measureText(t).width; let done=''; ln.forEach(w=>{ seen('table',pfs)(w,x0+c.measureText(done).width,y+i*plh); done+=w.t+' '; }); }); }
-      c.font=`${pfs}px ${BOOKF.book}`; c.fillStyle=BINK.ink; c.textAlign='right';
+      c.fillStyle=k.sub; c.font=k.text(pfs,{sc:true}); c.textAlign='left'; c.fillText(label,left,y);
+      if(L.words){ seen('table',pfs)({t:label,w:kw},left,y);
+        c.font=k.text(pfs); vl.lines.forEach((ln,i)=>{ const t=ln.map(w=>w.t).join(' '), x0=left+W-c.measureText(t).width; let done=''; ln.forEach(w=>{ seen('table',pfs)(w,x0+c.measureText(done).width,y+i*plh); done+=w.t+' '; }); }); }
+      c.font=k.text(pfs); c.fillStyle=k.ink; c.textAlign='right';
       vl.lines.forEach((ln,i)=>c.fillText(ln.map(w=>w.t).join(' '),left+W,y+i*plh));
       c.textAlign='left';
-      const firstW=vl.lines.length?(c.font=`${pfs}px ${BOOKF.book}`, c.measureText(vl.lines[0].map(w=>w.t).join(' ')).width):0;
-      c.strokeStyle='rgba(94,75,48,.6)'; c.lineWidth=1.6; c.setLineDash([1.5,5]); c.lineCap='round';
+      const firstW=vl.lines.length?(c.font=k.text(pfs), c.measureText(vl.lines[0].map(w=>w.t).join(' ')).width):0;
+      c.strokeStyle=k.dots; c.lineWidth=1.6; c.setLineDash([1.5,5]); c.lineCap='round';
       c.beginPath(); c.moveTo(left+kw+10,y-4); c.lineTo(left+W-firstW-10,y-4); c.stroke(); c.setLineDash([]);
     }
     y+=Math.max(1,vl.lines.length)*plh;
@@ -1598,34 +1684,36 @@ async function drawRecto(c,x0,L,st,withPlate=true){
   const size=PLATE.size, py=PLATE.y;
   if(withPlate){ const sc=c.getTransform().a; const res=Math.min(4096,Math.max(256,Math.round(size*sc*1.05)));
     c.drawImage(drawCanvas(st,res,{mode:'light',bg:'none'}),x0+PLATE.x,py,size,size); }
-  c.textAlign='center'; c.textBaseline='alphabetic';
-  if(L.capTitle){ c.font=`50px ${BOOKF.title}`; c.fillStyle='#241a10'; c.fillText(L.capTitle,x0+PG.w/2,py+size+82,size); }
-  if(L.capMeta){ c.font=`23px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle='#7a6544'; c.fillText(L.capMeta,x0+PG.w/2,py+size+124,size); setLS(c,'0px'); }
+  drawCaption(c,x0+PG.w/2,py+size,L);
 }
-/* which: 'spread' | 'verso' | 'recto'; cover adds the green leather binding; text: the DM's own words (see applyText) */
-async function renderBook(st,scale,{which='spread',cover=false,text=null}={}){
+function drawCaption(c,x,y,L,size=PLATE.size){
+  const k=L.look||BOOK_LOOK; c.textAlign='center'; c.textBaseline='alphabetic';
+  if(L.capTitle){ c.font=k.title(50); c.fillStyle=k.head; c.fillText(L.capTitle,x,y+82,size); }
+  if(L.capMeta){ c.font=`23px ${BOOKF.sc}`; setLS(c,'3px'); c.fillStyle=k.meta; c.fillText(L.capMeta,x,y+124,size); setLS(c,'0px'); }
+}
+/* The leather binding round the pages, and the edges of the leaves beneath */
+function drawCover(c,W,H,bk,border=70){
+  const cv0=bk.cover.cover, tool=bk.cover.light?'110,80,30':'214,177,90';
+  const g=c.createLinearGradient(0,0,W,H); g.addColorStop(0,cv0[0]); g.addColorStop(.55,cv0[1]); g.addColorStop(1,cv0[2]);
+  c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.strokeStyle=`rgba(${tool},.6)`; c.lineWidth=2; c.strokeRect(18,18,W-36,H-36);
+  c.strokeStyle=`rgba(${tool},.35)`; c.lineWidth=1.5; c.strokeRect(28,28,W-56,H-56);
+  for(let i=4;i>=1;i--){ c.fillStyle=i%2?'#cdb57f':'#bfa56c'; c.fillRect(border-1,border+i*3,W-border*2+2,PG.h); }
+}
+/* which: 'spread' | 'verso' | 'recto'; cover adds the leather binding. text: the DM's own words (see applyText):
+   a folio, which can be a scroll too, is painted by admin_tools/folio-page.js. ground: a colour behind it */
+async function renderBook(st,scale,{which='spread',cover=false,text=null,ground=''}={}){
+  const folio=text&&root.Athenaeum.sigil.folio; if(folio) return folio.render(st,scale,{which,cover,text,ground});
   await ensureBookFonts(st);
-  const L=loreOf(st,text);
-  const bk=bookColours(st,text); L.capColour=bk.initial;
-  const over=text&&root.Athenaeum.sigil.drawOver; if(over){ L.words=[]; L.wideMargin=text.wideMargin; await over.ready(text); }   // a folio's notes and damage (admin_tools/folio-marks.js)
-  const pages=which==='spread'?2:1; const border=cover?70:0;
+  const L=loreOf(st,text), bk=bookColours(st,text); L.capColour=bk.initial;
+  const pages=which==='spread'?2:1, border=cover?70:0;
   const W=(PG.w*pages+border*2), H=PG.h+border*2+(cover?16:0);
   const cv=document.createElement('canvas'); cv.width=Math.round(W*scale); cv.height=Math.round(H*scale);
   const c=cv.getContext('2d'); c.scale(scale,scale);
-  if(cover){
-    const cv0=bk.cover.cover, tool=bk.cover.light?'110,80,30':'214,177,90';
-    const g=c.createLinearGradient(0,0,W,H); g.addColorStop(0,cv0[0]); g.addColorStop(.55,cv0[1]); g.addColorStop(1,cv0[2]);
-    c.fillStyle=g; c.fillRect(0,0,W,H);
-    c.strokeStyle=`rgba(${tool},.6)`; c.lineWidth=2; c.strokeRect(18,18,W-36,H-36);
-    c.strokeStyle=`rgba(${tool},.35)`; c.lineWidth=1.5; c.strokeRect(28,28,W-56,H-56);
-    // page block edges beneath the paper
-    for(let i=4;i>=1;i--){ c.fillStyle=i%2?'#cdb57f':'#bfa56c'; c.fillRect(border-1,border+i*3,PG.w*pages+2,PG.h); }
-  }
-  c.save(); c.translate(border,border);
+  if(cover) drawCover(c,W,H,bk,border);
+  c.translate(border,border);
   if(which!=='recto') drawVerso(c,0,L,(st.full||st).seed);
   if(which!=='verso') await drawRecto(c,which==='spread'?PG.w:0,L,st);
-  if(over){ if(which==='recto') c.translate(-PG.w,0); over(c,text,L.words,(st.full||st).seed); }
-  c.restore();
   return cv;
 }
 let jsPDFPromise=null;
@@ -1634,19 +1722,21 @@ function loadJsPDF(){
   if(!jsPDFPromise) jsPDFPromise=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('jsPDF missing')); s.onerror=()=>{ jsPDFPromise=null; rej(new Error('load failed')); }; document.head.appendChild(s); });
   return jsPDFPromise;
 }
-/* layout: 'spread' (one A3 landscape sheet) | 'pages' (two A4 pages). Resolves to a PDF Blob. */
+/* layout: 'spread' (one sheet: A3 landscape for a book, as long as it takes for a scroll) | 'pages' (two A4 pages). Resolves to a PDF Blob. */
 async function bookPDF(st,{layout='spread',text=null}={}){
-  const {jsPDF}=await loadJsPDF(); const scale=1.65; // ≈ 200 dpi on A4
+  const {jsPDF}=await loadJsPDF(), scale=1.65; // ≈ 200 dpi on A4
+  const paint=which=>renderBook(st,scale,{which,text,ground:'#ffffff'}), put=(pdf,cv,x,y,w,h)=>pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',x,y,w,h);
   let pdf;
   if(layout==='spread'){
-    const cv=await renderBook(st,scale,{which:'spread',text});
-    pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a3',compress:true});
-    pdf.addImage(cv.toDataURL('image/jpeg',.9),'JPEG',0,0,420,297);
+    const cv=await paint('spread'), w=cv.width/scale*.21, h=cv.height/scale*.21, a3=Math.abs(h-297)<1;
+    pdf=new jsPDF({orientation:w>h?'landscape':'portrait',unit:'mm',format:a3?'a3':[w,h],compress:true});
+    put(pdf,cv,0,0,w,a3?297:h);
   } else {
     pdf=new jsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-    const v=await renderBook(st,scale,{which:'verso',text}); pdf.addImage(v.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
-    pdf.addPage('a4','portrait');
-    const r=await renderBook(st,scale,{which:'recto',text}); pdf.addImage(r.toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+    for(const which of ['verso','recto']){   // a long sheet is made to fit its page
+      if(which==='recto') pdf.addPage('a4','portrait');
+      const cv=await paint(which), k=Math.min(210/cv.width,297.1/cv.height), w=cv.width*k, h=cv.height*k; put(pdf,cv,(210-w)/2,0,w,h);
+    }
   }
   const L=loreOf(st,text);
   pdf.setProperties({title:L.titleLa||L.capTitle||'Folio',subject:L.titleEn||'',creator:'Sigil Grimoire'});
@@ -1720,7 +1810,7 @@ function analyseCircle(st){
     isStar: !!mainStar && (mainStar.p.shape||'star')==='star'
   };
 }
-const an=w=>/^[aeiou]/i.test(w)?'an':'a';
+const an=w=>/^([aeiou]|hour)/i.test(w)?'an':'a';
 const numWord=n=>{ const u=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
   const t=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
   return n<20?u[n]:n<100?t[Math.floor(n/10)]+(n%10?'-'+u[n%10]:''):String(n); };
@@ -1750,6 +1840,11 @@ const SCHOOL_AUTO={
   warding:{_:['Abjuration'],heraldic:['Abjuration','Enchantment'],runic:['Abjuration']},
   passage:{_:['Conjuration'],amethyst:['Conjuration','Void'],celestial:['Conjuration','Divination']},
   transmutation:{_:['Transmutation'],infernal:['Transmutation','Blood']},
+  binding:{_:['Abjuration','Enchantment'],infernal:['Blood','Abjuration'],amethyst:['Void','Abjuration']},
+  scrying:{_:['Divination']},
+  healing:{_:['Abjuration','Evocation'],druidic:['Transmutation','Abjuration'],infernal:['Blood']},
+  cursing:{_:['Necromancy','Enchantment'],infernal:['Blood','Necromancy'],amethyst:['Void','Illusion']},
+  communion:{_:['Divination','Necromancy'],inkwork:['Necromancy'],infernal:['Necromancy','Conjuration']},
   wild:{_:['Chaos','Void','Evocation','Divination','Illusion','Enchantment'],celestial:['Divination','Evocation'],amethyst:['Divination','Illusion','Void'],infernal:['Blood','Chaos','Necromancy'],inkwork:['Necromancy','Illusion']}
 };
 function schoolOf(st){
@@ -1770,6 +1865,21 @@ const F_PURPOSE={
   transmutation:{book:'Of Changing Things', heads:['Crucible','Array','Alembic','Matrix'], noun:'transmutation array', verb:'unmakes and remakes', object:'whatever is set upon it',
     rubric:'What this circle has changed, it cannot change back.',
     risk:'An unbalanced array turns lead to ash, not gold.', duration:['Instantaneous','Permanent','1 hour'], time:['1 hour','8 hours','10 minutes']},
+  binding:{book:'Of Chains and Prisons', heads:['Shackle','Chain','Lock','Fetter'], noun:'binding circle', verb:'holds fast', object:'whatever is brought inside it',
+    rubric:'Name the condition of release aloud, or there will be none.',
+    risk:'Each time the prisoner speaks, one link rusts.', duration:['Until dispelled','30 days','A year and a day'], time:['1 minute','1 hour','8 hours']},
+  scrying:{book:'Of Mirrors and Far Sight', heads:['Eye','Mirror','Lens','Vigil'], noun:'scrying circle', verb:'looks upon', object:'a place or a creature, however far',
+    rubric:'Fill the centre with still water, and do not touch its surface.',
+    risk:'Whoever is watched may feel it, and turn round.', duration:['Concentration, up to 10 minutes','1 hour','Concentration, up to 1 minute'], time:['10 minutes','1 minute','1 hour']},
+  healing:{book:'Of Mending', heads:['Balm','Mending','Wellspring','Mercy'], noun:'circle of mending', verb:'draws out', object:'poison, fever and pain',
+    rubric:'Whoever lies inside must want to be healed.',
+    risk:'The wound closes, but the scar moves to the caster.', duration:['Instantaneous','8 hours','1 hour'], time:['10 minutes','1 action','1 hour']},
+  cursing:{book:'Of Curses and Hexes', heads:['Curse','Hex','Blight','Malison'], noun:'cursed circle', verb:'fastens', object:'ill luck to a single name',
+    rubric:'Write the name of the accursed backwards, once, and burn the pen.',
+    risk:'If the name is wrong, the curse chooses for itself.', duration:['Until dispelled','Seven days','Until the next new moon'], time:['1 hour','1 action','8 hours']},
+  communion:{book:'Of Voices Beyond', heads:['Voice','Séance','Whisper','Parley'], noun:'circle of communion', verb:'opens', object:'a road for one voice, and no more',
+    rubric:'Three questions may be asked. The fourth is asked of you.',
+    risk:'Something else may answer first.', duration:['1 minute','10 minutes','Until the candles burn out'], time:['1 minute','10 minutes','1 hour']},
   wild:{book:'Of Wild Sigils', heads:['Sigil','Mark','Rune','Glyph'], noun:'sigil', verb:'gathers', object:'raw magic and the will of its maker',
     rubric:'No two scribes have ever drawn this sigil the same way twice.',
     risk:'Unknown. The last scribe did not write it down.', duration:['Concentration, up to 1 hour','1 minute','Until dispelled'], time:['1 action','1 minute','10 minutes']}
@@ -1893,7 +2003,7 @@ function buildLore(st){
   const runs=[]; const T=t=>runs.push({t}); const SC=t=>runs.push({t,sc:true});
   T(`This ${P.noun} is drawn in ${A.material} upon ${surface}.`);
   if(starDesc) T(` Its ${starDesc} ${P.verb} ${P.object}.`);
-  if(figs.length) T(` Within it lies ${/^[aeiou]/i.test(figureName(figs[0].p))?'an':'a'} ${figureName(figs[0].p)}.`);
+  if(figs.length) T(` Within it lies ${an(figureName(figs[0].p))} ${figureName(figs[0].p)}.`);
   if(insc.length){
     const i0=insc[0].p; const gl=MOTTO[String(i0.text).toUpperCase().trim()]; const S=SETS[i0.script];
     if(lost.words(i0)) T(` The ${insc.length>1?'outer ':''}band bears words in ${S.lore||S.label}, but some of their letters are gone.`);
@@ -1953,7 +2063,7 @@ function applyText(L,t){
   if(val(t.title)!==null&&val(t.caption)===null) out.capTitle=out.titleLa;
   if(val(t.rubric)===''&&val(t.rubricLabel)===null) out.rubricLabel='';
   const body=val(t.body); if(body!==null) out.fullParas=parseParas(body);
-  if(t.noInitial) out.dropCap=false;
+  if(t.pageCaps==='none') out.dropCap=false;
   if(t.hideTable) out.props=[];
   else if(Array.isArray(t.table)&&t.table.some(r=>r&&(r.label||r.value))) out.props=t.table.filter(r=>r&&(r.label||r.value)).map(r=>[String(r.label||''),String(r.value||'')]);
   return finishLore(out);
@@ -1988,11 +2098,18 @@ function cleanOwn(o,depth){
   return rings.length?{rings,weight:Math.min(5,Math.max(.1,+o.weight||1)),inks:Object.fromEntries(Object.entries(o.inks||{}).filter(([k,v])=>['primary','gilt','ink'].includes(k)&&isHex(v)))}:null;
 }
 function cleanRing(r,depth=0){ const p=cleanParams(r.type,r.p,depth); if(r.type==='symbol'&&!p.hide){ p.hide=true; p.back='none'; } return p; }
+/* What a player changed in the book: shape 'scroll'; caps, the first letter ('uncial', 'plain' or 'none'), or letter, a style of scripts/initials.js */
+function bookShape({shape,caps,letter}){
+  const out={}; if(shape==='scroll') out.shape=shape;
+  if(['uncial','plain','none'].includes(caps)) out.caps=caps;
+  else if(letter&&typeof letter==='object'){ const kept=Object.entries(letter).slice(0,150).filter(([k,v])=>/^\w{1,30}$/.test(k)&&(Number.isFinite(v)||typeof v==='boolean'||(typeof v==='string'&&/^[#\w-]{0,60}$/.test(v)))); if(kept.length) out.letter=Object.fromEntries(kept); }
+  return out;
+}
 function normalise(o){
   o.seed=o.seed.slice(0,60); o.rings=o.rings.slice(0,200);
   o.arch=archById(o.arch).id; o.inkArch=archById(o.inkArch||o.arch).id; o.purpose=purposeById(o.purpose).id;
   o.inkOverride=Object.fromEntries(Object.entries(o.inkOverride||{}).filter(([k,v])=>['primary','gilt','ink'].includes(k)&&isHex(v))); o.weight=+o.weight||1; o.wash=o.wash!==false;
-  o.book={cover:bookColour((o.book||{}).cover).id, initial:bookColour((o.book||{}).initial).id};
+  o.book={cover:bookColour((o.book||{}).cover).id, initial:bookColour((o.book||{}).initial).id, ...bookShape(o.book||{})};
   o.flavour=o.flavour==='fantasy'?'fantasy':'historical'; o.school=SCHOOLS.includes(o.school)?o.school:'';
   o.rings.forEach(r=>{ if(!/^[\w-]{1,40}$/.test(r.id)) r.id=uid(); r.p=cleanRing(r); r.visible=r.visible!==false; r.locked=!!r.locked; });
   return o;
@@ -2033,6 +2150,6 @@ function playersCopy(st,gaps){
 root.Athenaeum = root.Athenaeum || {};
 root.Athenaeum.sigil = {
   innerOf, allRings, BLANKS, signsOf, signSpots, playersCopy, traceTime, STATES, stateCanvas, PLATE, halfWidth,
-  hashStr, makeRng, SEED_WORDS, randomSeed, FONTS, g, AZ, SETS_RAW, SETS, alphabets, symbolSets, glyphChar, glyphName, TRANS, translitWord, translitSeq, MOTTO, MOTTOES, mottoOf, mottoGroups, setMotto, ARCH, archById, PURPOSES, purposeById, INK_OPTS, FIXED_INKS, F, fInk, fColor, fW, setOpts, allSetOpts, SHAPES_LIST, SHAPE_COUNT_LABEL, FILL_OPTS, PETAL_OPTS, PETAL_PLURAL, TYPES, PAPERED, BACKS, COMMON_FIELDS, TYPE_ORDER, mk, NUMW, starName, figureName, generate, rerollRing, rad, polar, f2, circlePath, gcd, FIGURES, RENDER, hexMix, PAPER, palette, ringPal, esc, DASH, FONT_CSS_URL, usedUserFonts, itemSVG, OFF_CENTRE, spotsOf, angleOf, sceneSVG, svgFonts, ensureFonts, drawCanvas, USER_FONTS, fontFamilyOf, abToB64, b64ToAb, registerFont, saveUserFonts, loadUserFonts, FONT_MIME, PG, BOOKF, BINK, ensureBookFonts, setLS, pageBackground, runHead, layoutRuns, drawLines, drawVerso, layoutVerso, drawRecto, renderBook, loadJsPDF, bookPDF, canvasBlob, bookPNG, platePNG, HEADS, GENS, SURFACES, RITES, ZOD_GEN, HOURS, roman, cap, parseInline, parseParas, splitInitial, parasHTML, buildLore, finishLore, TEXT_KEYS, applyText, uid, validState, normalise, BOOK_COLOURS, bookColour, bookColours, FLAVOURS, SCHOOLS, schoolOf, buildLoreFantasy, loreOf, analyseCircle
+  hashStr, makeRng, SEED_WORDS, randomSeed, FONTS, g, AZ, SETS_RAW, SETS, alphabets, symbolSets, glyphChar, glyphName, TRANS, translitWord, translitSeq, MOTTO, MOTTOES, mottoOf, mottoGroups, setMotto, ARCH, archById, PURPOSES, purposeById, INK_OPTS, FIXED_INKS, F, fInk, fColor, fW, setOpts, allSetOpts, SHAPES_LIST, SHAPE_COUNT_LABEL, FILL_OPTS, PETAL_OPTS, PETAL_PLURAL, TYPES, PAPERED, BACKS, COMMON_FIELDS, TYPE_ORDER, mk, NUMW, starName, figureName, generate, rerollRing, rad, polar, f2, circlePath, gcd, FIGURES, RENDER, hexMix, PAPER, palette, ringPal, esc, DASH, FONT_CSS_URL, usedUserFonts, itemSVG, OFF_CENTRE, spotsOf, angleOf, sceneSVG, svgFonts, ensureFonts, drawCanvas, USER_FONTS, fontFamilyOf, abToB64, b64ToAb, registerFont, saveUserFonts, loadUserFonts, FONT_MIME, PG, BOOKF, BINK, ensureBookFonts, setLS, pageBackground, runHead, layoutRuns, drawLines, drawVerso, layoutVerso, drawRecto, renderBook, BOOK_LOOK, writeVerso, drawCaption, drawCover, drawInitial, fontInside, loadJsPDF, bookPDF, canvasBlob, bookPNG, platePNG, HEADS, GENS, SURFACES, RITES, ZOD_GEN, HOURS, roman, cap, parseInline, parseParas, splitInitial, parasHTML, buildLore, finishLore, TEXT_KEYS, applyText, uid, validState, normalise, BOOK_COLOURS, bookColour, bookColours, FLAVOURS, SCHOOLS, schoolOf, buildLoreFantasy, loreOf, analyseCircle
 };
 })(window);

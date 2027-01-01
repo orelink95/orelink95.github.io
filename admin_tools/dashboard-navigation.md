@@ -198,3 +198,26 @@ Replaces “One accent” of the restyle. Colour only where it says something; w
 - A ticked lead is changed in the session where it came up, so that session is marked unsaved too.
 - **Campaign › Quests.** A quest also has a kind (main, side), how and in which session it ended, and the people and places tied to it.
 - These fields are in `admin_tools/lead-fields.js`.
+
+# Folios as books or scrolls — 31 Dec 2026
+
+- **Look**, a new tab of a folio: its shape (open book, scroll, long scroll), paper, condition, writing, drop caps, illuminated initials (Initialis), border and ornament. They are the fields and the drawings of the Library's books. A folio you leave alone looks as before.
+- **Six tabs**: Text, Look, Circle (Rings; Style and inks), Marks (was Page), Puzzle, Export. **Whole / Text / Circle** replaces Both / Left / Right.
+- **Marks** adds library stamps, chalk and gold ink. Notes and damage follow the folio when its shape changes; a hole in a scroll goes right through.
+- **Too long**: a text that no longer fits its page is announced in Text. A scroll grows with it.
+- **Share** (was Handout): a handout, or **a copy in the Library**, as a book or a scroll players can read. It never holds the seed, the hidden rings, the missing signs or your DM note. Doing it again updates it.
+- **Save** no longer opens the review window when only folios changed: they are never published, and a dated backup is kept. The bar keeps its place.
+- **Scrolls of the Library** have the Pages card too: writing, size, lines, drop caps, ornament.
+- Files: `admin_tools/folio-page.js` (shapes, paper, layout), `admin_tools/book-fields.js` and `.css` (pickers).
+
+# Books in the whole window, a divider, more sigils — 31 Dec 2026
+
+- **A tome takes the whole window**, like a folio: the cover or the open book on the left, six tabs on the right (Details, Cover, Front matter, Pages, Text, Pictures), most of them cut in two to four parts. **Cover / Inside** picks what is on show; it also follows the tab. **← Tomes** goes back to the list, which now shows every cover.
+- **Click in the book**: on its text, the cursor goes to that word; on the title page, the border or a stamp, the tab that sets it opens. The other way round, the book turns to the page the cursor is in.
+- **Text**: go to a chapter, buttons for the marks, **Picture** and **Circle** menus. **Put it in the text** now asks you to click the paragraph it goes before.
+- **Divider**: drag the bar between the visuals and the settings (arrow keys work too, a double click brings the usual width back). Folios and books share the width, kept in this browser.
+- **Saved** is written in the Save button; nothing appears over the folio or the book any more.
+- Long books are redrawn much faster.
+- **Sigil Maker, players**: under the book, **Shape** (book or scroll) and **Drop cap** (the grimoire's own, uncial, plain, none, or a letter of Initialis). Both go into the exports, the recipe and the link.
+- **Five more purposes**: Binding, Scrying, Healing, Cursing, Communion. The circles of the first five have not changed.
+- Files: `admin_tools/book-studio.js` and `.css`, `admin_tools/divider.js` and `.css`.

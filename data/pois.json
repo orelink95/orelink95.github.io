@@ -490,6 +490,7 @@
     "parent": "the_docks",
     "body": "This squat, two-story structure is a masterpiece of neglect: its timbers are bowed and blackened by brine, the plaster is peeling in long, desaturated strips, and the windows are so encrusted with salt grime they appear opaque.\n\nA single, salt-stained lantern flickers weakly above the main entrance, casting long, nervous shadows across the uneven, muddy cobblestones. The inn’s sign, creaking precariously on rusted hinges, depicts a cracked ceramic flagon, its once-bright colors faded to murky greys and browns. Below it, the words “ALE & LODGING” are barely legible.\n\nThere are no inviting smells here, only the sharp tang of low-tide mud, old fish, and stale smoke. Figures bundled in heavy, oil-stained cloaks loiter in the deepest shadows near the door, their faces obscured, eyeing any newcomer with quiet suspicion. The air is thick with the low, muffled murmur of hushed conversations and the rhythmic, hollow slap of water against the rotting pilings of the docks nearby. If The Gilded Goldfinch is a warm embrace, The Rusty Anchor is a cold, indifferent stare.",
     "image": "images/pois/rusty-anchor-inn.jpg",
+    "imageFocus": "48% 31%",
     "map": {
       "x": 611,
       "y": 638,
@@ -604,6 +605,7 @@
     "summary": "Filled to the brim with books and reports, the room feels cold, yet soothing.",
     "body": "Caeraotrom maintains a council of eight Great Readers, senior Avowed who oversee day-to-day operations. These erudite scholars and gifted spellcasters are chosen from the ranks of Master Readers. Each is acknowledged as Caeraotrom's foremost expert on a particular area of study. Many of them use the Master Sage stat block presented earlier in this section.\n\nAs of now, the Great Readers are:\n\n- A'lai Aivenmore, an elf master sage and worshiper of Oghma. Primary expertise: divinity (the gods and the nature of the divine).\n- Alkrist, a bronze dragonborn master sage. Primary expertise: politics, military strategy, and significant battles of Maltona.\n- Derrek Yashenti, a human master sage and poet. Primary expertise: music, poetry, and literature.\n- Fheminor Scrivenbark, a lightfoot halfling master sage. Primary expertise: history, folklore, and the cultures of Eraldom (past and present).\n- Erin Nyantani, a human master sage. Primary expertise: the natural world and celestial navigation.\n- Sylvira Savikas, a tiefling archmage. Primary expertise: the Planes of Existence.\n- Telos Ahvoste, a human archmage. Primary expertise: magic items, curses, and Ethyria.\n - V'ziir-Ag, a githzerai master sage. Primary expertise: all things unnatural (including aberrations, undead, and the Void).",
     "image": "images/pois/grand-readers.jpg",
+    "imageFocus": "47% 48%",
     "typeLabel": "OFFICE",
     "map": {
       "x": 912,
@@ -762,6 +764,26 @@
       "x": 781,
       "y": 659,
       "icon": "bookshelf"
+    }
+  },
+  {
+    "id": "black-archive-athenaeum-poi",
+    "name": "Black Archive",
+    "parent": "caeraotrom-athenaeum",
+    "subtitle": "Archivum obscurum",
+    "codex": "Where what has been forgotten is sought for",
+    "typeLabel": "Home of the Umbra Sages",
+    "map": {
+      "x": 400,
+      "y": 888,
+      "icon": "round-potion"
+    },
+    "divination": {
+      "practices": [
+        "star-reading"
+      ],
+      "clothColour": "#850000",
+      "ringColour": "#d49d08"
     }
   }
 ]

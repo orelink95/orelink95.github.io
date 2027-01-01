@@ -529,5 +529,32 @@
     "titleStyle": "incunable",
     "endPattern": "sprigs",
     "endpaper": "green"
+  },
+  {
+    "id": "test",
+    "name": "The Wretched Shores",
+    "draft": true,
+    "author": "Rathean Amberhorn",
+    "kind": "Book",
+    "category": "Fiction",
+    "coverDesign": "brightend",
+    "coverColour": "copper",
+    "coverArt": "own",
+    "cover": "images/portrait-bg.jpg",
+    "coverFilter": "etched",
+    "coverSeries": "Tales of forgotten travel",
+    "coverWear": "water",
+    "titleStyle": "broadside",
+    "titlePublisher": "Brightend Library",
+    "titleDate": "Pholawal 1688 LF",
+    "titleEpigraph": "Why do we travel, if not in the hope to discover new shores ?",
+    "endPattern": "comb",
+    "exlibris": {
+      "owner": "Oddmoss Librarium",
+      "heading": "Ex Libris",
+      "motto": "Life is a story being written",
+      "hand": "letter",
+      "emblem": "quill"
+    }
   }
 ]

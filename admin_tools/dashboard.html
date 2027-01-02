@@ -3417,6 +3417,41 @@
             left: auto;
         }
 
+        .pic-pins--numbered b,
+        .teller-row b {
+            box-sizing: border-box;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--gold, #e9c176);
+            color: #1c1508;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 18px;
+            text-align: center;
+        }
+
+        .pic-pins--numbered b {
+            margin: -11px 0 0 -11px;
+        }
+
+        .teller-rows {
+            display: grid;
+            gap: 6px;
+            max-width: 560px;
+        }
+
+        .teller-row {
+            display: grid;
+            grid-template-columns: 22px 1fr auto;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .teller-row b {
+            line-height: 22px;
+        }
+
         /* a POI's gaming table, painted in its colours */
         #table-prev {
             grid-column: 1 / -1;

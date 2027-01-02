@@ -1086,8 +1086,8 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                                 }
                             },
                             patrons: {
-                                kind: 'objects', label: 'People on the picture', help: 'They tell the rumours. Click the picture to add someone, drag a mark to move it. A rumour whose “Who tells it” is one of these names comes from them; the others are shared out.', itemLabel: 'name', onPicture: true, fields: {
-                                    name: { kind: 'text', label: 'Who', required: true },
+                                kind: 'objects', label: 'People on the picture', help: 'Where the rumours are told from. Click someone to add a point, drag it to move it. Players read the name written in the rumour. To keep a point for one teller (the barmaid on the barmaid), choose them in its list.', onPicture: true, fields: {
+                                    name: { kind: 'text', label: 'Kept for' },   // a rumour's `source`; empty = anyone
                                     x: { kind: 'number', label: 'Across (%)', required: true },
                                     y: { kind: 'number', label: 'Down (%)', required: true },
                                 }
@@ -2048,7 +2048,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     where: { kind: 'ref', to: ['poi', 'district', 'settlement', 'country', 'continent'], label: 'Heard in the taverns of', required: true, help: 'A tavern, or any place above it (all its taverns).' },
                     campaigns: { kind: 'refs', to: ['campaign'], label: 'Campaigns', help: 'None = every campaign.' },
                     text: { kind: 'text', label: 'The rumour', long: true, required: true, help: 'As the players hear it.' },
-                    source: { kind: 'text', label: 'Who tells it', suggest: true, help: 'A drunk sailor, the barmaid… Write the name of someone placed on a tavern’s picture and it comes from them.' },
+                    source: { kind: 'text', label: 'Who tells it', suggest: true, help: 'A drunk sailor, the barmaid… Shown to the players under the rumour. In a tavern’s record, a point of its picture can be kept for them.' },
                     truth: { kind: 'enum', enum: 'rumourTruth', label: 'Truth', private: true, section: 'DM only' },
                     note: { kind: 'text', label: 'DM note', long: true, private: true, section: 'DM only' },
                 },

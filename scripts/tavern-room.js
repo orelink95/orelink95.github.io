@@ -4,9 +4,9 @@
    Players buy a round and someone in the tavern's picture tells a rumour.
    The room is the page's header when it is a wide picture, else a picture
    of its own in the tab. What was told stays written in the tab.
-     poi.tavern.patrons   who can speak: { name, x, y } in % of the picture
+     poi.tavern.patrons   who can speak: { x, y } in % of the picture, and `name`
+                          to keep the point for the rumours of that `source`
      poi.tavern.drink     what the rounds are served in
-   A rumour whose `source` is the name of a patron is told by them.
    Which rumours, in which order: scripts/market.js. Look: styles/tavern-room.css
    ===================================================================== */
 (function (root) {
@@ -35,7 +35,7 @@
         let telling = null, on = false;
 
         // Who tells the i-th rumour
-        const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+        const norm = s => String(s || '').trim().toLowerCase(), same = (a, b) => !!norm(a) && norm(a) === norm(b);
         function teller(rumour, i, all) {
             const patrons = (poi.tavern.patrons || []).filter(p => typeof p.x === 'number' && typeof p.y === 'number');
             const named = patrons.find(p => same(p.name, rumour.source));
@@ -69,7 +69,7 @@
             const last = state.drawn.length - 1, rumour = state.drawn[last];
             telling = rumour ? { rumour, by: teller(rumour, last, M.rumourOrder(store, poi, code)) } : null;
             say.hidden = !telling;
-            if (telling) say.innerHTML = `<p>“${esc(rumour.text)}”</p><footer>${esc(rumour.source || telling.by.name || 'Someone at the bar')}</footer>`;
+            if (telling) say.innerHTML = `<p>“${esc(rumour.text)}”</p><footer>${esc(rumour.source || 'Someone at the bar')}</footer>`;
             say.classList.remove('is-new');
             if (fresh) { say.getBoundingClientRect(); say.classList.add('is-new'); }
 

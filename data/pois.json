@@ -636,6 +636,24 @@
         "line": "More than scraps!",
         "frame": "#6d5240"
       },
+      "patrons": [
+        {
+          "name": "A drunk dwarf",
+          "x": 10,
+          "y": 60
+        },
+        {
+          "name": "A gleeful orcish farmhand",
+          "x": 42,
+          "y": 50
+        },
+        {
+          "name": "A hooded figure",
+          "x": 89,
+          "y": 41
+        }
+      ],
+      "drink": "mug",
       "rumourDraws": 2
     },
     "gaming": {

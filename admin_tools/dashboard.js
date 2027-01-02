@@ -1999,12 +1999,32 @@
         return `<span class="material-symbols-outlined chev">expand_more</span><span class="card-t">${esc(cardLabel(f, item) || `Entry ${i + 1}`)}</span>${words ? `<span class="card-x">${esc(words)}</span>` : ''}`;
     }
     /* ---------- marks on the record's picture (schema: onPicture) ---------- */
-    // A framing (one point, a text field "x% y%") or a list of { name, x, y }. Click = set or add, drag = move.
-    function picturePins(path, pins) {
+    // A framing (one point, a text field "x% y%") or a list of { x, y, name }. Click = set or add, drag = move.
+    function picturePins(path, pins, numbered) {
         const src = curRecord().image;
         if (!src) return '<p class="muted">Choose the picture of the place first (Essentials).</p>';
-        return `<div class="pic-pins" data-pins="${pathAttr(path)}"><img data-thumb="${esc(src)}" alt="" draggable="false">
-            ${pins.map((p, i) => `<b data-i="${i}" class="${p.x > 70 ? 'is-right' : ''}" style="left:${Number(p.x) || 0}%;top:${Number(p.y) || 0}%">${'name' in p ? `<span>${esc(p.name || 'Name?')}</span>` : ''}</b>`).join('')}</div>`;
+        // The form is redrawn at each change: the picture keeps its size until it is loaded again, so the page doesn't jump
+        const shown = $$('.pic-pins').filter(el => el.dataset.pins === JSON.stringify(path)).map(el => $('img', el)).find(img => img.dataset.thumb === src && img.naturalWidth > 1 && img.offsetWidth);
+        const size = shown ? `style="width:${shown.offsetWidth}px;aspect-ratio:${shown.naturalWidth}/${shown.naturalHeight}"` : '';
+        return `<div class="pic-pins ${numbered ? 'pic-pins--numbered' : ''}" data-pins="${pathAttr(path)}"><img data-thumb="${esc(src)}" alt="" draggable="false" ${size}>
+            ${pins.map((p, i) => `<b data-i="${i}" class="${p.x > 70 ? 'is-right' : ''}" style="left:${Number(p.x) || 0}%;top:${Number(p.y) || 0}%">${numbered ? i + 1 : ''}${p.label ? `<span>${esc(p.label)}</span>` : ''}</b>`).join('')}</div>`;
+    }
+    // The people of a tavern: points on its picture, each free or kept for one teller of the rumours heard there
+    function tellersHtml(f, key, arr, path) {
+        const norm = s => String(s || '').trim().toLowerCase();
+        const sources = new Map(ATH.market.rumoursHeard(S.store, curRecord(), 'all').filter(r => norm(r.source)).map(r => [norm(r.source), r.source.trim()]));
+        const names = [...sources.values()].sort((a, b) => a.localeCompare(b));
+        const rows = arr.map((p, i) => {
+            const own = sources.get(norm(p.name));
+            return `<div class="teller-row"><b>${i + 1}</b>
+                <select data-path="${pathAttr([...path, i, 'name'])}" data-kind="enum" aria-label="Who speaks from point ${i + 1}">
+                    <option value="">Anyone</option>
+                    ${names.map(n => `<option value="${esc(n)}" ${n === own ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>
+                <button class="btn icon" data-action="remove" data-path="${pathAttr([...path, i])}" title="Remove" aria-label="Remove point ${i + 1}"><span class="material-symbols-outlined">close</span></button></div>`;
+        }).join('');
+        return `<div class="sub"><div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span></div>${helpHtml(f)}
+            ${picturePins(path, arr.map(p => ({ ...p, label: sources.get(norm(p.name)) })), true)}
+            ${rows ? `<div class="teller-rows">${rows}</div>` : ''}</div>`;
     }
     document.addEventListener('pointerdown', e => {
         const box = e.target.closest('.pic-pins');
@@ -2024,9 +2044,8 @@
             const [x, y] = to;
             if (!list) setAt(rec, path, `${x}% ${y}%`);
             else if (held) { setAt(rec, [...path, +held.dataset.i, 'x'], x); setAt(rec, [...path, +held.dataset.i, 'y'], y); }
-            else setAt(rec, path, [...(getAt(rec, path) || []), { name: '', x, y }]);
+            else setAt(rec, path, [...(getAt(rec, path) || []), { x, y }]);
             edited(true);
-            if (list && !held) { const n = (getAt(rec, path) || []).length - 1, i = document.getElementById(fid([...path, n, 'name'])); if (i) i.focus({ preventScroll: true }); }
         };
         document.addEventListener('pointermove', move);
         document.addEventListener('pointerup', up, { once: true });
@@ -2035,8 +2054,9 @@
 
     function objectsHtml(f, key, value, path) {
         const arr = Array.isArray(value) ? value : [];
+        if (f.onPicture) return tellersHtml(f, key, arr, path);
         if (compactable(f)) return compactObjectsHtml(f, key, arr, path);
-        const headOf = (extra = '') => `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span>${extra}</div>${helpHtml(f)}${f.onPicture ? picturePins(path, arr) : ''}`;
+        const headOf = (extra = '') => `<div class="sub-head">${labelHtml(f, key)}<span class="muted">${arr.length || ''}</span>${extra}</div>${helpHtml(f)}`;
         const add = `<button class="btn ghost" data-action="list-add" data-path="${pathAttr(path)}" data-object="1">+ Add</button>`;
         const acts = (i) => `<span class="acts">
             <button class="btn icon" data-action="move" data-dir="-1" data-path="${pathAttr([...path, i])}" title="Move up" ${i === 0 ? 'disabled' : ''}><span class="material-symbols-outlined">arrow_upward</span></button>
@@ -4884,7 +4904,10 @@
         if (structural) {
             rebuild();
             if (isBoard()) { renderBoard(true); $('#app').classList.toggle('no-sel', !S.sel); }
-            renderEditor(); renderNav(); renderList(); refreshChrome();
+            const ed = $('#editor'), top = ed.scrollTop;
+            renderEditor();
+            ed.scrollTop = top;   // (the form is shorter while it is redrawn)
+            renderNav(); renderList(); refreshChrome();
             if (S.page === 'home') renderHome();
         }
         else scheduleRefresh();
@@ -5468,8 +5491,8 @@
         // a cell of the grid, on the record open beside it: the form follows
         const row = el.closest('#board [data-rec]');
         if (row) { if (row.dataset.rec === S.sel) renderEditor(); if (el.tagName === 'SELECT' || el.type === 'checkbox') edited(false); return; }
-        // a field other fields depend on (showIf, the map pin): redraw the form
-        if (CONTROLLERS.has(keyOf(el))) { edited(true); return; }
+        // a field other fields depend on (showIf, the map pin), or the name beside a point of the picture: redraw the form
+        if (CONTROLLERS.has(keyOf(el)) || el.closest('.teller-row')) { edited(true); return; }
         if (el.tagName === 'SELECT' || el.type === 'checkbox') edited(false);
     });
     document.addEventListener('keydown', e => {

@@ -7,6 +7,7 @@
   {
     "id": "wandering-star-tarot",
     "name": "Tarot of the Wandering Star",
-    "desc": "A traveller’s deck of roads, inns and weather, named for the one star that wanders."
+    "desc": "A traveller’s deck of roads, inns and weather, named for the one star that wanders.",
+    "back": "images/tarot/wandering/back.webp"
   }
 ]

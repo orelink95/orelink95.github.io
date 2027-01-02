@@ -1,0 +1,451 @@
+{
+ "around-bones": {
+  "w": 602,
+  "h": 449,
+  "ax": 280.0,
+  "ay": 218.0,
+  "flames": [],
+  "mask": false
+ },
+ "around-candles": {
+  "w": 491,
+  "h": 462,
+  "ax": 214.0,
+  "ay": 267.0,
+  "flames": [
+   [
+    0,
+    0.2,
+    3.48,
+    1.0
+   ],
+   [
+    -1.0,
+    0.5,
+    2.58,
+    1.0
+   ],
+   [
+    1.05,
+    0.45,
+    2.08,
+    1.0
+   ],
+   [
+    -0.5,
+    -0.7,
+    1.58,
+    1.0
+   ],
+   [
+    0.65,
+    -0.75,
+    1.08,
+    1.0
+   ],
+   [
+    -1.65,
+    -0.35,
+    1.18,
+    1.0
+   ],
+   [
+    1.85,
+    -0.3,
+    0.68,
+    1.0
+   ],
+   [
+    -1.1,
+    -1.35,
+    0.63,
+    1.0
+   ],
+   [
+    0.05,
+    -1.5,
+    0.43,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "around-ferns": {
+  "w": 570,
+  "h": 427,
+  "ax": 273.0,
+  "ay": 205.0,
+  "flames": [],
+  "mask": false
+ },
+ "around-meadow": {
+  "w": 758,
+  "h": 504,
+  "ax": 367.0,
+  "ay": 267.0,
+  "flames": [],
+  "mask": false
+ },
+ "around-spikes": {
+  "w": 459,
+  "h": 599,
+  "ax": 194.0,
+  "ay": 391.0,
+  "flames": [],
+  "mask": false
+ },
+ "candles-lamps": {
+  "w": 283,
+  "h": 235,
+  "ax": 146.0,
+  "ay": 105.0,
+  "flames": [
+   [
+    -0.91,
+    -1.01,
+    0.74,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "candles-lanterns": {
+  "w": 389,
+  "h": 465,
+  "ax": 123.0,
+  "ay": 238.0,
+  "flames": [
+   [
+    0,
+    0,
+    1.28,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "candles-pillars": {
+  "w": 345,
+  "h": 334,
+  "ax": 149.0,
+  "ay": 200.0,
+  "flames": [
+   [
+    0.1,
+    0.35,
+    2.38,
+    1.0
+   ],
+   [
+    -0.72,
+    0.0,
+    1.53,
+    1.0
+   ],
+   [
+    0.62,
+    -0.45,
+    1.08,
+    1.0
+   ],
+   [
+    -0.2,
+    -0.72,
+    0.63,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "candles-skulls": {
+  "w": 375,
+  "h": 384,
+  "ax": 168.0,
+  "ay": 188.0,
+  "flames": [
+   [
+    -0.0,
+    -0.2,
+    2.91,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "candles-sticks": {
+  "w": 288,
+  "h": 464,
+  "ax": 89.0,
+  "ay": 288.0,
+  "flames": [
+   [
+    0,
+    0,
+    4.08,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "coals": {
+  "w": 262,
+  "h": 205,
+  "ax": 129.0,
+  "ay": 100.0,
+  "flames": [],
+  "mask": false
+ },
+ "fire-basin": {
+  "w": 513,
+  "h": 413,
+  "ax": 254.0,
+  "ay": 189.0,
+  "flames": [],
+  "mask": true
+ },
+ "fire-basket": {
+  "w": 436,
+  "h": 443,
+  "ax": 220.0,
+  "ay": 222.0,
+  "flames": [],
+  "mask": true
+ },
+ "fire-brazier": {
+  "w": 532,
+  "h": 431,
+  "ax": 259.0,
+  "ay": 197.0,
+  "flames": [],
+  "mask": true
+ },
+ "fire-chalice": {
+  "w": 596,
+  "h": 535,
+  "ax": 258.0,
+  "ay": 245.0,
+  "flames": [],
+  "mask": true
+ },
+ "fire-pot": {
+  "w": 495,
+  "h": 407,
+  "ax": 232.0,
+  "ay": 189.0,
+  "flames": [],
+  "mask": true
+ },
+ "gift-bread": {
+  "w": 395,
+  "h": 243,
+  "ax": 198.0,
+  "ay": 115.0,
+  "flames": [],
+  "px": 150,
+  "mask": false
+ },
+ "gift-candle": {
+  "w": 183,
+  "h": 194,
+  "ax": 76.0,
+  "ay": 103.0,
+  "flames": [
+   [
+    0,
+    0,
+    1.38,
+    1.0
+   ]
+  ],
+  "mask": true
+ },
+ "gift-coins": {
+  "w": 339,
+  "h": 253,
+  "ax": 163.0,
+  "ay": 127.0,
+  "flames": [],
+  "px": 150,
+  "mask": false
+ },
+ "gift-dish": {
+  "w": 185,
+  "h": 144,
+  "ax": 93.0,
+  "ay": 70.0,
+  "flames": [],
+  "mask": true
+ },
+ "gift-flask": {
+  "w": 211,
+  "h": 229,
+  "ax": 91.0,
+  "ay": 124.0,
+  "flames": [],
+  "mask": false
+ },
+ "gift-flowers": {
+  "w": 210,
+  "h": 186,
+  "ax": 112.0,
+  "ay": 105.0,
+  "flames": [],
+  "mask": true
+ },
+ "gift-incense": {
+  "w": 185,
+  "h": 144,
+  "ax": 93.0,
+  "ay": 70.0,
+  "flames": [],
+  "mask": true
+ },
+ "gift-letter": {
+  "w": 211,
+  "h": 111,
+  "ax": 107.0,
+  "ay": 55.0,
+  "flames": [],
+  "mask": false
+ },
+ "gift-medal": {
+  "w": 196,
+  "h": 151,
+  "ax": 100.0,
+  "ay": 75.0,
+  "flames": [],
+  "mask": true
+ },
+ "gift-silver": {
+  "w": 203,
+  "h": 153,
+  "ax": 103.0,
+  "ay": 75.0,
+  "flames": [],
+  "mask": false
+ },
+ "gift-wheat": {
+  "w": 119,
+  "h": 185,
+  "ax": 55.0,
+  "ay": 95.0,
+  "flames": [],
+  "mask": false
+ },
+ "object-antlers": {
+  "w": 419,
+  "h": 303,
+  "ax": 203.0,
+  "ay": 177.0,
+  "flames": [],
+  "mask": false
+ },
+ "object-bell": {
+  "w": 197,
+  "h": 229,
+  "ax": 94.0,
+  "ay": 140.0,
+  "flames": [],
+  "mask": true
+ },
+ "object-chalice": {
+  "w": 289,
+  "h": 315,
+  "ax": 105.0,
+  "ay": 156.0,
+  "flames": [],
+  "mask": true
+ },
+ "object-crystals": {
+  "w": 298,
+  "h": 273,
+  "ax": 131.0,
+  "ay": 141.0,
+  "flames": [],
+  "mask": true
+ },
+ "object-dagger": {
+  "w": 175,
+  "h": 217,
+  "ax": 73.0,
+  "ay": 103.0,
+  "flames": [],
+  "mask": true
+ },
+ "object-feathers": {
+  "w": 179,
+  "h": 210,
+  "ax": 76.0,
+  "ay": 109.0,
+  "flames": [],
+  "mask": true
+ },
+ "object-scales": {
+  "w": 404,
+  "h": 274,
+  "ax": 183.0,
+  "ay": 172.0,
+  "flames": [],
+  "mask": true
+ },
+ "object-shells": {
+  "w": 245,
+  "h": 132,
+  "ax": 134.0,
+  "ay": 63.0,
+  "flames": [],
+  "mask": false
+ },
+ "object-skull": {
+  "w": 379,
+  "h": 354,
+  "ax": 176.0,
+  "ay": 173.0,
+  "flames": [],
+  "mask": false
+ },
+ "object-vase": {
+  "w": 430,
+  "h": 482,
+  "ax": 139.0,
+  "ay": 257.0,
+  "flames": [],
+  "mask": true
+ },
+ "prices-board": {
+  "w": 538,
+  "h": 380,
+  "ax": 268.6,
+  "ay": 176.6,
+  "flames": [],
+  "near": 1.6,
+  "mask": true
+ },
+ "prices-book": {
+  "w": 595,
+  "h": 393,
+  "ax": 289.6,
+  "ay": 164.6,
+  "flames": [],
+  "near": 1.6,
+  "mask": true
+ },
+ "prices-scroll": {
+  "w": 610,
+  "h": 435,
+  "ax": 291.6,
+  "ay": 199.6,
+  "flames": [],
+  "near": 1.6,
+  "mask": true
+ },
+ "prices-tablet": {
+  "w": 530,
+  "h": 383,
+  "ax": 255.6,
+  "ay": 180.6,
+  "flames": [],
+  "near": 1.6,
+  "mask": true
+ }
+}

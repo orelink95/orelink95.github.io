@@ -424,7 +424,11 @@
     "desc": "Fried chicken feet. Crunchy. Served with sweet & spicy sauce.",
     "basePrice": 7,
     "minTier": "poor",
-    "maxTier": "modest"
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
   },
   {
     "id": "breaded-skunk",
@@ -433,7 +437,11 @@
     "desc": "Breaded skunk sauteed in a salty peach sauce served with a slab of pepper jack cheese",
     "basePrice": 40,
     "minTier": "comfortable",
-    "maxTier": "aristocratic"
+    "maxTier": "aristocratic",
+    "tags": [
+      "hunter",
+      "exotic"
+    ]
   },
   {
     "id": "pink-pegasus-pilsner",
@@ -441,6 +449,1596 @@
     "category": "drinks",
     "basePrice": 20,
     "minTier": "comfortable",
-    "maxTier": "wealthy"
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "turnip-broth",
+    "name": "Turnip Broth",
+    "category": "meals",
+    "desc": "Mostly water. The turnip was here earlier.",
+    "basePrice": 3,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "fish-head-soup",
+    "name": "Fish-Head Soup",
+    "category": "meals",
+    "desc": "It looks back. Good broth, though.",
+    "basePrice": 4,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "cabbage-soup",
+    "name": "Cabbage & Bacon Rind Soup",
+    "category": "meals",
+    "desc": "You can smell it from the street.",
+    "basePrice": 5,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "pease-pudding",
+    "name": "Pease Pudding",
+    "category": "meals",
+    "desc": "Split peas boiled in a cloth, sliced thick.",
+    "basePrice": 5,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "offal-hash",
+    "name": "Offal Hash",
+    "category": "meals",
+    "desc": "Chopped small, so you need not ask.",
+    "basePrice": 6,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "tripe",
+    "name": "Tripe & Onions",
+    "category": "meals",
+    "desc": "Simmered in milk until it gives up.",
+    "basePrice": 8,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "sheeps-head",
+    "name": "Boiled Sheep's Head",
+    "category": "meals",
+    "desc": "Cheeks first. The eyes are for the brave.",
+    "basePrice": 10,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "salt-pork-beans",
+    "name": "Salt Pork & Broad Beans",
+    "category": "meals",
+    "desc": "Cooked overnight in the embers.",
+    "basePrice": 12,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "frumenty",
+    "name": "Frumenty",
+    "category": "meals",
+    "desc": "Cracked wheat in milk, with a knob of butter.",
+    "basePrice": 8,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "trotters",
+    "name": "Pig's Trotters",
+    "category": "meals",
+    "desc": "Slow-boiled, sticky, eaten with the fingers.",
+    "basePrice": 9,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "onion-soup",
+    "name": "Onion Soup",
+    "category": "meals",
+    "desc": "Browned onions, beef broth, toasted cheese on top.",
+    "basePrice": 10,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "blood-pudding",
+    "name": "Black Pudding & Apples",
+    "category": "meals",
+    "desc": "Fried in lard, soft apples on the side.",
+    "basePrice": 12,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "stockfish",
+    "name": "Stockfish in Mustard",
+    "category": "meals",
+    "desc": "Beaten with a hammer, soaked for two days.",
+    "basePrice": 12,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "mussels-ale",
+    "name": "Mussels in Ale",
+    "category": "meals",
+    "desc": "A full pot, with bread for the bottom of it.",
+    "basePrice": 14,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "rabbit-stew",
+    "name": "Rabbit Stew",
+    "category": "meals",
+    "desc": "Ale, leeks and thyme. Mind the small bones.",
+    "basePrice": 16,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "hunter",
+      "rustic"
+    ]
+  },
+  {
+    "id": "eel-pie",
+    "name": "Eel Pie",
+    "category": "meals",
+    "desc": "River eel, parsley, a lid of plain pastry.",
+    "basePrice": 16,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "ham-pease",
+    "name": "Boiled Ham & Parsley Sauce",
+    "category": "meals",
+    "desc": "Cut from the bone while you watch.",
+    "basePrice": 18,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "pigeon-pie",
+    "name": "Pigeon Pie",
+    "category": "meals",
+    "desc": "Two birds to a pie, feet sticking out of the crust.",
+    "basePrice": 22,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "hunter"
+    ]
+  },
+  {
+    "id": "umble-pie",
+    "name": "Umble Pie",
+    "category": "meals",
+    "desc": "Deer's heart and liver, with currants and suet.",
+    "basePrice": 18,
+    "minTier": "modest",
+    "maxTier": "comfortable",
+    "tags": [
+      "hunter",
+      "rustic"
+    ]
+  },
+  {
+    "id": "leek-tart",
+    "name": "Leek & Cheese Tart",
+    "category": "meals",
+    "desc": "Eggs, soft cheese, a little nutmeg.",
+    "basePrice": 16,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "herb-omelette",
+    "name": "Herb Omelette",
+    "category": "meals",
+    "desc": "Six eggs, tansy, sorrel and whatever grows by the door.",
+    "basePrice": 12,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "beef-ale",
+    "name": "Beef Braised in Ale",
+    "category": "meals",
+    "desc": "Carrots, marrow, dark gravy. Comes with a spoon.",
+    "basePrice": 28,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "pork-loin",
+    "name": "Pork Loin & Apples",
+    "category": "meals",
+    "desc": "Spit-roasted, basted with cider.",
+    "basePrice": 30,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "lamb-shank",
+    "name": "Lamb Shank & Barley",
+    "category": "meals",
+    "desc": "Falls off the bone if you speak to it kindly.",
+    "basePrice": 32,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "hare-civet",
+    "name": "Civet of Hare",
+    "category": "meals",
+    "desc": "Dark stew of wine, blood and toasted bread.",
+    "basePrice": 35,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "cheese-noodles",
+    "name": "Buttered Noodles & Cheese",
+    "category": "meals",
+    "desc": "Flat noodles in layers, sweet spices between.",
+    "basePrice": 20,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "salt-cod-pie",
+    "name": "Salt Cod Pie",
+    "category": "meals",
+    "desc": "Cream, leeks, and a day of soaking first.",
+    "basePrice": 22,
+    "minTier": "modest",
+    "maxTier": "comfortable",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "buttered-crab",
+    "name": "Buttered Crab",
+    "category": "meals",
+    "desc": "Served in the shell, with a small mallet.",
+    "basePrice": 35,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "venison-pasty",
+    "name": "Venison Pasty",
+    "category": "meals",
+    "desc": "Pepper, red wine, a crust as thick as a thumb.",
+    "basePrice": 35,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "hunter"
+    ]
+  },
+  {
+    "id": "duck-cherries",
+    "name": "Duck with Sour Cherries",
+    "category": "meals",
+    "desc": "Crisp skin, sharp sauce, black bread.",
+    "basePrice": 50,
+    "minTier": "comfortable",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "hunter"
+    ]
+  },
+  {
+    "id": "goose-stuffed",
+    "name": "Stuffed Goose",
+    "category": "meals",
+    "desc": "Quince, pears, garlic and sage. Feeds two.",
+    "basePrice": 60,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "salmon-crust",
+    "name": "Salmon in Pastry",
+    "category": "meals",
+    "desc": "Baked whole with ginger and raisins.",
+    "basePrice": 55,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "coastal",
+      "fine"
+    ]
+  },
+  {
+    "id": "pike-galantine",
+    "name": "Pike in Galantine",
+    "category": "meals",
+    "desc": "Cold, in spiced jelly, with all its teeth.",
+    "basePrice": 55,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "almond-chicken",
+    "name": "White Almond Chicken",
+    "category": "meals",
+    "desc": "Shredded capon, rice and almond milk. Mild, pale, costly.",
+    "basePrice": 45,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "beef-rib",
+    "name": "Standing Rib of Beef",
+    "category": "meals",
+    "desc": "Carved at the table, horseradish alongside.",
+    "basePrice": 70,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "saffron-kid",
+    "name": "Saffron Kid",
+    "category": "meals",
+    "desc": "Young goat, golden broth, preserved lemon.",
+    "basePrice": 65,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "pork-dates",
+    "name": "Pork with Dates & Cinnamon",
+    "category": "meals",
+    "desc": "Sweet, dark, and spiced by a generous hand.",
+    "basePrice": 60,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "suckling-pig",
+    "name": "Suckling Pig",
+    "category": "meals",
+    "desc": "Glazed in honey, apple in its mouth.",
+    "basePrice": 150,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "larded-venison-haunch",
+    "name": "Larded Haunch of Venison",
+    "category": "meals",
+    "desc": "Hung ten days, with a hot pepper sauce.",
+    "basePrice": 120,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "hunter"
+    ]
+  },
+  {
+    "id": "sturgeon",
+    "name": "Poached Sturgeon",
+    "category": "meals",
+    "desc": "White wine, fennel, a very long dish.",
+    "basePrice": 180,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "coastal"
+    ]
+  },
+  {
+    "id": "lampreys",
+    "name": "Lampreys in Wine",
+    "category": "meals",
+    "desc": "A king died of these. He had seconds.",
+    "basePrice": 140,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "coastal"
+    ]
+  },
+  {
+    "id": "cockentrice",
+    "name": "Cockentrice",
+    "category": "meals",
+    "desc": "Half piglet, half capon, sewn together. Entirely deliberate.",
+    "basePrice": 350,
+    "minTier": "aristocratic",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "exotic"
+    ]
+  },
+  {
+    "id": "peacock",
+    "name": "Peacock in Its Feathers",
+    "category": "meals",
+    "desc": "Skinned, roasted, dressed again. Better to look at than to eat.",
+    "basePrice": 500,
+    "minTier": "aristocratic",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "stale-crusts",
+    "name": "Yesterday's Crusts",
+    "category": "bites",
+    "desc": "The day before's, to be honest.",
+    "basePrice": 1,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "boiled-turnip",
+    "name": "Boiled Turnip",
+    "category": "bites",
+    "desc": "One turnip. Salt on request.",
+    "basePrice": 1,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "pickled-egg",
+    "name": "Pickled Egg",
+    "category": "bites",
+    "desc": "From the jar on the counter. Nobody knows how old.",
+    "basePrice": 2,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "pork-scratchings",
+    "name": "Pork Scratchings",
+    "category": "bites",
+    "desc": "Salt, fat and a risk to your teeth.",
+    "basePrice": 3,
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "whelks",
+    "name": "Cup of Whelks",
+    "category": "bites",
+    "desc": "Vinegar, a pin, and patience.",
+    "basePrice": 3,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "salt-herring",
+    "name": "Salt Herring",
+    "category": "bites",
+    "desc": "Straight from the barrel. Buy a drink too.",
+    "basePrice": 3,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "fried-sprats",
+    "name": "Fried Sprats",
+    "category": "bites",
+    "desc": "Eat them whole, heads and all.",
+    "basePrice": 4,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "griddled-bannock",
+    "name": "Griddled Bannock",
+    "category": "bites",
+    "desc": "Flat, hot from the griddle, a scrape of butter.",
+    "basePrice": 3,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "peascods",
+    "name": "Peas in the Pod",
+    "category": "bites",
+    "desc": "Boiled whole. Pull them through your teeth.",
+    "basePrice": 3,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "garlic-toast",
+    "name": "Garlic Toast",
+    "category": "bites",
+    "desc": "Rubbed twice. Sit alone.",
+    "basePrice": 4,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "baked-apple",
+    "name": "Baked Apple",
+    "category": "bites",
+    "desc": "Honey in the middle, skin split by the fire.",
+    "basePrice": 5,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "apple-fritters",
+    "name": "Apple Fritters",
+    "category": "bites",
+    "desc": "Ale batter, hot fat, burnt fingers.",
+    "basePrice": 6,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "brawn-mustard",
+    "name": "Brawn & Mustard",
+    "category": "bites",
+    "desc": "Cold pressed pig's head, sliced thin.",
+    "basePrice": 7,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "smoked-eel",
+    "name": "Smoked Eel",
+    "category": "bites",
+    "desc": "On rye, with a little horseradish.",
+    "basePrice": 8,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "liver-sausage",
+    "name": "Liver Sausage & Rye",
+    "category": "bites",
+    "desc": "Soft, peppery, spread with a knife.",
+    "basePrice": 7,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "marrow-bones",
+    "name": "Roasted Marrow Bones",
+    "category": "bites",
+    "desc": "Long spoon, coarse salt, toast.",
+    "basePrice": 10,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "cheese-fritters",
+    "name": "Curd Cheese Fritters",
+    "category": "bites",
+    "desc": "Crisp outside, a hazard inside.",
+    "basePrice": 8,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "mushrooms-butter",
+    "name": "Buttered Mushrooms",
+    "category": "bites",
+    "desc": "Picked this morning by someone who knows which ones.",
+    "basePrice": 8,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "hunter",
+      "rustic"
+    ]
+  },
+  {
+    "id": "potted-hare",
+    "name": "Potted Hare",
+    "category": "bites",
+    "desc": "Sealed under butter, with toast to dig it out.",
+    "basePrice": 12,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "smoked-duck",
+    "name": "Smoked Duck Breast",
+    "category": "bites",
+    "desc": "Sliced thin, with pickled walnuts.",
+    "basePrice": 16,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "stuffed-eggs",
+    "name": "Stuffed Eggs",
+    "category": "bites",
+    "desc": "Yolks mashed with herbs and cheese, then fried.",
+    "basePrice": 8,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "pickled-roots",
+    "name": "Honeyed Pickled Roots",
+    "category": "bites",
+    "desc": "Parsnip, radish, cabbage and pear, with mustard seed.",
+    "basePrice": 6,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "potted-shrimp",
+    "name": "Potted Shrimp",
+    "category": "bites",
+    "desc": "Brown shrimp, mace, a lid of butter.",
+    "basePrice": 12,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "crayfish",
+    "name": "Bowl of Crayfish",
+    "category": "bites",
+    "desc": "Boiled red in salted ale. Roll up your sleeves.",
+    "basePrice": 14,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "snails",
+    "name": "Snails in Garlic Butter",
+    "category": "bites",
+    "desc": "A dozen, with a pin to fetch them out.",
+    "basePrice": 14,
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "gingerbread",
+    "name": "Gingerbread",
+    "category": "bites",
+    "desc": "Breadcrumbs, honey and spice, pressed in a mould.",
+    "basePrice": 8,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "golden-toast",
+    "name": "Golden Toast",
+    "category": "bites",
+    "desc": "Stale bread, egg and honey, much improved.",
+    "basePrice": 6,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "custard-tart",
+    "name": "Custard Tart",
+    "category": "bites",
+    "desc": "Trembles when the door slams.",
+    "basePrice": 10,
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "cheesecake",
+    "name": "Elderflower Cheesecake",
+    "category": "bites",
+    "desc": "Fresh curd, egg whites, a faint smell of summer.",
+    "basePrice": 12,
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "plum-cake",
+    "name": "Plum & Walnut Cake",
+    "category": "bites",
+    "desc": "Dark, heavy, soaked in something strong.",
+    "basePrice": 10,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "pears-wine",
+    "name": "Pears in Red Wine",
+    "category": "bites",
+    "desc": "Cooked until purple, with cinnamon and ginger.",
+    "basePrice": 16,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "wafers",
+    "name": "Spiced Wafers",
+    "category": "bites",
+    "desc": "Thin as parchment, stamped by the iron.",
+    "basePrice": 12,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "almond-hedgehogs",
+    "name": "Meatball Hedgehogs",
+    "category": "bites",
+    "desc": "Spiced pork, with almond slivers for spines.",
+    "basePrice": 18,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "quince-paste",
+    "name": "Quince Paste",
+    "category": "bites",
+    "desc": "Red, firm, cut in squares beside old cheese.",
+    "basePrice": 16,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "dates-stuffed",
+    "name": "Stuffed Dates",
+    "category": "bites",
+    "desc": "Almond paste, a clove, a dusting of sugar.",
+    "basePrice": 25,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "candied-orange",
+    "name": "Candied Orange Peel",
+    "category": "bites",
+    "desc": "Came a long way, and priced like it.",
+    "basePrice": 30,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "quails",
+    "name": "Quails on Toast",
+    "category": "bites",
+    "desc": "Three, each about one mouthful.",
+    "basePrice": 45,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "hunter"
+    ]
+  },
+  {
+    "id": "sugared-spices",
+    "name": "Dish of Sugared Spices",
+    "category": "bites",
+    "desc": "Anise, ginger and coriander, to settle the stomach.",
+    "basePrice": 40,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "exotic"
+    ]
+  },
+  {
+    "id": "rose-pudding",
+    "name": "Rose Petal Pudding",
+    "category": "bites",
+    "desc": "Almond milk, dates, petals. Tastes like a garden.",
+    "basePrice": 45,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "spiced-jelly",
+    "name": "Jewelled Wine Jelly",
+    "category": "bites",
+    "desc": "Clear, trembling, with gold leaf inside.",
+    "basePrice": 90,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "sugar-castle",
+    "name": "Sugar Castle",
+    "category": "bites",
+    "desc": "Towers, banners, a working drawbridge. Besiege it with spoons.",
+    "basePrice": 250,
+    "minTier": "aristocratic",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "barrel-dregs",
+    "name": "Barrel Dregs",
+    "category": "drinks",
+    "desc": "The bottom of several barrels. Chew if needed.",
+    "basePrice": 1,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "well-water",
+    "name": "Well Water",
+    "category": "drinks",
+    "desc": "The only drink here nobody has watered down.",
+    "basePrice": 1,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "sour-wine",
+    "name": "Sour Wine & Water",
+    "category": "drinks",
+    "desc": "Halfway to vinegar, and proud of it.",
+    "basePrice": 2,
+    "minTier": "squalid",
+    "maxTier": "poor",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "turnip-spirit",
+    "name": "Turnip Spirit",
+    "category": "drinks",
+    "desc": "Clear, burning, also good for hinges.",
+    "basePrice": 4,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "bread-beer",
+    "name": "Rye Bread Beer",
+    "category": "drinks",
+    "desc": "Made from old loaves. Sour and barely strong.",
+    "basePrice": 2,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "buttermilk-drink",
+    "name": "Buttermilk",
+    "category": "drinks",
+    "desc": "Cold from the churn, a little sharp.",
+    "basePrice": 2,
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "barley-water",
+    "name": "Barley Water",
+    "category": "drinks",
+    "desc": "Cloudy, with honey. What your mother would order.",
+    "basePrice": 2,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "whey",
+    "name": "Herbed Whey",
+    "category": "drinks",
+    "desc": "Thin, warm, said to be good for you.",
+    "basePrice": 2,
+    "minTier": "poor",
+    "maxTier": "modest",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "nettle-beer",
+    "name": "Nettle Beer",
+    "category": "drinks",
+    "desc": "Green, fizzy. The sting is mostly gone.",
+    "basePrice": 3,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "heather-ale",
+    "name": "Heather Ale",
+    "category": "drinks",
+    "desc": "Brewed without hops, tastes of the hillside.",
+    "basePrice": 5,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "rustic",
+      "hunter"
+    ]
+  },
+  {
+    "id": "oat-ale",
+    "name": "Oat Ale",
+    "category": "drinks",
+    "desc": "Pale, smooth, close to being a meal.",
+    "basePrice": 4,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "smoked-ale",
+    "name": "Smoked Ale",
+    "category": "drinks",
+    "desc": "Malt dried over beechwood. Like drinking a campfire.",
+    "basePrice": 6,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "hunter"
+    ]
+  },
+  {
+    "id": "hopped-beer",
+    "name": "Hopped Beer",
+    "category": "drinks",
+    "desc": "Bitter, clear, keeps for months. The brewer insists.",
+    "basePrice": 6,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "harvest-ale",
+    "name": "Harvest Ale",
+    "category": "drinks",
+    "desc": "Strong enough to end the harvest early.",
+    "basePrice": 8,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "perry",
+    "name": "Perry",
+    "category": "drinks",
+    "desc": "Pear cider. Gentle going down, less so getting up.",
+    "basePrice": 6,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "dockside-ale",
+    "name": "Dockside Ale",
+    "category": "drinks",
+    "desc": "Dark, a little salty. Do not ask the brewer why.",
+    "basePrice": 4,
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "kelp-spirit",
+    "name": "Kelp Spirit",
+    "category": "drinks",
+    "desc": "Smells of low tide. Warms to the boots.",
+    "basePrice": 10,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "poker-ale",
+    "name": "Poker Ale",
+    "category": "drinks",
+    "desc": "Heated with an iron straight from the fire.",
+    "basePrice": 7,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "ale-posset",
+    "name": "Ale Posset",
+    "category": "drinks",
+    "desc": "Hot milk curdled with ale, nutmeg on top.",
+    "basePrice": 8,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "egg-ale",
+    "name": "Egg Ale",
+    "category": "drinks",
+    "desc": "Ale, yolks and honey, beaten until nobody objects.",
+    "basePrice": 7,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "mulled-wine",
+    "name": "Mulled Wine",
+    "category": "drinks",
+    "desc": "Cinnamon, clove, and wine that needed the help.",
+    "basePrice": 12,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "sloe-wine",
+    "name": "Sloe Wine",
+    "category": "drinks",
+    "desc": "Picked after the first frost. Dry as a tax clerk.",
+    "basePrice": 10,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "rustic",
+      "hunter"
+    ]
+  },
+  {
+    "id": "elderberry-wine",
+    "name": "Elderberry Wine",
+    "category": "drinks",
+    "desc": "Dark, sweet, stains the cup and the teeth.",
+    "basePrice": 9,
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "birch-wine",
+    "name": "Birch Sap Wine",
+    "category": "drinks",
+    "desc": "Tapped in spring, light as rain.",
+    "basePrice": 14,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "juniper-spirit",
+    "name": "Juniper Spirit",
+    "category": "drinks",
+    "desc": "One small cup. Smells like a pine forest.",
+    "basePrice": 15,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "plum-brandy",
+    "name": "Plum Brandy",
+    "category": "drinks",
+    "desc": "From the owner's cousin. Legal, probably.",
+    "basePrice": 15,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "apple-brandy",
+    "name": "Apple Brandy",
+    "category": "drinks",
+    "desc": "Cider with ambitions.",
+    "basePrice": 18,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "herb-cordial",
+    "name": "Bitter Herb Cordial",
+    "category": "drinks",
+    "desc": "Thirty herbs. Taken after dinner, with courage.",
+    "basePrice": 16,
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "mint-infusion",
+    "name": "Mint Infusion",
+    "category": "drinks",
+    "desc": "Fresh leaves, hot water, honey on the side.",
+    "basePrice": 3,
+    "minTier": "poor",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "rosehip-tea",
+    "name": "Rosehip Tea",
+    "category": "drinks",
+    "desc": "Red, tart, good against a cold.",
+    "basePrice": 2,
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "rustic",
+      "hunter"
+    ]
+  },
+  {
+    "id": "elderflower-cordial",
+    "name": "Elderflower Cordial",
+    "category": "drinks",
+    "desc": "Cold spring water, flowers, a slice of lemon.",
+    "basePrice": 6,
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "spiced-mead",
+    "name": "Spiced Mead",
+    "category": "drinks",
+    "desc": "Aged two winters with ginger and bay.",
+    "basePrice": 18,
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "white-wine-drink",
+    "name": "Crisp White Wine (pitcher)",
+    "category": "drinks",
+    "desc": "Green apples and wet stone, says the owner.",
+    "basePrice": 30,
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "pale-rose-wine",
+    "name": "Pale Rose Wine (pitcher)",
+    "category": "drinks",
+    "desc": "Best drunk young, in the shade.",
+    "basePrice": 35,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "hippocras",
+    "name": "Hippocras",
+    "category": "drinks",
+    "desc": "Red wine, sugar and spice, strained through a silk sleeve.",
+    "basePrice": 50,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "raisin-wine",
+    "name": "Sweet Raisin Wine",
+    "category": "drinks",
+    "desc": "Made from dried grapes. Sipped, never gulped.",
+    "basePrice": 60,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic",
+      "fine"
+    ]
+  },
+  {
+    "id": "black-coffee",
+    "name": "Black Coffee",
+    "category": "drinks",
+    "desc": "Bitter, thick, from very far away. You will not sleep.",
+    "basePrice": 20,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "pomegranate-sherbet",
+    "name": "Pomegranate Sherbet",
+    "category": "drinks",
+    "desc": "Syrup and crushed ice, which is the expensive part.",
+    "basePrice": 40,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "rice-wine",
+    "name": "Warm Rice Wine",
+    "category": "drinks",
+    "desc": "Served in tiny cups, refilled by your neighbour.",
+    "basePrice": 45,
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "rosewater-milk",
+    "name": "Almond Milk & Rosewater",
+    "category": "drinks",
+    "desc": "Chilled, with a single petal on top.",
+    "basePrice": 30,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "sparkling-wine-drink",
+    "name": "Cellar Sparkling (bottle)",
+    "category": "drinks",
+    "desc": "One bottle in three explodes. This one did not.",
+    "basePrice": 300,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "aged-brandy",
+    "name": "Forty-Year Brandy",
+    "category": "drinks",
+    "desc": "One measure, older than the person pouring it.",
+    "basePrice": 150,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "ice-wine",
+    "name": "Ice Wine",
+    "category": "drinks",
+    "desc": "Pressed from frozen grapes at midnight. A thimbleful.",
+    "basePrice": 120,
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "golden-cordial",
+    "name": "Gold Leaf Cordial",
+    "category": "drinks",
+    "desc": "Flakes of real gold. They do nothing at all.",
+    "basePrice": 200,
+    "minTier": "aristocratic",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
   }
 ]

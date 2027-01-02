@@ -23,6 +23,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     const G = Athenaeum.games;
     const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A phone gets the room as one still picture: layers this large that change all the time make it flicker
+    const phone = matchMedia('(hover: none), (pointer: coarse), (max-width: 767.98px)').matches;
+    const calm = still || phone;
     const [W, H] = plan.size;
 
     const labels = G.labelsOf(store);
@@ -79,6 +82,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const room = $('room'), scene = $('room-scene'), plate = $('room-plate');
     const layers = Object.fromEntries([...scene.querySelectorAll('.room__layer')].map(l => [l.dataset.layer, l]));
     room.hidden = false;
+    room.classList.toggle('is-calm', calm);
     scene.style.width = `${W}px`;
     scene.style.height = `${H}px`;
     // The telescope is picked by the whole window behind it
@@ -105,13 +109,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     /* ---------- the plate ---------- */
     let picked = '', over = '', leave = null, lit = true;
-    const touch = matchMedia('(hover: none)').matches;
     function idle() {
         const thing = THINGS[over];
         plate.className = `room__plate${thing ? '' : ' is-idle'}`;
         plate.innerHTML = thing
             ? `<h2>${esc(thing.name)}</h2><p>${esc(thing.line)}</p>`
-            : `<p>${touch ? 'Swipe to look around, and tap whatever catches your eye.' : 'Look around, and pick up whatever catches your eye.'}</p>
+            : `<p>${phone ? 'Swipe to look around, and tap whatever catches your eye.' : 'Look around, and pick up whatever catches your eye.'}</p>
                ${extras.length ? `<p>${extras.map(id => `<button type="button" class="room__link" data-pick="${esc(id)}">${esc(THINGS[id].name)}</button>`).join(' ')}</p>` : ''}`;
     }
     function pick(id) {
@@ -241,12 +244,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
     const shown = [...scene.querySelectorAll('.room__lit, .room__halo')];
+    let placed = '';
     function place() {
         // Never past the edges of the picture, but for the dark floor at its foot
         const hw = size[0] / 2 / view.k, hh = size[1] / 2 / view.k;
         const x = clamp(view.x, hw, W - hw), y = clamp(view.y, hh, H - hh + (picked ? hh : 0));
         if (!dragged) { goal.x = clamp(goal.x, size[0] / 2 / goal.k, W - size[0] / 2 / goal.k); }
-        scene.style.transform = `translate(${size[0] / 2 - x * view.k}px, ${size[1] / 2 - y * view.k}px) scale(${view.k})`;
+        const to = `translate(${size[0] / 2 - x * view.k}px, ${size[1] / 2 - y * view.k}px) scale(${view.k})`;
+        if (to !== placed) scene.style.transform = placed = to;
+        if (calm) return;
         // The tables are nearer: they slide a little further than the room
         const px = clamp((x - W / 2) * 0.02 + view.mx * 7, -16, 16), py = view.my * 4;
         layers.tables.style.transform = `translate(${-px}px, ${-py}px)`;
@@ -261,17 +267,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!seen || !size[0] || document.querySelector('dialog[open]')) return;
         const pull = still ? 1 : 1 - Math.exp(-dt * (picked ? 3.6 : 4.5));
         for (const k of ['x', 'y', 'k']) view[k] += (goal[k] - view[k]) * pull;
-        if (!still) { view.mx += (mouse[0] - view.mx) * pull; view.my += (mouse[1] - view.my) * pull; }
+        if (!calm) { view.mx += (mouse[0] - view.mx) * pull; view.my += (mouse[1] - view.my) * pull; }
         place();
-        if (still && frame.drawn === lit) return;
-        frame.drawn = lit;
+        if (calm) return;
         burn(dt, t);
-        if (still) return;
         float(dt, t);
         const flicker = 0.93 + 0.045 * Math.sin(t * 7.3) * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 17);
         for (const el of shown) el.style.setProperty('--flicker', flicker.toFixed(3));
     }
-    if (still) for (let i = 0; i < 40; i++) sparks.forEach(s => { s.age = (s.age + 0.025) % 1; });
+    if (calm) burn(0, 0);
     resize();
     idle();
     Promise.all([...scene.querySelectorAll('.room__layer > img')].map(i => i.decode().catch(() => {}))).then(() => room.classList.add('is-ready'));

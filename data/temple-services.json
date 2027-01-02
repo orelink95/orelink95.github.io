@@ -117,7 +117,8 @@
     "category": "offerings",
     "desc": "Lit at the altar for a wish or a memory.",
     "basePrice": 1,
-    "unit": "each"
+    "unit": "each",
+    "piece": "candle"
   },
   {
     "id": "incense",
@@ -125,7 +126,8 @@
     "category": "offerings",
     "desc": "Sweet smoke rises with your prayer.",
     "basePrice": 10,
-    "unit": "stick"
+    "unit": "stick",
+    "piece": "incense"
   },
   {
     "id": "holy-symbol-wooden",
@@ -133,7 +135,8 @@
     "category": "offerings",
     "desc": "Carved by the acolytes.",
     "basePrice": 100,
-    "unit": "each"
+    "unit": "each",
+    "piece": "medal"
   },
   {
     "id": "holy-symbol-silver",
@@ -141,7 +144,8 @@
     "category": "offerings",
     "desc": "An amulet or emblem fit for a cleric's focus.",
     "basePrice": 2500,
-    "unit": "each"
+    "unit": "each",
+    "piece": "silver"
   },
   {
     "id": "temple-holy-water",
@@ -149,6 +153,43 @@
     "category": "offerings",
     "desc": "Blessed at dawn, sealed with wax.",
     "basePrice": 2500,
-    "unit": "flask"
+    "unit": "flask",
+    "piece": "flask"
+  },
+  {
+    "id": "offering-flowers",
+    "name": "Flowers",
+    "category": "offerings",
+    "desc": "Cut this morning, tied with a ribbon.",
+    "basePrice": 2,
+    "unit": "posy",
+    "piece": "flowers"
+  },
+  {
+    "id": "offering-wheat",
+    "name": "Sheaf of wheat",
+    "category": "offerings",
+    "desc": "The first ears of the field, for a good harvest.",
+    "basePrice": 2,
+    "unit": "sheaf",
+    "piece": "wheat"
+  },
+  {
+    "id": "offering-bread",
+    "name": "Blessed bread",
+    "category": "offerings",
+    "desc": "Baked in the temple’s own oven.",
+    "basePrice": 3,
+    "unit": "loaf",
+    "piece": "bread"
+  },
+  {
+    "id": "offering-written-prayer",
+    "name": "Written prayer",
+    "category": "offerings",
+    "desc": "An acolyte writes down what you cannot say aloud.",
+    "basePrice": 5,
+    "unit": "sheet",
+    "piece": "letter"
   }
 ]

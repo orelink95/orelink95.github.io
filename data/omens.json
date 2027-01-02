@@ -118,5 +118,125 @@
     "meaning": "The answer is in a dream you have already had. Melior showed it to you, and you got up and made breakfast.",
     "counsel": "Sleep on it. I mean that exactly.",
     "tone": "neutral"
+  },
+  {
+    "id": "omen-ship",
+    "name": "The Ship",
+    "practice": "star-reading",
+    "stars": "M8 42L22 55L70 55L90 39L8 42M46 41L45 5L74 31L46 34",
+    "text": "She is under full sail, and has been since before there were harbours.",
+    "meaning": "Something you sent away is on its way back, and it is carrying more than when it left.",
+    "counsel": "Be on the quay. Don’t make it look for you.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-spider",
+    "name": "The Spider",
+    "practice": "star-reading",
+    "stars": "M42 30L50 22L58 30L50 40L42 30M42 30L28 20L16 32M42 30L30 40L24 55M58 30L72 20L84 32M58 30L70 40L76 55M50 22L50 3",
+    "text": "She hangs by one thread from a star I have no name for.",
+    "meaning": "Three things that seem to have nothing to do with each other are tied to the same hand. You have already touched one of them.",
+    "counsel": "Stop pulling. Find out who feels it when you do.",
+    "tone": "dark"
+  },
+  {
+    "id": "omen-lantern",
+    "name": "The Lantern",
+    "practice": "star-reading",
+    "stars": "M38 20L62 20L68 50L32 50L38 20M38 20L43 9L57 9L62 20M50 40L50 29",
+    "text": "The one in the middle is the brightest star of the lot, and it flickers. Stars do. That one does it more.",
+    "meaning": "Someone ahead of you has left a light on. They don’t know your name, but they thought somebody might come.",
+    "counsel": "Do the same for whoever is behind you.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-owl",
+    "name": "The Owl",
+    "practice": "star-reading",
+    "stars": "M34 22L30 7L42 13L58 13L70 7L66 22L62 47L50 57L38 47L34 22M42 24L50 31L58 24",
+    "text": "Melior’s, of course. I have never once caught it with its eyes shut.",
+    "meaning": "Somebody you trust is keeping something from you. They are doing it out of kindness, which won’t make you like it any better.",
+    "counsel": "Ask once. Then let them choose when.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-broken-sword",
+    "name": "The Broken Sword",
+    "practice": "star-reading",
+    "stars": "M50 57L50 46M36 43L50 46L64 43M50 46L47 30L52 23M61 17L66 3",
+    "text": "The point has drifted. When I was young you could still see where it had come from.",
+    "meaning": "What you are counting on will fail you at the worst moment. It isn’t treachery. It is only wear.",
+    "counsel": "Look to your gear, and then to your friends.",
+    "tone": "dark"
+  },
+  {
+    "id": "omen-harp",
+    "name": "The Harp",
+    "practice": "star-reading",
+    "stars": "M28 55L24 20L38 6L56 12L74 7L66 32L28 55M38 47L38 6M50 41L56 12",
+    "text": "Low in the sky and a little out of tune, if you ask me.",
+    "meaning": "There is a quarrel near you that wants to end. Both of them are waiting for the other to sing first.",
+    "counsel": "Start the song yourself, and badly. It helps.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-hammer",
+    "name": "The Hammer",
+    "practice": "star-reading",
+    "stars": "M30 8L66 8L72 20L66 26L30 26L30 8M48 26L50 42L52 57",
+    "text": "It is raised. It has been raised as long as anyone has written it down.",
+    "meaning": "The hard part is not finished, whatever they told you. But you are being made into something, and it is nearly the right shape.",
+    "counsel": "Stay hot a little longer.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-serpent",
+    "name": "The Serpent",
+    "practice": "star-reading",
+    "stars": "M10 50L24 54L38 46L34 33L46 24L62 30L74 22L70 9L82 4L92 10L84 15",
+    "text": "Arawan’s people call it the Serpent of Mercy. The farmers just call it the Serpent, and lift their feet.",
+    "meaning": "You will have someone at your mercy before long. What you do then will be remembered longer than why you did it.",
+    "counsel": "Be merciful, and be seen to be.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-cup",
+    "name": "The Cup",
+    "practice": "star-reading",
+    "stars": "M30 8L70 8L64 28L50 36L36 28L30 8M50 36L50 50M34 55L50 50L66 55",
+    "text": "It is the right way up tonight, and full, if you let your eyes go soft.",
+    "meaning": "You have more than you think, and someone at your own table has less than they say.",
+    "counsel": "Pour for the others first.",
+    "tone": "bright"
+  },
+  {
+    "id": "omen-bridge",
+    "name": "The Bridge",
+    "practice": "star-reading",
+    "stars": "M4 42L20 27L40 18L60 18L80 27L96 42M20 27L20 50M40 18L40 50M60 18L60 50M80 27L80 50",
+    "text": "Four piers, and not a thing under it. The river has moved, or it hasn’t been put in yet.",
+    "meaning": "Two people will each ask you to stand on their side. The only good ground is between them, and it will be windy.",
+    "counsel": "Cross it, but don’t set up house there.",
+    "tone": "neutral"
+  },
+  {
+    "id": "omen-hourglass",
+    "name": "The Hourglass",
+    "practice": "star-reading",
+    "stars": "M30 4L70 4L50 30L70 56L30 56L50 30L30 4M50 41L50 50",
+    "text": "Look at the lower half. There are more stars in it than last year. I have counted.",
+    "meaning": "There is less time than you were told. Whoever told you knew it.",
+    "counsel": "Leave tomorrow’s work, and do the thing you have been putting off.",
+    "tone": "dark"
+  },
+  {
+    "id": "omen-empty-chair",
+    "name": "The Empty Chair",
+    "practice": "star-reading",
+    "stars": "M34 4L32 32L34 57M34 4L44 6L42 34M32 32L42 34L68 34L58 31L42 34M68 34L68 57M42 34L44 50",
+    "text": "Nobody agrees on who used to sit in it. I have heard nine names, and one of them was mine.",
+    "meaning": "Someone will be missing from a place where you expect them. You will notice it later than you should.",
+    "counsel": "Count heads tonight, and again in the morning.",
+    "tone": "dark"
   }
 ]

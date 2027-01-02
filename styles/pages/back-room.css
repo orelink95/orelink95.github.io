@@ -399,15 +399,47 @@
     display: none;
 }
 
+/* ---------- Phones, and whoever asks for less motion ---------- */
+/* One still picture, drawn once: nothing in it moves, blends or fades by itself */
+.room.is-calm {
+    height: calc(100svh - var(--site-header-h));
+}
+
+.is-calm .room__layer {
+    will-change: auto;
+}
+
+.is-calm :is(.room__halo, .room__fire) {
+    mix-blend-mode: normal;
+}
+
+.is-calm :is(.room__sky, .room__glint, .room__dust) {
+    display: none;
+}
+
+.room.is-calm.is-dark .room__fire {
+    visibility: hidden;
+}
+
+.room.is-calm :is(.room__lit, .room__halo, .room__glow) {
+    transition: none;
+}
+
+/* (display, so that the glows that don't show cost nothing) */
+.is-calm .room__glow {
+    display: none;
+}
+
+.is-calm :is(.room__hit:hover, .room__hit:focus-visible) + .room__glow {
+    display: block;
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .room__sky i,
-    .room__glint,
-    .room__plate.is-open {
-        animation: none;
+    .room__scene {
+        transition: none;
     }
 
-    .room__scene,
-    .room.is-dark .room__lit {
-        transition: none;
+    .room__plate.is-open {
+        animation: none;
     }
 }

@@ -169,23 +169,24 @@
         return store.all('blessing').filter(b => !(b.deities || []).length || b.deities.some(d => here.includes(d)));
     }
     const prayerKey = (code, poi) => `${T().normaliseCode(code)}|${poi.id}`;
-    // The blessing already received here with this code: {blessing, deity} or null
+    // The blessing already received here with this code: {blessing, deity, offering} or null
     function prayer(store, poi, code) {
         const got = local.get(BLESSINGS_KEY)[prayerKey(code, poi)];
         const blessing = got && store.get(got.blessing);
-        return blessing ? { blessing, deity: got.deity ? store.get(got.deity) : null } : null;
+        return blessing ? { blessing, deity: got.deity ? store.get(got.deity) : null, offering: got.offering || '' } : null;
     }
-    // Draws a blessing (random, per browser) and keeps it until the code changes
-    function pray(store, poi, code, deityId) {
+    // Draws a blessing (random, per browser) and keeps it until the code changes, with what was
+    // offered for it (enum offeringPiece, '' = nothing)
+    function pray(store, poi, code, deityId, offering = '') {
         const done = prayer(store, poi, code);
         if (done) return done;
         const list = blessingsFor(store, poi, deityId);
         if (!list.length) return null;
         const blessing = list[Math.floor(Math.random() * list.length)];
         const all = local.get(BLESSINGS_KEY);
-        all[prayerKey(code, poi)] = { blessing: blessing.id, deity: deityId || null };
+        all[prayerKey(code, poi)] = { blessing: blessing.id, deity: deityId || null, offering };
         local.set(BLESSINGS_KEY, all);
-        return { blessing, deity: deityId ? store.get(deityId) : null };
+        return { blessing, deity: deityId ? store.get(deityId) : null, offering };
     }
 
     /* ---------- rumours ---------- */

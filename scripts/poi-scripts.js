@@ -327,45 +327,54 @@ document.addEventListener('DOMContentLoaded', async () => {
         quote();
     }
 
-    /* Shrine: the prayer, then the price list */
-    function renderPrayer(fresh) {
+    /* Shrine: the altar (scripts/altar-table.js), the prayer, then the price list */
+    const altarView = $('poi-altar-view');
+    const canPray = temple && !temple.noPrayer && M.blessingsFor(store, poi).length > 0;
+    let god = deities[0] && deities[0].id;
+    const kneel = () => Athenaeum.altarTable.open(store, poi, { code, deity: god, done: renderPrayer });
+    // Painted once the tab is seen. Where it cannot be (no WebGL), the prayer is said without it
+    function showAltar() {
+        Athenaeum.altarTable.picture(altarView, store, poi, god).catch(e => { console.warn(e); altarView.hidden = true; });
+    }
+    function renderPrayer() {
         const box = $('poi-prayer');
-        if (temple.noPrayer || !M.blessingsFor(store, poi).length) { box.hidden = true; return; }
+        altarView.disabled = box.hidden = !canPray;
+        if (!canPray) return;
         const got = M.prayer(store, poi, code);
         if (got) {
             const b = got.blessing;
+            god = got.deity ? got.deity.id : god;
             box.innerHTML = `
-                <div class="poi-blessing${fresh ? ' poi-refresh' : ''}">
-                    <span class="poi-blessing__icon material-symbols-outlined" aria-hidden="true">brightness_7</span>
+                <div class="poi-blessing">
                     <p class="poi-blessing__eyebrow">${got.deity ? `${esc(got.deity.name)} answers` : 'Your prayer is answered'}</p>
                     <p class="poi-blessing__text">${esc(b.text)}</p>
                     ${b.effect ? `<p class="poi-blessing__effect">${esc(b.effect)}</p>` : ''}
-                    <p class="poi-blessing__note">The candle you lit still burns. Come back another day.</p>
+                    <p class="poi-blessing__note">Come back another day.</p>
                 </div>`;
             return;
         }
         const choice = deities.length > 1
             ? `<label class="poi-prayer__label" for="poi-altar">Kneel before</label>
-               <select id="poi-altar" class="poi-select">${deities.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('')}</select>`
+               <select id="poi-altar" class="poi-select">${deities.map(d => `<option value="${esc(d.id)}"${d.id === god ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select>`
             : '';
         box.innerHTML = `
             <div class="poi-prayer__ask">
-                <p class="poi-prayer__lede">Light a candle, kneel, and see whether anyone is listening.</p>
+                <p class="poi-prayer__lede">Bring an offering, kneel, and see whether anyone is listening.</p>
                 ${choice}
-                <button type="button" id="poi-pray" class="poi-button">
-                    <span class="material-symbols-outlined" aria-hidden="true">local_fire_department</span> Pray
-                </button>
+                <button type="button" id="poi-pray" class="poi-button">Approach the altar</button>
             </div>`;
         $('poi-pray').addEventListener('click', () => {
-            const altar = $('poi-altar');
-            M.pray(store, poi, code, altar ? altar.value : (deities[0] && deities[0].id));
-            renderPrayer(true);
+            if (!altarView.hidden) { kneel(); return; }
+            M.pray(store, poi, code, god);
+            renderPrayer();
         });
+        if ($('poi-altar')) $('poi-altar').addEventListener('change', e => { god = e.target.value; showAltar(); });
     }
     if (temple) {
         showKeepers('poi-temple-keepers', temple, 'Tending the altar');
         if (deities.length === 1) $('poi-shrine-heading').textContent = `Altar of ${deities[0].name}`;
-        renderPrayer(false);
+        renderPrayer();
+        altarView.addEventListener('click', kneel);
         const rites = M.buildRites(store, poi);
         $('poi-rites').innerHTML = rites.length ? priceList(rites) : '';
     }
@@ -637,6 +646,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         $('poi-ledger').classList.toggle('poi-ledger--bare', ['fare', 'rumours'].includes(tabId));
         if (room) room.show(tabId === 'rumours');
         // The map is built once its tab is visible, and measured again each time it comes back
+        if (tabId === 'shrine' && !altarView.hidden && !altarView.firstChild) showAltar();
         if (tabId === 'map') { if (atlas) atlas.refit(); else atlas = mountMap(); }
         if (updateHash && tabs.length > 1) history.replaceState(history.state, '', `${location.pathname.split('/').pop()}${location.search}#${tabId}`);
     }

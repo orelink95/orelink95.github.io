@@ -14,12 +14,243 @@
     "id": "fest-riest-harvest",
     "name": "The Riest Harvest",
     "kind": "festival",
-    "summary": "A celebration of the Eperinian fruit-tree, said to have the first meal of Amicia Eperina.",
+    "summary": "A celebration of the Eperinian fruit-tree, said to have the first meal of Amycia Eperina.",
     "on": {
       "month": "Arawal",
       "day": 21
     },
     "days": 3,
-    "body": "Riest trees are native the the east of the boundless and abound in Eperina. The town of Hathers is now the main producer of riest fruits which are harvested at the end of the month of Arawal. The fruit is said to have been the first food eaten by Amicia Eperina and the settlers when they first set foot in what would become the kingdom. "
+    "body": "Riest trees are native the the east of the boundless and abound in Eperina. The town of Hathers is now the main producer of riest fruits which are harvested at the end of the month of Arawal. The fruit is said to have been the first food eaten by Amycia Eperina and the settlers when they first set foot in what would become the kingdom. "
+  },
+  {
+    "id": "fest-first-breath",
+    "name": "The First Breath",
+    "kind": "holy",
+    "summary": "The spring equinox and the first day of the year, in honour of the breath with which Arawan began the world.",
+    "on": {
+      "month": "Arawal",
+      "day": 1
+    },
+    "body": "At sunrise everyone breathes in together, and out together. Children born since the last First Breath are carried to the temple to be named before the Everlasting, and in many towns the laws are read aloud from the steps, so that nobody can say they were not told.",
+    "deity": "arawan"
+  },
+  {
+    "id": "fest-open-shelves",
+    "name": "The Day of Open Shelves",
+    "kind": "holy",
+    "summary": "Oghma’s Scriptoriums open every door, and anyone may ask anything.",
+    "on": {
+      "month": "Gemawal",
+      "day": 14
+    },
+    "body": "For one day the Scriptoriums charge nothing and turn nobody away. A question put to a sage must be answered truthfully, or with the words “I do not know”, which are written down and pinned up for the others to work on. The Lodges of Candor hear small quarrels for free, and the queue starts before dawn.",
+    "deity": "oghma"
+  },
+  {
+    "id": "fest-scrap-day",
+    "name": "Scrap Day",
+    "kind": "festival",
+    "summary": "After the winter storms, every household of Silverbrook nails one more piece onto the town.",
+    "on": {
+      "month": "Gemawal",
+      "day": 26
+    },
+    "body": "Anything will do, as long as it was found and not bought: a door, a ship’s rib, half a statue. The ugliest addition wins a barrel of ale. Taking down a piece from an earlier Scrap Day is considered very bad luck, and some of the walls are now extremely thick.",
+    "places": [
+      "silverbrook"
+    ]
+  },
+  {
+    "id": "fest-threadfall",
+    "name": "Threadfall",
+    "kind": "remembrance",
+    "summary": "A day without spells, in memory of Mystara, from whose fall Ethyria was born.",
+    "on": {
+      "month": "Mystawal",
+      "day": 18
+    },
+    "body": "From sunrise to sunset, those who keep Threadfall cast nothing at all. Mages tie a thread around the wrist at dawn and let it wear through by itself. Lamps are lit by hand, letters are carried on foot, and a surprising number of wizards discover that they cannot cook."
+  },
+  {
+    "id": "fest-long-light",
+    "name": "The Long Light",
+    "kind": "holy",
+    "summary": "The two longest days of the year. Pholtos’s torches are lit at dawn and carried until dusk.",
+    "on": {
+      "month": "Egirawal",
+      "day": 2
+    },
+    "days": 2,
+    "body": "A flame is taken from the temple and passed from hand to hand through the streets. It must not touch the ground, and it must not go out. At noon, when the shadows are shortest, people stand on their own and make a wish for somebody else.",
+    "deity": "pholtos"
+  },
+  {
+    "id": "fest-day-of-kites",
+    "name": "The Day of Kites",
+    "kind": "festival",
+    "summary": "Dragon kites for Gagiel, the bigger the better.",
+    "on": {
+      "month": "Pemdawal",
+      "day": 6
+    },
+    "body": "Whole streets club together to build a single kite, with a tail as long as the street. The strings are waxed and the fights are serious. The last dragon in the sky is burned at nightfall, so that Gagiel gets it back.",
+    "deity": "gagiel"
+  },
+  {
+    "id": "fest-blessing-of-the-boats",
+    "name": "The Blessing of the Boats",
+    "kind": "festival",
+    "summary": "The Docks of Brightend paint their hulls, and throw something they love into the water.",
+    "on": {
+      "month": "Pemdawal",
+      "day": 20
+    },
+    "body": "Every boat is washed, painted and given a garland, down to the smallest rowing boat. Then each crew throws in something it would rather have kept. Divers are forbidden to go and look until the following morning, when a great many of them do.",
+    "places": [
+      "the_docks"
+    ]
+  },
+  {
+    "id": "fest-cats-banquet",
+    "name": "The Cats’ Banquet",
+    "kind": "festival",
+    "summary": "Every cat in town eats before its people do, out of respect for Pholtos.",
+    "on": {
+      "month": "Pholawal",
+      "day": 13
+    },
+    "body": "A bowl of fish is set on the doorstep in the morning, and the family may sit down to eat only once a cat has touched it. Houses without a cat borrow one. It is said that a cat who refuses your bowl knows something, and the neighbours will talk about it until winter.",
+    "deity": "pholtos"
+  },
+  {
+    "id": "fest-artisans-fair",
+    "name": "The Artisans’ Fair",
+    "kind": "market",
+    "summary": "Four days of stalls and open workshops along Brightend’s Artisan Row.",
+    "on": {
+      "month": "Pholawal",
+      "day": 26
+    },
+    "days": 4,
+    "body": "The guildhouses open their workshops, and apprentices show the piece they hope to be made masters for. On the last evening everything cracked, crooked or misspelt is sold by weight, and that is when the locals come.",
+    "places": [
+      "brightend_artisan"
+    ]
+  },
+  {
+    "id": "fest-opening-of-the-hunt",
+    "name": "The Opening of the Hunt",
+    "kind": "festival",
+    "summary": "Deercrest’s great days: horns at dawn, and venison for everyone by nightfall.",
+    "on": {
+      "month": "Nelawal",
+      "day": 8
+    },
+    "days": 2,
+    "body": "The first day is for the hunt, the second for the eating. The first arrow is always shot at nothing, straight up, as a courtesy. No hunter will loose at a white animal, whatever its size, and anyone who boasts of having seen one is made to buy the next round.",
+    "places": [
+      "deercrest"
+    ]
+  },
+  {
+    "id": "fest-long-table",
+    "name": "The Long Table",
+    "kind": "festival",
+    "summary": "The harvest is in. Every street puts its tables end to end, and eats as one house.",
+    "on": {
+      "month": "Nelawal",
+      "day": 25
+    },
+    "body": "Each household brings the best of what it grew, or bought from someone who did. One chair is left empty for Banem, and is given to the first stranger who walks past. They may not refuse.",
+    "deity": "banem"
+  },
+  {
+    "id": "fest-lantern-vigil",
+    "name": "The Lantern Vigil",
+    "kind": "remembrance",
+    "summary": "Eperina lights a lantern in every window for those who did not live to see the end of the Ophrasian War.",
+    "on": {
+      "month": "Kiriawal",
+      "day": 9
+    },
+    "body": "The kingdom was built by survivors, and one night a year it remembers the others. Lanterns are lit at dusk and the streets stay silent until they burn out. Nobody locks the door that night, in case someone is still on the way.",
+    "places": [
+      "eperina"
+    ]
+  },
+  {
+    "id": "fest-crooked-night",
+    "name": "The Crooked Night",
+    "kind": "festival",
+    "summary": "Masks, mazes and bad bets, in honour of the Great Faun.",
+    "on": {
+      "month": "Syrawal",
+      "day": 3
+    },
+    "body": "Mazes are built from hay, barrels and furniture, and redesigned while people are inside them. Everyone wears antlers, or ears, or someone else’s coat. Any bet made on the Crooked Night is binding until dawn, and worth nothing afterwards, which not everyone remembers in time.",
+    "deity": "syr-rion"
+  },
+  {
+    "id": "fest-longest-night",
+    "name": "The Longest Night",
+    "kind": "holy",
+    "summary": "The two nights around the winter solstice, when every lamp is put out for an hour and Melior listens.",
+    "on": {
+      "month": "Syrawal",
+      "day": 15
+    },
+    "days": 2,
+    "body": "For one hour each night there is no light at all. People sit together and say one secret out loud, and whoever hears it may not repeat it, or even look as if they had. In the morning dreams are told over breakfast, and the owls are left the scraps.",
+    "deity": "melior"
+  },
+  {
+    "id": "fest-golden-masks",
+    "name": "The Nights of Golden Masks",
+    "kind": "remembrance",
+    "summary": "Two nights for the dead. Their names are read, and the living wear the Great Reaper’s masks.",
+    "on": {
+      "month": "Morawal",
+      "day": 12
+    },
+    "days": 2,
+    "body": "On the first night the names of the year’s dead are read out, slowly, and nobody is skipped. On the second night people put on golden masks of paper or brass, and eat their dead’s favourite dishes. It is a gentler feast than strangers expect, and there is a good deal of laughing.",
+    "deity": "doldorn"
+  },
+  {
+    "id": "fest-soles-day",
+    "name": "Soles’ Day",
+    "kind": "festival",
+    "summary": "Boots are mended, and the Watcher’s mark is scratched again into the sole.",
+    "on": {
+      "month": "Hemawal",
+      "day": 10
+    },
+    "body": "In the dead of winter, when the roads are closed, travellers take out their boots and see to them. The mark of Heimdall on the sole is scratched afresh, for it protects only as long as it can be read. Worn-out pairs are hung by the door with thanks. Friends part that day with the old farewell: “May your soles wear thin.”",
+    "deity": "heimdal"
+  },
+  {
+    "id": "fest-walking-of-the-walls",
+    "name": "The Walking of the Walls",
+    "kind": "festival",
+    "summary": "The people of Lemerolai walk the whole length of their walls, and knock on every gate.",
+    "on": {
+      "month": "Detrawal",
+      "day": 11
+    },
+    "body": "Nobody living has seen the gates of Lemerolai fall, and once a year the city goes to make sure. Everyone who can walk goes round the walls and raps on each gate with their knuckles. The guard inside answers, “Still here.” Visitors are welcome, but they are asked not to lean on anything.",
+    "places": [
+      "lemerolai"
+    ]
+  },
+  {
+    "id": "fest-last-ashes",
+    "name": "The Last Ashes",
+    "kind": "festival",
+    "summary": "The last night of the year. Grudges are written down and burned.",
+    "on": {
+      "month": "Detrawal",
+      "day": 30
+    },
+    "body": "People write what they are tired of carrying and drop it into a common fire. Reading somebody else’s paper is not done. The ashes are spread on the fields, and it is well known that the best cabbages grow on old quarrels."
   }
 ]

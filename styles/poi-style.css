@@ -744,12 +744,6 @@
     background: radial-gradient(ellipse at top, color-mix(in srgb, var(--poi-gold-bright) 12%, transparent), transparent 70%);
 }
 
-.poi-blessing__icon {
-    font-size: 32px;
-    color: var(--poi-gold);
-    text-shadow: 0 0 18px color-mix(in srgb, var(--poi-gold) 60%, transparent);
-}
-
 .poi-blessing__eyebrow {
     margin: 0.25rem 0 0.6rem;
     font-family: 'Manrope', sans-serif;

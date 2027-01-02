@@ -68,5 +68,173 @@
     "desc": "Storing item in a locked chest",
     "basePrice": 10,
     "unit": "per day"
+  },
+  {
+    "id": "service-breakfast",
+    "name": "Breakfast",
+    "desc": "Eggs, bread, and no conversation before the second cup.",
+    "basePrice": 5,
+    "unit": "per person"
+  },
+  {
+    "id": "service-packed-lunch",
+    "name": "Packed Lunch",
+    "desc": "Bread, cheese, an apple, wrapped in a cloth we'd like back.",
+    "basePrice": 6,
+    "unit": "each"
+  },
+  {
+    "id": "service-late-supper",
+    "name": "Supper in Your Room",
+    "desc": "Brought up on a tray. Leave it outside the door.",
+    "basePrice": 5,
+    "unit": "per tray"
+  },
+  {
+    "id": "service-warming-pan",
+    "name": "Warming Pan",
+    "desc": "Hot coals in a brass pan, run through the sheets.",
+    "basePrice": 2,
+    "unit": "per night"
+  },
+  {
+    "id": "service-shave-haircut",
+    "name": "Shave & Haircut",
+    "desc": "The barber comes in the morning. So does his cousin, for teeth.",
+    "basePrice": 8,
+    "unit": "each"
+  },
+  {
+    "id": "service-mending",
+    "name": "Mending & Patching",
+    "desc": "Tears, buttons, the odd arrow hole.",
+    "basePrice": 6,
+    "unit": "per garment"
+  },
+  {
+    "id": "service-boot-cleaning",
+    "name": "Boot Cleaning",
+    "desc": "Left at your door by dawn. Blood is extra.",
+    "basePrice": 3,
+    "unit": "per pair"
+  },
+  {
+    "id": "service-blade-sharpening",
+    "name": "Blade Sharpening",
+    "desc": "The cook does it, and he is very good. Best not to wonder.",
+    "basePrice": 5,
+    "unit": "per blade"
+  },
+  {
+    "id": "service-wake-up",
+    "name": "Wake-up Call",
+    "desc": "A knock at the hour you choose, then a louder one.",
+    "basePrice": 1,
+    "unit": "each"
+  },
+  {
+    "id": "service-letter-writing",
+    "name": "Letter Written or Read",
+    "desc": "By someone who can spell, and can keep quiet.",
+    "basePrice": 10,
+    "unit": "per page"
+  },
+  {
+    "id": "service-room-guard",
+    "name": "Guard at Your Door",
+    "desc": "Large, sober, and paid by the hour to stay that way.",
+    "basePrice": 60,
+    "unit": "per night"
+  },
+  {
+    "id": "service-private-booth",
+    "name": "Curtained Booth",
+    "desc": "Thick curtain, thin candle, no questions.",
+    "basePrice": 25,
+    "unit": "per evening"
+  },
+  {
+    "id": "service-bard-evening",
+    "name": "Bard for the Evening",
+    "desc": "Three songs of your choice. Requests for a fourth are ignored.",
+    "basePrice": 80,
+    "unit": "per evening"
+  },
+  {
+    "id": "service-local-guide",
+    "name": "Local Guide",
+    "desc": "Knows every street, and somebody's aunt on each of them.",
+    "basePrice": 30,
+    "unit": "per day"
+  },
+  {
+    "id": "service-pet-minding",
+    "name": "Companion Minding",
+    "desc": "Fed, walked, and talked to. Nothing venomous, please.",
+    "basePrice": 10,
+    "unit": "per day"
+  },
+  {
+    "id": "service-hangover-cure",
+    "name": "The Morning Remedy",
+    "desc": "Raw egg, vinegar, something green. It works because you fear the second glass.",
+    "basePrice": 4,
+    "unit": "per glass"
+  },
+  {
+    "id": "service-carried-to-bed",
+    "name": "Carried to Bed",
+    "desc": "Two strong lads, one flight of stairs. Boots off, dignity not included.",
+    "basePrice": 3,
+    "unit": "per trip"
+  },
+  {
+    "id": "service-alibi",
+    "name": "You Were Here All Evening",
+    "desc": "The whole room will swear to it. The price is per witness.",
+    "basePrice": 40,
+    "unit": "per witness"
+  },
+  {
+    "id": "service-stool-reserved",
+    "name": "Your Name on a Stool",
+    "desc": "Carved underneath, where nobody can see it. You'll know.",
+    "basePrice": 30,
+    "unit": "once"
+  },
+  {
+    "id": "service-unfriendly-ear",
+    "name": "An Honest Opinion",
+    "desc": "The cook hears your plan and tells you what is wrong with it.",
+    "basePrice": 2,
+    "unit": "per plan"
+  },
+  {
+    "id": "service-staged-brawl",
+    "name": "Staged Brawl",
+    "desc": "You win. Breakages are billed apart, and Old Tom does his own falls.",
+    "basePrice": 100,
+    "unit": "per brawl"
+  },
+  {
+    "id": "service-lost-property",
+    "name": "Lost Property Box",
+    "desc": "One item, sight unseen, no returns. Last week it was a left glove and a tooth.",
+    "basePrice": 5,
+    "unit": "per dip"
+  },
+  {
+    "id": "service-ghost-room",
+    "name": "The Haunted Room",
+    "desc": "Costs more than the quiet one. The ghost is included, but not guaranteed.",
+    "basePrice": 75,
+    "unit": "per night"
+  },
+  {
+    "id": "service-apology",
+    "name": "Apology Delivered",
+    "desc": "The stable boy goes round and says you are sorry. He cries on request.",
+    "basePrice": 8,
+    "unit": "per apology"
   }
 ]

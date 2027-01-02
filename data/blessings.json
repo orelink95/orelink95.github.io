@@ -78,5 +78,360 @@
     "deities": [
       "oghma"
     ]
+  },
+  {
+    "id": "blessing-candle-relit",
+    "name": "A candle relit",
+    "text": "A candle at the far end of the altar lights itself. Nobody else looks up.",
+    "effect": "The next time you roll a 1 on an ability check today, you may reroll it."
+  },
+  {
+    "id": "blessing-lighter-pack",
+    "name": "A lighter load",
+    "text": "You shoulder your pack on the way out, and it weighs less than it did.",
+    "effect": "For 24 hours, your carrying capacity counts as if your Strength were 2 higher."
+  },
+  {
+    "id": "blessing-wrong-prayer",
+    "name": "Someone else’s prayer",
+    "text": "For a moment you hear a prayer that isn’t yours. A child is asking for a dog."
+  },
+  {
+    "id": "blessing-cracked-bowl",
+    "name": "The cracked bowl",
+    "text": "The offering bowl splits as you set your coin in it. The priest says it happens. The priest is pale.",
+    "effect": "Subtract 1d4 from your next saving throw today."
+  },
+  {
+    "id": "blessing-first-torch",
+    "name": "Spark of the First Torch",
+    "text": "The flame on the altar leans towards you, though there is no draught.",
+    "effect": "Until your next long rest, you can use a Bonus Action to shed Bright Light in a 10-foot radius and Dim Light for 10 feet more, or to put it out.",
+    "deities": [
+      "pholtos"
+    ]
+  },
+  {
+    "id": "blessing-temple-cat",
+    "name": "The temple cat",
+    "text": "A cat you hadn’t noticed sits on your foot, looks at the altar, and leaves as if the matter were settled.",
+    "effect": "Once before your next long rest, you take no damage from a fall of 30 feet or less, and you land on your feet.",
+    "deities": [
+      "pholtos"
+    ]
+  },
+  {
+    "id": "blessing-warm-shadow",
+    "name": "A place in the shade",
+    "text": "Your shadow falls the wrong way, towards the light, and it is pleasantly cool there.",
+    "effect": "Advantage on your next Dexterity (Stealth) check today.",
+    "deities": [
+      "pholtos"
+    ]
+  },
+  {
+    "id": "blessing-dawn-promise",
+    "name": "The promise of dawn",
+    "text": "Behind your closed eyelids, a sun comes up. It takes its time.",
+    "effect": "The next time you drop to 0 hit points before the next dawn, you have Advantage on your first death saving throw.",
+    "deities": [
+      "pholtos"
+    ]
+  },
+  {
+    "id": "blessing-sun-in-the-eyes",
+    "name": "Sun in the eyes",
+    "text": "The light through the window finds your face, and stays there however you move.",
+    "effect": "Disadvantage on your next Wisdom (Perception) check that relies on sight today. Pholtos wants you to look at something else.",
+    "deities": [
+      "pholtos"
+    ]
+  },
+  {
+    "id": "blessing-second-breath",
+    "name": "The second breath",
+    "text": "You breathe in, and something vast breathes in with you.",
+    "effect": "The next time you regain hit points from a spell today, regain 1d4 more.",
+    "deities": [
+      "arawan"
+    ]
+  },
+  {
+    "id": "blessing-sworn-word",
+    "name": "The sworn word",
+    "text": "You catch yourself promising something aloud. You mean it.",
+    "effect": "Choose one promise you made today. You have Advantage on the next ability check you make to keep it.",
+    "deities": [
+      "arawan"
+    ]
+  },
+  {
+    "id": "blessing-amethyst-scale",
+    "name": "The amethyst scale",
+    "text": "Violet light slides across the floor like the flank of something passing. It takes a long while to pass.",
+    "effect": "Once before your next long rest, add 1d4 to a saving throw against a dragon or a serpent.",
+    "deities": [
+      "arawan"
+    ]
+  },
+  {
+    "id": "blessing-mercy-owed",
+    "name": "Mercy owed",
+    "text": "You think of someone you could have spared, and someone who spared you.",
+    "effect": "The next creature you knock out instead of killing today tells you one true thing when it wakes.",
+    "deities": [
+      "arawan"
+    ]
+  },
+  {
+    "id": "blessing-right-page",
+    "name": "The right page",
+    "text": "A book lies open on the lectern, at the very line you needed.",
+    "effect": "Advantage on your next Intelligence check to recall lore today.",
+    "deities": [
+      "oghma"
+    ]
+  },
+  {
+    "id": "blessing-turning-key",
+    "name": "The turning key",
+    "text": "Somewhere behind your forehead, a small golden key turns, and clicks.",
+    "effect": "Once before your next long rest, add 1d4 to a check made with a tool you are proficient with.",
+    "deities": [
+      "oghma"
+    ]
+  },
+  {
+    "id": "blessing-plain-answer",
+    "name": "The plain answer",
+    "text": "You find you have run out of polite ways to say it.",
+    "effect": "For the next hour, you have Advantage on Wisdom (Insight) checks to spot a lie, and Disadvantage on Charisma (Deception) checks.",
+    "deities": [
+      "oghma"
+    ]
+  },
+  {
+    "id": "blessing-acorn",
+    "name": "An acorn in the pocket",
+    "text": "There is an acorn in your pocket. It is warm, and it was not there this morning.",
+    "effect": "Once before your next long rest, you may reroll a d20. You must use the new roll.",
+    "deities": [
+      "syr-rion"
+    ]
+  },
+  {
+    "id": "blessing-wrong-door",
+    "name": "The wrong door",
+    "text": "You leave by the door you came in by, and come out somewhere else. It is only the garden. This time.",
+    "effect": "You can’t be tracked by nonmagical means for the next 24 hours. You may also take a wrong turn.",
+    "deities": [
+      "syr-rion"
+    ]
+  },
+  {
+    "id": "blessing-riddle",
+    "name": "A riddle",
+    "text": "Someone laughs behind you, and asks what has roots, walks, and is never home. You are quite alone.",
+    "effect": "Solve the riddle before your next long rest, and you gain Heroic Inspiration. The DM decides what the answer is.",
+    "deities": [
+      "syr-rion"
+    ]
+  },
+  {
+    "id": "blessing-antlers",
+    "name": "The weight of antlers",
+    "text": "All evening you duck under doorways you could easily walk through.",
+    "effect": "Roll a die. Even: Advantage on your next ability check today. Odd: Disadvantage on it.",
+    "deities": [
+      "syr-rion"
+    ]
+  },
+  {
+    "id": "blessing-feather",
+    "name": "An owl’s feather",
+    "text": "A grey feather drifts down. You look up, and there is only the ceiling.",
+    "effect": "For 24 hours you have Darkvision to 30 feet, or 30 feet more of it if you already had it.",
+    "deities": [
+      "melior"
+    ]
+  },
+  {
+    "id": "blessing-kept-secret",
+    "name": "The kept secret",
+    "text": "You whisper something you have never told anyone. Nothing answers, but it is heard.",
+    "effect": "The next attempt to read your thoughts before your next long rest fails.",
+    "deities": [
+      "melior"
+    ]
+  },
+  {
+    "id": "blessing-borrowed-dream",
+    "name": "A borrowed dream",
+    "text": "That night you dream somebody else’s dream. You wake up knowing the colour of their front door.",
+    "effect": "You learn one small true detail about a person you met today.",
+    "deities": [
+      "melior"
+    ]
+  },
+  {
+    "id": "blessing-deep-sleep",
+    "name": "Deep sleep",
+    "text": "You sleep as you haven’t since you were a child, and wake with the moon still on the blanket.",
+    "effect": "At the end of your next long rest, gain 1d6 temporary hit points.",
+    "deities": [
+      "melior"
+    ]
+  },
+  {
+    "id": "blessing-golden-mask",
+    "name": "The golden mask",
+    "text": "For a heartbeat every face in the temple is a golden mask. None of them are unkind.",
+    "effect": "Advantage on your next saving throw against being frightened by an Undead.",
+    "deities": [
+      "doldorn"
+    ]
+  },
+  {
+    "id": "blessing-not-on-the-list",
+    "name": "Not on the list",
+    "text": "A dry finger runs down a very long page, and turns it over.",
+    "effect": "The next time you fail a death saving throw before your next long rest, you may reroll it.",
+    "deities": [
+      "doldorn"
+    ]
+  },
+  {
+    "id": "blessing-kind-silence",
+    "name": "A word from the other side",
+    "text": "You think of someone you buried. The thought, for once, doesn’t hurt.",
+    "deities": [
+      "doldorn"
+    ]
+  },
+  {
+    "id": "blessing-level-scale",
+    "name": "The level scale",
+    "text": "Somewhere a scale comes to rest, and you feel its hand lift off your shoulder.",
+    "effect": "Once before your next long rest, when you hit an Undead, deal 1d6 extra Radiant damage.",
+    "deities": [
+      "doldorn"
+    ]
+  },
+  {
+    "id": "blessing-lit-crossroads",
+    "name": "The lit crossroads",
+    "text": "You know, with complete certainty, which way is north.",
+    "effect": "You can’t become lost by nonmagical means for the next 24 hours.",
+    "deities": [
+      "heimdal"
+    ]
+  },
+  {
+    "id": "blessing-moment-early",
+    "name": "A moment early",
+    "text": "You hear the bell, and then the bell rings.",
+    "effect": "Once before your next long rest, add 1d4 to your initiative roll after rolling it.",
+    "deities": [
+      "heimdal"
+    ]
+  },
+  {
+    "id": "blessing-fair-exchange",
+    "name": "A fair exchange",
+    "text": "The coin you leave on the altar is not quite the one you took from your purse. It is older, and worth the same.",
+    "effect": "Advantage on your next Charisma (Persuasion) check to strike a bargain today.",
+    "deities": [
+      "heimdal"
+    ]
+  },
+  {
+    "id": "blessing-open-eye",
+    "name": "The open eye",
+    "text": "You try to close your eyes to pray, and find you would rather not.",
+    "effect": "During your next long rest, you can’t be surprised.",
+    "deities": [
+      "heimdal"
+    ]
+  },
+  {
+    "id": "blessing-bread-rising",
+    "name": "Rising bread",
+    "text": "The whole temple smells of earth after rain, and faintly of bread.",
+    "effect": "The next meal you share today restores 1d4 hit points to each person at the table, up to six.",
+    "deities": [
+      "banem"
+    ]
+  },
+  {
+    "id": "blessing-green-shoot",
+    "name": "A green shoot",
+    "text": "Between the flagstones by your knee, something has come up since you knelt.",
+    "effect": "One plant you touch today thrives, whatever the season and however badly it was treated.",
+    "deities": [
+      "banem"
+    ]
+  },
+  {
+    "id": "blessing-great-wings",
+    "name": "Great wings",
+    "text": "A shadow crosses the temple floor from wall to wall, indoors.",
+    "effect": "Once before your next long rest, add 1d4 to a Charisma (Intimidation) check.",
+    "deities": [
+      "gagiel"
+    ]
+  },
+  {
+    "id": "blessing-ember-throat",
+    "name": "An ember in the throat",
+    "text": "You cough, and there is smoke.",
+    "effect": "Once before your next long rest, add 1d4 Fire damage to one hit with a weapon.",
+    "deities": [
+      "gagiel"
+    ]
+  },
+  {
+    "id": "blessing-ferry-coin",
+    "name": "The coin returned",
+    "text": "There is a coin under your tongue. You take it out. It is not time to spend it.",
+    "effect": "The next time you drop to 0 hit points before your next long rest, you start with one successful death saving throw.",
+    "deities": [
+      "yogol"
+    ]
+  },
+  {
+    "id": "blessing-other-bank",
+    "name": "The other bank",
+    "text": "You hear water, and someone on the far side waving you back.",
+    "effect": "You can hold your breath twice as long for the next 24 hours.",
+    "deities": [
+      "yogol"
+    ]
+  },
+  {
+    "id": "blessing-tracks",
+    "name": "Tracks in the dust",
+    "text": "Hoofprints cross the floor, come right up to where you kneel, and stop.",
+    "effect": "The next wild beast you meet today is not hostile unless you threaten it.",
+    "deities": [
+      "white-elk"
+    ]
+  },
+  {
+    "id": "blessing-held-breath",
+    "name": "The held breath",
+    "text": "Every sound stops, as it does in a wood when something large walks by.",
+    "effect": "Advantage on your next Wisdom (Survival) check today.",
+    "deities": [
+      "white-elk"
+    ]
+  },
+  {
+    "id": "blessing-first-spark",
+    "name": "The first spark",
+    "text": "For less than an instant there is nothing at all, and then there is everything, and you are kneeling in it.",
+    "effect": "You gain Heroic Inspiration.",
+    "deities": [
+      "eldur"
+    ]
   }
 ]

@@ -5982,5 +5982,872 @@
       "fine",
       "scribe"
     ]
+  },
+  {
+    "id": "hardtack",
+    "name": "Hardtack",
+    "category": "provisions",
+    "desc": "Knock it on the table first, to let the weevils out.",
+    "basePrice": 10,
+    "unit": "1 lb",
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "common",
+      "coastal"
+    ]
+  },
+  {
+    "id": "dried-apples",
+    "name": "Dried apple rings",
+    "category": "provisions",
+    "desc": "Strung on a cord, chewy as a boot.",
+    "basePrice": 15,
+    "unit": "string",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "pemmican",
+    "name": "Pemmican",
+    "category": "provisions",
+    "desc": "Dried venison, fat and berries. A little goes a long way.",
+    "basePrice": 40,
+    "unit": "1 lb",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "smoked-cheese-wheel",
+    "name": "Smoked cheese, small wheel",
+    "category": "provisions",
+    "desc": "Waxed, and hard enough to roll downhill.",
+    "basePrice": 60,
+    "unit": "wheel",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "oatmeal-sack",
+    "name": "Sack of oatmeal",
+    "category": "provisions",
+    "desc": "A week of breakfasts, all of them the same.",
+    "basePrice": 20,
+    "unit": "sack",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "soup-tablets",
+    "name": "Portable soup",
+    "category": "provisions",
+    "desc": "Broth boiled down to a brown slab. Add water and hope.",
+    "basePrice": 80,
+    "unit": "slab",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "pickled-cabbage",
+    "name": "Pickled cabbage, crock",
+    "category": "provisions",
+    "desc": "Keeps the winter off, and the company too.",
+    "basePrice": 25,
+    "unit": "crock",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "travelling-tea",
+    "name": "Traveller's tea",
+    "category": "provisions",
+    "desc": "A pressed brick of leaves. Break off a corner.",
+    "basePrice": 60,
+    "unit": "brick",
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "salted-lemons",
+    "name": "Salted lemons",
+    "category": "provisions",
+    "desc": "Sharp, sunny, and good against a long sea voyage.",
+    "basePrice": 120,
+    "unit": "jar",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "exotic",
+      "coastal"
+    ]
+  },
+  {
+    "id": "mule-treats",
+    "name": "Mule treats",
+    "category": "provisions",
+    "desc": "Molasses and oats. They have settled many arguments.",
+    "basePrice": 8,
+    "unit": "bag",
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common",
+      "rustic"
+    ]
+  },
+  {
+    "id": "fine-hamper",
+    "name": "Lidded hamper, fine",
+    "category": "provisions",
+    "desc": "Cold fowl, white rolls, a bottle, and real napkins.",
+    "basePrice": 800,
+    "unit": "hamper",
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "donkey",
+    "name": "Donkey",
+    "category": "mounts",
+    "desc": "Small, patient, and louder than you expect.",
+    "basePrice": 500,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "draught-horse",
+    "name": "Draught horse",
+    "category": "mounts",
+    "desc": "Pulls a house, if you ask politely.",
+    "basePrice": 5000,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "palfrey",
+    "name": "Palfrey",
+    "category": "mounts",
+    "desc": "A smooth walk and lovely manners.",
+    "basePrice": 15000,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "mountain-goat-mount",
+    "name": "Saddle goat",
+    "category": "mounts",
+    "desc": "For steep roads and short riders. Eats the saddle.",
+    "basePrice": 3500,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "dwarven"
+    ]
+  },
+  {
+    "id": "mastiff",
+    "name": "Mastiff",
+    "category": "mounts",
+    "desc": "Guards, tracks, and carries a halfling if it likes them.",
+    "basePrice": 2500,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "camel",
+    "name": "Camel",
+    "category": "mounts",
+    "desc": "Spits. Otherwise a fine animal.",
+    "basePrice": 5000,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "wealthy",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "ox",
+    "name": "Ox",
+    "category": "mounts",
+    "desc": "Slow, strong, with no opinions.",
+    "basePrice": 1500,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "courser",
+    "name": "Courser",
+    "category": "mounts",
+    "desc": "Fast, lean, easily bored.",
+    "basePrice": 25000,
+    "unit": "each",
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "bridle-and-bit",
+    "name": "Bridle and bit",
+    "category": "mounts",
+    "desc": "Plain leather, steel bit.",
+    "basePrice": 200,
+    "unit": "set",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "saddle-pack",
+    "name": "Pack saddle",
+    "category": "mounts",
+    "desc": "A wooden frame, with hooks for everything.",
+    "basePrice": 500,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "saddle-military",
+    "name": "Military saddle",
+    "category": "mounts",
+    "desc": "High at the back, so that you stay on.",
+    "basePrice": 2000,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "wealthy",
+    "tags": [
+      "military"
+    ]
+  },
+  {
+    "id": "horse-blanket",
+    "name": "Horse blanket",
+    "category": "mounts",
+    "desc": "Thick wool. Borrowed by riders on cold nights.",
+    "basePrice": 80,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "wagon",
+    "name": "Wagon",
+    "category": "mounts",
+    "desc": "Four wheels, a canvas hood, room for a family.",
+    "basePrice": 3500,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "sled",
+    "name": "Sled",
+    "category": "mounts",
+    "desc": "Oak runners, waxed. No use at all until it is.",
+    "basePrice": 2000,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "carriage",
+    "name": "Carriage",
+    "category": "mounts",
+    "desc": "Glass windows, sprung seats, a step that folds.",
+    "basePrice": 10000,
+    "unit": "each",
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "wool-cloak",
+    "name": "Wool cloak",
+    "category": "clothing",
+    "desc": "Heavy, grey, and smells of sheep in the rain.",
+    "basePrice": 80,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "oiled-cloak",
+    "name": "Oiled cloak",
+    "category": "clothing",
+    "desc": "Sheds water. Keep it from candles.",
+    "basePrice": 200,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "coastal"
+    ]
+  },
+  {
+    "id": "linen-shirt",
+    "name": "Linen shirt",
+    "category": "clothing",
+    "desc": "Two to a journey: one on, one drying.",
+    "basePrice": 30,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "straw-hat",
+    "name": "Straw hat",
+    "category": "clothing",
+    "desc": "Wide brim, good for a summer.",
+    "basePrice": 5,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "felt-hat",
+    "name": "Felt hat with a feather",
+    "category": "clothing",
+    "desc": "The feather is extra, and worth it.",
+    "basePrice": 150,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "work-apron",
+    "name": "Leather apron",
+    "category": "clothing",
+    "desc": "Smiths, tanners and careless cooks.",
+    "basePrice": 60,
+    "unit": "each",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "knitted-gloves",
+    "name": "Fingerless gloves",
+    "category": "clothing",
+    "desc": "Warm palms, and your fingers free for other business.",
+    "basePrice": 20,
+    "unit": "pair",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "hunting-jerkin",
+    "name": "Hunting jerkin",
+    "category": "clothing",
+    "desc": "Brown and green, no buttons to rattle.",
+    "basePrice": 300,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "hunter"
+    ]
+  },
+  {
+    "id": "sailor-s-jumper",
+    "name": "Sailor's jumper",
+    "category": "clothing",
+    "desc": "Knitted in the pattern of a village, so they know where to send you.",
+    "basePrice": 120,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "silk-sash",
+    "name": "Silk sash",
+    "category": "clothing",
+    "desc": "Any colour, so long as it is bright.",
+    "basePrice": 600,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "velvet-doublet",
+    "name": "Velvet doublet",
+    "category": "clothing",
+    "desc": "Slashed sleeves, and a collar you can't see over.",
+    "basePrice": 2500,
+    "unit": "each",
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "mourning-veil",
+    "name": "Mourning veil",
+    "category": "clothing",
+    "desc": "Black gauze. Good for grief, and for not being recognised.",
+    "basePrice": 250,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "masquerade-mask",
+    "name": "Masquerade mask",
+    "category": "clothing",
+    "desc": "Painted papier-mâché, tied with ribbon.",
+    "basePrice": 300,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "priest-s-robe",
+    "name": "Priest's robe",
+    "category": "clothing",
+    "desc": "Plain wool, cord belt. No questions about your vows.",
+    "basePrice": 100,
+    "unit": "set",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "bandage-roll",
+    "name": "Roll of bandages",
+    "category": "remedies",
+    "desc": "Clean linen, boiled twice.",
+    "basePrice": 10,
+    "unit": "roll",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "honey-salve",
+    "name": "Honey salve",
+    "category": "remedies",
+    "desc": "For cuts and burns. Flies like it too.",
+    "basePrice": 15,
+    "unit": "pot",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "clove-oil",
+    "name": "Clove oil",
+    "category": "remedies",
+    "desc": "For the tooth, until you find the courage.",
+    "basePrice": 30,
+    "unit": "vial",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "chamomile",
+    "name": "Chamomile flowers",
+    "category": "remedies",
+    "desc": "For nerves, stomachs and small children.",
+    "basePrice": 4,
+    "unit": "pouch",
+    "minTier": "squalid",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "peppermint-drops",
+    "name": "Peppermint drops",
+    "category": "remedies",
+    "desc": "Settle the belly and improve the breath.",
+    "basePrice": 12,
+    "unit": "tin",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "goose-grease",
+    "name": "Goose grease",
+    "category": "remedies",
+    "desc": "Rubbed on chests, boots and door hinges.",
+    "basePrice": 5,
+    "unit": "jar",
+    "minTier": "squalid",
+    "maxTier": "modest",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "foot-balm",
+    "name": "Walker's balm",
+    "category": "remedies",
+    "desc": "Tallow and pine. Your boots will not thank you, but your feet will.",
+    "basePrice": 12,
+    "unit": "tin",
+    "minTier": "poor",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "ginger-pills",
+    "name": "Seasickness pills",
+    "category": "remedies",
+    "desc": "Ginger and optimism.",
+    "basePrice": 20,
+    "unit": "box",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "coastal"
+    ]
+  },
+  {
+    "id": "poppy-syrup",
+    "name": "Poppy syrup",
+    "category": "remedies",
+    "desc": "A few drops for sleep. The stopper is tied on for a reason.",
+    "basePrice": 300,
+    "unit": "vial",
+    "minTier": "comfortable",
+    "maxTier": "wealthy",
+    "tags": [
+      "exotic"
+    ]
+  },
+  {
+    "id": "eye-drops-eyebright",
+    "name": "Eyebright wash",
+    "category": "remedies",
+    "desc": "For tired eyes: scribes, sentries, seamstresses.",
+    "basePrice": 25,
+    "unit": "vial",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "lozenges-singer",
+    "name": "Singer's lozenges",
+    "category": "remedies",
+    "desc": "Liquorice, honey and a secret the bards fight over.",
+    "basePrice": 60,
+    "unit": "tin",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "splint-set",
+    "name": "Splints and straps",
+    "category": "remedies",
+    "desc": "Ash wood, leather, and a strip to bite on.",
+    "basePrice": 40,
+    "unit": "set",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "blank-journal",
+    "name": "Blank journal",
+    "category": "books",
+    "desc": "Sixty leaves, stitched, and waiting.",
+    "basePrice": 500,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common",
+      "scribe"
+    ]
+  },
+  {
+    "id": "ink-coloured",
+    "name": "Coloured inks",
+    "category": "books",
+    "desc": "Vermilion, green and a blue that costs what it costs.",
+    "basePrice": 2500,
+    "unit": "set of 3",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "scribe"
+    ]
+  },
+  {
+    "id": "blotting-sand",
+    "name": "Blotting sand",
+    "category": "books",
+    "desc": "Fine and pale. Shake, wait, blow.",
+    "basePrice": 5,
+    "unit": "pot",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "wax-tablet",
+    "name": "Wax tablet and stylus",
+    "category": "books",
+    "desc": "Write, rub out, write again.",
+    "basePrice": 60,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "almanac",
+    "name": "Almanac",
+    "category": "books",
+    "desc": "Moons, tides, sowing days and some very firm advice.",
+    "basePrice": 200,
+    "unit": "each",
+    "minTier": "poor",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "book-recipes",
+    "name": "Book, recipes",
+    "category": "books",
+    "desc": "Stained on all the best pages.",
+    "basePrice": 800,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "book-bestiary",
+    "name": "Book, bestiary",
+    "category": "books",
+    "desc": "Woodcuts throughout. The artist had never seen a griffon.",
+    "basePrice": 3000,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "scribe"
+    ]
+  },
+  {
+    "id": "book-etiquette",
+    "name": "Book, etiquette",
+    "category": "books",
+    "desc": "Which fork, which bow, and which duke not to mention.",
+    "basePrice": 1500,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "book-herbal",
+    "name": "Book, herbal",
+    "category": "books",
+    "desc": "Pressed samples between the pages, mostly labelled.",
+    "basePrice": 2000,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "rustic"
+    ]
+  },
+  {
+    "id": "chapbook",
+    "name": "Penny ballad",
+    "category": "books",
+    "desc": "One sheet, one song, one dreadful murder.",
+    "basePrice": 3,
+    "unit": "sheet",
+    "minTier": "squalid",
+    "maxTier": "comfortable",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "phrasebook",
+    "name": "Phrasebook",
+    "category": "books",
+    "desc": "“Hello”, “how much”, and “that is not my horse” in six tongues.",
+    "basePrice": 900,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "book-saints-prayers",
+    "name": "Book of hours",
+    "category": "books",
+    "desc": "Prayers for each part of the day, with gilt initials.",
+    "basePrice": 6000,
+    "unit": "each",
+    "minTier": "wealthy",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine"
+    ]
+  },
+  {
+    "id": "map-city",
+    "name": "Map, city",
+    "category": "books",
+    "desc": "Every street, and a blank where the thieves live.",
+    "basePrice": 500,
+    "unit": "each",
+    "minTier": "modest",
+    "maxTier": "wealthy",
+    "tags": [
+      "common"
+    ]
+  },
+  {
+    "id": "bookmark-ribbon",
+    "name": "Silk bookmark",
+    "category": "books",
+    "desc": "Woven with a motto of your choosing.",
+    "basePrice": 40,
+    "unit": "each",
+    "minTier": "comfortable",
+    "maxTier": "aristocratic",
+    "tags": [
+      "fine",
+      "scribe"
+    ]
   }
 ]

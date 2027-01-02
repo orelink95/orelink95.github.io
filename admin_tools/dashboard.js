@@ -2527,6 +2527,7 @@
         if ((isSingle() && S.view.key === 'homepage') || (S.view.key === 'poi' && rec && rec.divination)) loadThumbs();
         if (S.view.key === 'poi' || S.view.key === 'creature') applyLookPreview(rec);
         drawGamingTable(rec);
+        drawAltar(rec);
         drawUsual(rec);
         drawMenu(rec);
     }
@@ -3647,9 +3648,11 @@
             <small>${esc(enumLabel('noticeKind', n.kind))}${(n.campaigns || []).length ? ' · ' + esc(n.campaigns.map(nameOf).join(', ')) : ''}</small></li>`).join('')}</ul>`;
     }
 
-    // What an empty field of a gaming table or of a menu stands for (schema: usual)
+    const altarOf = poi => ATH.altar.look(S.store, poi, ((poi.temple || {}).deities || [])[0]);
+    // What an empty field of a gaming table, an altar or a menu stands for (schema: usual)
     const usualOf = (f, rec, key) => {
         const poi = S.store.get(rec.id) || rec;
+        if (f.usual === 'altar') return altarOf(poi)[key] || '';
         if (f.usual !== 'menu') return ATH.stage.look(S.store, poi)[key] || '';
         const { tier, card } = poi.tavern || {};
         return ATH.menuCard.look(S.store, { tavern: { tier, card: { material: card && card.material } } })[key] || '';
@@ -3705,6 +3708,42 @@
             tablePicture = { of: rec.id, canvases };
             el.replaceChildren(...canvases);
         }).catch(() => { el.innerHTML = '<p class="muted">The picture of the table is missing (images/games/).</p>'; });
+    }
+
+    // The altar of a temple, over its fields and always in sight (scripts/altar.js)
+    let altarPicture = null;
+    function drawAltar(rec) {
+        const field = key => $(`#editor [data-path='["temple","altar","${key}"]']`);
+        if (!field('style')) return;
+        const A = ATH.altar, poi = S.store.get(rec.id), look = altarOf(poi);
+        // What is left empty says what it stands for
+        const styles = S.store.enumOptions('altarStyle'), style = styles.find(s => s.id === look.style), fields = ATH.schema.types.poi.fields.temple.fields.altar.fields;
+        for (const [key, f] of Object.entries(fields)) {
+            const input = field(key);
+            if (!input) continue;
+            if (f.color) {
+                input.placeholder = look[key];
+                if (!input.value) input.previousElementSibling.value = look[key];
+            } else if (f.kind === 'enum') {
+                const usual = key === 'style' ? style : S.store.enumOptions(f.enum).find(o => o.id === (style[key] || 'none'));
+                input.options[0].textContent = usual ? `Usual: ${usual.label}` : 'Usual';
+            }
+        }
+        let el = $('#altar-prev');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'altar-prev';
+            field('style').closest('.fld').before(el);
+            if (altarPicture && altarPicture.of === rec.id) el.append(altarPicture.canvas);
+        }
+        const gifts = A.offerings(S.store, poi).map(o => o.piece), wanted = JSON.stringify([look, gifts]);
+        if (el.dataset.look === wanted) return;
+        el.dataset.look = wanted;
+        A.paint(look, 'wide', { width: 1100, gifts, still: true }).then(canvas => {
+            if (el.dataset.look !== wanted) return;   // changed again meanwhile
+            altarPicture = { of: rec.id, canvas };
+            el.replaceChildren(canvas);
+        }).catch(e => { console.warn(e); el.innerHTML = '<p class="muted">The altar cannot be painted here (images/altars/, WebGL 2).</p>'; });
     }
 
     // POI: one box per role (tavern, shop, temple) and its board

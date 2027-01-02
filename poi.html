@@ -27,6 +27,7 @@
     <link href="styles/menu-card.css" rel="stylesheet" />
     <link href="styles/tavern-room.css" rel="stylesheet" />
     <link href="styles/games.css" rel="stylesheet" />
+    <link href="styles/altar.css" rel="stylesheet" />
     <link href="styles/pit.css" rel="stylesheet" />
     <link href="styles/fortune-card.css" rel="stylesheet" />
     <!-- the page's own look (record.look): last, so it wins -->
@@ -60,6 +61,9 @@
     <script src="scripts/games/cards.js"></script>
     <script src="scripts/games/crown-and-dagger.js"></script>
     <script src="scripts/games/smugglers-run.js"></script>
+    <script src="scripts/altar.js"></script>
+    <script src="scripts/altar-fire.js"></script>
+    <script src="scripts/altar-table.js"></script>
     <script src="scripts/pit.js"></script>
     <script src="scripts/poi-scripts.js"></script>
 </head>
@@ -203,6 +207,8 @@
                     <div id="tab-shrine" class="poi-tabpanel" role="tabpanel" hidden>
                         <h3 id="poi-shrine-heading" class="poi-menu-heading">Rites &amp; Offerings</h3>
                         <div id="poi-temple-keepers" class="poi-keepers" hidden></div>
+                        <!-- The altar, and the same over the whole window (scripts/altar-table.js) -->
+                        <button type="button" id="poi-altar-view" class="at-tab" aria-label="Approach the altar"></button>
                         <div id="poi-prayer" class="poi-prayer"></div>
                         <div id="poi-rites" class="poi-menu"></div>
                     </div>

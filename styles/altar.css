@@ -1,0 +1,307 @@
+/* The altar of a temple (poi.html, tab Shrine): its picture in the tab, and the altar over the
+   whole window. Painted by scripts/altar.js, laid out by scripts/altar-table.js; the room, the
+   text and the buttons come from games.css (.gt-). */
+
+/* ---------- In the tab ---------- */
+.at-tab {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0 0 1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
+.at-tab canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1840 / 760;
+    object-fit: cover;
+    object-position: 50% 45%;
+    -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent);
+    mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent);
+    animation: gt-appear 0.6s;
+}
+
+@media (max-width: 640px) {
+    .at-tab canvas {
+        aspect-ratio: 1.6;
+    }
+}
+
+.at-tab:focus-visible {
+    outline: 2px solid var(--poi-gold);
+    outline-offset: 4px;
+}
+
+/* ---------- The whole window ---------- */
+.at-hall {
+    background: #060403;
+}
+
+.at-scene {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+}
+
+.at-picture canvas,
+.at-life,
+.at-fly {
+    position: absolute;
+    top: 0;
+    max-width: none;
+}
+
+.at-picture canvas {
+    animation: gt-appear 0.9s;
+}
+
+.at-life,
+.at-fly {
+    pointer-events: none;
+}
+
+/* ---------- The services: one box for each page, laid on it by altar-table.js ---------- */
+.at-prices {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    color: #2b1a0c;
+    font-family: 'IM Fell English', serif;
+    line-height: 1.22;
+    animation: gt-appear 0.9s;
+}
+
+.at-prices[hidden] {
+    display: none;
+}
+
+.at-prices > div {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 0.4em 0.25em 0;
+    overflow: hidden;
+    transform-origin: 0 0;
+}
+
+.at-prices:focus-visible {
+    outline: none;
+}
+
+.at-prices:focus-visible > div {
+    outline: 2px solid #7a1f1a;
+}
+
+.at-prices h3 {
+    margin: 0 0 0.25em;
+    color: #7a1f1a;
+    font: 400 1.15em/1.1 'IM Fell English SC', serif;
+}
+
+.at-prices h3:not(:first-child) {
+    margin-top: 0.7em;
+}
+
+.at-prices p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6em;
+    margin: 0;
+    padding: 0.16em 0;
+    border-top: 1px solid rgba(60, 35, 12, 0.3);
+}
+
+.at-prices p span:last-child {
+    white-space: nowrap;
+}
+
+.at-prices .at-more {
+    justify-content: center;
+    font-style: italic;
+}
+
+/* The same, to read at ease */
+.at-list {
+    width: min(28rem, 100%);
+}
+
+.at-list h3:not(:first-child) {
+    margin-top: 1.25rem;
+}
+
+.at-list p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.35rem 0;
+    border-top: 1px solid rgba(60, 35, 12, 0.25);
+    font-size: 1.05rem;
+}
+
+.at-list .gt-button {
+    margin-top: 1.25rem;
+}
+
+/* ---------- The offerings ---------- */
+.at-gifts {
+    isolation: isolate;
+}
+
+.at-gifts button {
+    position: absolute;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50% / 42%;
+    background: none;
+    color: #fff3d6;
+    cursor: pointer;
+}
+
+.at-gifts button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -6% -6% 4%;
+    border-radius: inherit;
+    background: radial-gradient(closest-side, rgba(255, 214, 130, 0.04) 62%, rgba(255, 214, 130, 0.6) 86%, transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.at-gifts button:hover:not(:disabled)::before {
+    opacity: 0.55;
+}
+
+.at-gifts button[aria-pressed="true"]::before {
+    opacity: 1;
+}
+
+.at-gifts small {
+    font: 1.05rem/1 'IM Fell English', serif;
+    text-shadow: 0 1px 2px #000, 0 0 3px #000, 0 0 6px #000, 0 0 10px #000, 0 0 14px #000;
+    white-space: nowrap;
+}
+
+.at-hall .at-gifts button:disabled {
+    opacity: 1;
+}
+
+.at-gifts button:disabled small {
+    visibility: hidden;
+}
+
+/* ---------- The answer, in the smoke ---------- */
+.at-answer {
+    position: absolute;
+    top: 62px;
+    left: 560px;
+    width: 640px;
+    padding: 30px 40px;
+    color: #fdf3da;
+    font-family: 'IM Fell English', serif;
+    text-align: center;
+    isolation: isolate;
+    text-shadow: 0 1px 3px #000, 0 0 10px #000, 0 0 24px #000;
+    opacity: 0;
+    transition: opacity 1.6s;
+}
+
+.at-answer::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -40px -60px;
+    background: radial-gradient(closest-side, rgba(6, 4, 3, 0.8), rgba(6, 4, 3, 0.5) 55%, transparent);
+}
+
+.is-answered .at-answer {
+    opacity: 1;
+}
+
+.at-answer p {
+    margin: 0;
+    font-size: 34px;
+    line-height: 1.22;
+    text-wrap: balance;
+}
+
+.at-answer p:first-child {
+    margin-bottom: 8px;
+    color: var(--gt-gold);
+    font: 400 22px/1.2 'IM Fell English SC', serif;
+}
+
+.at-hall[data-view="tall"] .at-answer {
+    top: 40px;
+    left: 20px;
+    width: 350px;
+    padding: 14px 10px;
+    box-sizing: border-box;
+}
+
+.at-hall[data-view="tall"] .at-answer::before {
+    inset: -20px -30px;
+}
+
+.at-hall[data-view="tall"] .at-answer p {
+    font-size: 21px;
+}
+
+.at-hall[data-view="tall"] .at-answer p:first-child {
+    font-size: 16px;
+}
+
+.at-hall[data-view="tall"] .at-gifts small {
+    font-size: 15px;
+}
+
+/* Cut in stone, burnt in wood; gold and cream where these are dark */
+.at-prices--tablet > div,
+.at-prices--board > div {
+    color: #1a0f07;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.45);
+}
+
+.at-prices--tablet h3,
+.at-prices--board h3 {
+    color: inherit;
+}
+
+.at-prices.is-dark {
+    color: #f0e0bc;
+}
+
+.at-prices.is-dark > div {
+    color: inherit;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.at-prices.is-dark h3 {
+    color: #e6bd68;
+}
+
+.at-prices.is-dark p {
+    border-color: rgba(240, 224, 188, 0.25);
+}
+
+/* A phone on its side: the answer leaves room for the links above */
+@media (max-height: 480px) {
+    .at-hall[data-view="wide"] .at-answer {
+        left: 440px;
+        width: 560px;
+    }
+}

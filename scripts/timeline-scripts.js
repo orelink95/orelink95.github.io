@@ -62,6 +62,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // How long an event lasted: "Forty years", "12 days"
     const TENS = { 20: 'Twenty', 30: 'Thirty', 40: 'Forty', 50: 'Fifty', 60: 'Sixty', 70: 'Seventy', 80: 'Eighty', 90: 'Ninety', 100: 'A hundred' };
     function lasted(e) {
+        if (e.lasts) return e.lasts; // written by hand: 756 to 758 can be 3 years
         if (!cal.isDate(e.date) || !cal.isDate(e.end)) return '';
         const years = e.end.year - e.date.year;
         if (years >= 1) return TENS[years] ? `${TENS[years]} years` : plural(years, 'year');

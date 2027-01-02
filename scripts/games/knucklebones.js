@@ -54,10 +54,10 @@
     /* Where things lie (units of the table, stage.js): the two boards face each other, yours nearer.
        A column fills from the middle of the table outwards. */
     const PLACES = {
-        wide: { pitch: 1.25, you: -1.45, bot: 3.65, hand: [3.9, -1.3], theirs: [-3.9, 3.4], pot: [4.2, 2.1], label: [0, -1.1], die: 1 },
-        tall: { pitch: 1.42, you: -2.45, bot: 3.25, hand: [4.05, -0.9], theirs: [4.05, 1.6], pot: [-4.4, 0.4], label: [0, -1.45], die: 1.2, coin: 0.7 },
+        wide: { pitch: 1.25, you: -1.45, bot: 3.65, hand: [3.9, -1.3], theirs: [-3.9, 3.4], pot: [4.2, 2.1], label: [0, -1.1], die: 0.85 },
+        tall: { pitch: 1.42, you: -2.45, bot: 3.25, hand: [4.05, -0.9], theirs: [4.05, 1.6], pot: [-4.4, 0.4], label: [0, -1.45], die: 0.96, coin: 0.7 },
     };
-    const RIM = 0.35;       // the top of the boards, where the dice stand out of their squares
+    const RIM = 0.35;       // the top of the boards
 
     function mount(ctx) {
         const { esc, dice: D, bank, stage } = ctx;
@@ -145,7 +145,7 @@
                 S[who].forEach((col, c) => {
                     const x = (c - 1) * pitch, n = v => col.filter(q => q === v).length;
                     col.forEach((v, r) => items.push({
-                        key: `die-${S.ids[who][c][r]}`, piece: `b-${v}`, x, y: at[who] + out * (r - 1) * pitch, z: RIM, s: pitch / 1.25, cls: n(v) > 1 ? `is-pair is-x${n(v)}` : '',
+                        key: `die-${S.ids[who][c][r]}`, piece: `b-${stage.view}${who === 'you' ? 0 : 1}${r}-${v}`, x, y: at[who] + out * (r - 1) * pitch, z: RIM, cls: n(v) > 1 ? `is-pair is-x${n(v)}` : '',
                     }));
                     if (col.length) items.push({ key: `score-${who}-${c}`, html: String(columnScore(col)), x, y: at[who] - pitch * 1.66, z: RIM, cls: 'gt-score' });   // on the near edge of the board
                     if (who === 'you') items.push({
@@ -178,6 +178,7 @@
     ATH.games.register({
         id: 'knucklebones',
         opponents: 1,
+        dice: true,
         blurb: 'Roll, place, multiply — and knock out your rival’s dice.',
         rules: `
             <p>Each player has a board of <b>three columns</b>, three dice deep.</p>

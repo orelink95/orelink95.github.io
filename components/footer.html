@@ -6,7 +6,7 @@
         <div class="site-footer__brand">
             Eraldom Archive</div>
         <div class="site-footer__links">
-            <button class="site-footer__link-underlined" onclick="toggleModal()">Privacy Scroll</button>
+            <button class="site-footer__link-underlined" onclick="toggleModal('scroll-modal')">Privacy Scroll</button>
             <button class="site-footer__link" onclick="toggleModal()">Terms of Service</button>
             <button class="site-footer__link" onclick="toggleModal('guild-modal')">The Scribe's Guild</button>
         </div>
@@ -33,6 +33,41 @@
         <h2 class="silence-modal__title">"Nothing to see here"</h2>
         <p class="silence-modal__text">The archive remains silent on these matters... for now.</p>
         <button class="silence-modal__button" onclick="toggleModal()">Dismiss Scroll</button>
+    </div>
+</div>
+
+<!-- The Privacy Scroll: a password (settings.scrollPassword) opens the way to the back room -->
+<div class="silence-modal hidden" id="scroll-modal" role="dialog" aria-modal="true" aria-labelledby="scroll-modal-title">
+    <div class="silence-modal__veil" onclick="toggleModal('scroll-modal')"></div>
+    <div class="silence-modal__card guild-card">
+        <div class="silence-modal__corner-tl"></div>
+        <div class="silence-modal__corner-tr"></div>
+        <div class="silence-modal__corner-bl"></div>
+        <div class="silence-modal__corner-br"></div>
+        <div class="silence-modal__glow-gold"></div>
+        <div class="silence-modal__glow-green" style="animation-delay: 1.5s"></div>
+        <span class="silence-modal__icon material-symbols-outlined" aria-hidden="true">history_edu</span>
+        <h2 class="silence-modal__title" id="scroll-modal-title">The Privacy Scroll</h2>
+        <form class="scroll-seal" onsubmit="readScroll(event)">
+            <p class="silence-modal__text"><label for="scroll-word">This scroll is private. Say the password to read it.</label></p>
+            <div class="scroll-seal__row">
+                <input class="scroll-seal__word" id="scroll-word" type="password" autocomplete="off" required>
+                <button class="silence-modal__button">Speak</button>
+            </div>
+            <p class="scroll-seal__answer" role="alert"></p>
+        </form>
+        <div class="scroll-opened" hidden>
+            <p class="silence-modal__text">The ink fades, and a door shows through the parchment.</p>
+            <ul class="guild-relics">
+                <li><a class="guild-relic" href="back-room.html">
+                    <span class="guild-relic__icon material-symbols-outlined" aria-hidden="true">door_open</span>
+                    <span class="guild-relic__text"><span class="guild-relic__name">The Back Room</span>
+                        <span class="guild-relic__line">Every game and every reading, in one place.</span></span>
+                    <span class="guild-relic__go material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                </a></li>
+            </ul>
+        </div>
+        <button class="silence-modal__button scroll-close" onclick="toggleModal('scroll-modal')">Roll It Up</button>
     </div>
 </div>
 

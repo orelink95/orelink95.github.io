@@ -489,9 +489,9 @@ html.is-gaming {
     animation: gt-tumble 0.5s ease-out;
 }
 
-/* Dice that count towards a bid, and matching dice of a column */
+/* Dice that count towards a bid, and matching dice of a column: lit, whatever the set */
 .is-match {
-    filter: sepia(0.3) saturate(1.5) brightness(1.1);
+    filter: brightness(1.2);
 }
 
 .is-dim {
@@ -499,11 +499,11 @@ html.is-gaming {
 }
 
 .is-pair {
-    filter: sepia(0.45) saturate(1.7) brightness(1.02);
+    filter: brightness(1.25) drop-shadow(0 0 1px #ffe2a0) drop-shadow(0 0 2px #ffc45c) drop-shadow(0 0 5px #ffae3c);
 }
 
 .is-x3 {
-    filter: sepia(0.75) saturate(2.6) brightness(1);
+    filter: brightness(1.4) drop-shadow(0 0 1px #fff3d0) drop-shadow(0 0 3px #ffd070) drop-shadow(0 0 9px #ffa62e);
 }
 
 /* ---------- The regulars ---------- */

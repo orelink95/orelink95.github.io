@@ -542,14 +542,17 @@
           "x": 41,
           "y": 57
         }
-      ]
+      ],
+      "drink": "mug",
+      "rumourDraws": 2
     },
     "gaming": {
       "games": [
         "knucklebones",
         "crown-and-dagger",
         "smugglers-run"
-      ]
+      ],
+      "dice": "stone"
     }
   },
   {

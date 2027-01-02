@@ -50,11 +50,13 @@
 
 /* main-style.css: the footer's pop-ups */
 #not-see-modal.hidden,
-#guild-modal.hidden {
+#guild-modal.hidden,
+#scroll-modal.hidden {
     display: none;
 }
 #not-see-modal:not(.hidden),
-#guild-modal:not(.hidden) {
+#guild-modal:not(.hidden),
+#scroll-modal:not(.hidden) {
     display: flex;
 }
 

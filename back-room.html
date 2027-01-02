@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="robots" content="noindex" />
+    <title>The Back Room - The Athenaeum Vault</title>
+    <link rel="icon" type="image/png" href="/images/EA-favicon.png" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;500;700&family=Kalam:wght@400;700&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="styles/tokens.css" rel="stylesheet" />
+    <link href="styles/base.css" rel="stylesheet" />
+    <link href="styles/components.css" rel="stylesheet" />
+    <link href="styles/main-style.css" rel="stylesheet" />
+    <link href="styles/poi-style.css" rel="stylesheet" />
+    <link href="styles/games.css" rel="stylesheet" />
+    <link href="styles/fortune-card.css" rel="stylesheet" />
+    <link href="styles/pages/back-room.css" rel="stylesheet" />
+
+    <script src="scripts/general-scripts.js"></script>
+    <script src="data/schema.js"></script>
+    <script src="scripts/core/markdown.js"></script>
+    <script src="scripts/core/calendar.js"></script>
+    <script src="scripts/core/store.js"></script>
+    <script src="scripts/core/recolour.js"></script>
+    <script src="scripts/tavern-menu.js"></script>
+    <script src="scripts/market.js"></script>
+    <script src="scripts/divination.js"></script>
+    <script src="scripts/fortune-card.js"></script>
+    <script src="scripts/night-sky.js"></script>
+    <script src="scripts/seer-table.js"></script>
+    <script src="scripts/games/stage.js"></script>
+    <script src="scripts/games/table.js"></script>
+    <script src="scripts/games/liars-dice.js"></script>
+    <script src="scripts/games/knucklebones.js"></script>
+    <script src="scripts/games/cards.js"></script>
+    <script src="scripts/games/crown-and-dagger.js"></script>
+    <script src="scripts/games/smugglers-run.js"></script>
+    <script src="scripts/back-room.js"></script>
+</head>
+
+<body class="back-room has-site-chrome">
+    <div id="header-placeholder"></div>
+
+    <main class="poi-root">
+        <!-- Until the Privacy Scroll (footer) has heard its password -->
+        <section id="room-shut" class="back-room__shut" hidden>
+            <h1 class="poi-title">A locked door</h1>
+            <p class="poi-subtitle">There is a scroll nailed to it, and nothing else.</p>
+            <button type="button" class="poi-button" onclick="toggleModal('scroll-modal')">Read the scroll</button>
+        </section>
+
+        <!-- The room, seen from the door (scripts/back-room.js). Its pictures are two layers, each by candlelight
+             and in the dark, that slide against each other: the room, then the tables in front of it -->
+        <section id="room" class="room" hidden>
+            <div id="room-scene" class="room__scene">
+                <div class="room__layer" data-layer="room">
+                    <img class="room__dark" src="images/back-room/room-dark.webp" alt="">
+                    <img class="room__lit" src="images/back-room/room-lit.webp" alt="">
+                    <canvas id="room-fire" class="room__fire" width="220" height="300" aria-hidden="true"></canvas>
+                    <div class="room__sky" aria-hidden="true"><i></i></div>
+                </div>
+                <div class="room__layer" data-layer="tables">
+                    <img class="room__dark" src="images/back-room/tables-dark.webp" alt="">
+                    <img class="room__lit" src="images/back-room/tables-lit.webp" alt="">
+                </div>
+            </div>
+            <canvas id="room-dust" class="room__dust" aria-hidden="true"></canvas>
+            <div class="room__shade" aria-hidden="true"></div>
+            <h1 class="room__name">The Back Room</h1>
+            <div id="room-plate" class="room__plate"></div>
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+</body>
+
+</html>

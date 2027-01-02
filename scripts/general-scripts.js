@@ -6,7 +6,8 @@ const SITE_ROOT = (document.currentScript && document.currentScript.src || '')
 
 // The footer's pop-ups (components/footer.html, library-footer.html):
 // 'not-see-modal' ("Nothing to see here") and 'guild-modal' (The Scribe's
-// Guild, the way to the sigil maker and the potion maker). Escape closes them.
+// Guild, the way to the sigil maker and the potion maker) and 'scroll-modal'
+// (the Privacy Scroll, below). Escape closes them.
 let modalOpener = null;
 function toggleModal(id = 'not-see-modal') {
     const modal = document.getElementById(id);
@@ -15,7 +16,8 @@ function toggleModal(id = 'not-see-modal') {
     modal.classList.toggle('hidden', !opening);
     if (opening) {
         modalOpener = document.activeElement;
-        const first = modal.querySelector('a, button');
+        if (id === 'scroll-modal') unrollScroll();
+        const first = [...modal.querySelectorAll('a, button, input')].find(el => el.offsetParent);
         if (first) first.focus({ preventScroll: true });
     } else if (modalOpener) {
         modalOpener.focus({ preventScroll: true });
@@ -24,11 +26,39 @@ function toggleModal(id = 'not-see-modal') {
 }
 document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    ['guild-modal', 'not-see-modal'].forEach(id => {
+    ['guild-modal', 'scroll-modal', 'not-see-modal'].forEach(id => {
         const m = document.getElementById(id);
         if (m && !m.classList.contains('hidden')) toggleModal(id);
     });
 });
+
+
+// The Privacy Scroll: the password of the settings (scrollPassword) shows the door to
+// back-room.html. What was said is kept until the browser is closed; capitals and
+// extra spaces don't matter. Everything here can be read in the source: it keeps
+// the page out of sight, it does not protect it.
+const SCROLL_KEY = 'athenaeum.scroll';
+const scrollOpens = async () => {
+    const plain = text => String(text || '').trim().replace(/\s+/g, ' ').toLowerCase();
+    const settings = await (await fetch(`${SITE_ROOT}data/settings.json`)).json();
+    return !!plain(settings.scrollPassword) && plain(sessionStorage.getItem(SCROLL_KEY)) === plain(settings.scrollPassword);
+};
+async function unrollScroll() {
+    const modal = document.getElementById('scroll-modal');
+    const open = await scrollOpens();
+    modal.querySelector('.scroll-seal').hidden = open;
+    modal.querySelector('.scroll-opened').hidden = !open;
+    if (open) modal.querySelector('.scroll-opened a').focus({ preventScroll: true });
+    return open;
+}
+async function readScroll(event) {
+    event.preventDefault();
+    const word = event.target.querySelector('input'), answer = event.target.querySelector('[role="alert"]');
+    sessionStorage.setItem(SCROLL_KEY, word.value);
+    answer.textContent = '';
+    if (!await unrollScroll()) answer.textContent = 'The scroll stays blank. Those are not the words.';
+    word.value = '';
+}
 
 
 // The library pages brighten everything with a filter on <body> (.mystical-bg).
@@ -85,6 +115,7 @@ function loadComponent(placeholderId, componentPath) {
             else if (placeholderId === "footer-placeholder") {
                 liftOutOfBody(document.getElementById('not-see-modal'));
                 liftOutOfBody(document.getElementById('guild-modal'));
+                liftOutOfBody(document.getElementById('scroll-modal'));
             }
         })
         .catch(error => console.error(error));

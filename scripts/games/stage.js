@@ -11,12 +11,17 @@
                       data/schema.js, which also holds each one's usual
                       colours); empty = after the tavern's tier
    poi.gaming.cloth, .wood, .metal   colours of their own
+   poi.gaming.dice    a set of dice (enum diceSet: dice-<id>.webp); empty, or a
+                      set this table cannot have = the usual one of its wealth
+   poi.gaming.diceColour, .dotsColour   colours of their own
 
    Everything is placed in the units of the 3D scene: the table is a disc of
    radius 10 centred on (0, 0), x to the right, y away from the player, z up.
    project() is the camera the pictures were rendered with, so a piece put
    anywhere on the table has the right size and sits on the cloth.
    pieces.json lists every piece: [x, y, w, h, anchor x, anchor y, px per unit, scale].
+   The sets of dice share one list: d-<value><0–2> lies on the cloth, d-7<0–5> tumbles,
+   b-<view><board><row>-<value> stands in a board of knucklebones.
    ===================================================================== */
 (function (root) {
     const ATH = root.Athenaeum = root.Athenaeum || {};
@@ -30,12 +35,32 @@
         const all = store.enumOptions('tableWealth');
         const tier = ATH.tavern.tableTier(store, { ...poi, gaming: { ...g, tier: '' } });   // the tavern's, not the stakes'
         const wealth = all.find(w => w.id === g.wealth) || all.find(w => w.tiers.includes(tier.id)) || all[0];
-        return { wealth: wealth.id, label: wealth.label, ...Object.fromEntries(COLOURS.map(c => [c, isColour(g[c]) ? g[c] : wealth[c]])) };
+        const sets = store.enumOptions('diceSet').filter(d => !d.tables || d.tables.includes(wealth.id));
+        const dice = sets.find(d => d.id === g.dice) || sets.find(d => d.id === wealth.dice);
+        return {
+            wealth: wealth.id, label: wealth.label, ...Object.fromEntries(COLOURS.map(c => [c, isColour(g[c]) ? g[c] : wealth[c]])),
+            dice: dice.mix ? dice.mix.filter(id => sets.some(d => d.id === id)) : [dice.id],   // several = mixed
+            dye: dice.mix ? ['', ''] : [g.diceColour, g.dotsColour].map(c => isColour(c) ? c : ''),
+            diceColour: dice.body, dotsColour: dice.dots,   // the usual ones of the set (dashboard)
+        };
     }
 
     /* ---------- pictures ---------- */
     // A picture of images/games/ in the colours of `look` -> canvas. `width` shrinks it (previews).
     const paint = (name, look, width) => ATH.recolour(`images/games/${name}`, COLOURS.map(c => look[c]), width);
+
+    // The sets of dice of `look`, each ready to draw -> [picture or canvas]
+    const diceOf = look => Promise.all(look.dice.map(id => look.dye.some(Boolean) ? ATH.recolour.dye(`images/games/dice-${id}`, look.dye) : ATH.recolour.load(`images/games/dice-${id}.webp`)));
+    // One to six, side by side (dashboard); `high` in px
+    async function showDice(look, high = 120) {
+        const [P, sets] = await Promise.all([pieces(), diceOf(look)]), { at } = P.dice;
+        const c = Object.assign(document.createElement('canvas'), { width: high * 6, height: high }), g = c.getContext('2d'), k = high / 175;
+        for (let v = 1; v <= 6; v++) {
+            const [x, y, w, h, ax, ay, , s] = at[`d-${v}${v % 3}`];
+            g.drawImage(sets[(v - 1) % sets.length], x / s, y / s, w / s, h / s, high * (v - 0.5) - ax * k, high * 0.62 - ay * k, w * k, h * k);
+        }
+        return c;
+    }
 
     const url = async canvas => URL.createObjectURL(await new Promise(ok => canvas.toBlob(ok)));
 
@@ -85,7 +110,7 @@
     const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /* ---------- a table laid out in `el` ---------- */
-    /* const stage = await ATH.stage.open(el, look)
+    /* const stage = await ATH.stage.open(el, look, { dice })   dice: the game has some
          stage.view                 'wide' | 'tall', after the shape of el; stage.onView is called when it changes
          stage.sync(list)           what lies on the table now. An item that was there before (same key) glides to its
                                     new place, a new one appears (from `from`, if it has one), a missing one leaves:
@@ -97,12 +122,14 @@
          stage.plate(el, edge)      puts a name plate behind el
          stage.sweep(prefix, x, y)  sends the items whose key starts with `prefix` to x, y, and away
          stage.close() */
-    async function open(el, look) {
+    async function open(el, look, { dice = false } = {}) {
         const P = await pieces();
         const object = anObject(look.wealth);
-        const [kit] = await Promise.all([paint(`kit-${look.wealth}`, look), ATH.recolour.load('images/games/pieces.webp')]);
+        const [kit, sets] = await Promise.all([paint(`kit-${look.wealth}`, look), dice ? diceOf(look) : [], ATH.recolour.load('images/games/pieces.webp')]);
         const sheets = { pieces: `${DIR}pieces.webp`, kit: await url(kit) };
-        const find = name => P.pieces.at[name] ? ['pieces', P.pieces.at[name], P.pieces.size] : ['kit', P[look.wealth].at[name], P[look.wealth].size];
+        for (const [i, set] of sets.entries()) sheets[`dice${i}`] = set.src || await url(set);
+        let thrown = Math.floor(Math.random() * 7);     // mixed dice: each new one is of the next set, and stays so
+        const find = (name, set) => P.dice.at[name] ? [`dice${set % sets.length}`, P.dice.at[name], P.dice.size] : P.pieces.at[name] ? ['pieces', P.pieces.at[name], P.pieces.size] : ['kit', P[look.wealth].at[name], P[look.wealth].size];
 
         el.innerHTML = `<div class="gs"><div class="gs-table"></div><i class="gs-flame"></i><i class="gs-flame"></i>
             <div class="gs-cloth"></div><div class="gs-things"></div><div class="gs-cloth"></div></div>`;
@@ -122,8 +149,8 @@
         let V = null;
 
         // A piece of a sheet as an element: its picture at the size it was rendered, scaled in place()
-        function picture(node, name) {
-            const [sheet, r, size] = find(name);
+        function picture(node, name, set) {
+            const [sheet, r, size] = find(name, set);
             node.style.cssText += `;width:${r[2]}px;height:${r[3]}px;transform-origin:${r[4]}px ${r[5]}px;` +
                 `background:url(${sheets[sheet]}) ${-r[0]}px ${-r[1]}px/${size[0] * r[7]}px ${size[1] * r[7]}px no-repeat`;
             return r;
@@ -159,13 +186,13 @@
             let e = on.get(item.key);
             const fresh = !e;
             if (fresh) {
-                e = { el: document.createElement('div') };
+                e = { el: document.createElement('div'), set: thrown++ };
                 (!item.flat ? things : item.over ? over : cloth).append(e.el);
                 on.set(item.key, e);
             }
             const old = e.item || {};
             e.item = item;
-            if (item.piece && old.piece !== item.piece) e.r = picture(e.el, item.piece);
+            if (item.piece && old.piece !== item.piece) e.r = picture(e.el, item.piece, e.set);
             const html = item.flat || item.html;
             if (html && html !== (old.flat || old.html)) e.el.innerHTML = html;
             e.el.className = `${item.piece ? 'gs-piece' : item.flat ? 'gs-flat' : 'gs-face'} ${item.cls || ''}`;
@@ -198,9 +225,9 @@
             e.el.classList.add('is-rolling');
             let n = 0;
             const t = setInterval(() => {
-                if (++n < 8 && e.el.isConnected) { e.r = picture(e.el, `d-7${(n * 5 + value) % 6}`); return; }
+                if (++n < 8 && e.el.isConnected) { e.r = picture(e.el, `d-7${(n * 5 + value) % 6}`, e.set); return; }
                 clearInterval(t);
-                e.r = picture(e.el, e.item.piece);
+                e.r = picture(e.el, e.item.piece, e.set);
                 place(e, e.item.x, e.item.y);
                 e.el.classList.remove('is-rolling');
             }, 65 + turn * 6);
@@ -250,5 +277,5 @@
         return stage;
     }
 
-    ATH.stage = { look, paint, open };
+    ATH.stage = { look, paint, showDice, open };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -134,6 +134,7 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                     tavernCode: { kind: 'text', label: 'Market code', help: 'Tavern menus, shop wares, the order of rumours and the blessings are drawn from it, the same for every player. Change it to change them all.' },
                     startingPurse: { kind: 'number', label: 'Gaming purse (cp)', help: 'What every player starts with at the gaming tables (1 gp = 10 sp = 100 cp). Empty = 500 cp. The purse is kept in each player’s browser; changing this number gives everyone a fresh purse.' },
                     loanInterest: { kind: 'number', label: 'House loan interest (%)', help: 'A player who can’t cover the lowest blind borrows a starting purse from the house and owes it back with this interest; half of every win goes to the loan until it is repaid. Empty = 10. 0 = no loan: a free fresh purse instead.' },
+                    scrollPassword: { kind: 'text', label: 'Privacy Scroll password', help: 'Said to the Privacy Scroll in the footer, it shows the door to the back room (every game and every reading). Capitals don’t matter. Empty = the scroll never opens. It hides the page, it does not protect it: the word can be read in the site’s files.' },
                     currentCampaign: { kind: 'ref', to: ['campaign'], label: 'Current campaign', help: 'What every campaign drop-down opens on (NPCs, Heroes, Factions, Pantheon, boards, scriptorium) and which Elder gods are sealed by default. In the dashboard: the ✓ of rumour lists and the campaign of new rumours and notices.' },
                 },
             },
@@ -485,11 +486,23 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                 { id: 'high', label: 'High stakes', blind: 50 }
             ],
             /* How rich a gaming table looks (poi.gaming.wealth): one rendered table each (images/games/), its
-               usual colours, and the tavern tiers that get it when nothing is picked. */
+               usual colours and dice, and the tavern tiers that get it when nothing is picked. */
             tableWealth: [
-                { id: 'worn', label: 'Worn', tiers: ['squalid', 'poor'], cloth: '#5b4a33', wood: '#77604b', metal: '#8f8d89' },
-                { id: 'modest', label: 'Well kept', tiers: ['modest', 'comfortable'], cloth: '#1f5142', wood: '#8a5228', metal: '#dba74c' },
-                { id: 'rich', label: 'Lavish', tiers: ['wealthy', 'aristocratic'], cloth: '#5a1420', wood: '#5a2c1c', metal: '#f0c058' },
+                { id: 'worn', label: 'Worn', tiers: ['squalid', 'poor'], cloth: '#5b4a33', wood: '#77604b', metal: '#8f8d89', dice: 'whittled' },
+                { id: 'modest', label: 'Well kept', tiers: ['modest', 'comfortable'], cloth: '#1f5142', wood: '#8a5228', metal: '#dba74c', dice: 'bone' },
+                { id: 'rich', label: 'Lavish', tiers: ['wealthy', 'aristocratic'], cloth: '#5a1420', wood: '#5a2c1c', metal: '#f0c058', dice: 'jewelled' },
+            ],
+            /* The dice of a gaming table (poi.gaming.dice): one rendered set each (images/games/dice-<id>.webp).
+               `tables`: the only looks of table that can have it (none = all). `mix`: the sets it draws from, where the table can have them. */
+            diceSet: [
+                { id: 'whittled', label: 'Whittled stick', tables: ['worn'], body: '#b58f62', dots: '#1a0f08' },
+                { id: 'bone', label: 'Bone', body: '#dcc9a3', dots: '#1a100a' },
+                { id: 'walnut', label: 'Walnut and ivory', body: '#5a2a14', dots: '#d8ccb0' },
+                { id: 'stone', label: 'River stone', body: '#55665f', dots: '#dcd8cc' },
+                { id: 'brass', label: 'Cast brass', body: '#b08f4f', dots: '#0f0a06' },
+                { id: 'amber', label: 'Amber', body: '#c4620f', dots: '#f0e4cf' },
+                { id: 'jewelled', label: 'Lapis and pearls in gold', tables: ['rich'], body: '#1a3c8c', dots: '#e9e0d6' },
+                { id: 'mixed', label: 'Mixed: odd dice from several sets', mix: ['bone', 'walnut', 'stone', 'brass', 'amber', 'whittled', 'jewelled'] },
             ],
             /* Shops (poi.shop). Goods are sorted in these shelves, in this order. */
             shopCategory: [
@@ -945,6 +958,9 @@ dmOnly  the whole type is DM only: its file is git-ignored and the site never lo
                             cloth: { kind: 'text', color: true, usual: 'table', label: 'Cloth', width: 'third', help: 'Empty = the table’s usual colour.' },
                             wood: { kind: 'text', color: true, usual: 'table', label: 'Wood', width: 'third' },
                             metal: { kind: 'text', color: true, usual: 'table', label: 'Metal', width: 'third', help: 'Nails, rims, gilding.' },
+                            dice: { kind: 'enum', enum: 'diceSet', label: 'Dice', width: 'full', help: 'Empty = the table’s usual set. The whittled set is for Worn tables, the lapis one for Lavish tables.' },
+                            diceColour: { kind: 'text', color: true, usual: 'table', label: 'Colour of the dice', width: 'half', showIf: { key: 'dice', is: ['whittled', 'bone', 'walnut', 'stone', 'brass', 'amber', 'jewelled'], or: { key: 'dice', empty: true } }, help: 'Empty = as the set comes.' },
+                            dotsColour: { kind: 'text', color: true, usual: 'table', label: 'Colour of the dots', width: 'half', showIf: { key: 'dice', is: ['whittled', 'bone', 'walnut', 'stone', 'brass', 'amber', 'jewelled'], or: { key: 'dice', empty: true } } },
                         },
                     },
                     /* A fighting pit: bouts on fight nights, players bet from the gaming purse (scripts/pit.js) */

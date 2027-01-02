@@ -12,6 +12,7 @@
            blurb: 'One line for the picker',
            rules: '<p>…</p>',           // shown under "How to play"
            opponents: 3,                // bots it needs
+           dice: true,                  // it is played with the table's dice (poi.gaming.dice)
            mount(ctx) {}                // starts the game; returns { render(), act(data), destroy() }
        });
    The table fills the window (sit(), below): the regulars' seats round it, the cloth drawn by
@@ -331,11 +332,19 @@
     const andList = list => list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
     const signed = (cp, coin) => `${cp > 0 ? '+' : cp < 0 ? '−' : ''}${coin(Math.abs(cp))}`;
 
+    // How this player has done at a game: "3 won, 1 lost (+4 sp)", '' before the first hand
+    function recordOf(id) {
+        const t = tally(id), net = ledgerRow(readLedger().games[id]).net;
+        return t.win + t.loss + t.draw ? `${t.win} won, ${t.loss} lost${t.draw ? `, ${t.draw} drawn` : ''}${net ? ` (${signed(net, ATH.tavern.formatCoin)})` : ''}` : '';
+    }
+    const labelsOf = store => Object.fromEntries(store.enumOptions('tavernGame').map(o => [o.id, o.label]));
+    const purseLine = store => `Your purse holds <b>${esc(ATH.tavern.formatCoin(readPurse(ATH.tavern.startingPurse(store)).cp))}</b>.`;
+
     // The tab: the house's table, its games and the ledger. Picking a game opens the table over the whole window.
     function mountTable(el, store, poi) {
-        const T = ATH.tavern, coin = T.formatCoin;
+        const coin = ATH.tavern.formatCoin;
         const ids = ((poi.gaming && poi.gaming.games) || []).filter(id => GAMES.has(id));
-        const labels = Object.fromEntries(store.enumOptions('tavernGame').map(o => [o.id, o.label]));
+        const labels = labelsOf(store);
         const look = ATH.stage.look(store, poi);
 
         el.innerHTML = `
@@ -347,18 +356,16 @@
             </div>`;
         const $ = sel => el.querySelector(sel);
         function draw() {
-            const ledger = readLedger();
-            $('[data-purse]').innerHTML = ids.some(id => GAMES.get(id).bet !== false) ? `Your purse holds <b>${esc(coin(readPurse(T.startingPurse(store)).cp))}</b>.` : '';
+            $('[data-purse]').innerHTML = ids.some(id => GAMES.get(id).bet !== false) ? purseLine(store) : '';
             $('.gt-games').innerHTML = ids.map(id => {
-                const t = tally(id), net = ledgerRow(ledger.games[id]).net;
-                const record = t.win + t.loss + t.draw ? `${t.win} won, ${t.loss} lost${t.draw ? `, ${t.draw} drawn` : ''}${net ? ` (${signed(net, coin)})` : ''}` : '';
+                const record = recordOf(id);
                 return `<button type="button" class="gt-pick" data-game="${esc(id)}">
                     <span class="gt-pick__name">${esc(labels[id] || id)}</span>
                     <span class="gt-pick__blurb">${esc(GAMES.get(id).blurb)}</span>
                     ${record ? `<span class="gt-pick__record">${esc(record)}</span>` : ''}
                 </button>`;
             }).join('');
-            $('.gt-ledger').innerHTML = ledgerHtml(ledger, poi, labels, coin);
+            $('.gt-ledger').innerHTML = ledgerHtml(readLedger(), poi, labels, coin);
         }
         el.addEventListener('click', e => {
             const pick = e.target.closest('[data-game]');
@@ -587,7 +594,7 @@
                 })[d.do]();
             });
             say('The candles are being lit…');
-            ATH.stage.open($('.gt-stage'), look).then(s => {
+            ATH.stage.open($('.gt-stage'), look, { dice: game.dice }).then(s => {
                 if (!room.isConnected) return s.close();
                 stage = s;
                 stage.onView = () => { seats(); if (current && current.render) current.render(); else gate(); };
@@ -599,7 +606,7 @@
     // Names of the games of a tavern, for its "Gaming table" service line.
     // Formats `.join()` as "X or Y" or "X, Y or Z".
     const gameNames = (store, poi) => {
-        const labels = Object.fromEntries(store.enumOptions('tavernGame').map(o => [o.id, o.label]));
+        const labels = labelsOf(store);
         const list = ((poi.gaming && poi.gaming.games) || []).filter(id => GAMES.has(id)).map(id => labels[id] || id);
         list.join = () => list.length <= 1
             ? (list[0] || '')
@@ -610,5 +617,9 @@
     // The purse, for the other ways of losing it (the fighting pit, scripts/pit.js)
     const purse = { read: readPurse, write: writePurse };
 
-    ATH.games = { ...games, mountTable, gameNames, noBank: NO_BANK, andList, purse, _test: { makeBank, readLedger } };
+    // For a place with a way of its own to the table (the back room)
+    const play = (store, poi, id) => sit(store, poi, id, labelsOf(store)[id] || id, ATH.stage.look(store, poi));
+    const ledger = (store, poi) => ledgerHtml(readLedger(), poi, labelsOf(store), ATH.tavern.formatCoin);
+
+    ATH.games = { ...games, mountTable, play, recordOf, labelsOf, purseLine, ledger, gameNames, noBank: NO_BANK, andList, purse, _test: { makeBank, readLedger } };
 })(typeof window !== 'undefined' ? window : globalThis);

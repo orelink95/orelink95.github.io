@@ -50,6 +50,7 @@
     <script src="scripts/divination.js"></script>
     <script src="scripts/fortune-card.js"></script>
     <script src="scripts/night-sky.js"></script>
+    <script src="scripts/seer-table.js"></script>
     <script src="scripts/notice-board.js"></script>
     <script src="scripts/personae.js"></script>
     <script src="scripts/games/stage.js"></script>
@@ -206,7 +207,7 @@
                         <div id="poi-rites" class="poi-menu"></div>
                     </div>
 
-                    <!-- Divination: the practices offered, and today's reading (opens in the dialog below) -->
+                    <!-- Divination: the practices offered, and today's reading (scripts/seer-table.js) -->
                     <div id="tab-readings" class="poi-tabpanel" role="tabpanel" hidden>
                         <h3 id="poi-readings-heading" class="poi-menu-heading">The Seer’s Table</h3>
                         <div id="poi-seer-keepers" class="poi-keepers" hidden></div>
@@ -241,16 +242,6 @@
         <!-- the places next to this one: Atlas.elsewhere (scripts/atlas-common.js) -->
         <section id="atlas-elsewhere" class="elsewhere" hidden></section>
     </main>
-
-    <!-- A reading: the seer's table takes the whole window (scripts/fortune-card.js) -->
-    <dialog id="fortune-dialog" class="fortune-dialog" aria-labelledby="fortune-title">
-        <header class="fortune-dialog__head">
-            <h2 id="fortune-title" class="fortune-dialog__title"></h2>
-            <button type="button" class="fortune-dialog__close" data-close>Leave</button>
-        </header>
-        <div id="fortune-body"></div>
-        <div id="fortune-zoom" class="fortune-dialog__zoom" hidden></div>
-    </dialog>
 
     <div id="footer-placeholder"></div>
 </body>

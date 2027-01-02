@@ -3677,23 +3677,33 @@
         const field = c => $(`#editor [data-path='["gaming","${c}"]']`);
         if (!field('metal')) return;
         const look = ATH.stage.look(S.store, S.store.get(rec.id));
-        ['cloth', 'wood', 'metal'].forEach(c => {   // an empty colour shows the usual one, which follows the wealth
+        ['cloth', 'wood', 'metal', 'diceColour', 'dotsColour'].forEach(c => {   // an empty colour shows the usual one, which follows the wealth and the set
             const input = field(c);
+            if (!input) return;
             input.placeholder = look[c];
             if (!input.value) input.previousElementSibling.value = look[c];
         });
+        // Some sets of dice only go with some tables
+        const sets = S.store.enumOptions('diceSet'), tables = S.store.enumOptions('tableWealth'), labelOf = (list, id) => (list.find(o => o.id === id) || {}).label;
+        for (const option of field('dice').options) {
+            const set = sets.find(d => d.id === option.value);
+            if (!option.value) option.textContent = `Usual: ${labelOf(sets, tables.find(w => w.id === look.wealth).dice)}`;
+            if (!set || !set.tables) continue;
+            option.disabled = !set.tables.includes(look.wealth);
+            option.textContent = set.label + (option.disabled ? ` (${set.tables.map(t => labelOf(tables, t)).join(', ')} tables only)` : '');
+        }
         let el = $('#table-prev');
         if (!el) {
             el = document.createElement('div');
             el.id = 'table-prev';
-            field('metal').closest('.fld').after(el);
-            if (tablePicture && tablePicture.of === rec.id) el.append(tablePicture.canvas);
+            (field('dotsColour') || field('dice')).closest('.fld').after(el);
+            if (tablePicture && tablePicture.of === rec.id) el.append(...tablePicture.canvases);
         }
         el.dataset.look = JSON.stringify(look);
-        ATH.stage.paint(`table-${look.wealth}-wide`, look, 900).then(canvas => {
+        Promise.all([ATH.stage.paint(`table-${look.wealth}-wide`, look, 900), ATH.stage.showDice(look)]).then(canvases => {
             if (el.dataset.look !== JSON.stringify(look)) return;   // changed again meanwhile
-            tablePicture = { of: rec.id, canvas };
-            el.replaceChildren(canvas);
+            tablePicture = { of: rec.id, canvases };
+            el.replaceChildren(...canvases);
         }).catch(() => { el.innerHTML = '<p class="muted">The picture of the table is missing (images/games/).</p>'; });
     }
 

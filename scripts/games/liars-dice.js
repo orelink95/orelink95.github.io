@@ -252,6 +252,7 @@
     ATH.games.register({
         id: 'liars-dice',
         opponents: 3,
+        dice: true,
         blurb: 'Bluff, raise, and call out the liars. Ones are wild.',
         rules: `
             <p>Everyone shakes five dice under a cup and looks only at their own.</p>

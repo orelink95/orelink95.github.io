@@ -603,6 +603,8 @@
     "id": "red-flaggon",
     "name": "The Red Flaggon",
     "parent": "ash_district",
+    "image": "images/pois/red-flaggon.jpeg",
+    "imageFocus": "48% 36%",
     "map": {
       "x": 867,
       "y": 406,
@@ -628,16 +630,24 @@
         "tavern-storage",
         "room-common"
       ],
+      "card": {
+        "lettering": "press",
+        "title": "Eats and drinks",
+        "line": "More than scraps!",
+        "frame": "#6d5240"
+      },
       "rumourDraws": 2
     },
     "gaming": {
       "games": [
-        "liars-dice",
-        "knucklebones"
+        "liars-dice"
       ],
       "tier": "poor",
       "houseCut": 1,
-      "highTableWins": 5
+      "highTableWins": 5,
+      "wealth": "worn",
+      "cloth": "#6e6e6e",
+      "dice": "stone"
     }
   },
   {
@@ -652,6 +662,7 @@
     "summary": "The Brightend temple of Pholtos is one of the oldest temples in Brightend. Amycia Eperina, oversaw its construction herself. The gorgeous monument is still very well taken care of. The white stone, common in the district and throughout the city, is adored with fine tapestry and richly colored details.",
     "body": "The greatest temple in the kingdom and one of the most awe-inspiring structures in all of Maltona, the Radiant Spire rises from the heart of Brightend like a sun caught in stone. Its white towers reflect dawn’s first {light} for miles. Though Pholtos’s domains straddle both {light} and shadow, the clergy focus on his role as the guardian of clarity, justice, and fire. The Spire’s Lightkeepers often serve as advisors to nobility and are known to sway public opinion through sermons broadcast across courtyards and halls.",
     "image": "images/pois/temple of pholtos.jpg",
+    "imageFocus": "52% 41%",
     "map": {
       "x": 920,
       "y": 321,
